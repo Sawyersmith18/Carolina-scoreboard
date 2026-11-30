@@ -1,0 +1,4 @@
+# Hand-entered hole-by-hole cards for events in manual_events.csv.
+# C|event_id|round|date|pars (18)|scores (18)|yards (18)|source|url
+C|man-2024-il-womens-open|1|2024-07-22|4,4,5,4,4,4,3,5,3,4,4,4,4,3,5,4,3,5|3,3,5,4,4,4,4,7,3,4,3,4,4,3,4,4,3,5|331,316,497,365,326,355,174,494,158,304,371,335,322,168,504,317,140,485|BlueGolf (Illinois PGA live scoring)|https://ilpga.bluegolf.com/
+C|man-2024-il-womens-open|2|2024-07-23|4,4,5,4,4,4,3,5,3,4,4,4,4,3,5,4,3,5|4,4,4,4,3,4,4,5,3,3,4,4,4,3,5,5,3,5|331,316,497,365,326,355,174,494,158,304,371,335,322,168,504,317,140,485|BlueGolf (Illinois PGA live scoring)|https://ilpga.bluegolf.com/

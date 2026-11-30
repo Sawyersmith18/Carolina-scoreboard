@@ -1,0 +1,29 @@
+GB|4108038|224772|2023 European Ladies' Amateur Championship|20230726|Tegelberga Golfklubb, Sweden|pos T8|total 285
+C|224772|1|Tegelberga GK (Gamla banan)|3,5,3,5,4,5,4,3,4,36,4,5,3,4,3,4,4,3,5,35,71|3,5,3,5,4,4,4,4,4,36,4,5,3,4,4,4,4,2,4,34,70|
+C|224772|2|Tegelberga GK (Gamla banan)|3,5,3,5,4,5,4,3,4,36,4,5,3,4,3,4,4,3,5,35,71|3,5,4,6,4,4,4,3,3,36,5,5,3,4,3,4,4,3,5,36,72|
+C|224772|3|Tegelberga GK (Gamla banan)|3,5,3,5,4,5,4,3,4,36,4,5,3,4,3,4,4,3,5,35,71|3,4,3,6,4,5,4,3,4,36,4,5,3,4,4,4,4,3,5,36,72|
+C|224772|4|Tegelberga GK (Gamla banan)|3,5,3,5,4,5,4,3,4,36,4,5,3,4,3,4,4,3,5,35,71|4,5,3,5,3,5,4,3,4,36,4,4,3,4,3,4,5,4,4,35,71|
+GB|3041648|67786|2021 European Ladies' Amateur Championship|20210721|Royal Park I Roveri, Italy|pos T6|total 285
+C|67786|1|Royal Park I Roveri (Allianz Course)|4,4,4,3,5,3,4,5,4,36,4,5,3,4,4,3,4,4,5,36,72|4,4,5,3,5,3,4,4,4,36,4,5,4,4,4,3,4,5,4,37,73|
+C|67786|2|Royal Park I Roveri (Allianz Course)|4,4,4,3,5,3,4,5,4,36,4,5,3,4,4,3,4,4,5,36,72|4,4,4,3,5,4,4,5,4,37,4,5,3,4,4,3,4,4,4,35,72|
+C|67786|3|Royal Park I Roveri (Allianz Course)|4,4,4,3,5,3,4,5,4,36,4,5,3,4,4,3,4,4,5,36,72|3,4,4,3,5,3,4,5,6,37,4,4,4,4,3,3,4,4,5,35,72|
+C|67786|4|Royal Park I Roveri (Allianz Course)|4,4,4,3,5,3,4,5,4,36,4,5,3,4,4,3,4,4,5,36,72|5,5,3,3,5,3,3,4,4,35,3,4,3,4,4,2,4,4,5,33,68|
+GB|2076268|54921|2019 European Girls' Team Championship|20190709|Parador de El Saler, Spain|team Spain|teampos 4 after stroke play
+C|54921|1|Parador de El Saler|4,4,5,3,5,4,4,4,3,36,4,5,3,4,4,5,4,3,4,36,72|7,4,5,4,4,4,4,4,3,39,3,5,3,5,4,5,4,2,4,35,74|
+C|54921|2|Parador de El Saler|4,4,5,3,5,4,4,4,3,36,4,5,3,4,4,5,4,3,4,36,72|5,3,5,2,5,4,6,5,3,38,5,7,4,3,5,5,4,3,5,41,79|
+GB|2649015|61615|2020 European Girls' Team Championship|20200923|Green Resort Hruba Borsa, Slovakia|team Spain|teampos 12 after stroke play
+C|61615|1|Green Resort Hruba Borsa|4,3,5,4,4,4,3,5,4,36,4,4,3,4,5,4,3,4,5,36,72|6,4,4,5,4,4,3,5,6,41,5,3,3,5,4,4,3,4,4,35,76|
+GB|2631380|61618|2020 European Ladies' Team Championship|20200909|Upsala GK, Sweden|team Spain|teampos 6 after stroke play
+C|61618|1|Upsala GK (Stora banan)|4,3,4,4,5,3,4,5,4,36,3,4,5,4,3,4,5,4,4,36,72|3,3,4,5,6,3,4,5,4,37,3,4,5,4,3,4,5,4,4,36,73|
+GB|3021783|67559|2021 European Ladies' Team Championship|20210706|Royal County Down GC, Northern Ireland|team Spain|teampos 8 after stroke play
+C|67559|1|Royal County Down (Championship)|5,4,5,3,4,4,3,4,4,36,3,4,5,4,3,5,4,4,5,37,73|4,4,3,3,4,4,4,4,3,33,3,4,3,4,3,5,5,4,7,38,71|
+C|67559|2|Royal County Down (Championship)|5,4,5,3,4,4,3,4,4,36,3,4,5,4,3,5,4,4,5,37,73|3,5,5,4,5,3,4,4,4,37,4,4,4,6,3,5,4,4,4,38,75|
+GB|3552862|75245|2022 European Ladies' Team Championship|20220705|Conwy GC, Wales|team Spain|teampos 7 after stroke play
+C|75245|1|Conwy Golf Club|4,3,4,4,5,3,4,4,5,36,5,4,5,3,5,3,4,4,4,37,73|3,4,4,4,4,6,4,4,6,39,5,4,4,3,4,3,4,6,3,36,75|
+C|75245|2|Conwy Golf Club|4,3,4,4,5,3,4,4,5,36,5,4,5,3,5,3,4,4,4,37,73|4,3,4,5,5,3,4,4,5,37,4,4,5,5,4,3,4,4,4,37,74|
+GB|4083475|224376|2023 European Ladies' Team Championship|20230711|Tawast G&CC, Finland|team Spain|teampos 3 after stroke play
+C|224376|1|Tawast Golf & Country Club|4,5,4,5,4,4,3,4,3,36,4,3,4,4,3,4,5,4,5,36,72|4,4,5,4,4,4,3,4,4,36,4,5,3,5,3,5,4,5,4,38,74|
+C|224376|2|Tawast Golf & Country Club|4,5,4,5,4,4,3,4,3,36,4,3,4,4,3,4,5,4,5,36,72|3,5,4,5,4,3,4,4,3,35,4,4,3,4,3,4,5,3,4,34,69|
+GB|5183949|258800|2025 European Ladies' Team Championship|20250708|Golf de Chantilly, France|team Spain|teampos 1 after stroke play
+C|258800|1|Golf de Chantilly|4,4,3,4,4,3,4,5,4,35,4,4,4,4,3,4,3,4,5,35,70|3,3,3,4,4,3,4,5,5,34,4,4,4,4,2,4,3,4,4,33,67|
+C|258800|2|Golf de Chantilly|4,4,3,4,4,3,4,5,4,35,4,4,4,4,3,4,3,4,5,35,70|4,4,4,4,4,3,5,4,3,35,5,3,4,5,4,4,3,3,5,36,71|

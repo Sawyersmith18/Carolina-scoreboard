@@ -1,0 +1,130 @@
+{
+ "note": "Her Rolex points per event, as listed on rolexrankings.com (30 Nov 2026).",
+ "formula": "104-week window; points keep full value for 13 weeks, then fall in 91 equal weekly steps; average = total / max(35, events).",
+ "formula_src": "Rolex Rankings FAQ; The Golf News Net",
+ "formula_url": "https://www.rolexrankings.com/faq",
+ "events": [
+  {
+   "id": "2025-lpga-usop",
+   "date": "2025-06-01",
+   "pos": "T36",
+   "pts": 3.5,
+   "kind": "exact"
+  },
+  {
+   "id": "2025-let-lasella",
+   "date": "2025-09-21",
+   "pos": "T26",
+   "pts": 0.72,
+   "kind": "exact"
+  },
+  {
+   "id": "2026-let-pif",
+   "date": "2026-02-15",
+   "pos": "T29",
+   "pts": 1.16,
+   "kind": "exact"
+  },
+  {
+   "id": "2026-lpga-chna",
+   "date": "2026-03-08",
+   "pos": "T50",
+   "pts": 0.4,
+   "kind": "exact"
+  },
+  {
+   "id": "2026-lpga-lham",
+   "date": "2026-06-28",
+   "pos": "T64",
+   "pts": 1.27,
+   "kind": "exact"
+  },
+  {
+   "id": "2026-let-hulencourt",
+   "date": "2026-07-05",
+   "pos": "1",
+   "pts": 9.8,
+   "kind": "exact"
+  },
+  {
+   "id": "2026-lpga-port",
+   "date": "2026-08-16",
+   "pos": "T42",
+   "pts": 0.96,
+   "kind": "exact"
+  }
+ ],
+ "zero_point_starts": 15,
+ "zero_note": "22 ranking events in all: 15 missed cuts earn nothing but count as events.",
+ "anchors": [
+  [
+   4.67,
+   10
+  ],
+  [
+   3.03,
+   25
+  ],
+  [
+   2.12,
+   50
+  ],
+  [
+   1.55,
+   75
+  ],
+  [
+   1.24,
+   100
+  ],
+  [
+   0.86,
+   150
+  ],
+  [
+   0.65,
+   200
+  ],
+  [
+   0.51,
+   250
+  ],
+  [
+   0.42,
+   300
+  ],
+  [
+   0.33,
+   350
+  ],
+  [
+   0.28,
+   400
+  ],
+  [
+   0.22,
+   450
+  ],
+  [
+   0.19,
+   500
+  ],
+  [
+   0.13,
+   600
+  ],
+  [
+   0.1,
+   700
+  ],
+  [
+   0.07,
+   800
+  ],
+  [
+   0.03,
+   1000
+  ]
+ ],
+ "anchors_note": "Average points at set ranks in the 30 Nov 2026 Rolex Rankings, used to turn an average into a rank."
+}

@@ -1,0 +1,159 @@
+# Carolina López-Chacarra · Career Scoreboard
+
+A results dashboard for every event found since 2013: junior golf in Madrid and across Spain, the Spanish national team, Wake Forest, the ANWA, the LPGA Tour, the majors and the Ladies European Tour.
+
+## Open it
+
+- **dist/index.html** is one self-contained file. Double-click it, email it, or put it on any web host. It works offline.
+- **site/index.html** is the same page split into its parts (styles, script, data, map, photo), for editing.
+
+No server or install is needed to view either one.
+
+## Update it after she plays
+
+You need Python 3.9 or newer and no other packages.
+
+```bash
+python scripts/update.py                 # this season: LPGA + majors + LET, then rebuild
+python scripts/update.py --dry-run       # just show what's new
+python scripts/update.py --season 2027
+```
+
+That one command runs five steps:
+
+| Step | What it does | Source |
+|---|---|---|
+| `update_lpga.py` | Finds her new LPGA and major starts: finish, rounds, course, city, par and yardage. | ESPN public API (no key) |
+| | Adds hole-by-hole scores and prize money. | lpga.com results and scorecard feeds |
+| `update_let.py` | Adds new LET starts: holes, putts, fairways, greens and strokes gained per round. | LET scoring feed (OCS) |
+| `build_data.py` | Rebuilds `data/events.csv`, `rounds.csv`, `holes.csv` and `matches.csv` from `raw/`. | |
+| `build_site.py` | Rebuilds the dashboard and `dist/index.html`. | |
+| `geocode.py` | Gives any new course a map pin. It only runs when a new course appears. | OpenStreetMap Nominatim |
+
+Both updaters also save her next announced starts to `raw/upcoming.json` for the Next start card.
+
+Each updater skips events that are already stored and withdrawals. If she withdraws, it simply adds nothing. If an event is still being played, it waits until the event is finished.
+
+Co-sanctioned LPGA/LET events (Scottish Open, AIG Women's Open) are stored once. The LET's stats are attached to the LPGA result.
+
+If lpga.com blocks the request, the event is still added from ESPN, with round scores only. Run the update again later to add the hole-by-hole scores.
+
+The script tells you if a brand-new LPGA event needs its four-letter code added. Add it to `raw/lpga_codes.json`; the code is the `code=` part of that event's results URL on lpga.com.
+
+### Hands-off option: GitHub Actions every Monday and Tuesday
+
+The workflow is already written (`.github/workflows/update.yml`). It runs at 09:17 UTC every Monday and Tuesday
+(`cron: "17 9 * * 1,2"`), pulls anything new, commits it, and publishes `dist/` as a web page. Setting it up once:
+
+1. **Create the repository.** On github.com: **+ → New repository**, name it (e.g. `carolina-scoreboard`), Public or Private, no README. (Pages on a private repo needs a paid plan; Actions on a private repo uses free minutes, and this job takes about a minute.)
+2. **Push this folder.**
+   ```bash
+   cd carolina-scoreboard          # the unzipped folder
+   git init -b main
+   git add -A
+   git commit -m "Career scoreboard"
+   git remote add origin https://github.com/<you>/carolina-scoreboard.git
+   git push -u origin main
+   ```
+3. **Let the workflow push its commits.** **Settings → Actions → General → Workflow permissions → Read and write permissions → Save.**
+4. **Turn on Pages.** **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+5. **Run it once by hand.** **Actions → Update results → Run workflow** (leave Season blank for this year). When it goes green, the page address appears under **Settings → Pages** and in the run summary (`https://<you>.github.io/carolina-scoreboard/`).
+6. **Leave it.** From then on it runs every Monday and Tuesday. A run with nothing new just republishes the page.
+
+Notes
+- Scheduled runs use UTC and can start a few minutes late when GitHub is busy. To change the days, edit the cron line: `1,2` = Monday, Tuesday (`0` is Sunday).
+- GitHub pauses schedules in a public repository with no activity for 60 days. The bot's own commits count, but in the off-season there may be none; if a run shows "disabled", click **Enable workflow** on the Actions tab.
+- Every run's log is under **Actions**; it prints each event it added or skipped, the next announced start, and any course that needs a map pin.
+- At the start of a new year nothing needs changing: the season defaults to the current year. To backfill a past season, use **Run workflow** with that season.
+
+### Doing the pull yourself
+
+Everything the Action does, you can run on your own computer:
+
+```bash
+python scripts/update.py --dry-run          # look first: lists new events, writes nothing
+python scripts/update.py                    # pull LPGA + majors + LET for this season and rebuild
+python scripts/update.py --only let         # or --only lpga
+python scripts/update.py --season 2025      # a past season
+python scripts/update.py --no-lpga-com      # if lpga.com is blocking you: ESPN round scores only, re-run later for holes
+```
+
+Then open `dist/index.html`. If you use GitHub, `git add -A && git commit -m "Update" && git push` publishes it (or let Monday's run do it).
+
+When the script asks for something:
+- **"needs an LPGA code"**: open the event's results page on lpga.com, copy the `code=` value from the address bar, add `"event name": "CODE"` to `raw/lpga_codes.json`, run again.
+- **"new LET course"**: add the course under `let_courses` in `raw/venues.json` (`course`, `location`), then `python scripts/geocode.py` pins it.
+- **Standings** (Order of Merit, money lists, CME) are not in the feeds the script reads: edit `raw/standings.json` by hand when you want the "Season standings" card to move.
+- **Next start** comes from the same feeds (her LET entries and ESPN's LPGA event log) and is saved to `raw/upcoming.json` on every run.
+
+### Spanish federation scorecards (one-off)
+
+```bash
+python scripts/fetch_rfeg.py --from 1 --to 160           # scan RFEG live scoring 2015–2021, writes raw/rfeg_found.json
+python scripts/fetch_rfeg.py --from 1 --to 160 --write   # add the cards that match a WAGR event
+python scripts/build_data.py && python scripts/build_site.py
+```
+
+## Tests
+
+```bash
+python tests/test_update.py
+```
+
+These run the LET and LPGA updaters against saved copies of the real feeds in `tests/fixtures/`. They check that:
+
+- the 2026 Hulencourt Women's Open is rebuilt exactly as stored: scores, putts, fairways, greens, strokes gained, par, yardage and prize money;
+- a second run adds nothing;
+- the 2026 LOTTE Championship is rebuilt from ESPN.
+
+## Layout
+
+```
+raw/        source data as collected (one file per source) + venues.json (courses and map pins),
+            standings.json (hand-entered standings and LPGA stats), notes.json (bag, team, event notes),
+            weather.json (filled by scripts/weather.py)
+data/       the clean tables the dashboard uses (CSV) + SOURCES.md
+scripts/    build and update scripts (standard-library Python)
+site/       the dashboard: index.html, styles.css, app.js, vendor/ (d3, topojson, map), img/, data/
+dist/       index.html built as one file
+tests/      updater tests and feed fixtures
+```
+
+## Field data (every player's scores)
+
+`scripts/fetch_fields.py` collects the whole field for each event she played and stores it in `raw/field/<event>.json.gz`; `scripts/field_stats.py` turns that into `data/field_rounds.csv` (field average per round, and her strokes gained against it) and `data/field_holes.csv` (how the field played each hole). Both run in the weekly Action, 25 minutes of collecting per run. For a one-off backfill: Actions → Update results → Run workflow → "field minutes" = 200. `raw/field_status.json` lists what was stored and what failed; `python3 scripts/fetch_fields.py --list` shows which source each event uses.
+
+Hand-collected fields: `raw/clippd_fields.txt` (19 Wake Forest stroke-play events, round totals from Clippd) and `raw/manual_fields.txt` (fields typed in from screenshots, e.g. the 2024 Illinois Women's Open from BlueGolf) are turned into field files by `python3 scripts/import_clippd.py`. If the Action later finds hole-by-hole cards for one of those events it replaces the round totals. `raw/field_sizes.json` holds the field size and per-round field average for her 2026 pro starts (read from lpga.com and the LET feed), plus her 36-hole place and the cut line for each missed cut, so missed cuts show in "Finish against the field". `raw/manual_cards.txt` holds hand-entered hole-by-hole cards for events in `raw/manual_events.csv`.
+
+Sources: lpga.com (LPGA events: every player's scorecard), ESPN (majors, Augusta National Women's Amateur 2021–25, LPGA fallback), GolfBox (European team and individual championships), Golfstat (college 2021–23). The LET full-field feed is probed (path not confirmed yet). Not covered yet: Clippd (college 2023–25) and WAGR-only events.
+
+## 2027 schedule, status tracker, rankings, Spanish
+
+- `raw/schedule_2027.json`: the 2027 LPGA schedule (source in the file) with estimated turf; feeds **2027 course fit** and the **status tracker**. `cme_100th_2026` is the points total that kept a card in 2026.
+- `raw/rankings.json`: ranking points found in public sources; `scripts/fetch_rankings.py` tries to add her current Rolex ranking each week.
+- The ES/EN buttons in the masthead switch headings, labels and notes to Spanish (generated sentences inside charts stay in English).
+
+## Road to LA28 and CC vs Sawyer
+
+- `raw/olympics.json`: LA28 qualification rules, the Paris 2024 benchmarks and Spanish contenders' world rankings. Rankings can also be edited on the page (kept in that browser).
+- **Views**: the page is split into tabs (Overview, Results, Stats, Vs the field, Predictor, Scorecards, About the data, CC vs Sawyer). The filters apply to every career tab. Links such as #stats or #cc-vs-sawyer open a tab directly.
+- **CC vs Sawyer** (tab under the masthead): friendly rounds, kept apart from the career data. In the Claude artifact they are saved in the page's own database, so anyone it's shared with sees and can add rounds. The GitHub Pages copy shows `raw/rivalry.json` read-only. Every round is also in the code: `raw/rivalry.json`, exported to `data/rivalry_rounds.csv` and `data/rivalry_holes.csv` by `build_data.py` (never mixed into her career tables). After adding rounds in the artifact, press **Download rounds** on the tab and save the file over `raw/rivalry.json`.
+
+## Prediction model
+
+`scripts/model.py` fits the Course predictor from her hole-by-hole cards and writes `data/model.json`. It runs in the weekly update after `weather.py`, so new rounds and weather are folded in automatically. Weather terms (wind, rain, heat) switch on once 300 holes have stored weather. Run it by hand with `python3 scripts/model.py`, then `python3 scripts/build_site.py`.
+
+## Things that only work outside the Claude viewer
+
+The Claude artifact viewer blocks outside requests and downloads. Two features need the GitHub Pages copy or `dist/index.html` opened in a browser:
+- **Live cut-line tracker**: reads ESPN's public LPGA leaderboard during an event.
+- **Course predictor → Fetch forecast**: pulls the Open-Meteo forecast for the course (or last year's weather on those dates if the event is more than 16 days out).
+- **Share card → Download PNG**: in the viewer, right-click the image to save it instead.
+
+## Data notes
+
+See `data/SOURCES.md` for every source, ID and known discrepancy.
+
+Positions are final places. "MC" means missed cut. Team events show her individual record where one exists.
+
+Map pins are placed at the course, to within a kilometre or two. The 28 events whose venue isn't on record yet still count toward the country shading, but have no pin.

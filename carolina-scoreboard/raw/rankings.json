@@ -1,0 +1,658 @@
+{
+ "note": "WAGR point from a public ranking PDF; Rolex points are every weekly ranking since her first ranked week (June 2025), read from rolexrankings.com. The weekly update adds new weeks.",
+ "points": [
+  {
+   "date": "2023-01-01",
+   "system": "WAGR",
+   "rank": 23,
+   "src": "WAGR full ranking, 2022 week 52 (FSGA copy)",
+   "url": "https://cdn.fsga.org/files/cm/WomensChampionships/Womens WAGR Rankings Top200.pdf"
+  },
+  {
+   "date": "2025-06-02",
+   "system": "Rolex",
+   "rank": 641,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-06-09",
+   "system": "Rolex",
+   "rank": 654,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-06-16",
+   "system": "Rolex",
+   "rank": 657,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-06-23",
+   "system": "Rolex",
+   "rank": 661,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-06-30",
+   "system": "Rolex",
+   "rank": 669,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-07-07",
+   "system": "Rolex",
+   "rank": 677,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-07-14",
+   "system": "Rolex",
+   "rank": 680,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-07-21",
+   "system": "Rolex",
+   "rank": 679,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-07-28",
+   "system": "Rolex",
+   "rank": 677,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-08-04",
+   "system": "Rolex",
+   "rank": 682,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-08-11",
+   "system": "Rolex",
+   "rank": 684,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-08-18",
+   "system": "Rolex",
+   "rank": 683,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-08-25",
+   "system": "Rolex",
+   "rank": 692,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-09-01",
+   "system": "Rolex",
+   "rank": 694,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-09-08",
+   "system": "Rolex",
+   "rank": 698,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-09-15",
+   "system": "Rolex",
+   "rank": 705,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-09-22",
+   "system": "Rolex",
+   "rank": 712,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-09-29",
+   "system": "Rolex",
+   "rank": 712,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-10-06",
+   "system": "Rolex",
+   "rank": 714,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-10-13",
+   "system": "Rolex",
+   "rank": 720,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-10-20",
+   "system": "Rolex",
+   "rank": 726,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-10-27",
+   "system": "Rolex",
+   "rank": 735,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-11-03",
+   "system": "Rolex",
+   "rank": 740,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-11-10",
+   "system": "Rolex",
+   "rank": 741,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-11-17",
+   "system": "Rolex",
+   "rank": 741,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-11-24",
+   "system": "Rolex",
+   "rank": 743,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-12-01",
+   "system": "Rolex",
+   "rank": 744,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-12-08",
+   "system": "Rolex",
+   "rank": 744,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-12-15",
+   "system": "Rolex",
+   "rank": 746,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-12-22",
+   "system": "Rolex",
+   "rank": 741,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2025-12-29",
+   "system": "Rolex",
+   "rank": 739,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-01-05",
+   "system": "Rolex",
+   "rank": 737,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-01-12",
+   "system": "Rolex",
+   "rank": 736,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-01-19",
+   "system": "Rolex",
+   "rank": 734,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-01-26",
+   "system": "Rolex",
+   "rank": 738,
+   "avg": 0.1,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-02-02",
+   "system": "Rolex",
+   "rank": 736,
+   "avg": 0.09,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-02-09",
+   "system": "Rolex",
+   "rank": 735,
+   "avg": 0.09,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-02-16",
+   "system": "Rolex",
+   "rank": 731,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-02-23",
+   "system": "Rolex",
+   "rank": 731,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-03-02",
+   "system": "Rolex",
+   "rank": 729,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-03-09",
+   "system": "Rolex",
+   "rank": 538,
+   "avg": 0.13,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-03-16",
+   "system": "Rolex",
+   "rank": 542,
+   "avg": 0.13,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-03-23",
+   "system": "Rolex",
+   "rank": 548,
+   "avg": 0.13,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-03-30",
+   "system": "Rolex",
+   "rank": 551,
+   "avg": 0.13,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-04-06",
+   "system": "Rolex",
+   "rank": 550,
+   "avg": 0.13,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-04-13",
+   "system": "Rolex",
+   "rank": 553,
+   "avg": 0.13,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-04-20",
+   "system": "Rolex",
+   "rank": 566,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-04-27",
+   "system": "Rolex",
+   "rank": 576,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-05-04",
+   "system": "Rolex",
+   "rank": 578,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-05-11",
+   "system": "Rolex",
+   "rank": 581,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-05-18",
+   "system": "Rolex",
+   "rank": 589,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-05-25",
+   "system": "Rolex",
+   "rank": 596,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-06-01",
+   "system": "Rolex",
+   "rank": 600,
+   "avg": 0.12,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-06-08",
+   "system": "Rolex",
+   "rank": 606,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-06-15",
+   "system": "Rolex",
+   "rank": 614,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-06-22",
+   "system": "Rolex",
+   "rank": 625,
+   "avg": 0.11,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-06-29",
+   "system": "Rolex",
+   "rank": 556,
+   "avg": 0.14,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-07-06",
+   "system": "Rolex",
+   "rank": 284,
+   "avg": 0.42,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-07-13",
+   "system": "Rolex",
+   "rank": 284,
+   "avg": 0.42,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-07-20",
+   "system": "Rolex",
+   "rank": 284,
+   "avg": 0.42,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-07-27",
+   "system": "Rolex",
+   "rank": 280,
+   "avg": 0.42,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-08-03",
+   "system": "Rolex",
+   "rank": 280,
+   "avg": 0.42,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-08-10",
+   "system": "Rolex",
+   "rank": 285,
+   "avg": 0.41,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-08-17",
+   "system": "Rolex",
+   "rank": 270,
+   "avg": 0.44,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-08-24",
+   "system": "Rolex",
+   "rank": 274,
+   "avg": 0.44,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-08-31",
+   "system": "Rolex",
+   "rank": 277,
+   "avg": 0.44,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-09-07",
+   "system": "Rolex",
+   "rank": 277,
+   "avg": 0.43,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-09-14",
+   "system": "Rolex",
+   "rank": 276,
+   "avg": 0.43,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-09-21",
+   "system": "Rolex",
+   "rank": 281,
+   "avg": 0.43,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-09-28",
+   "system": "Rolex",
+   "rank": 288,
+   "avg": 0.43,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-10-05",
+   "system": "Rolex",
+   "rank": 293,
+   "avg": 0.42,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-10-12",
+   "system": "Rolex",
+   "rank": 297,
+   "avg": 0.42,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-10-19",
+   "system": "Rolex",
+   "rank": 303,
+   "avg": 0.41,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-10-26",
+   "system": "Rolex",
+   "rank": 309,
+   "avg": 0.41,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-11-02",
+   "system": "Rolex",
+   "rank": 312,
+   "avg": 0.4,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-11-09",
+   "system": "Rolex",
+   "rank": 315,
+   "avg": 0.4,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-11-16",
+   "system": "Rolex",
+   "rank": 319,
+   "avg": 0.39,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-11-23",
+   "system": "Rolex",
+   "rank": 318,
+   "avg": 0.39,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-11-30",
+   "system": "Rolex",
+   "rank": 321,
+   "avg": 0.38,
+   "src": "Rolex Rankings weekly ranking",
+   "url": "https://www.rolexrankings.com/players/12313"
+  }
+ ],
+ "peaks": [
+  {
+   "system": "Rolex",
+   "rank": 270,
+   "src": "Best Rolex ranking (17 Aug 2026)",
+   "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "system": "AmateurGolf.com women's ranking",
+   "rank": 16,
+   "src": "AmateurGolf.com (former No. 16)",
+   "url": "https://www.amateurgolf.com/rankings/24309/Carolina-Lopez-Chacarra"
+  }
+ ]
+}

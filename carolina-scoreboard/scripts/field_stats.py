@@ -1,0 +1,133 @@
+"""Summarise the stored fields (raw/field/*.json.gz) into two tables the model and dashboard use.
+
+  data/field_rounds.csv  event_id, round, players, field_mean, field_sd, field_par, her_score, sg_field
+                         sg_field = field average minus her score (positive = she beat the field)
+  data/field_holes.csv   event_id, round, hole, par, players, field_to_par, birdie_rate, bogey_rate, her_score
+
+Run after fetch_fields.py: python3 scripts/field_stats.py
+"""
+import csv, glob, gzip, json, os, re, statistics as st, unicodedata
+from collections import defaultdict
+from common import ROOT, RAW, log
+
+HER = {"104972", "5201213", "390386", "396644", "912803"}
+
+
+def is_her(p):
+    return str(p.get("id")) in HER or "chacarra" in (p.get("name") or "").lower()
+
+
+def name_key(n):
+    """'Woad, Lottie' / 'Lottie Woad' / 'L. Woad' -> 'l woad' so the same player matches across sources."""
+    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower().strip()
+    n = re.sub(r"\(.*?\)|\b(am|a)\b$", "", n).strip()
+    if "," in n: last, first = [x.strip() for x in n.split(",", 1)]; n = f"{first} {last}"
+    t = re.sub(r"[^a-z ]+", " ", n).split()
+    return f"{t[0][0]} {t[-1]}" if len(t) >= 2 else ""
+
+
+def tee_minutes(t):
+    m = re.search(r"T(\d\d):(\d\d)", t or "")
+    return int(m[1]) * 60 + int(m[2]) if m else None
+
+
+def bounce(cards_pars):
+    """(chances, birdie-or-better after a bogey-or-worse, chances for a second bogey, bogey after bogey)."""
+    ch = bb = 0
+    for holes, pars in cards_pars:
+        for i in range(1, 18):
+            if holes[i - 1] > pars[i - 1]:
+                ch += 1; bb += holes[i] < pars[i]
+    return ch, bb
+
+
+def main():
+    rnd_rows = {(r["event_id"], r["round"]): r for r in csv.DictReader(open(os.path.join(ROOT, "data", "rounds.csv"), encoding="utf-8")) if r["team_score"] != "Y"}
+    holes = defaultdict(dict)
+    for h in csv.DictReader(open(os.path.join(ROOT, "data", "holes.csv"), encoding="utf-8")):
+        if h["team_score"] != "Y": holes[(h["event_id"], h["round"])][int(h["hole"])] = (int(h["par"]), int(h["score"]))
+    fr, fh = [], []
+    h2h = {}
+    summ = {}
+    files = sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz")))
+    for f in files:
+        with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
+        eid = js["event_id"]
+        players = [p for p in js["players"] if not is_her(p)]
+        me_p = next((p for p in js["players"] if is_her(p)), None)
+        evb = [0, 0, 0, 0]   # field chances, field bounces, her chances, her bounces
+        rounds = sorted({rn for p in js["players"] for rn in p["rounds"]}, key=int)
+        for rn in rounds:
+            sc = [p["rounds"][rn]["score"] for p in players if rn in p["rounds"] and 50 <= p["rounds"][rn]["score"] <= 110]
+            if len(sc) < 10: continue
+            me = rnd_rows.get((eid, rn))
+            her = int(me["score"]) if me and me["score"] else None
+            par = (sum(js["par"]) if js.get("par") and len(js["par"]) == 18 else (int(me["par"]) if me and me["par"] else None))
+            mean = st.mean(sc)
+            # her draw: morning or afternoon half of the field by tee time, and how much easier her half played
+            wave, gain = "", ""
+            my_tee = tee_minutes(((me_p or {}).get("rounds", {}).get(rn) or {}).get("tee"))
+            tees = [(tee_minutes(p["rounds"][rn].get("tee")), p["rounds"][rn]["score"]) for p in players if rn in p["rounds"] and p["rounds"][rn].get("tee")]
+            tees = [(t, x) for t, x in tees if t is not None and 50 <= x <= 110]
+            if my_tee is not None and len(tees) >= 20:
+                med = st.median(t for t, _ in tees)
+                early = [x for t, x in tees if t <= med]; late = [x for t, x in tees if t > med]
+                if early and late:
+                    wave = "early" if my_tee <= med else "late"
+                    gain = round((st.mean(late) - st.mean(early)) * (1 if wave == "early" else -1), 3)
+            fr.append({"event_id": eid, "round": rn, "players": len(sc), "field_mean": round(mean, 3), "field_sd": round(st.pstdev(sc), 3),
+                       "field_par": par or "", "her_score": her if her is not None else "", "sg_field": round(mean - her, 3) if her is not None else "",
+                       "her_wave": wave, "wave_gain": gain})
+            # stroke-play head-to-head: every other player she shared this round with
+            if her is not None:
+                for p in players:
+                    if rn not in p["rounds"]: continue
+                    k = name_key(p.get("name"))
+                    if not k: continue
+                    o = p["rounds"][rn]["score"]
+                    if not 50 <= o <= 110: continue
+                    rec = h2h.setdefault(k, {"name": p["name"], "ev": {}})
+                    if len(p["name"]) > len(rec["name"]): rec["name"] = p["name"]
+                    e = rec["ev"].setdefault(eid, [0, 0, 0, 0, 0])   # rounds, her strokes, opp strokes, her better, opp better
+                    e[0] += 1; e[1] += her; e[2] += o; e[3] += her < o; e[4] += o < her
+            cards = [p["rounds"][rn]["holes"] for p in players if rn in p["rounds"] and p["rounds"][rn].get("holes")]
+            if len(cards) < 10: continue
+            mine = holes.get((eid, rn), {})
+            pars18 = js["par"] if js.get("par") and len(js["par"]) == 18 else ([mine[i][0] for i in range(1, 19)] if len(mine) == 18 else None)
+            if pars18:
+                a, b = bounce([(c, pars18) for c in cards]); evb[0] += a; evb[1] += b
+                if len(mine) == 18:
+                    a, b = bounce([([mine[i][1] for i in range(1, 19)], pars18)]); evb[2] += a; evb[3] += b
+            for i in range(18):
+                par_i = (js["par"][i] if js.get("par") and len(js["par"]) == 18 else (mine.get(i + 1, (None,))[0]))
+                if not par_i: continue
+                v = [c[i] for c in cards if c[i]]
+                fh.append({"event_id": eid, "round": rn, "hole": i + 1, "par": par_i, "players": len(v),
+                           "field_to_par": round(st.mean(v) - par_i, 4), "birdie_rate": round(sum(x < par_i for x in v) / len(v), 4),
+                           "bogey_rate": round(sum(x > par_i for x in v) / len(v), 4), "her_score": mine.get(i + 1, (0, ""))[1]})
+        if evb[0]: summ[eid] = {"fc": evb[0], "fb": evb[1], "hc": evb[2], "hb": evb[3]}
+    # events with no stored field yet: per-round averages read from the results pages (raw/field_sizes.json)
+    have = {r["event_id"] for r in fr}
+    fs = json.load(open(os.path.join(RAW, "field_sizes.json"), encoding="utf-8")).get("events", {}) if os.path.exists(os.path.join(RAW, "field_sizes.json")) else {}
+    for eid, ev in fs.items():
+        if eid in have: continue
+        for rn, x in sorted(ev.get("rounds", {}).items(), key=lambda t: int(t[0])):
+            me = rnd_rows.get((eid, rn))
+            her = int(me["score"]) if me and me["score"] else None
+            fr.append({"event_id": eid, "round": rn, "players": x["players"], "field_mean": x["mean"], "field_sd": x["sd"],
+                       "field_par": int(me["par"]) if me and me["par"] else "", "her_score": her if her is not None else "",
+                       "sg_field": round(x["mean"] - her, 3) if her is not None else "", "her_wave": "", "wave_gain": ""})
+    out_h2h = {k: {"name": v["name"], "ev": v["ev"]} for k, v in h2h.items()}
+    with open(os.path.join(ROOT, "data", "field_h2h.json"), "w", encoding="utf-8") as f:
+        json.dump(out_h2h, f, ensure_ascii=False, separators=(",", ":"))
+    with open(os.path.join(ROOT, "data", "field_summary.json"), "w", encoding="utf-8") as f:
+        json.dump({"bounce": summ}, f, separators=(",", ":"))
+    for name, rows, cols in (("field_rounds.csv", fr, ["event_id", "round", "players", "field_mean", "field_sd", "field_par", "her_score", "sg_field", "her_wave", "wave_gain"]),
+                             ("field_holes.csv", fh, ["event_id", "round", "hole", "par", "players", "field_to_par", "birdie_rate", "bogey_rate", "her_score"])):
+        with open(os.path.join(ROOT, "data", name), "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
+    log(f"field stats: {len(files)} events stored, {len(fr)} field rounds, {len(fh)} field holes, {len(h2h)} opponents")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,92 @@
+# Carolina's individual match-play results (college team match play).
+# X|event_ref|round|wf_team_result|team_score(winner W-L-H)|opponent|opponent_team|result|outcome(W/L/H/NC)|source
+# event_ref: wagr-<id>, clippd-<id>, or new golfstat-only events gs-<tid>
+# outcome: W = she won her match, L = lost, H = halved, NC = not completed (team match already decided / darkness)
+# Winner direction is read from golfstat's winner arrow; team W/L is Wake Forest's result in that team match.
+X|gs-24898|Match round 1|W|3-1-1|B. Lillie|Virginia|2&1|W|golfstat 24898
+X|gs-24898|Match round 2|W|3-1-1|C. Heath|Florida State|3&1|L|golfstat 24898
+X|gs-27117|Final|L|4-1-0|R. Heck|Stanford|3&1|L|golfstat 27117
+X|wagr-223470|Quarterfinal|W|3-1-0|L. Woad|Florida State|2&1|W|golfstat 26037
+X|wagr-223470|Semifinal|W|3-0-0|J. Park|Texas A&M|All square thru 18 (not completed)|NC|golfstat 26037
+X|wagr-223470|Final|W|3-1-0|C. Park|USC|3&1|L|golfstat 26037
+X|clippd-231611|Match round 1|W|3-2-0|L. Kim|Texas|3&1|W|golfstat 28416
+X|clippd-231076|Semifinal|W|3-2-0|A. Avery|USC|2&1|W|golfstat 28491
+X|clippd-231076|Final|W|3-2-0|M. Ganne|Stanford|1UP|W|golfstat 28491
+X|clippd-231104|Match round 1|W|5-0-0|M. Smith|Georgetown|6&5|W|golfstat 28611
+X|clippd-231104|Match round 2|W|2-0-3|L. Lopez-Ortega|San Jose State|Halved|H|golfstat 28611
+X|clippd-231104|Match round 3|L|4-1-0|H. Darling|South Carolina|2&1|L|golfstat 28611
+X|clippd-231382|Match round 1|L|3-2-0|E. Mathews|Virginia Tech|1UP|L|golfstat 28915
+X|clippd-231382|Match round 2|W|4-1-0|R. Skoler|Virginia|5&4|W|golfstat 28915
+X|clippd-232394|Match round 1|L|3-1-0|I. Ng|North Carolina|3&2|W|golfstat 28831
+X|clippd-232394|Match round 2|?||C. Holder||Up 2 thru 15 (suspended for darkness)|NC|golfstat 28831
+X|clippd-233398|Final|W|4.5-0.5|Hannah Darling|South Carolina|4&2|W|Clippd 233398
+X|clippd-237554|Match round 1|W|3-2-0|C. Worby|Auburn|3&2|W|golfstat 29343
+X|clippd-237554|Match round 2|W|3-1-1|L. Woad|Florida State|Halved|H|golfstat 29343
+X|clippd-237554|Match round 3|W|3-2-0|L. Rydqvist|South Carolina|2&1|W|golfstat 29343
+X|clippd-233821|Match round 1|L|3-2-0|M. Streicher|California|4&3|W|golfstat 29395
+X|clippd-233821|Match round 2|L|3-2-0|A. Revuelta|Stanford|4&3|L|golfstat 29395
+X|clippd-233821|Match round 3|L|3-2-0|A. Gazzoli|Florida State|1UP|L|golfstat 29395
+# 2020 Copa de S.M. La Reina (Spanish International Ladies' Amateur), RCG Tenerife - individual match play (mitarjeta.golf/torneos/clasificacion/69)
+X|wagr-59687|Round of 32|||A. Khokhlova||3&2|W|mitarjeta 69
+X|wagr-59687|Round of 16|||A. Miralles Llopis|Spain|4&3|W|mitarjeta 69
+X|wagr-59687|Quarterfinal|||J. López Ramírez|Spain|3&2|W|mitarjeta 69
+X|wagr-59687|Semifinal|||L. Pinthier (champion)|France|19 holes|L|mitarjeta 69
+# 2019 Copa Federación Vasca, RNCGSS Basozabal - match play bracket (fvgolf.com Cuadro Final 2019; palmarés: champion over N. Gutiérrez)
+X|wagr-52911|Quarterfinal|||F. Gorostiaga|Spain|3&2|W|fvgolf 2019
+X|wagr-52911|Semifinal|||N. Martín|Spain|5&4|W|fvgolf 2019
+X|wagr-52911|Final|||N. Gutiérrez|Spain|margin n/a|W|fvgolf palmares
+# 2018 Copa Federación Vasca, RGC San Sebastián - final (fvgolf.com palmarés)
+X|wagr-41720|Final|||N. Martín|Spain|margin n/a|W|fvgolf palmares
+# EGA team championships, Vagliano / Junior Vagliano, Patsy Hankins (EGA results PDFs) and Palmer Cup (palmercup.com / Wikipedia). Foursomes and four-balls name her partner in the round label.
+X|wagr-54921|QF foursomes (w/ C. Tejedo Mulet)|||R. Belsham / J. Baker|England|23 holes|L|ega egtc19
+X|wagr-54921|QF singles|||C. Whitehead|England|4&3|W|ega egtc19
+X|wagr-54921|SF foursomes (w/ C. Tejedo Mulet)|||E. A. Paltrinieri / B. Moresco|Italy|5&4|L|ega egtc19
+X|wagr-54921|SF singles|||C. Don|Italy|6&4|W|ega egtc19
+X|wagr-54921|Final foursomes (w/ N. Martín)|||A. Leth-Nissen / C. Leth-Nissen|Denmark|2&1|L|ega egtc19
+X|wagr-54921|Final singles|||A. Thuesen|Denmark|3&1|L|ega egtc19
+X|wagr-57176|Day 1 foursomes (w/ L. Malchirand)|||C. Griffiths / P. Rhodes|GB&I|5&4|W|ega jvt19
+X|wagr-57176|Day 1 singles|||C. Griffiths|GB&I|4&2|W|ega jvt19
+X|wagr-57176|Day 2 foursomes (w/ L. Malchirand)|||B. Coulter / F. Tynan|GB&I|4&3|W|ega jvt19
+X|wagr-57176|Day 2 singles|||D. Harry|GB&I|4&3|W|ega jvt19
+X|wagr-61618|QF foursomes (w/ M. García Llorca)|||S. T. Sønderby / S. K. Nielsen|Denmark|3&2|L|ega eltc20
+X|wagr-61618|5th-8th singles|||A. Laisne|France|2&1|W|ega eltc20
+X|wagr-61618|7th-8th singles|||H. A. Hlynsdottir|Iceland|6&5|L|ega eltc20
+X|wagr-61615|Flight B QF singles|||C. Melgrati|Italy|2 holes|W|ega egtc20
+X|wagr-61615|Flight B SF singles|||D. Vodickova|Czech Republic|6&5|L|ega egtc20
+X|wagr-61615|Flight B final singles|||M. Krawczynska|Poland|3&2|W|ega egtc20
+X|wagr-67559|QF foursomes (w/ E. Hualde)|||H. Darling / L. Duncan|Scotland|4&2|W|ega eltc21
+X|wagr-67559|QF singles|||S. McWilliam|Scotland|2 holes|L|ega eltc21
+X|wagr-67559|5th-8th singles|||H. Ryskova|Czech Republic|2 holes|L|ega eltc21
+X|wagr-67559|7th-8th singles|||B. Coulter|Ireland|4&3|W|ega eltc21
+X|wagr-75245|QF foursomes (w/ M. Escobar)|||C. Finne-Ipsen / O. Grønborg|Denmark|5&4|W|ega eltc22
+X|wagr-75245|QF singles|||N. H. Husted|Denmark|1 hole|W|ega eltc22
+X|wagr-75245|SF foursomes (w/ M. Escobar)|||A. Zanusso / A. Fanali|Italy|19 holes|L|ega eltc22
+X|wagr-75245|SF singles|||C. Melgrati|Italy|Halved|H|ega eltc22
+X|wagr-75245|Bronze foursomes (w/ M. Escobar)|||I. Lindblad / A. Lignell|Sweden|3&1|W|ega eltc22
+X|wagr-75245|Bronze singles|||A. Lignell|Sweden|3&2|L|ega eltc22
+X|wagr-224376|QF singles|||P. Mackova|Czech Republic|5&4|W|ega eltc23
+X|wagr-224376|SF singles|||C. Eisenbeiß|Germany|5&4|W|ega eltc23
+X|wagr-224376|Final singles|||C. Heath|England|3&2|L|ega eltc23
+X|wagr-258800|QF foursomes (w/ A. Revuelta)|||N. Ong / L. Hirst|England|20 holes|W|ega eltc25
+X|wagr-258800|QF singles|||D. Xanh|England|2&1|W|ega eltc25
+X|wagr-258800|SF foursomes (w/ A. Revuelta)|||C. Horder / S. Brenske|Germany|2&1|W|ega eltc25
+X|wagr-258800|SF singles|||C. Eisenbeiß|Germany|3&2|L|ega eltc25
+X|wagr-258800|Final foursomes (w/ A. Revuelta)|||S. Brentcheneff / C. Min-Gaultier|France|21 holes|W|ega eltc25
+X|wagr-258800|Final singles|||C. Min-Gaultier|France|4&2|W|ega eltc25
+X|wagr-262820|Day 1 foursomes (w/ V. Delon)|||H. Darling / I. McDonald-O'Brien|GB&I|Halved|H|ega vt25
+X|wagr-262820|Day 1 singles|||S. Fullbrook|GB&I|Halved|H|ega vt25
+X|wagr-262820|Day 2 foursomes (w/ V. Delon)|||P. Rhodes / S. Fullbrook|GB&I|2&1|L|ega vt25
+X|wagr-262820|Day 2 singles|||B. Coulter|GB&I|4&3|W|ega vt25
+X|wagr-261858|Day 1 foursomes (w/ E. K. Dalgaard Bunch)|||M.-S. Jeong / A. Lau|Asia-Pacific|3&1|L|ega pht25
+X|wagr-261858|Day 1 four-balls (w/ C. Melgrati)|||E. Galitsky / V. Lu|Asia-Pacific|1 hole|W|ega pht25
+X|wagr-261858|Day 2 foursomes (w/ E. K. Dalgaard Bunch)|||S. Han / R. Y. Jia|Asia-Pacific|1 hole|W|ega pht25
+X|wagr-261858|Day 2 four-balls (w/ R. Tejedo)|||M. Shinchi / A. Nagasawa|Asia-Pacific|Halved|H|ega pht25
+X|wagr-261858|Singles|||S. Han|Asia-Pacific|4&2|W|ega pht25
+X|wagr-74650|Mixed four-balls (w/ J. L. Ballester)|||M. Brennan / R. Kuehn|USA|4&3|W|palmer 2022
+X|wagr-74650|Foursomes (w/ J. López Ramírez)|||O. Mitchell / C. Rosholt|USA|6&5|W|palmer 2022
+X|wagr-74650|Mixed foursomes (w/ J. L. Ballester)|||N. Gabrelcik / R. Heck|USA|Halved|H|palmer 2022
+X|wagr-74650|Singles|||A. Malate|USA|1UP|W|palmer 2022
+X|wagr-258569|Mixed four-balls (w/ P. Ereño)|||M. Herendeen / I. McCauley|USA|3&2|W|palmer 2025
+X|wagr-258569|Foursomes (w/ A. Revuelta)|||L. Nguyen / M. Pate|USA|6&5|W|palmer 2025
+X|wagr-258569|Mixed foursomes (w/ P. Ereño)|||A. Davis / P. Stout|USA|2&1|W|palmer 2025
+X|wagr-258569|Singles|||M. Ganne|USA|1UP|W|palmer 2025

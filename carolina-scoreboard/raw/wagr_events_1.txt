@@ -1,0 +1,40 @@
+W|262085|World Amateur Team Championship - Espirito Santo Trophy|2025-10-01|2025-10-04|Singapore||International Golf Federation|All Ages|Strokeplay|4|0|15|284|71-71-71-71|106
+W|265504|La Sella Open|2025-09-18|2025-09-19|Spain||Ladies European Tour|Pro|Strokeplay|4|0|26|286|73-72-71-70|1
+W|265242|The Standard Portland Classic|2025-08-15|2025-08-17|United States||LPGA|Pro|Strokeplay|4|0|75|144|72-72|4
+W|259647|U.S. Women's Amateur Championship|2025-08-04|2025-08-10|United States||USGA|All Ages|Strokeplay/Matchplay|0|2|9|140|70-70|146
+W|258800|European Ladies' Team Championship|2025-07-08|2025-07-12|France||European Golf Association|All Ages|Matchplay|0|0|Participant|0||117
+W|262820|The Vagliano Trophy|2025-06-27|2025-06-28|Netherlands||The R&A|All Ages|Matchplay|0|0|Participant|0||16
+W|264898|Meijer LPGA Classic for Smiply Give|2025-06-12|2025-06-15|United States||LPGA|Pro|Strokeplay|4|0|78|146|71-75|3
+W|258569|Arnold Palmer Cup|2025-06-05|2025-06-07|United States||Golf Coaches Association of America|Collegiate|Matchplay|0|1|Participant|0||48
+W|263200|U.S. Women's Open Presented by Ally|2025-05-29|2025-06-01|United States||USGA|Pro|Strokeplay|4|0|36|295|76-69-74-76|25
+W|263767|NCAA DI Women's National Championship|2025-05-16|2025-05-19|United States||US Collegiate Golf|Collegiate|Strokeplay|4|0|79|221|75-73-73|156
+W|263742|NCAA Lubbock Regional|2025-05-05|2025-05-07|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|1|209|69-71-69|59
+W|256815|2025 ACC Women's Golf Championship|2025-04-16|2025-04-17|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|9|216|74-74-68|70
+W|256539|Augusta National Women's Amateur Championship|2025-04-02|2025-04-05|United States||Augusta National|All Ages|Strokeplay|3|0|9|210|70-72-68|70
+W|261384|Charles Schwab Women's Collegiate|2025-03-24|2025-03-25|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|5|207|68-69-70|73
+W|256193|Darius Rucker Intercollegiate|2025-03-03|2025-03-05|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|21|220|71-75-74|89
+W|255932|Moon Golf Invitational|2025-02-16|2025-02-18|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|14|217|73-70-74|86
+W|261858|Patsy Hankins Trophy|2025-01-08|2025-01-10|United Arab Emirates||Asia-Pacific Golf Confederation|All Ages|Matchplay|0|0|Participant|0||24
+W|254083|Charles Schwab Women's Collegiate|2024-10-28|2024-10-29|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|4|212|70-72-70|56
+W|236410|Jackson T. Stephens Cup|2024-10-21|2024-10-22|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|1|206|66-70-70|32
+W|236423|Ruth's Chris Tar Heel Invitational|2024-10-11|2024-10-13|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|2|208|67-72-69|72
+W|236285|Windy City Collegiate Classic|2024-09-30|2024-10-01|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|13|221|74-70-77|78
+W|235850|ANNIKA Intercollegiate Presented by 3M|2024-09-09|2024-09-11|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|3|206|67-71-68|59
+W|235173|U.S. Women's Amateur Championship|2024-08-05|2024-08-11|United States||USGA|All Ages|Strokeplay/Matchplay|0|2|122|159|79-80|145
+W|234626|Women's Western Amateur Championship|2024-07-15|2024-07-20|United States||Women's Western Golf Association|All Ages|Strokeplay/Matchplay|0|2|41|148|70-78|112
+W|233739|The Womens Amateur Championship|2024-06-24|2024-06-29|Ireland||The R&A|All Ages|Strokeplay/Matchplay|0|2|70|158|77-81|142
+W|233246|NCAA D1 Women's Championship|2024-05-17|2024-05-20|United States||US Collegiate Golf|Collegiate|Strokeplay|4|0|58|301|78-71-75-77|154
+W|233051|NCAA DI Bermuda Run Regional|2024-05-06|2024-05-08|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|21|217|69-73-75|61
+W|232446|2024 ACC Women's Golf Championship|2024-04-18|2024-04-20|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|5|211|69-71-71|58
+W|232217|Augusta National Women's Amateur Championship|2024-04-03|2024-04-06|United States||Augusta National|All Ages|Strokeplay|3|0|36|148|74-74|72
+W|226353|Jackson T. Stephens Cup - Stroke Play|2023-10-09|2023-10-10|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|3|207|71-69-67|36
+W|226235|Windy City Collegiate Classic|2023-10-02|2023-10-03|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|14|211|72-69-70|78
+W|226067|The Schooner Fall Classic|2023-09-23|2023-09-25|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|3|203|63-70-70|79
+W|225856|ANNIKA Intercollegiate Presented by 3M|2023-09-11|2023-09-13|United States||US Collegiate Golf|Collegiate|Strokeplay|3|0|15|211|73-69-69|60
+W|224772|European Ladies' Amateur Championship|2023-07-26|2023-07-29|Sweden||European Golf Association|All Ages|Strokeplay|4|0|8|285|70-72-72-71|144
+W|224376|European Ladies' Team Championship|2023-07-11|2023-07-15|Finland||European Golf Association|All Ages|Matchplay|0|0|Participant|0||109
+W|223964|The Womens Amateur Championship|2023-06-13|2023-06-18|England||The R&A|All Ages|Strokeplay/Matchplay|2|0|141|85|85|144
+W|223893|Cto. Espana Federaciones Autonomicas Absoluto|2023-05-31|2023-06-04|Spain||Royal Spanish Golf Federation|All Ages|Matchplay|0|0|Participant|0||37
+W|223470|NCAA Womens Match Championship|2023-05-23|2023-05-24|United States||Golfstat|Collegiate|Matchplay|0|0|Participant|0||41
+W|223469|NCAA D1 Women's Championship|2023-05-19|2023-05-22|United States||Golfstat|Collegiate|Strokeplay|4|0|21|287|72-74-73-68|153
+W|229448|NCAA Raleigh Reigional|2023-05-08|2023-05-10|United States||Golfstat|Collegiate|Strokeplay|3|0|14|217|75-68-74|62

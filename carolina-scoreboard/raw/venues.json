@@ -1,0 +1,716 @@
+{
+ "_about": "Course names for events whose source gave only a country, and map coordinates per course. Coordinates are hand-placed at the course (about +/-2 km); run scripts/geocode.py to refine or to fill new courses. 'src' notes where the venue name was confirmed.",
+ "event_course": {
+  "wagr-262085": {
+   "course": "Tanah Merah CC (Tampines Course)",
+   "location": "Singapore",
+   "src": "IGF / Wikipedia 2025 Espirito Santo Trophy"
+  },
+  "wagr-259647": {
+   "course": "Bandon Dunes Golf Resort (Bandon Dunes)",
+   "location": "Bandon, OR",
+   "src": "USGA fast facts 2025"
+  },
+  "wagr-262820": {
+   "course": "Royal Hague Golf & Country Club",
+   "location": "Wassenaar, Netherlands",
+   "src": "EGA 2025 Vagliano Trophy"
+  },
+  "wagr-258569": {
+   "course": "Congaree Golf Club",
+   "location": "Ridgeland, SC",
+   "src": "Palmer Cup 2025"
+  },
+  "wagr-261858": {
+   "course": "Al Hamra Golf Club",
+   "location": "Ras Al Khaimah, United Arab Emirates",
+   "src": "EGA 2025 Patsy Hankins Trophy"
+  },
+  "wagr-235173": {
+   "course": "Southern Hills Country Club",
+   "location": "Tulsa, OK",
+   "src": "USGA 2024"
+  },
+  "wagr-234626": {
+   "course": "Onwentsia Club",
+   "location": "Lake Forest, IL",
+   "src": "WWGA 2024"
+  },
+  "wagr-233739": {
+   "course": "Portmarnock Golf Club",
+   "location": "Portmarnock, Ireland",
+   "src": "R&A (121st Women's Amateur)"
+  },
+  "clippd-231382": {
+   "course": "Lonnie Poole Golf Course at NC State",
+   "location": "Raleigh, NC",
+   "src": "Wolfpack Match Play host"
+  },
+  "clippd-231104": {
+   "course": "Palos Verdes Golf Club",
+   "location": "Palos Verdes Estates, CA",
+   "src": "Hession Regional Challenge host"
+  },
+  "clippd-231611": {
+   "course": "Trinity Forest Golf Club",
+   "location": "Dallas, TX",
+   "src": "Stephens Cup 2023 release"
+  },
+  "wagr-226067": {
+   "course": "Belmar Golf Club",
+   "location": "Norman, OK",
+   "src": "Schooner Fall Classic host (unverified)"
+  },
+  "wagr-223964": {
+   "course": "Prince's Golf Club",
+   "location": "Sandwich, England",
+   "src": "R&A 2023 Women's Amateur"
+  },
+  "wagr-223470": {
+   "course": "Grayhawk Golf Club (Raptor)",
+   "location": "Scottsdale, AZ",
+   "src": "NCAA 2023"
+  },
+  "wagr-222573": {
+   "course": "Champions Retreat GC",
+   "location": "Evans, GA",
+   "src": "ANWA"
+  },
+  "wagr-68359": {
+   "course": "Champions Retreat GC",
+   "location": "Evans, GA",
+   "src": "ANWA"
+  },
+  "wagr-77931": {
+   "course": "Le Golf National",
+   "location": "Guyancourt, France",
+   "src": "IGF 2022 (with Saint-Nom-la-Bretèche)"
+  },
+  "wagr-218848": {
+   "course": "Royal Park I Roveri",
+   "location": "Fiano, Italy",
+   "src": "2022 WUGC (unverified)"
+  },
+  "wagr-74650": {
+   "course": "Golf Club de Genève",
+   "location": "Vandœuvres, Switzerland",
+   "src": "Palmer Cup 2022"
+  },
+  "wagr-74692": {
+   "course": "Hunstanton Golf Club",
+   "location": "Hunstanton, England",
+   "src": "R&A 2022 Women's Amateur"
+  },
+  "wagr-59687": {
+   "course": "Real Club de Golf de Tenerife",
+   "location": "Tenerife, Spain",
+   "src": "RFEG past winners (Copa de la Reina 2020)"
+  },
+  "wagr-66127": {
+   "course": "Real Club Sevilla Golf",
+   "location": "Sevilla, Spain",
+   "src": "RFEG past winners (Copa de la Reina 2021)"
+  },
+  "wagr-65829": {
+   "course": "Atalaya Golf",
+   "location": "Estepona, Spain",
+   "src": "RFEG ranking calendar"
+  },
+  "wagr-60850": {
+   "course": "Escorpión Golf",
+   "location": "Bétera, Valencia, Spain",
+   "src": "RFEG live scoring (mitarjeta.golf)"
+  },
+  "wagr-54746": {
+   "course": "Barceló Montecastillo Golf",
+   "location": "Jerez de la Frontera, Spain",
+   "src": "RFEG live scoring (mitarjeta.golf)"
+  },
+  "wagr-55176": {
+   "course": "Angus Glen Golf Club",
+   "location": "Markham, Canada",
+   "src": "Golf Canada 2019"
+  },
+  "wagr-54682": {
+   "course": "Panmure Golf Club",
+   "location": "Barry, Scotland",
+   "src": "R&A 2019 Girls' Amateur"
+  },
+  "wagr-57207": {
+   "course": "Golf & Spa Kunětická Hora",
+   "location": "Dříteč, Czechia",
+   "src": "EGA 2019 European Young Masters"
+  },
+  "wagr-57176": {
+   "course": "Royal St George's Golf Club",
+   "location": "Sandwich, England",
+   "src": "EGA 2019 Junior Vagliano"
+  },
+  "wagr-54822": {
+   "course": "Royal County Down Golf Club",
+   "location": "Newcastle, Northern Ireland",
+   "src": "2019 Women's Amateur"
+  },
+  "wagr-54651": {
+   "course": "Golf de Saint-Cloud",
+   "location": "Garches, France",
+   "src": "Trophée Esmond host"
+  },
+  "wagr-43800": {
+   "course": "Hillside Golf Club",
+   "location": "Southport, England",
+   "src": "R&A 2018 Ladies' Amateur"
+  },
+  "wagr-38360": {
+   "course": "Enville Golf Club",
+   "location": "Enville, England",
+   "src": "2017 Girls' Amateur (Lily May Humphreys)"
+  },
+  "wagr-38741": {
+   "course": "Golf d'Hossegor",
+   "location": "Hossegor, France",
+   "src": "Grand Prix des Landes host"
+  },
+  "wagr-66689": {
+   "course": "Golf Santander",
+   "location": "Boadilla del Monte, Spain",
+   "src": "Portuguese Golf Federation magazine (Golfe, Apr 2021): Madrid Abierto 2021 played on Golf Santander's par 72"
+  },
+  "wagr-54605": {
+   "course": "Golf Santander",
+   "location": "Boadilla del Monte, Spain",
+   "src": "FGPA Circular 51/2018 calendar (15/03/2019 Cto. de Madrid Femenino, Golf Santander)"
+  },
+  "wagr-52322": {
+   "course": "RCG La Barganiza",
+   "location": "Siero, Asturias, Spain",
+   "src": "RFEG CTAF ranking note 2020 (5-7 Dec 2019, La Barganiza)"
+  },
+  "wagr-46995": {
+   "course": "RCG La Barganiza",
+   "location": "Siero, Asturias, Spain",
+   "src": "FGPA Circular 51/2018 calendar (07/12/2018, RCG La Barganiza)"
+  },
+  "wagr-54574": {
+   "course": "RCG Guadalmina",
+   "location": "Marbella, Spain",
+   "src": "FGPA Circular 51/2018 calendar (09/01/2019 Copa Andalucía, Guadalmina)"
+  },
+  "wagr-57295": {
+   "course": "Font del Llop Golf Resort",
+   "location": "Monforte del Cid, Alicante, Spain",
+   "src": "FGPA Circular 51/2018 calendar (11/04/2019 Cto. España Sub 18, Font del Llop)"
+  },
+  "wagr-56362": {
+   "course": "Golf La Faisanera",
+   "location": "Segovia, Spain",
+   "src": "FGPA Circular 51/2018 calendar (10/05/2019 Copa de Castilla y León, La Faisanera)"
+  },
+  "wagr-54848": {
+   "course": "Club de Campo Villa de Madrid",
+   "location": "Madrid, Spain",
+   "src": "FGPA Circular 51/2018 calendar (26/05/2019 Cto. España Amateur Femenino, Villa de Madrid)"
+  },
+  "wagr-57294": {
+   "course": "Golf Almerimar",
+   "location": "El Ejido, Almería, Spain",
+   "src": "Mediterráneo Golf news: 2019 Spanish U16 held at Almerimar (Almerimar and Playa Serena courses)"
+  },
+  "wagr-59507": {
+   "course": "Montado Hotel & Golf Resort",
+   "location": "Palmela, Portugal",
+   "src": "Irish Golf Desk, 1 Feb 2020 (90th Portuguese Ladies Amateur at Montado)"
+  },
+  "wagr-52911": {
+   "course": "Real Nuevo Club de Golf San Sebastián Basozabal",
+   "location": "San Sebastián, Spain",
+   "src": "Basque Golf Federation bracket 2019 (RNCGSS Basozabal, 1-4 Aug)"
+  },
+  "wagr-41720": {
+   "course": "Real Golf Club de San Sebastián",
+   "location": "Hondarribia, Spain",
+   "src": "Basque Golf Federation Copa FVG palmarés (2018, RGC San Sebastián)"
+  },
+  "man-2021-esp-absoluto": {
+   "course": "Real Club de Golf de La Coruña",
+   "location": "A Coruña, Spain",
+   "src": "RFEG live scoring ficha 9070"
+  }
+ },
+ "coords": {
+  "Al Maaden GC / Royal Golf Marrakech": [
+   31.606,
+   -7.97
+  ],
+  "Albany Golf Club": [
+   25.006,
+   -77.482
+  ],
+  "Bermuda Run CC (West)": [
+   36.005,
+   -80.425
+  ],
+  "Blythefield Country Club": [
+   43.06,
+   -85.6
+  ],
+  "Bryan Park Champions Course": [
+   36.196,
+   -79.733
+  ],
+  "CC of Landfall": [
+   34.243,
+   -77.826
+  ],
+  "Champions Retreat GC": [
+   33.62,
+   -82.24
+  ],
+  "Champions Retreat GC / Augusta National GC": [
+   33.62,
+   -82.24
+  ],
+  "Cherokee Country Club": [
+   35.94,
+   -83.985
+  ],
+  "Colonial CC": [
+   32.708,
+   -97.383
+  ],
+  "Columbia Edgewater Country Club": [
+   45.584,
+   -122.617
+  ],
+  "Conwy GC, Wales": [
+   53.29,
+   -3.857
+  ],
+  "Dundonald Links": [
+   55.574,
+   -4.649
+  ],
+  "Eagle Creek Golf Club": [
+   28.398,
+   -81.248
+  ],
+  "East Lake GC": [
+   33.742,
+   -84.302
+  ],
+  "El Caballero Country Club": [
+   34.151,
+   -118.554
+  ],
+  "El Camaleón Golf Course at Mayakoba": [
+   20.686,
+   -87.03
+  ],
+  "El Valle Golf / Hacienda Riquelme Golf": [
+   37.875,
+   -1.078
+  ],
+  "Erin Hills": [
+   43.25,
+   -88.37
+  ],
+  "Escorpión Golf": [
+   39.62,
+   -0.48
+  ],
+  "Evian Resort Golf Club": [
+   46.393,
+   6.566
+  ],
+  "Forest Hills Golf Club": [
+   33.479,
+   -82.034
+  ],
+  "Glen View Club": [
+   42.064,
+   -87.789
+  ],
+  "Golf Santander": [
+   40.409,
+   -3.882
+  ],
+  "Golf de Chantilly, France": [
+   49.18,
+   2.47
+  ],
+  "Grayhawk Golf Club": [
+   33.672,
+   -111.891
+  ],
+  "Grayhawk Golf Club (Raptor)": [
+   33.672,
+   -111.891
+  ],
+  "Green Resort Hruba Borsa, Slovakia": [
+   48.18,
+   17.47
+  ],
+  "Hazeltine National Golf Club": [
+   44.812,
+   -93.62
+  ],
+  "Hoakalei Country Club": [
+   21.326,
+   -158.02
+  ],
+  "Hulencourt Golf Club": [
+   50.622,
+   4.39
+  ],
+  "Jian Lake Blue Bay Golf Course": [
+   18.93,
+   110.41
+  ],
+  "La Manga Club": [
+   37.597,
+   -0.85
+  ],
+  "La Sella Golf Resort": [
+   38.815,
+   0.035
+  ],
+  "Long Cove Club": [
+   32.19,
+   -80.722
+  ],
+  "Lonnie Poole Golf Course at NC State": [
+   35.758,
+   -78.702
+  ],
+  "Lumine Golf": [
+   41.078,
+   1.138
+  ],
+  "Maketewah Country Club": [
+   39.188,
+   -84.478
+  ],
+  "Midland Country Club": [
+   43.632,
+   -84.27
+  ],
+  "Oklahoma City G&CC": [
+   35.531,
+   -97.552
+  ],
+  "Old Barnwell GC": [
+   33.418,
+   -81.62
+  ],
+  "Omni La Costa (Champions)": [
+   33.09,
+   -117.265
+  ],
+  "Omni La Costa (North)": [
+   33.09,
+   -117.265
+  ],
+  "Palomarejos Golf": [
+   39.97,
+   -4.845
+  ],
+  "Palos Verdes Golf Club": [
+   33.78,
+   -118.398
+  ],
+  "Parador de El Saler, Spain": [
+   39.356,
+   -0.318
+  ],
+  "Pinnacle Country Club": [
+   36.313,
+   -94.168
+  ],
+  "Plantation G&CC (Bobcat & Panther)": [
+   27.057,
+   -82.398
+  ],
+  "Porters Neck CC": [
+   34.308,
+   -77.77
+  ],
+  "RTJ Trail at Magnolia Grove (Crossings & Falls)": [
+   30.742,
+   -88.198
+  ],
+  "Ridglea CC (North)": [
+   32.708,
+   -97.44
+  ],
+  "Riyadh Golf Club": [
+   24.86,
+   46.68
+  ],
+  "Royal County Down GC, Northern Ireland": [
+   54.22,
+   -5.88
+  ],
+  "Royal County Down Golf Club": [
+   54.22,
+   -5.88
+  ],
+  "Royal GC": [
+   44.96,
+   -92.88
+  ],
+  "Royal Golf Club": [
+   44.96,
+   -92.88
+  ],
+  "Royal Lytham & St Annes Golf Club": [
+   53.749,
+   -3.007
+  ],
+  "Royal Mayfair Golf & Country Club": [
+   53.528,
+   -113.548
+  ],
+  "Royal Park I Roveri, Italy": [
+   45.22,
+   7.55
+  ],
+  "Royal Park I Roveri": [
+   45.22,
+   7.55
+  ],
+  "Seaview Hotel and Golf Club (Bay Course)": [
+   39.46,
+   -74.47
+  ],
+  "Sedgefield CC": [
+   36.03,
+   -79.85
+  ],
+  "Sedgefield Country Club": [
+   36.03,
+   -79.85
+  ],
+  "Seminole Golf Club": [
+   26.852,
+   -80.05
+  ],
+  "Sharon Heights Golf and Country Club": [
+   37.42,
+   -122.198
+  ],
+  "Suntree CC (Classic)": [
+   28.232,
+   -80.712
+  ],
+  "TPC Boston": [
+   41.978,
+   -71.17
+  ],
+  "Tawast G&CC, Finland": [
+   61.01,
+   24.52
+  ],
+  "Tegelberga Golfklubb, Sweden": [
+   55.44,
+   13.53
+  ],
+  "The Rawls Course at Texas Tech": [
+   33.585,
+   -101.888
+  ],
+  "The Reserve Golf Club of Pawleys Island": [
+   33.418,
+   -79.14
+  ],
+  "Trinity Forest Golf Club": [
+   32.692,
+   -96.74
+  ],
+  "UNC Finley GC": [
+   35.893,
+   -79.03
+  ],
+  "UNC Finley Golf Course": [
+   35.893,
+   -79.03
+  ],
+  "University of Georgia Golf Course": [
+   33.92,
+   -83.37
+  ],
+  "Upsala GK, Sweden": [
+   59.88,
+   17.55
+  ],
+  "Vanderbilt Legends Club": [
+   35.88,
+   -86.85
+  ],
+  "Westmoreland CC": [
+   42.073,
+   -87.74
+  ],
+  "Whirlwind Golf Club at Wild Horse Pass": [
+   33.268,
+   -111.96
+  ],
+  "Whispering Pines Golf Club": [
+   30.92,
+   -95.33
+  ],
+  "Tanah Merah CC (Tampines Course)": [
+   1.333,
+   103.983
+  ],
+  "Bandon Dunes Golf Resort (Bandon Dunes)": [
+   43.188,
+   -124.392
+  ],
+  "Royal Hague Golf & Country Club": [
+   52.13,
+   4.37
+  ],
+  "Congaree Golf Club": [
+   32.47,
+   -80.97
+  ],
+  "Al Hamra Golf Club": [
+   25.69,
+   55.78
+  ],
+  "Southern Hills Country Club": [
+   36.068,
+   -95.957
+  ],
+  "Onwentsia Club": [
+   42.25,
+   -87.85
+  ],
+  "Portmarnock Golf Club": [
+   53.42,
+   -6.128
+  ],
+  "Belmar Golf Club": [
+   35.19,
+   -97.5
+  ],
+  "Prince's Golf Club": [
+   51.28,
+   1.37
+  ],
+  "Le Golf National": [
+   48.752,
+   2.075
+  ],
+  "Golf Club de Genève": [
+   46.22,
+   6.2
+  ],
+  "Hunstanton Golf Club": [
+   52.958,
+   0.497
+  ],
+  "Real Club de Golf de Tenerife": [
+   28.48,
+   -16.345
+  ],
+  "Real Club Sevilla Golf": [
+   37.33,
+   -5.93
+  ],
+  "Atalaya Golf": [
+   36.47,
+   -5.03
+  ],
+  "Barceló Montecastillo Golf": [
+   36.69,
+   -6.06
+  ],
+  "Angus Glen Golf Club": [
+   43.9,
+   -79.32
+  ],
+  "Panmure Golf Club": [
+   56.5,
+   -2.75
+  ],
+  "Golf & Spa Kunětická Hora": [
+   50.08,
+   15.81
+  ],
+  "Royal St George's Golf Club": [
+   51.274,
+   1.373
+  ],
+  "Golf de Saint-Cloud": [
+   48.848,
+   2.18
+  ],
+  "Hillside Golf Club": [
+   53.61,
+   -3.03
+  ],
+  "Enville Golf Club": [
+   52.48,
+   -2.26
+  ],
+  "Golf d'Hossegor": [
+   43.66,
+   -1.42
+  ],
+  "RCG La Barganiza": [
+   43.379,
+   -5.786
+  ],
+  "RCG Guadalmina": [
+   36.478,
+   -4.996
+  ],
+  "Font del Llop Golf Resort": [
+   38.395,
+   -0.735
+  ],
+  "Golf La Faisanera": [
+   40.966,
+   -4.083
+  ],
+  "Club de Campo Villa de Madrid": [
+   40.441,
+   -3.749
+  ],
+  "Golf Almerimar": [
+   36.704,
+   -2.789
+  ],
+  "Montado Hotel & Golf Resort": [
+   38.599,
+   -8.832
+  ],
+  "Real Nuevo Club de Golf San Sebastián Basozabal": [
+   43.29,
+   -1.96
+  ],
+  "Real Golf Club de San Sebastián": [
+   43.358,
+   -1.822
+  ],
+  "Real Club de Golf de La Coruña": [
+   43.303,
+   -8.386
+  ],
+  "Hauger Golf Club": [
+   59.86,
+   10.56
+  ],
+  "Mistwood Golf Club": [
+   41.636,
+   -88.106
+  ]
+ },
+ "let_courses": {
+  "Hulencourt": {
+   "course": "Hulencourt Golf Club",
+   "location": "Vieux-Genappe, Belgium"
+  }
+ }
+}

@@ -1,0 +1,54 @@
+# Updates the dashboard from the LPGA, ESPN and LET feeds and publishes dist/index.html to GitHub Pages.
+# Run it by hand (Actions -> Update results -> Run workflow), or let the schedule check every Monday and Tuesday.
+name: Update results
+
+on:
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season (blank = this year)"
+        required: false
+      field_minutes:
+        description: "Minutes to spend collecting full fields (default 25; use 200 for a one-off backfill)"
+        required: false
+  schedule:
+    - cron: "17 9 * * 1,2"      # Mondays and Tuesdays 09:17 UTC (the LET and LPGA post final results Sunday night / Monday)
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - name: Pull new results and rebuild
+        run: |
+          python scripts/update.py ${{ github.event.inputs.season && format('--season {0}', github.event.inputs.season) || '' }} --field-minutes ${{ github.event.inputs.field_minutes || '25' }}
+      - name: Commit if anything changed
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "results-bot"
+            git config user.email "results-bot@users.noreply.github.com"
+            git add -A
+            git commit -m "Update results $(date -u +%Y-%m-%d)"
+            git push
+          else
+            echo "No new results."
+          fi
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4

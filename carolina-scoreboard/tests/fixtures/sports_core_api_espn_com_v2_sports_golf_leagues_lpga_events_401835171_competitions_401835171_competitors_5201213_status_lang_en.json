@@ -1,0 +1,18 @@
+{
+ "period": 2,
+ "type": {
+  "id": "3",
+  "name": "STATUS_CUT",
+  "state": "post",
+  "completed": true,
+  "description": "Cut"
+ },
+ "position": {
+  "id": "0",
+  "displayName": "CUT",
+  "isTie": false
+ },
+ "course": {
+  "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/lpga/events/401835171/courses/11161?lang=en"
+ }
+}

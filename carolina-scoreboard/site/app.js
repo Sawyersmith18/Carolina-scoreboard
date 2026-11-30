@@ -1,0 +1,2114 @@
+/* Carolina López-Chacarra · career scoreboard
+   Data: window.CC_DATA (scripts/build_site.py). Map: window.CC_GEO (world-atlas + us-atlas).
+   Every widget reads the same filtered set: era · year · month · tournament text. */
+{
+const D = window.CC_DATA, G = window.CC_GEO;
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ERAS = ['Pro tours', 'College', 'Amateur', 'Junior', 'National team'];
+const EK = { 'Pro tours': 'pro', College: 'col', Amateur: 'ama', Junior: 'jun', 'National team': 'nat' };
+const col = (era) => `var(--era-${EK[era] || 'ama'})`;
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const pD = d3.utcParse('%Y-%m-%d'), fD = d3.utcFormat('%b %-d, %Y'), fMY = d3.utcFormat("%b '%y");
+const tp = (v) => (v == null || v === '' ? '' : +v === 0 ? 'E' : +v > 0 ? '+' + v : '−' + Math.abs(+v));
+const uCls = (v) => (v != null && v !== '' && +v < 0 ? 'u' : '');
+const fmtN = d3.format(',');
+const byId = new Map(D.events.map((e) => [e.id, e]));
+const roundsBy = d3.group(D.rounds, (r) => r.id);
+const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
+const ISO_NAME = { 826: 'United Kingdom' };
+const indiv = (r) => !r.team;
+const hasCard = (e) => e.lvl === 'Hole-by-hole' && (roundsBy.get(e.id) || []).some((r) => r.s);
+
+/* ---------------- filters ---------------- */
+const F = { era: 'All', year: 'All', month: 'All', q: '' };
+let cur = { ev: [], rs: [], ms: [] };
+const matchesFilter = (e, ignoreEra) =>
+  (ignoreEra || F.era === 'All' || e.era === F.era) &&
+  (F.year === 'All' || e.d.slice(0, 4) === F.year) &&
+  (F.month === 'All' || +e.d.slice(5, 7) === +F.month) &&
+  (!F.q || `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase().includes(F.q));
+
+function initFilters() {
+  const chips = $('#era-chips');
+  chips.innerHTML = ['All', ...ERAS].map((e) => `<button class="chip" type="button" data-era="${esc(e)}" aria-pressed="${e === 'All'}">${e === 'All' ? '' : `<i style="background:${col(e)}"></i>`}${esc(e === 'All' ? 'All eras' : e)}</button>`).join('');
+  chips.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setEra(b.dataset.era); });
+  const years = [...new Set(D.events.map((e) => e.d.slice(0, 4)))].sort().reverse();
+  $('#f-year').innerHTML = '<option value="All">All</option>' + years.map((y) => `<option>${y}</option>`).join('');
+  $('#f-month').innerHTML = '<option value="All">All</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+  $('#ev-names').innerHTML = [...new Set(D.events.map((e) => e.ev))].sort().map((n) => `<option value="${esc(n)}"></option>`).join('');
+  $('#f-year').addEventListener('change', (e) => { F.year = e.target.value; render(); });
+  $('#f-month').addEventListener('change', (e) => { F.month = e.target.value; render(); });
+  let t = null;
+  $('#f-q').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { F.q = e.target.value.trim().toLowerCase(); render(); }, 160); });
+  $('#f-reset').addEventListener('click', () => {
+    Object.assign(F, { era: 'All', year: 'All', month: 'All', q: '' });
+    $('#f-year').value = 'All'; $('#f-month').value = 'All'; $('#f-q').value = '';
+    mapSel = null; render();
+  });
+}
+function setEra(era) {
+  F.era = era;
+  document.querySelectorAll('#era-chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.era === era)));
+  render();
+}
+
+/* ---------------- masthead + scoreboard ---------------- */
+function initMasthead() {
+  const all = [...D.events].sort((a, b) => b.d.localeCompare(a.d));
+  const latest = all.find((e) => e.pos);
+  const win = all.find((e) => e.win);
+  const low = D.rounds.filter((r) => indiv(r) && r.tp != null).sort((a, b) => a.sc - b.sc || a.tp - b.tp)[0];
+  const lowE = low && byId.get(low.id);
+  const items = [
+    latest && { k: 'Latest result', v: `${latest.pos} · ${latest.ev}`, s: `${fD(pD(latest.d))}${latest.r.length ? ' · ' + latest.r.join('-') : ''}${latest.tp != null ? ' (' + tp(latest.tp) + ')' : ''}` },
+    win && { k: 'Latest title', v: win.ev, s: `${fD(pD(win.d))}${win.tot ? ' · ' + win.tot : ''}${win.tp != null ? ' (' + tp(win.tp) + ')' : ''}` },
+    low && { k: 'Career-low round', v: `${low.sc} (${tp(low.tp)})`, s: `${lowE.ev}, ${lowE.d.slice(0, 4)} · round ${low.rn}` },
+  ].filter(Boolean);
+  $('#ticker').innerHTML = items.map((i) => `<div class="tick"><div class="k">${esc(i.k)}</div><div class="v">${esc(i.v)}</div><div class="s">${esc(i.s)}</div></div>`).join('');
+  const wins = D.events.filter((e) => e.win).length;
+  const proWins = D.events.filter((e) => e.win && e.status === 'Professional').length;
+  const first = d3.min(D.events, (e) => e.d.slice(0, 4));
+  $('#title').textContent = `${wins} titles in ${D.events.length} events, from Spanish junior champion to Ladies European Tour winner`;
+  $('#lede').textContent = `Every result found since ${first}: junior golf in Madrid and across Spain, the Spanish national team, Wake Forest, and her first seasons on the LPGA and LET (${proWins} professional ${proWins === 1 ? 'win' : 'wins'} so far). Filter by era, year, month or tournament; every chart and table below follows.`;
+  $('#board-asof').textContent = `Updated ${D.built}`;
+  $('#foot-built').textContent = `Updated ${D.built} · Sources: LPGA · LET · WAGR · Golfstat · Clippd · GolfBox · ESPN · RFEG/FGM`;
+}
+
+function renderPlates() {
+  const { ev, rs, ms } = cur;
+  const ind = rs.filter(indiv);
+  const sc = ind.map((r) => r.sc);
+  const withPar = ind.filter((r) => r.tp != null);
+  const low = withPar.length ? withPar.slice().sort((a, b) => a.sc - b.sc || a.tp - b.tp)[0] : ind.slice().sort((a, b) => a.sc - b.sc)[0];
+  const lowE = low && byId.get(low.id);
+  const made = ev.filter((e) => e.mc === 'Y').length, missed = ev.filter((e) => e.mc === 'N').length;
+  const W = ms.filter((m) => m.outcome === 'W').length, L = ms.filter((m) => m.outcome === 'L').length, H = ms.filter((m) => m.outcome === 'H').length;
+  const yrs = d3.extent(ev, (e) => e.d.slice(0, 4));
+  const proW = ev.filter((e) => e.win && e.status === 'Professional').length;
+  const plates = [
+    { k: 'Events', v: ev.length ? fmtN(ev.length) : '—', s: ev.length ? (yrs[0] === yrs[1] ? yrs[0] : `${yrs[0]}–${yrs[1]}`) : 'none in filter' },
+    { k: 'Titles', v: ev.filter((e) => e.win).length, s: proW ? `incl. ${proW} as a pro` : 'individual wins' },
+    { k: 'Top 10s', v: ev.filter((e) => e.pn && e.pn <= 10).length, s: 'numbered finishes' },
+    { k: 'Cuts made', v: made + missed ? `${made}/${made + missed}` : '—', s: made + missed ? `${Math.round((100 * made) / (made + missed))}% where a cut applied` : 'no cut events' },
+    { k: 'Rounds', v: fmtN(ind.length), s: `${fmtN(ind.filter((r) => r.s).length)} with scorecards` },
+    { k: 'Stroke average', v: sc.length ? d3.mean(sc).toFixed(2) : '—', s: 'per 18 holes' },
+    { k: 'Low round', v: low ? `<span class="${uCls(low.tp)}">${low.sc}</span>` : '—', s: low ? `${low.tp != null ? tp(low.tp) + ' · ' : ''}${lowE.ev.slice(0, 26)}${lowE.ev.length > 26 ? '…' : ''}` : '' , raw: true },
+    { k: 'Under-par rounds', v: withPar.length ? `<span class="u">${withPar.filter((r) => r.tp < 0).length}</span>` : '—', s: withPar.length ? `${Math.round((100 * withPar.filter((r) => r.tp < 0).length) / withPar.length)}% of rounds with a par` : '', raw: true },
+    { k: 'Match record', v: ms.length ? `${W}-${L}-${H}` : '—', s: ms.length ? 'won-lost-halved' : 'no matches in filter' },
+  ];
+  $('#plates').innerHTML = plates.map((p) => `<div class="plate"><div class="k">${esc(p.k)}</div><div class="v">${p.raw ? p.v : esc(p.v)}</div><div class="s">${esc(p.s)}</div></div>`).join('');
+  const scope = [F.era === 'All' ? 'All eras' : F.era, F.year === 'All' ? '' : F.year, F.month === 'All' ? '' : MONTHS[+F.month - 1], F.q ? `“${F.q}”` : ''].filter(Boolean).join(' · ');
+  $('#board-scope').textContent = `Scoreboard · ${scope}`;
+}
+
+/* ---------------- shared chart helpers ---------------- */
+function legend(el, extra = '') {
+  el.innerHTML = ERAS.filter((e) => cur.ev.some((x) => x.era === e)).map((e) => `<span><i style="background:${col(e)}"></i>${esc(e)}</span>`).join('') + extra;
+}
+function tipShow(fig, ev, html) {
+  let t = fig.querySelector('.tip');
+  if (!t) { t = document.createElement('div'); t.className = 'tip'; fig.append(t); }
+  t.innerHTML = html;
+  const [x, y] = d3.pointer(ev, fig);
+  const w = fig.clientWidth;
+  t.style.left = Math.max(4, Math.min(x + 14, w - 290)) + 'px';
+  t.style.top = Math.max(4, y - 64) + 'px';
+  t.style.opacity = 1;
+}
+const tipHide = (fig) => { const t = fig.querySelector('.tip'); if (t) t.style.opacity = 0; };
+function emptyFig(fig, msg) { fig.innerHTML = `<div class="empty">${esc(msg)}</div>`; }
+
+/* ---------------- every event, by finish ---------------- */
+function drawEvents() {
+  const fig = $('#fig-events');
+  const ev = cur.ev.filter((e) => e.d);
+  legend($('#lg-events'), '<span><i class="ring"></i>Missed cut (ranked)</span><span><i style="background:var(--ink)"></i>Title (larger dot)</span>');
+  if (!ev.length) return emptyFig(fig, 'No events match these filters.');
+  const W = fig.clientWidth, H = fig.clientHeight || 400, narrow = W < 520;
+  const m = { t: 26, r: 14, b: 26, l: narrow ? 74 : 112 }, band = 24, plotB = H - m.b - band * 2 - 10;
+  const pts = ev.map((e) => ({ e, x: pD(e.d), kind: e.pn ? (e.mc === 'N' ? 'rmc' : 'fin') : e.pos === 'MC' ? 'mc' : 'oth' }));
+  let [x0, x1] = d3.extent(pts, (p) => p.x);
+  if (+x0 === +x1) { x0 = d3.utcDay.offset(x0, -60); x1 = d3.utcDay.offset(x1, 60); }
+  const x = d3.scaleUtc().domain([x0, x1]).nice().range([m.l, W - m.r]);
+  const maxP = Math.max(3, d3.max(pts, (p) => p.e.pn || 0));
+  const y = d3.scaleLog().domain([1, maxP * 1.15]).range([m.t + 8, plotB]);
+  const bandY = { mc: plotB + 10 + band / 2, oth: plotB + 10 + band * 1.5 };
+  const ticks = [1, 2, 3, 5, 10, 20, 50, 100, 200].filter((v) => v <= maxP * 1.15);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(ticks).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).tickValues(ticks).tickFormat((v) => (v === 1 ? '1st' : v)).tickSizeOuter(0));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? 4 : Math.min(12, Math.floor(W / 90))).tickSizeOuter(0));
+  [['mc', narrow ? 'Pro MC' : 'Pro missed cut'], ['oth', narrow ? 'Match/team' : 'Match / team']].forEach(([k, lab]) => {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', bandY[k]).attr('y2', bandY[k]).style('stroke', 'var(--rule)');
+    svg.append('text').attr('class', 'lab').attr('x', m.l - 8).attr('y', bandY[k] + 4).attr('text-anchor', 'end').text(lab);
+  });
+  svg.append('text').attr('class', 'lab').attr('x', m.l - 8).attr('y', 12).attr('text-anchor', 'end').text('Finish');
+  const cy = (p, i) => (p.e.pn ? y(p.e.pn) : bandY[p.kind === 'mc' ? 'mc' : 'oth'] + ((i % 3) - 1) * 5);
+  svg.append('g').selectAll('circle').data(pts.sort((a, b) => (a.e.win ? 1 : 0) - (b.e.win ? 1 : 0))).join('circle')
+    .attr('cx', (p) => x(p.x)).attr('cy', cy).attr('r', (p) => (p.e.win ? 6.5 : 4.6))
+    .style('fill', (p) => (p.kind === 'rmc' ? 'var(--plate)' : col(p.e.era)))
+    .style('fill-opacity', (p) => (p.kind === 'mc' || p.kind === 'oth' ? 0.6 : 0.9))
+    .style('stroke', (p) => (p.kind === 'rmc' ? col(p.e.era) : p.e.win ? 'var(--ink)' : 'var(--plate)'))
+    .style('stroke-width', (p) => (p.kind === 'rmc' || p.e.win ? 2 : 1))
+    .style('cursor', 'pointer')
+    .on('pointerenter pointermove', (evt, p) => {
+      const e = p.e;
+      tipShow(fig, evt, `<b>${esc(e.ev)}</b><span>${esc(fD(pD(e.d)))} · ${esc(e.era)}</span><br>Finish <b style="display:inline">${esc(e.pos || '—')}</b>${e.field ? ` of ${e.field}` : ''}${e.mc === 'N' ? ' · missed cut' : ''}${e.a36 && !e.pn ? ` by ${e.a36.her - e.a36.cut_line} (${esc(e.a36.pos)} after 36)` : ''}${e.tot ? ` · ${e.tot}${e.tp != null ? ' (' + tp(e.tp) + ')' : ''}` : ''}${e.mr ? ` · matches ${esc(e.mr)}` : ''}`);
+    })
+    .on('pointerleave', () => tipHide(fig))
+    .on('click', (evt, p) => focusEvent(p.e));
+  fig.replaceChildren(svg.node());
+}
+
+/* ---------------- every round ---------------- */
+function drawRounds() {
+  const fig = $('#fig-rounds');
+  const rs = cur.rs.filter(indiv).map((r) => { const e = byId.get(r.id); return { r, e, x: d3.utcDay.offset(pD(e.d), r.rn - 1) }; }).sort((a, b) => a.x - b.x);
+  legend($('#lg-rounds'), '<span><i style="background:var(--ink);border-radius:1px;height:3px;width:16px"></i>10-round average</span>');
+  if (!rs.length) return emptyFig(fig, 'No rounds match these filters.');
+  const W = fig.clientWidth, H = fig.clientHeight || 340, narrow = W < 520;
+  const m = { t: 12, r: 14, b: 26, l: 40 };
+  let [x0, x1] = d3.extent(rs, (p) => p.x);
+  if (+x0 === +x1) { x0 = d3.utcDay.offset(x0, -20); x1 = d3.utcDay.offset(x1, 20); }
+  const x = d3.scaleUtc().domain([x0, x1]).nice().range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([d3.min(rs, (p) => p.r.sc) - 1, d3.max(rs, (p) => p.r.sc) + 1]).nice().range([H - m.b, m.t]);
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`);
+  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSizeOuter(0));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? 4 : Math.min(12, Math.floor(W / 90))).tickSizeOuter(0));
+  if (y.domain()[0] < 72 && y.domain()[1] > 72) {
+    svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(72)).attr('y2', y(72)).style('stroke', 'var(--under)').style('stroke-dasharray', '4 4').style('opacity', 0.7);
+    svg.append('text').attr('class', 'lab').attr('x', m.l + 6).attr('y', y(72) - 5).style('fill', 'var(--under)').text('Par 72');
+  }
+  svg.append('g').selectAll('circle').data(rs).join('circle')
+    .attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.r.sc)).attr('r', narrow ? 2.6 : 3.4)
+    .style('fill', (p) => col(p.e.era)).style('fill-opacity', 0.72).style('cursor', 'pointer')
+    .on('pointerenter pointermove', (evt, p) => tipShow(fig, evt, `<b>${esc(p.e.ev)}</b><span>${esc(fD(pD(p.e.d)))} · round ${p.r.rn}</span><br>${p.r.sc}${p.r.tp != null ? ' (' + tp(p.r.tp) + ')' : ''} · finish ${esc(p.e.pos || '—')}`))
+    .on('pointerleave', () => tipHide(fig))
+    .on('click', (evt, p) => focusEvent(p.e));
+  if (rs.length >= 10) {
+    const avg = rs.map((p, i) => ({ x: p.x, v: d3.mean(rs.slice(Math.max(0, i - 9), i + 1), (q) => q.r.sc) }));
+    svg.append('path').attr('d', d3.line().x((d) => x(d.x)).y((d) => y(d.v)).curve(d3.curveMonotoneX)(avg))
+      .style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 2).style('opacity', 0.75);
+  }
+  fig.replaceChildren(svg.node());
+}
+
+/* ---------------- map ---------------- */
+let mapView = 'world', mapSel = null;
+const REGIONS = {
+  europe: { label: 'Europe', bbox: [-14, 31.5, 36, 71], proj: () => d3.geoConicConformal().rotate([-10, 0]).parallels([40, 65]) },
+  asia: { label: 'Asia & Middle East', bbox: [32, -11, 150, 56], proj: () => d3.geoMercator() },
+};
+const inBox = (b, lon, lat) => lon >= b[0] && lon <= b[2] && lat >= b[1] && lat <= b[3];
+const isGlobe = () => mapView !== 'us';
+const worldF = topojson.feature(G.world, G.world.objects.countries).features.filter((f) => f.id !== '010');
+const regionOf = new Map(worldF.map((f) => { const [lon, lat] = d3.geoCentroid(f); return [+f.id, Object.keys(REGIONS).find((r) => inBox(REGIONS[r].bbox, lon, lat)) || '']; }));
+const inView = (e) => !REGIONS[mapView] || (e.ll ? inBox(REGIONS[mapView].bbox, e.ll[1], e.ll[0]) : regionOf.get(e.iso) === mapView);
+const usF = topojson.feature(G.us, G.us.objects.states).features;
+const STATE_ABBR = Object.fromEntries(Object.entries(STATES).map(([a, n]) => [n, a]));
+const isoKey = (n) => String(n).padStart(3, '0');
+const shade = d3.scaleThreshold().domain([2, 6, 21]).range(['var(--m1)', 'var(--m2)', 'var(--m3)', 'var(--m4)']);
+const ALBERS = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);   // us-atlas states-albers-10m frame
+let mapPrev = null;   // last transform, so zooms animate from where the map was
+function selArea() { return mapSel ? (mapSel.type === 'k' ? mapSel.area : mapSel) : null; }
+function inSel(e) {
+  const a = selArea();
+  if (!a) return true;
+  return a.type === 'c' ? e.iso === a.id : e.st === a.id;
+}
+function courseGroups(ev, project) {
+  const g = d3.groups(ev.filter((e) => e.ll), (e) => e.ll.join(','));
+  return g.map(([k, list]) => {
+    const xy = project(list[0].ll);
+    if (!xy) return null;
+    const best = d3.min(list, (e) => e.pn || 999);
+    return { k, list, x: xy[0], y: xy[1], n: list.length, win: list.some((e) => e.win), best,
+             name: list[0].course || list[0].loc, place: [list[0].city, list[0].st || list[0].ctry].filter(Boolean).join(', ') };
+  }).filter(Boolean);
+}
+function drawMap() {
+  const fig = $('#fig-map');
+  const W = fig.clientWidth, H = fig.clientHeight || 340;
+  const ev = cur.ev.filter(inView);
+  $('#map-key').innerHTML = [['var(--m1)', '1'], ['var(--m2)', '2–5'], ['var(--m3)', '6–20'], ['var(--m4)', '21+']].map(([c, l]) => `<span class="mkey"><i style="background:${c}"></i>${l}</span>`).join('') +
+    '<span class="mkey"><i class="pin"></i>Course</span><span class="mkey"><i class="pin w"></i>Title</span>';
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`);
+  const g = svg.append('g').attr('class', 'land');
+  const pinsG = svg.append('g').attr('class', 'pins');
+  let proj, feats, keyOf, counts, project, selFeat = null;
+  if (isGlobe()) {
+    counts = d3.rollup(ev.filter((e) => e.iso), (v) => v.length, (e) => isoKey(e.iso));
+    const R = REGIONS[mapView];
+    if (R) {
+      const [a, b, c, d] = R.bbox;
+      const box = { type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[a, b], [a, d], [c, d], [c, b], [a, b]]] } };
+      proj = R.proj().fitExtent([[4, 4], [W - 4, H - 4]], box);
+    } else proj = d3.geoEqualEarth().fitExtent([[4, 4], [W - 4, H - 4]], { type: 'FeatureCollection', features: worldF });
+    feats = worldF; keyOf = (f) => f.id;
+    project = (ll) => proj([ll[1], ll[0]]);
+    if (selArea() && selArea().type === 'c') selFeat = worldF.find((f) => +f.id === selArea().id) || null;
+  } else {
+    counts = d3.rollup(ev.filter((e) => e.st), (v) => v.length, (e) => e.st);
+    proj = d3.geoIdentity().fitExtent([[4, 4], [W - 4, H - 4]], { type: 'FeatureCollection', features: usF });
+    feats = usF; keyOf = (f) => STATE_ABBR[f.properties.name];
+    project = (ll) => { const a = ALBERS([ll[1], ll[0]]); return a ? proj(a) : null; };
+    if (selArea() && selArea().type === 's') selFeat = usF.find((f) => STATE_ABBR[f.properties.name] === selArea().id) || null;
+  }
+  const path = d3.geoPath(proj);
+  const pickArea = (f) => {
+    const k = keyOf(f); if (!counts.get(k)) return;
+    mapSel = isGlobe() ? { type: 'c', id: +f.id, name: ISO_NAME[+f.id] || f.properties.name } : { type: 's', id: k, name: f.properties.name };
+    drawMap(); renderPanel();
+  };
+  g.selectAll('path').data(feats).join('path')
+    .attr('d', path)
+    .attr('class', (f) => { const k = keyOf(f); return `country${counts.get(k) ? '' : ' none'}${selFeat === f ? ' sel' : ''}${selFeat && selFeat !== f ? ' dim' : ''}`; })
+    .style('fill', (f) => (counts.get(keyOf(f)) ? shade(counts.get(keyOf(f))) : 'var(--land)'))
+    .on('pointerenter pointermove', (evt, f) => { const n = counts.get(keyOf(f)); if (n) tipShow(fig, evt, `<b>${esc(isGlobe() ? (ISO_NAME[+f.id] || f.properties.name) : f.properties.name)}</b>${n} event${n > 1 ? 's' : ''} · click to zoom in`); })
+    .on('pointerleave', () => tipHide(fig))
+    .on('click', (evt, f) => pickArea(f));
+
+  // pins: every course with known coordinates; inside a selection only that area's courses
+  const pinEv = ev.filter((e) => inSel(e));
+  const groups = courseGroups(pinEv, project);
+  // zoom transform: fit the selected area's mainland plus its pins
+  let T = { k: 1, x: 0, y: 0 };
+  if (selArea()) {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    const grow = (bx) => { x0 = Math.min(x0, bx[0][0]); y0 = Math.min(y0, bx[0][1]); x1 = Math.max(x1, bx[1][0]); y1 = Math.max(y1, bx[1][1]); };
+    if (selFeat) {
+      // largest polygon only, so overseas territories do not shrink the zoom
+      const geom = selFeat.geometry;
+      const polys = geom.type === 'MultiPolygon' ? geom.coordinates.map((c) => ({ type: 'Polygon', coordinates: c })) : [geom];
+      const main = polys.reduce((m, q) => (path.area(q) > path.area(m) ? q : m), polys[0]);
+      grow(path.bounds(main));
+    }
+    // pins far outside the mainland (Canary Islands, Hawaii) stay listed but do not set the zoom
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, span = Math.max(x1 - x0, y1 - y0);
+    groups.filter((p) => !isFinite(span) || Math.hypot(p.x - cx, p.y - cy) < span * 0.9)
+      .forEach((p) => grow([[p.x - 6, p.y - 6], [p.x + 6, p.y + 6]]));
+    if (isFinite(x0)) {
+      const pad = 0.1, dx = Math.max(x1 - x0, 8), dy = Math.max(y1 - y0, 8);
+      const k = Math.min(isGlobe() ? 40 : 14, (1 - pad * 2) / Math.max(dx / W, dy / H));
+      T = { k, x: W / 2 - k * (x0 + x1) / 2, y: H / 2 - k * (y0 + y1) / 2 };
+    }
+  }
+  const from = mapPrev && mapPrev.view === mapView ? mapPrev.T : T;
+  const tf = (t) => `translate(${t.x},${t.y}) scale(${t.k})`;
+  g.attr('transform', tf(from));
+  const place = (sel, t) => sel.attr('transform', (p) => `translate(${t.x + t.k * p.x},${t.y + t.k * p.y})`);
+  const r = (p) => Math.min(9, (selArea() ? 4 : 2.6) + Math.sqrt(p.n) * (selArea() ? 1.6 : 0.8));
+  const pins = pinsG.selectAll('g').data(groups.sort((a, b) => a.win - b.win), (p) => p.k).join('g').attr('class', (p) => `pin${p.win ? ' w' : ''}${mapSel && mapSel.type === 'k' && mapSel.id === p.k ? ' sel' : ''}`);
+  pins.append('circle').attr('r', r);
+  pins.on('pointerenter pointermove', (evt, p) => tipShow(fig, evt, `<b>${esc(p.name)}</b>${esc(p.place)}<br>${p.n} event${p.n > 1 ? 's' : ''}${p.win ? ' · title' : ''} · best ${p.best < 999 ? ordinal(p.best) : '—'}`))
+    .on('pointerleave', () => tipHide(fig))
+    .on('click', (evt, p) => {
+      evt.stopPropagation();
+      const area = selArea() || (isGlobe() ? areaFor(p.list[0]) : { type: 's', id: p.list[0].st, name: STATES[p.list[0].st] || p.list[0].st });
+      mapSel = { type: 'k', id: p.k, name: p.name, place: p.place, area };
+      drawMap(); renderPanel();
+    });
+  place(pins, from);
+  if (from !== T && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    g.transition().duration(650).ease(d3.easeCubicInOut).attr('transform', tf(T));
+    pins.transition().duration(650).ease(d3.easeCubicInOut).attr('transform', (p) => `translate(${T.x + T.k * p.x},${T.y + T.k * p.y})`);
+  } else { g.attr('transform', tf(T)); place(pins, T); }
+  mapPrev = { view: mapView, T };
+  svg.on('click', (evt) => { if (evt.target === svg.node() && mapSel) { mapSel = mapSel.type === 'k' ? mapSel.area : null; drawMap(); renderPanel(); } });
+  fig.replaceChildren(svg.node());
+  if (mapSel) {
+    const back = document.createElement('button');
+    back.type = 'button'; back.className = 'mapback';
+    back.textContent = mapSel.type === 'k' && mapSel.area ? `← ${mapSel.area.name}` : (mapView === 'us' ? '← All states' : `← ${REGIONS[mapView] ? REGIONS[mapView].label : 'World'}`);
+    back.onclick = () => { mapSel = mapSel.type === 'k' ? mapSel.area : null; drawMap(); renderPanel(); };
+    fig.appendChild(back);
+  }
+}
+function areaFor(e) { return e.iso ? { type: 'c', id: e.iso, name: ISO_NAME[e.iso] || e.ctry } : null; }
+function ordinal(n) { const s = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'); return n + s; }
+function setMapView(v) {
+  mapView = v;
+  ['world', 'europe', 'asia', 'us'].forEach((k) => $('#mv-' + k).setAttribute('aria-pressed', String(v === k)));
+  mapSel = null;
+  drawMap(); renderPanel();
+}
+function evRow(e) {
+  return `<li data-id="${esc(e.id)}"><span class="d">${esc(fMY(pD(e.d)))}</span><span>${esc(e.ev)}<br><small style="color:var(--muted)">${esc([e.city, e.st || e.ctry].filter(Boolean).join(', '))}</small></span><span class="p ${e.win ? 'u' : ''}${(e.pos || '').length > 4 ? ' sm' : ''}">${esc(e.pos === 'Participant' ? 'Team' : e.pos || '—')}</span></li>`;
+}
+function renderPanel() {
+  const p = $('#map-panel');
+  const ev = cur.ev;
+  if (mapSel) {
+    const list = ev.filter((e) => (mapSel.type === 'k' ? e.ll && e.ll.join(',') === mapSel.id : inSel(e))).sort((a, b) => b.d.localeCompare(a.d));
+    const placed = mapSel.type === 'k' ? 0 : list.filter((e) => !e.ll).length;
+    p.innerHTML = `<h3><span>${esc(mapSel.name)} · ${list.length} event${list.length === 1 ? '' : 's'}</span><button class="reset" type="button" id="map-clear">Clear</button></h3>` +
+      (mapSel.type === 'k' ? `<p class="hint">${esc(mapSel.place || '')}</p>` : '') +
+      (placed ? `<p class="hint">${placed} of these have no course on record yet, so no pin.</p>` : '') +
+      (mapSel.type === 'c' && mapSel.id === 840 ? '<p class="hint"><button class="reset" type="button" id="map-tous">Show by state →</button></p>' : '') +
+      `<ul class="plist">${list.map(evRow).join('')}</ul>`;
+    $('#map-clear').onclick = () => { mapSel = null; drawMap(); renderPanel(); };
+    p.querySelectorAll('.plist li').forEach((li) => {
+      const e = ev.find((x) => x.id === li.dataset.id);
+      if (!e || !e.ll || mapSel.type === 'k') return;
+      li.onmouseenter = () => d3.selectAll('#fig-map .pin').classed('hl', (q) => q.k === e.ll.join(','));
+      li.onmouseleave = () => d3.selectAll('#fig-map .pin').classed('hl', false);
+    });
+    const b = $('#map-tous'); if (b) b.onclick = () => setMapView('us');
+  } else {
+    const groups = isGlobe()
+      ? d3.rollups(ev.filter((e) => e.iso && inView(e)), (v) => ({ n: v.length, w: v.filter((e) => e.win).length, name: ISO_NAME[v[0].iso] || v[0].ctry, id: v[0].iso, type: 'c' }), (e) => e.iso)
+      : d3.rollups(ev.filter((e) => e.st), (v) => ({ n: v.length, w: v.filter((e) => e.win).length, name: STATES[v[0].st] || v[0].st, id: v[0].st, type: 's' }), (e) => e.st);
+    const rows = groups.map((g) => g[1]).sort((a, b) => b.n - a.n);
+    p.innerHTML = `<h3><span>${mapView === 'us' ? 'U.S. states' : REGIONS[mapView] ? REGIONS[mapView].label : 'Countries'} · ${rows.length}</span></h3><table><thead><tr><th>${isGlobe() ? 'Country' : 'State'}</th><th class="n">Events</th><th class="n">Titles</th></tr></thead><tbody>` +
+      rows.map((r) => `<tr data-type="${r.type}" data-id="${esc(r.id)}" data-name="${esc(r.name)}" style="cursor:pointer"><td>${esc(r.name)}</td><td class="n">${r.n}</td><td class="n">${r.w || ''}</td></tr>`).join('') + '</tbody></table>';
+  }
+}
+
+/* ---------------- scoring patterns ---------------- */
+function holesOf(rs) {
+  const out = [];
+  rs.filter((r) => indiv(r) && r.s).forEach((r) => { const s = r.s.split(','); for (let i = 0; i < 18; i++) out.push({ par: +r.p[i], sc: +s[i] }); });
+  return out;
+}
+function renderScoring() {
+  const hs = holesOf(cur.rs);
+  if (!hs.length) { $('#partype').innerHTML = $('#mix').innerHTML = '<div class="empty">No scorecards in this filter.</div>'; return; }
+  const pt = [3, 4, 5].map((p) => { const h = hs.filter((x) => x.par === p); return { p, n: h.length, v: h.length ? d3.mean(h, (x) => x.sc - x.par) : 0 }; });
+  const lim = Math.max(0.15, d3.max(pt, (d) => Math.abs(d.v))) * 1.15;
+  $('#partype').innerHTML = pt.map((d) => {
+    const w = (Math.abs(d.v) / lim) * 50;
+    return `<div class="bar"><span class="lbl">Par ${d.p}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${d.v < 0 ? 50 - w : 50}%;width:${w}%;background:${d.v < 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num"><b class="${uCls(d.v)}">${d.v >= 0 ? '+' : '−'}${Math.abs(d.v).toFixed(2)}</b> · ${fmtN(d.n)}</span></div>`;
+  }).join('') + '<p class="hint">Strokes over par per hole. Right of centre is over par, left is under par.</p>';
+  const cats = [['Eagle or better', (d) => d <= -2, 'var(--under)'], ['Birdie', (d) => d === -1, 'var(--under)'], ['Par', (d) => d === 0, 'var(--muted)'], ['Bogey', (d) => d === 1, 'var(--ink)'], ['Double bogey +', (d) => d >= 2, 'var(--ink)']];
+  const mix = cats.map(([n, f, c]) => { const k = hs.filter((x) => f(x.sc - x.par)).length; return { n, k, c, s: (100 * k) / hs.length }; });
+  const mx = d3.max(mix, (d) => d.s);
+  $('#mix').innerHTML = mix.map((d) => `<div class="bar"><span class="lbl">${d.n}</span><span class="trk"><span class="fil" style="left:0;width:${(100 * d.s) / mx}%;background:${d.c};opacity:${d.n === 'Par' ? 0.45 : 0.9}"></span></span><span class="num">${d.s.toFixed(1)}% · ${fmtN(d.k)}</span></div>`).join('') + `<p class="hint">${fmtN(hs.length)} holes from ${fmtN(cur.rs.filter((r) => indiv(r) && r.s).length)} scorecard rounds.</p>`;
+}
+
+/* ---------------- scorecards ---------------- */
+let scSel = null;
+function renderScSelect() {
+  const opts = cur.ev.filter(hasCard).sort((a, b) => b.d.localeCompare(a.d));
+  const sel = $('#sc-event');
+  if (!opts.length) { sel.innerHTML = '<option>No scorecards in this filter</option>'; sel.disabled = true; scSel = null; renderScorecard(); return; }
+  sel.disabled = false;
+  if (!opts.some((e) => e.id === scSel)) scSel = (opts.find((e) => e.id === '2026-let-hulencourt') || opts[0]).id;
+  sel.innerHTML = opts.map((e) => `<option value="${esc(e.id)}">${e.d.slice(0, 4)} · ${esc(e.ev)} (${esc(e.pos || '—')})</option>`).join('');
+  sel.value = scSel;
+  renderScorecard();
+}
+function mark(s, p) {
+  const d = s - p;
+  return `<span class="mk ${d <= -2 ? 'eag' : d === -1 ? 'bir' : d === 1 ? 'bog' : d >= 2 ? 'dbl' : ''}">${s}</span>`;
+}
+function renderScorecard() {
+  const box = $('#scorecard'), meta = $('#sc-meta'), st = $('#sc-stats');
+  if (!scSel) { box.innerHTML = '<div class="empty">Pick a filter with scorecard events.</div>'; meta.textContent = ''; st.innerHTML = ''; $('#momentum').innerHTML = ''; return; }
+  const e = byId.get(scSel);
+  const rs = (roundsBy.get(scSel) || []).filter((r) => r.s).sort((a, b) => a.rn - b.rn);
+  const cols = [1, 2, 3, 4, 5, 6, 7, 8, 9, 'OUT', 10, 11, 12, 13, 14, 15, 16, 17, 18, 'IN', 'TOT'];
+  const seg = (arr, c) => (c === 'OUT' ? d3.sum(arr.slice(0, 9)) : c === 'IN' ? d3.sum(arr.slice(9)) : c === 'TOT' ? d3.sum(arr) : arr[c - 1]);
+  const row = (label, arr, fmt) => `<tr><td class="lab">${label}</td>${cols.map((c) => `<td class="${typeof c === 'string' ? 'tot' : ''}">${typeof c === 'string' ? seg(arr, c) : fmt ? fmt(c) : arr[c - 1]}</td>`).join('')}</tr>`;
+  const p0 = rs[0].p.split('').map(Number);
+  let html = `<table class="sc"><thead><tr><th class="lab">Hole</th>${cols.map((c) => `<th>${c}</th>`).join('')}</tr></thead><tbody>`;
+  const yr = rs.find((r) => r.y);
+  if (yr) html += row('Yards', yr.y.split(',').map(Number));
+  html += row('Par', p0);
+  rs.forEach((r) => {
+    const p = r.p.split('').map(Number), s = r.s.split(',').map(Number);
+    if (r.p !== rs[0].p) html += row(`Par R${r.rn}`, p);
+    html += `<tr><td class="lab">Round ${r.rn}</td>${cols.map((c) => (typeof c === 'string' ? `<td class="tot">${seg(s, c)}</td>` : `<td>${mark(s[c - 1], p[c - 1])}</td>`)).join('')}</tr>`;
+    html += shotRows(r, cols, seg);
+  });
+  box.innerHTML = html + '</tbody></table>';
+  const wx = wxOf(e.id), nt = ((D.notes || {}).events || {})[e.id];
+  const extra = (wx ? `<div class="wxline"><b>Weather</b> ${wx.map((d, i) => `R${i + 1}: ${esc(fmtWx(d))}`).join(' · ')}</div>` : '') +
+    (nt ? `<div class="wxline"><b>Note</b> ${esc(nt.text)}${nt.url ? ` (<a href="${esc(nt.url)}" target="_blank" rel="noopener">${esc(nt.src)}</a>)` : ''}</div>` : '') +
+    (rs.some((r) => r.fw || r.gi || r.pu) ? '<div class="wxline"><b>Shot detail</b> Fairway and green rows: ● hit, ○ missed. Shot-by-shot tracking (ShotLink-style) is not published for her events; these per-hole stats are the finest level available.</div>' : '');
+  meta.innerHTML = extra + `<b>${esc(e.ev)}</b> · ${esc([e.course, e.loc].filter(Boolean).join(' · '))} · finish <b>${esc(e.pos || '—')}</b>${e.note ? ' · ' + esc(e.note) : ''} · source: ${/^https?:/.test(e.url || '') ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(rs[0].src || e.src)}</a>` : esc(rs[0].src || e.src)}`;
+  const hasP = rs.some((r) => r.putts != null), hasSG = rs.some((r) => r.sg_total != null);
+  const head = ['Round', 'Score', 'To par', 'Birdies+', 'Bogeys+'].concat(hasP ? ['Putts', 'Greens', 'Fairways'] : []).concat(hasSG ? ['SG total', 'SG tee', 'SG approach', 'SG short game', 'SG putting'] : []);
+  const sg = (v) => (v == null ? '—' : `<span class="${uCls(-v)}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}</span>`);
+  st.innerHTML = `<table class="stack"><thead><tr>${head.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('')}</tr></thead><tbody>` + rs.map((r) => {
+    const s = r.s.split(',').map(Number), p = r.p.split('').map(Number);
+    const d = s.map((v, i) => v - p[i]);
+    const cells = [`R${r.rn}`, r.sc, `<span class="${uCls(r.tp)}">${tp(r.tp)}</span>`, d.filter((v) => v < 0).length, d.filter((v) => v > 0).length]
+      .concat(hasP ? [r.putts ?? '—', r.gir != null ? `${r.gir}/18` : '—', r.fairways != null ? `${r.fairways}/${r.fairways_possible}` : '—'] : [])
+      .concat(hasSG ? [sg(r.sg_total), sg(r.sg_ott), sg(r.sg_app), sg(r.sg_arg), sg(r.sg_putt)] : []);
+    return `<tr>${cells.map((c, i) => `<td class="${i ? 'n' : ''}">${c}</td>`).join('')}</tr>`;
+  }).join('') + '</tbody></table>';
+  renderMomentum();
+}
+
+/* ---------------- match play ---------------- */
+function renderMatches() {
+  const word = { W: 'Won', L: 'Lost', H: 'Halved', NC: 'Not completed' };
+  const ms = cur.ms.slice().sort((a, b) => b.date.localeCompare(a.date) || a.match_id.localeCompare(b.match_id));
+  $('#t-matches tbody').innerHTML = ms.length ? ms.map((m) => `<tr><td>${esc(fD(pD(m.date)))}</td><td class="ev">${esc(m.event)}</td><td>${esc(m.match_round)}</td><td>${esc(m.opponent)}${m.opponent_team ? `<div class="sub" style="color:var(--muted);font-size:13px">${esc(m.opponent_team)}</div>` : ''}</td><td>${esc(m.result)}</td><td><b class="${m.outcome === 'W' ? 'u' : ''}">${esc(word[m.outcome] || m.outcome)}</b></td><td>${m.team_result ? esc(m.team_result + ' ' + m.team_score) : '—'}</td><td>${/^https?:/.test(m.source_url) ? `<a href="${esc(m.source_url)}" target="_blank" rel="noopener">${esc(m.source)}</a>` : esc(m.source)}</td></tr>`).join('') : '<tr><td colspan="8" class="empty">No matches in this filter.</td></tr>';
+}
+
+/* ---------------- results ---------------- */
+let sortK = 'd', sortDir = -1;
+function renderTabs() {
+  const base = D.events.filter((e) => matchesFilter(e, true));
+  $('#res-tabs').innerHTML = ['All', ...ERAS].map((e) => `<button type="button" role="tab" data-era="${esc(e)}" aria-selected="${F.era === e}">${esc(e === 'All' ? 'All' : e)}<small>${e === 'All' ? base.length : base.filter((x) => x.era === e).length}</small></button>`).join('');
+}
+function renderResults() {
+  const ev = cur.ev.slice().sort((a, b) => {
+    const A = a[sortK], B = b[sortK];
+    if (A == null || A === '') return 1; if (B == null || B === '') return -1;
+    return (A < B ? -1 : A > B ? 1 : 0) * sortDir;
+  });
+  document.querySelectorAll('#t-results th.sort').forEach((th) => th.setAttribute('aria-sort', th.dataset.k === sortK ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'));
+  $('#t-results tbody').innerHTML = ev.length ? ev.map((e) => {
+    const sub = [e.course, e.loc].filter(Boolean).join(' · ') + (e.note ? ((e.course || e.loc) ? ' — ' : '') + e.note : '');
+    const lvl = e.lvl === 'Hole-by-hole' ? 'hole' : e.lvl === 'Round scores' || e.lvl === 'Match results' ? '' : 'miss';
+    return `<tr data-id="${esc(e.id)}"><td>${esc(fD(pD(e.d)))}${e.dp === 'year' ? '<div class="sub" style="color:var(--muted);font-size:12px">date approx.</div>' : ''}</td>` +
+      `<td class="ev"><div>${esc(e.ev)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</td>` +
+      `<td><span class="dot" style="background:${col(e.era)}"></span>${esc(e.era)}${e.tt ? `<div class="sub" style="color:var(--muted);font-size:13px">${esc(e.tt)}</div>` : ''}</td>` +
+      `<td class="n"><b class="${e.win ? 'u' : ''}">${esc(e.pos || '')}</b>${e.mr ? `<div class="sub" style="color:var(--muted);font-size:13px">W-L-H ${esc(e.mr)}</div>` : ''}</td>` +
+      `<td>${e.mc === 'N' ? 'MC' : e.mc === 'Y' ? '✓' : ''}</td><td>${esc(e.r.join('-'))}</td><td class="n">${e.tot ?? ''}</td>` +
+      `<td class="n"><span class="${uCls(e.tp)}">${tp(e.tp)}</span></td><td><span class="pill ${lvl}">${esc(e.lvl)}</span></td>` +
+      `<td>${/^https?:/.test(e.url || '') ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.src)}</a>` : esc(e.src)}</td></tr>`;
+  }).join('') : '<tr><td colspan="10" class="empty">No events match these filters.</td></tr>';
+}
+
+/* ---------------- coverage ---------------- */
+function renderCoverage() {
+  const rows = ERAS.map((era) => {
+    const es = cur.ev.filter((e) => e.era === era);
+    return [era, es.length, es.filter((e) => e.lvl === 'Hole-by-hole').length, es.filter((e) => e.lvl === 'Round scores').length, es.filter((e) => e.lvl === 'Match results').length, es.filter((e) => !['Hole-by-hole', 'Round scores', 'Match results'].includes(e.lvl)).length];
+  }).filter((r) => r[1] > 0);
+  $('#t-cov tbody').innerHTML = rows.map((r) => `<tr><td><span class="dot" style="background:${col(r[0])}"></span>${esc(r[0])}</td>${r.slice(1).map((v) => `<td class="n">${v}</td>`).join('')}</tr>`).join('') ||
+    '<tr><td colspan="6" class="empty">No events match these filters.</td></tr>';
+}
+
+/* ---------------- interactions ---------------- */
+function focusEvent(e) {
+  if (hasCard(e)) {
+    scSel = e.id; renderScSelect();
+    $('#scorecards').scrollIntoView({ behavior: 'smooth' });
+  } else {
+    const tr = document.querySelector(`#t-results tr[data-id="${CSS.escape(e.id)}"]`);
+    if (tr) { tr.scrollIntoView({ behavior: 'smooth', block: 'center' }); tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash'); }
+  }
+}
+function bind() {
+  $('#sc-event').addEventListener('change', (e) => { scSel = e.target.value; renderScorecard(); });
+  $('#res-tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setEra(b.dataset.era); });
+  document.querySelectorAll('#t-results th.sort').forEach((th) => th.addEventListener('click', () => {
+    const k = th.dataset.k; sortDir = sortK === k ? -sortDir : k === 'd' ? -1 : 1; sortK = k; renderResults();
+  }));
+  $('#mv-world').addEventListener('click', () => setMapView('world'));
+  $('#mv-us').addEventListener('click', () => setMapView('us'));
+  $('#mv-europe').addEventListener('click', () => setMapView('europe'));
+  $('#mv-asia').addEventListener('click', () => setMapView('asia'));
+  $('#map-panel').addEventListener('click', (ev) => {
+    const li = ev.target.closest('li[data-id]'); if (li) return focusEvent(byId.get(li.dataset.id));
+    const tr = ev.target.closest('tr[data-type]');
+    if (tr) { mapSel = { type: tr.dataset.type, id: tr.dataset.type === 'c' ? +tr.dataset.id : tr.dataset.id, name: tr.dataset.name }; drawMap(); renderPanel(); }
+  });
+  const figs = { '#fig-events': drawEvents, '#fig-rounds': drawRounds, '#fig-map': drawMap };
+  const resizeObs = new ResizeObserver((entries) => entries.forEach((en) => { const fn = figs['#' + en.target.id]; if (fn && en.contentRect.width) fn(); }));
+  Object.keys(figs).forEach((k) => resizeObs.observe($(k)));
+}
+
+function render() {
+  const ev = D.events.filter((e) => matchesFilter(e));
+  const ids = new Set(ev.map((e) => e.id));
+  cur = { ev, rs: D.rounds.filter((r) => ids.has(r.id)), ms: D.matches.filter((m) => ids.has(m.event_id)) };
+  $('#f-count').textContent = `Showing ${ev.length} of ${D.events.length} events`;
+  if (mapSel && !ev.some((e) => (mapSel.type === 'k' ? e.ll && e.ll.join(',') === mapSel.id : inSel(e)))) mapSel = null;
+  renderPlates(); renderTabs(); drawEvents(); drawRounds(); drawMap(); renderPanel(); renderScoring(); renderScSelect(); renderMatches(); renderResults(); renderCoverage(); renderWidgets(); renderWidgets2(); renderSplits(); renderField(); renderFieldWidgets();
+}
+
+/* =====================================================================
+   Widgets added Nov 2026: next start, on this day, standings, season report,
+   calendar heatmap, stats profile + strokes gained, pressure, streaks,
+   momentum, course history, head-to-head, earnings ladder.
+   ===================================================================== */
+const indCards = (rs) => rs.filter((r) => indiv(r) && r.s);
+const holeRows = (r) => { const s = r.s.split(',').map(Number); return s.map((v, i) => ({ h: i + 1, par: +r.p[i], sc: v, d: v - +r.p[i] })); };
+const signed = (v, dp = 2) => (v == null || isNaN(v) ? '—' : Math.abs(v) < 0.5 * 10 ** -dp ? (0).toFixed(dp) : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(dp)}`);
+const pct = (a, b) => (b ? `${Math.round((100 * a) / b)}%` : '—');
+const today = new Date();
+const todayISO = today.toISOString().slice(0, 10);
+const evLink = (e) => `<a href="#" data-focus="${esc(e.id)}">${esc(e.ev)}</a>`;
+
+/* ---------- next start · on this day · standings ---------- */
+function renderNow() {
+  const up = (D.upcoming || []).filter((u) => u.start >= todayISO);
+  const ck = D.upcoming_checked || {};
+  const last = [...D.events].filter((e) => e.pos && e.d <= todayISO).sort((a, b) => b.d.localeCompare(a.d))[0];
+  let html;
+  if (up.length) {
+    const u = up[0];
+    const days = Math.round((pD(u.start) - pD(todayISO)) / 864e5);
+    html = `<div class="big">${esc(u.name)}</div><div class="when">${esc(fD(pD(u.start)))}${u.end ? ' – ' + esc(fD(pD(u.end))) : ''} · ${esc(u.tour)}${u.status ? ' · ' + esc(u.status) : ''}</div>
+      <div class="count-d"><b>${days <= 0 ? 'This week' : days}</b>${days > 0 ? (days === 1 ? ' day to go' : ' days to go') : ''}</div>
+      ${up.length > 1 ? `<ul class="mini">${up.slice(1, 4).map((x) => `<li><span>${esc(fD(pD(x.start)))}</span>${esc(x.name)} <i>${esc(x.tour)}</i></li>`).join('')}</ul>` : ''}`;
+  } else {
+    const when = Object.entries(ck).map(([t, d]) => `${t} ${d}`).join(' · ');
+    html = `<div class="big muted">No start announced yet</div><div class="when">The tours post her entries a week or two out. ${when ? `Feeds last checked: ${esc(when)}.` : 'Run the updater to check the LET and LPGA feeds.'}</div>`;
+  }
+  if (last) html += `<div class="lastres">Last result: <b>${esc(last.pos)}</b> · ${evLink(last)} · ${esc(fD(pD(last.d)))}</div>`;
+  $('#w-next').innerHTML = html;
+
+  // on this day: events running on today's month-day in earlier years, else the nearest anniversaries
+  const md = (d) => d.slice(5, 10), tmd = md(todayISO);
+  const doy = (s) => { const [m, d] = s.split('-').map(Number); return (m - 1) * 31 + d; };
+  const dist = (e) => { const a = doy(md(e.d)), t = doy(tmd); const x = Math.abs(a - t); return Math.min(x, 372 - x); };
+  const on = D.events.filter((e) => e.dp === 'day' && e.d < todayISO && md(e.d) <= tmd && md(e.end || e.d) >= tmd && (e.end || e.d).slice(0, 4) === e.d.slice(0, 4));
+  const near = on.length ? on : D.events.filter((e) => e.dp === 'day' && e.d < todayISO).sort((a, b) => dist(a) - dist(b)).slice(0, 4);
+  $('#w-otd').innerHTML = `<div class="when">${on.length ? `${esc(d3.utcFormat('%B %-d')(pD(todayISO)))} in her career` : `Nothing on ${esc(d3.utcFormat('%B %-d')(pD(todayISO)))}; the nearest dates`}</div>
+    <ul class="mini">${near.sort((a, b) => b.d.localeCompare(a.d)).map((e) => `<li><span>${esc(fD(pD(e.d)))}</span>${evLink(e)} <b class="${e.win ? 'u' : ''}">${esc(e.pos || '')}</b>${e.r.length ? ` <i>${esc(e.r.join('-'))}</i>` : ''}</li>`).join('')}</ul>`;
+
+  const st = D.standings || {};
+  $('#w-stand').innerHTML = (st.items || []).length
+    ? `<div class="stand">${st.items.map((x) => `<div><span class="k">${esc(x.tour)} · ${esc(x.k)}</span><b>${esc(x.v)}</b><span class="s">${esc(x.s || '')}</span></div>`).join('')}</div><div class="hint">As of ${esc(st.as_of || '')}. Entered by hand from the tours' player pages (raw/standings.json).</div>`
+    : '<div class="empty">No standings recorded.</div>';
+}
+
+/* ---------- season report card ---------- */
+let seasonSel = null;
+function seasonStats(year) {
+  const ev = D.events.filter((e) => e.d.slice(0, 4) === year && (F.era === 'All' || e.era === F.era) && (!F.q || `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase().includes(F.q)));
+  const ids = new Set(ev.map((e) => e.id));
+  const rs = D.rounds.filter((r) => ids.has(r.id) && indiv(r));
+  const cards = indCards(rs);
+  const hs = cards.flatMap(holeRows);
+  const made = ev.filter((e) => e.mc === 'Y').length, cutN = ev.filter((e) => e.mc === 'Y' || e.mc === 'N').length;
+  const fin = ev.filter((e) => e.pn).sort((a, b) => a.pn - b.pn)[0];
+  const low = rs.filter((r) => r.sc).sort((a, b) => a.sc - b.sc || (a.tp ?? 0) - (b.tp ?? 0))[0];
+  const ms = D.matches.filter((m) => ids.has(m.event_id));
+  return {
+    ev, n: ev.length, wins: ev.filter((e) => e.win).length, top10: ev.filter((e) => e.pn && e.pn <= 10).length,
+    cut: cutN ? made / cutN : null, cutTxt: cutN ? `${made}/${cutN}` : '—',
+    avg: rs.length ? d3.mean(rs, (r) => r.sc) : null, tpAvg: rs.filter((r) => r.tp != null).length ? d3.mean(rs.filter((r) => r.tp != null), (r) => r.tp) : null,
+    rounds: rs.length, under: rs.filter((r) => r.tp < 0).length,
+    bpr: cards.length ? hs.filter((h) => h.d < 0).length / cards.length : null,
+    fin, low, lowE: low && byId.get(low.id),
+    usd: d3.sum(ev, (e) => e.usd || 0), eur: d3.sum(ev, (e) => e.eur || 0),
+    mW: ms.filter((m) => m.outcome === 'W').length, mL: ms.filter((m) => m.outcome === 'L').length, mH: ms.filter((m) => m.outcome === 'H').length,
+  };
+}
+function renderSeason() {
+  const base = D.events.filter((e) => (F.era === 'All' || e.era === F.era) && (!F.q || `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase().includes(F.q)));
+  const years = [...new Set(base.map((e) => e.d.slice(0, 4)))].sort().reverse();
+  const sel = $('#season-year');
+  if (!years.length) { sel.innerHTML = ''; $('#season-card').innerHTML = '<div class="empty">No events in this filter.</div>'; return; }
+  if (F.year !== 'All' && years.includes(F.year)) seasonSel = F.year;
+  if (!years.includes(seasonSel)) seasonSel = years[0];
+  sel.innerHTML = years.map((y) => `<option${y === seasonSel ? ' selected' : ''}>${y}</option>`).join('');
+  const s = seasonStats(seasonSel);
+  const prevY = years[years.indexOf(seasonSel) + 1];
+  const p = prevY ? seasonStats(prevY) : null;
+  const delta = (a, b, lowerBetter, dp = 0, unit = '') => {
+    if (a == null || b == null || !p) return '';
+    const d = a - b; if (Math.abs(d) < (dp ? 0.005 : 0.5)) return `<span class="dl eq">= ${prevY}</span>`;
+    const good = lowerBetter ? d < 0 : d > 0;
+    return `<span class="dl ${good ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d).toFixed(dp)}${unit} vs ${prevY}</span>`;
+  };
+  const eras = d3.rollups(s.ev, (v) => v.length, (e) => e.era).map(([k, v]) => `<span><i style="background:${col(k)}"></i>${esc(k)} ${v}</span>`).join('');
+  const money = [s.usd ? `$${fmtN(Math.round(s.usd))}` : '', s.eur ? `€${fmtN(Math.round(s.eur))}` : ''].filter(Boolean).join(' + ');
+  const cells = [
+    ['Events', s.n, delta(s.n, p && p.n, false)],
+    ['Titles', s.wins, delta(s.wins, p && p.wins, false)],
+    ['Top 10s', s.top10, delta(s.top10, p && p.top10, false)],
+    ['Cuts made', s.cutTxt, s.cut != null && p && p.cut != null ? delta(100 * s.cut, 100 * p.cut, false, 0, ' pts') : ''],
+    ['Stroke average', s.avg ? s.avg.toFixed(2) : '—', delta(s.avg, p && p.avg, true, 2)],
+    ['Avg to par', s.tpAvg != null ? `<span class="${uCls(s.tpAvg)}">${signed(s.tpAvg)}</span>` : '—', delta(s.tpAvg, p && p.tpAvg, true, 2)],
+    ['Under-par rounds', s.rounds ? `${s.under}/${s.rounds}` : '—', ''],
+    ['Birdies per round', s.bpr != null ? s.bpr.toFixed(2) : '—', delta(s.bpr, p && p.bpr, false, 2)],
+    ['Best finish', s.fin ? esc(s.fin.pos) : '—', s.fin ? `<span class="dl">${esc(s.fin.ev.slice(0, 34))}</span>` : ''],
+    ['Low round', s.low ? `<span class="${uCls(s.low.tp)}">${s.low.sc}</span>` : '—', s.low ? `<span class="dl">${esc(s.lowE.ev.slice(0, 34))}, R${s.low.rn}</span>` : ''],
+    ['Match record', s.mW + s.mL + s.mH ? `${s.mW}-${s.mL}-${s.mH}` : '—', ''],
+    ['Official money', money ? `<span class="sm">${money.replace(' + ', '<br>')}</span>` : '—', money ? '<span class="dl">pro events only</span>' : ''],
+  ];
+  $('#season-card').innerHTML = `<div class="rc-head"><div><span class="yr">${esc(seasonSel)}</span><span class="legend inl">${eras}</span></div>${p ? `<span class="hint">Arrows compare with ${prevY}; red is better.</span>` : ''}</div>
+    <div class="rc">${cells.map(([k, v, d]) => `<div><span class="k">${k}</span><b>${v}</b>${d}</div>`).join('')}</div>`;
+}
+
+/* ---------- calendar heatmap ---------- */
+function renderCalendar() {
+  const base = D.events.filter((e) => (F.era === 'All' || e.era === F.era) && (!F.q || `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase().includes(F.q)));
+  const years = [...new Set(base.map((e) => e.d.slice(0, 4)))].sort();
+  const cnt = d3.rollup(base, (v) => ({ n: v.length, w: v.filter((e) => e.win).length, ap: v.every((e) => e.dp === 'year') }), (e) => e.d.slice(0, 4), (e) => +e.d.slice(5, 7));
+  const max = d3.max([...cnt.values()].flatMap((m) => [...m.values()].map((x) => x.n))) || 1;
+  const fill = d3.scaleLinear().domain([1, max]).range([0.18, 1]);
+  let h = `<table class="cal"><thead><tr><th></th>${MONTHS.map((m) => `<th>${m.slice(0, 3)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>`;
+  years.forEach((y) => {
+    const row = cnt.get(y) || new Map();
+    h += `<tr><th scope="row" class="${F.year === y ? 'on' : ''}">${y}</th>` + MONTHS.map((_, i) => {
+      const c = row.get(i + 1);
+      const on = F.year === y && +F.month === i + 1;
+      return `<td><button type="button" data-y="${y}" data-m="${i + 1}" class="${c ? 'has' : ''} ${c && c.w ? 'win' : ''} ${on ? 'on' : ''} ${c && c.ap ? 'ap' : ''}" ${c ? '' : 'disabled'} style="${c ? `--a:${fill(c.n)};color:${fill(c.n) > 0.45 ? '#fff' : 'var(--ink)'}` : ''}" aria-label="${MONTHS[i]} ${y}: ${c ? c.n + ' events' : 'no events'}${c && c.w ? ', ' + c.w + ' won' : ''}">${c ? c.n : ''}</button></td>`;
+    }).join('') + `<td class="n">${d3.sum([...row.values()], (x) => x.n)}</td></tr>`;
+  });
+  $('#cal').innerHTML = h + '</tbody></table>';
+}
+
+/* ---------- stats profile radar + strokes gained ---------- */
+function profileOf(rs) {
+  const cards = indCards(rs);
+  const hs = cards.flatMap(holeRows);
+  if (!hs.length) return null;
+  const by = (p) => hs.filter((h) => h.par === p);
+  let bb = 0, bbN = 0;
+  cards.forEach((r) => { const x = holeRows(r); for (let i = 0; i < 17; i++) if (x[i].d > 0) { bbN++; if (x[i + 1].d < 0) bb++; } });
+  const close = hs.filter((h) => h.h >= 16);
+  return {
+    n: hs.length, rounds: cards.length,
+    birdie: hs.filter((h) => h.d < 0).length / hs.length,
+    avoid: 1 - hs.filter((h) => h.d > 0).length / hs.length,
+    p3: d3.mean(by(3), (h) => h.d), p4: d3.mean(by(4), (h) => h.d), p5: d3.mean(by(5), (h) => h.d),
+    bounce: bbN ? bb / bbN : 0, close: close.length ? d3.mean(close, (h) => h.d) : 0,
+  };
+}
+const AXES = [
+  { k: 'birdie', l: 'Birdie rate', dom: [0.05, 0.3], f: (v) => `${(100 * v).toFixed(1)}%` },
+  { k: 'avoid', l: 'Bogey avoidance', dom: [0.6, 0.92], f: (v) => `${(100 * v).toFixed(1)}%` },
+  { k: 'p3', l: 'Par 3s', dom: [0.6, -0.1], f: (v) => signed(v) },
+  { k: 'p4', l: 'Par 4s', dom: [0.6, -0.1], f: (v) => signed(v) },
+  { k: 'p5', l: 'Par 5s', dom: [0.5, -0.5], f: (v) => signed(v) },
+  { k: 'bounce', l: 'Bounce-back', dom: [0.05, 0.35], f: (v) => `${(100 * v).toFixed(1)}%` },
+  { k: 'close', l: 'Holes 16–18', dom: [0.6, -0.2], f: (v) => signed(v) },
+];
+function renderProfile() {
+  const mine = profileOf(cur.rs), all = profileOf(D.rounds);
+  const fig = $('#radar');
+  if (!mine) { fig.innerHTML = '<div class="empty">No scorecards in this filter.</div>'; } else {
+    const W = 460, R = 150, cx = W / 2, cy = 200, n = AXES.length;
+    const ang = (i) => -Math.PI / 2 + (2 * Math.PI * i) / n;
+    const nv = (a, v) => Math.max(0, Math.min(1, (v - a.dom[0]) / (a.dom[1] - a.dom[0])));
+    const pts = (p) => AXES.map((a, i) => { const r = 0.08 * R + 0.92 * R * nv(a, p[a.k]); return [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))]; });
+    const poly = (p) => pts(p).map((q) => q.map((x) => x.toFixed(1)).join(',')).join(' ');
+    let svg = `<svg viewBox="-80 10 ${W + 160} 385" role="img" aria-label="Stats profile radar">`;
+    [0.25, 0.5, 0.75, 1].forEach((t) => { svg += `<polygon class="rg" points="${AXES.map((_, i) => [cx + t * R * Math.cos(ang(i)), cy + t * R * Math.sin(ang(i))].join(',')).join(' ')}"/>`; });
+    AXES.forEach((a, i) => {
+      const x = cx + (R + 14) * Math.cos(ang(i)), y = cy + (R + 14) * Math.sin(ang(i));
+      const anc = Math.abs(Math.cos(ang(i))) < 0.2 ? 'middle' : Math.cos(ang(i)) > 0 ? 'start' : 'end';
+      svg += `<line class="rg" x1="${cx}" y1="${cy}" x2="${cx + R * Math.cos(ang(i))}" y2="${cy + R * Math.sin(ang(i))}"/><text class="lab" x="${x}" y="${y}" text-anchor="${anc}" dy="${Math.sin(ang(i)) > 0.3 ? 10 : Math.sin(ang(i)) < -0.3 ? -2 : 4}">${a.l}</text>`;
+    });
+    svg += `<polygon class="rc-all" points="${poly(all)}"/><polygon class="rc-me" points="${poly(mine)}"/>`;
+    pts(mine).forEach(([x, y]) => { svg += `<circle class="rc-dot" cx="${x}" cy="${y}" r="3.5"/>`; });
+    fig.innerHTML = svg + '</svg>';
+    $('#radar-tab').innerHTML = `<table class="mini-t"><thead><tr><th>Measure</th><th class="n">This filter</th><th class="n">Career</th></tr></thead><tbody>${AXES.map((a) => `<tr><td>${a.l}</td><td class="n"><b>${a.f(mine[a.k])}</b></td><td class="n">${a.f(all[a.k])}</td></tr>`).join('')}</tbody></table><p class="hint">${fmtN(mine.n)} holes from ${mine.rounds} scorecard rounds in this filter. Outer edge is better on every spoke. Par-type and closing rows are strokes to par per hole; bounce-back is a birdie or better straight after a bogey or worse.</p>`;
+  }
+  // strokes gained and ball-striking (LET-measured rounds)
+  let sgR = cur.rs.filter((r) => r.sg_total != null), scope = 'in this filter';
+  let stR = cur.rs.filter((r) => r.putts != null);
+  if (!stR.length) { stR = D.rounds.filter((r) => r.putts != null); sgR = D.rounds.filter((r) => r.sg_total != null); scope = 'career (none in this filter)'; }
+  const sgK = [['sg_ott', 'Off the tee'], ['sg_app', 'Approach'], ['sg_arg', 'Around the green'], ['sg_putt', 'Putting'], ['sg_total', 'Total']];
+  const sgv = sgK.map(([k, l]) => ({ l, v: sgR.length ? d3.mean(sgR, (r) => r[k]) : null }));
+  const lim = Math.max(0.5, d3.max(sgv, (d) => Math.abs(d.v || 0))) * 1.1;
+  const evs = [...new Set(sgR.map((r) => byId.get(r.id).ev))];
+  $('#sg').innerHTML = (sgR.length ? sgv.map((d) => {
+    const w = (Math.abs(d.v) / lim) * 50;
+    return `<div class="bar"><span class="lbl">${d.l}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${d.v < 0 ? 50 - w : 50}%;width:${w}%;background:${d.v > 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num"><b class="${d.v > 0 ? 'u' : ''}">${signed(d.v)}</b></span></div>`;
+  }).join('') + `<p class="hint">Strokes gained per round against the LET field, ${sgR.length} rounds ${scope}: ${esc(evs.join(', '))}. Right of centre is better than the field.</p>` : '<div class="empty">No strokes-gained rounds.</div>') +
+    `<div class="ministats"><div><span class="k">Putts / round</span><b>${d3.mean(stR, (r) => r.putts).toFixed(1)}</b></div><div><span class="k">Greens in reg.</span><b>${pct(d3.sum(stR, (r) => r.gir), 18 * stR.filter((r) => r.gir != null).length)}</b></div><div><span class="k">Fairways</span><b>${pct(d3.sum(stR, (r) => r.fairways || 0), d3.sum(stR, (r) => r.fairways_possible || 0))}</b></div></div>
+    <p class="hint">${stR.length} rounds with putts, greens and fairways (LET cards, including the co-sanctioned Scottish and British Opens). LPGA-only, college and amateur feeds publish hole scores but not these.</p>`;
+}
+
+/* ---------- pressure ---------- */
+function renderPressure() {
+  const evs = cur.ev.filter((e) => e.mc !== 'N' && e.r.length >= 3);
+  const fin = [], early = [];
+  evs.forEach((e) => {
+    const rs = (roundsBy.get(e.id) || []).filter((r) => indiv(r) && r.tp != null).sort((a, b) => a.rn - b.rn);
+    if (rs.length < 3) return;
+    fin.push(rs[rs.length - 1]); early.push(...rs.slice(0, -1));
+  });
+  const fc = indCards(fin), ec = indCards(early);
+  const nine = (cs, a, b) => { const x = cs.flatMap(holeRows).filter((h) => h.h >= a && h.h <= b); return x.length ? d3.mean(x, (h) => h.d) : null; };
+  const allH = indCards(cur.rs).flatMap(holeRows);
+  const c3 = allH.filter((h) => h.h >= 16), rest = allH.filter((h) => h.h < 16);
+  const xh = cur.ms.filter((m) => /19|2[0-9]|hole/i.test(m.result));
+  const finals = cur.ms.filter((m) => /^final$/i.test(m.match_round.trim()) || /\bfinal\b/i.test(m.match_round) && !/semi|quarter/i.test(m.match_round));
+  const rec = (ms) => ms.length ? `${ms.filter((m) => m.outcome === 'W').length}-${ms.filter((m) => m.outcome === 'L').length}-${ms.filter((m) => m.outcome === 'H').length}` : '—';
+  const wins54 = cur.ev.filter((e) => e.win && e.r.length >= 3);
+  const rows = [
+    ['Final round vs earlier rounds', fin.length ? `<span class="${uCls(d3.mean(fin, (r) => r.tp))}">${signed(d3.mean(fin, (r) => r.tp))}</span> vs ${signed(d3.mean(early, (r) => r.tp))}` : '—', `to par per round, ${fin.length} stroke-play events of 3+ rounds where she played the last round`],
+    ['Final-round back nine', fc.length ? `${signed(nine(fc, 10, 18))} vs ${signed(nine(ec, 10, 18))}` : '—', 'to par per hole, final round vs earlier rounds (scorecards)'],
+    ['Holes 16–18', c3.length ? `${signed(d3.mean(c3, (h) => h.d))} vs ${signed(d3.mean(rest, (h) => h.d))}` : '—', 'to par per hole, closing three vs holes 1–15'],
+    ['Under par in the final round', fin.length ? `${fin.filter((r) => r.tp < 0).length}/${fin.length}` : '—', 'events where she broke par on the last day'],
+    ['Winning final rounds', wins54.length ? wins54.map((e) => { const rs = (roundsBy.get(e.id) || []).filter(indiv).sort((a, b) => a.rn - b.rn); const l = rs[rs.length - 1]; return l ? `${l.sc}` : ''; }).filter(Boolean).join(', ') : '—', `last-round scores in her ${wins54.length} stroke-play titles of 3+ rounds`],
+    ['Extra-hole matches', rec(xh), 'won-lost-halved in matches past the 18th'],
+    ['Match-play finals', rec(finals), 'won-lost-halved in championship finals'],
+  ];
+  $('#pressure').innerHTML = `<table class="mini-t"><tbody>${rows.map(([k, v, s]) => `<tr><td><b class="pk">${k}</b><div class="sub">${s}</div></td><td class="n big">${v}</td></tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- birdie streaks ---------- */
+function renderStreaks() {
+  const cards = indCards(cur.rs);
+  if (!cards.length) { $('#streaks').innerHTML = '<div class="empty">No scorecards in this filter.</div>'; return; }
+  const runs = [];
+  cards.forEach((r) => {
+    const x = holeRows(r); let s = 0, st = 0;
+    for (let i = 0; i <= 18; i++) {
+      if (i < 18 && x[i].d < 0) { if (!s) st = i + 1; s++; } else { if (s >= 2) runs.push({ r, n: s, a: st, b: st + s - 1 }); s = 0; }
+    }
+  });
+  runs.sort((a, b) => b.n - a.n || byId.get(b.r.id).d.localeCompare(byId.get(a.r.id).d));
+  // bogey-free stretches across consecutive rounds of an event
+  let best = { n: 0 };
+  d3.group(cards, (r) => r.id).forEach((rs, id) => {
+    let n = 0, from = null;
+    rs.sort((a, b) => a.rn - b.rn).forEach((r) => holeRows(r).forEach((h) => {
+      if (h.d <= 0) { if (!n) from = `R${r.rn} #${h.h}`; n++; if (n > best.n) best = { n, id, from, to: `R${r.rn} #${h.h}` }; } else n = 0;
+    }));
+  });
+  const mostB = cards.map((r) => ({ r, b: holeRows(r).filter((h) => h.d < 0).length })).sort((a, b) => b.b - a.b)[0];
+  const bf = cards.filter((r) => holeRows(r).every((h) => h.d <= 0));
+  let bb = 0, bbN = 0;
+  cards.forEach((r) => { const x = holeRows(r); for (let i = 0; i < 17; i++) if (x[i].d > 0) { bbN++; if (x[i + 1].d < 0) bb++; } });
+  const e = (id) => byId.get(id);
+  $('#streaks').innerHTML = `<div class="ministats">
+      <div><span class="k">Longest birdie run</span><b>${runs.length ? runs[0].n : '1'}</b><span class="s">${runs.length ? esc(e(runs[0].r.id).ev.slice(0, 30)) + ` R${runs[0].r.rn}` : 'no back-to-back birdies'}</span></div>
+      <div><span class="k">Longest bogey-free</span><b>${best.n}</b><span class="s">holes · ${best.id ? esc(e(best.id).ev.slice(0, 30)) : ''}</span></div>
+      <div><span class="k">Most birdies, one round</span><b>${mostB.b}</b><span class="s">${esc(e(mostB.r.id).ev.slice(0, 30))} R${mostB.r.rn}</span></div>
+      <div><span class="k">Bounce-back</span><b>${pct(bb, bbN)}</b><span class="s">birdie after a bogey+</span></div>
+      <div><span class="k">Bogey-free rounds</span><b>${bf.length}</b><span class="s">of ${cards.length} scorecards</span></div>
+    </div>
+    <table class="mini-t"><thead><tr><th>Birdie runs</th><th>Event</th><th class="n">Holes</th></tr></thead><tbody>${runs.slice(0, 6).map((x) => `<tr><td><b class="u">${x.n} in a row</b></td><td>${evLink(e(x.r.id))} <span class="sub">${e(x.r.id).d.slice(0, 4)} · R${x.r.rn}</span></td><td class="n">${x.a}–${x.b}</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No back-to-back birdies in this filter.</td></tr>'}</tbody></table>`;
+}
+
+/* ---------- momentum (selected scorecard event) ---------- */
+function renderMomentum() {
+  const box = $('#momentum');
+  if (!scSel) { box.innerHTML = ''; return; }
+  const rs = (roundsBy.get(scSel) || []).filter((r) => r.s).sort((a, b) => a.rn - b.rn);
+  const pts = []; let c = 0;
+  rs.forEach((r, ri) => holeRows(r).forEach((h) => { c += h.d; pts.push({ i: pts.length, ri, rn: r.rn, h: h.h, d: h.d, c }); }));
+  const W = 1000, H = 230, m = { l: 40, r: 14, t: 16, b: 26 };
+  const x = d3.scaleLinear().domain([0, pts.length]).range([m.l, W - m.r]);
+  const ext = d3.extent([0, ...pts.map((p) => p.c)]);
+  const y = d3.scaleLinear().domain([Math.max(ext[1], 2) + 0.5, Math.min(ext[0], -2) - 0.5]).range([m.t, H - m.b]).nice();
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running score to par through the event">`;
+  y.ticks(6).forEach((t) => { svg += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t === 0 ? 'E' : t > 0 ? '+' + t : '−' + -t}</text>`; });
+  svg += `<line class="zero" x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  rs.forEach((r, ri) => { const x0 = x(ri * 18); svg += `${ri ? `<line class="rsep" x1="${x0}" x2="${x0}" y1="${m.t}" y2="${H - m.b}"/>` : ''}<text class="lab" x="${x0 + 6}" y="${H - 8}">Round ${r.rn}</text>`; });
+  const line = d3.line().x((p) => x(p.i + 1)).y((p) => y(p.c)).curve(d3.curveStepAfter);
+  svg += `<path class="mline" d="${line([{ i: -1, c: 0 }, ...pts])}"/>`;
+  pts.filter((p) => p.d !== 0).forEach((p) => { svg += `<circle class="${p.d < 0 ? 'mb' : 'mo'}" cx="${x(p.i + 1)}" cy="${y(p.c)}" r="${p.d <= -2 || p.d >= 2 ? 5 : 3.5}"><title>R${p.rn} hole ${p.h}: ${p.d < 0 ? (p.d <= -2 ? 'eagle or better' : 'birdie') : p.d === 1 ? 'bogey' : 'double bogey or worse'} · ${p.c === 0 ? 'E' : tp(p.c)} for the event</title></circle>`; });
+  box.innerHTML = svg + '</svg>';
+}
+
+/* ---------- course history ---------- */
+let courseSel = null;
+function renderCourses() {
+  const g = d3.groups(cur.ev.filter((e) => e.course), (e) => e.course).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const sel = $('#course-sel');
+  if (!g.length) { sel.innerHTML = ''; $('#course-card').innerHTML = '<div class="empty">No courses in this filter.</div>'; return; }
+  if (!g.some(([c]) => c === courseSel)) courseSel = g[0][0];
+  sel.innerHTML = g.map(([c, es]) => `<option value="${esc(c)}"${c === courseSel ? ' selected' : ''}>${esc(c)} (${es.length})</option>`).join('');
+  const es = g.find(([c]) => c === courseSel)[1].slice().sort((a, b) => b.d.localeCompare(a.d));
+  const rs = es.flatMap((e) => (roundsBy.get(e.id) || []).filter(indiv));
+  const low = rs.slice().sort((a, b) => a.sc - b.sc)[0];
+  const cards = indCards(rs);
+  const hs = cards.flatMap(holeRows);
+  const holeAvg = hs.length ? d3.range(1, 19).map((h) => { const x = hs.filter((k) => k.h === h); return { h, par: x[0] && x[0].par, v: x.length ? d3.mean(x, (k) => k.d) : null }; }) : [];
+  const repeat = g.filter(([, v]) => v.length > 1).length;
+  $('#course-card').innerHTML = `<div class="ministats">
+      <div><span class="k">Visits</span><b>${es.length}</b><span class="s">${esc(es[es.length - 1].d.slice(0, 4))}${es.length > 1 ? '–' + esc(es[0].d.slice(0, 4)) : ''}</span></div>
+      <div><span class="k">Rounds</span><b>${rs.length}</b><span class="s">${cards.length} with scorecards</span></div>
+      <div><span class="k">Stroke average</span><b>${rs.length ? d3.mean(rs, (r) => r.sc).toFixed(2) : '—'}</b><span class="s">${rs.filter((r) => r.tp != null).length ? signed(d3.mean(rs.filter((r) => r.tp != null), (r) => r.tp)) + ' to par' : ''}</span></div>
+      <div><span class="k">Low round</span><b class="${low ? uCls(low.tp) : ''}">${low ? low.sc : '—'}</b><span class="s">${low ? esc(byId.get(low.id).d.slice(0, 4)) + ' R' + low.rn : ''}</span></div>
+      <div><span class="k">Best finish</span><b>${esc((es.filter((e) => e.pn).sort((a, b) => a.pn - b.pn)[0] || es[0]).pos || '—')}</b><span class="s">${esc(es[0].loc || '')}</span></div>
+    </div>
+    ${holeAvg.length ? `<div class="holestrip" aria-label="Average to par on each hole">${holeAvg.map((h) => `<span class="${h.v < 0 ? 'u' : h.v > 0.3 ? 'o' : ''}" title="Hole ${h.h}, par ${h.par}: ${signed(h.v)}"><i>${h.h}</i>${signed(h.v, 1)}</span>`).join('')}</div><p class="hint">Average to par on each hole across her ${cards.length} scorecard rounds here.</p>` : ''}
+    <table class="mini-t"><thead><tr><th>Date</th><th>Event</th><th class="n">Finish</th><th class="n">Rounds</th><th class="n">To par</th></tr></thead><tbody>${es.map((e) => `<tr><td>${esc(fD(pD(e.d)))}</td><td>${evLink(e)}</td><td class="n"><b class="${e.win ? 'u' : ''}">${esc(e.pos || '')}</b></td><td class="n">${esc(e.r.join('-'))}</td><td class="n"><span class="${uCls(e.tp)}">${tp(e.tp)}</span></td></tr>`).join('')}</tbody></table>
+    <p class="hint">${repeat} course${repeat === 1 ? '' : 's'} in this filter she has played more than once. Venue names come from each event's source, so the same club can appear under two spellings.</p>`;
+}
+
+/* ---------- head to head ---------- */
+let h2hQ = '';
+function renderH2H() {
+  const all = D.matches.filter((m) => m.opponent);
+  const norm = (s) => s.replace(/\s*\(.*\)$/, '').trim();
+  $('#h2h-names').innerHTML = [...new Set(all.map((m) => norm(m.opponent)))].sort().map((n) => `<option value="${esc(n)}"></option>`).join('');
+  const q = h2hQ.toLowerCase();
+  const g = d3.groups(cur.ms.filter((m) => m.opponent && (!q || `${m.opponent} ${m.opponent_team}`.toLowerCase().includes(q))), (m) => norm(m.opponent))
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const rec = (ms) => `${ms.filter((m) => m.outcome === 'W').length}-${ms.filter((m) => m.outcome === 'L').length}-${ms.filter((m) => m.outcome === 'H').length}`;
+  $('#h2h-out').innerHTML = g.length ? `<table class="mini-t"><thead><tr><th>Opponent</th><th class="n">W-L-H</th><th>Matches</th></tr></thead><tbody>${g.map(([o, ms]) => `<tr><td><b>${esc(o)}</b><div class="sub">${esc([...new Set(ms.map((m) => m.opponent_team).filter(Boolean))].join(', '))}</div></td><td class="n big">${rec(ms)}</td><td>${ms.sort((a, b) => a.date.localeCompare(b.date)).map((m) => `<div class="sub"><b class="${m.outcome === 'W' ? 'u' : ''}">${m.outcome === 'W' ? 'Won' : m.outcome === 'L' ? 'Lost' : m.outcome === 'H' ? 'Halved' : 'Unfinished'}</b> ${m.result === 'margin n/a' ? '' : esc(m.result)} · ${esc(m.event)} ${esc(m.date.slice(0, 4))}, ${esc(m.match_round)}</div>`).join('')}</td></tr>`).join('')}</tbody></table>`
+    : `<div class="empty">${q ? 'No match against that name in this filter.' : 'No matches in this filter.'}</div>`;
+  $('#h2h-out').insertAdjacentHTML('afterbegin', '<h3>Match play</h3>');
+  $('#h2h-out').insertAdjacentHTML('beforeend', strokeH2H(h2hQ));
+  const sn = (FD.h2h || []).map(([n]) => n);
+  if (sn.length) $('#h2h-names').insertAdjacentHTML('beforeend', [...new Set(sn)].sort().map((n) => `<option value="${esc(n)}"></option>`).join(''));
+}
+
+/* ---------- earnings ladder ---------- */
+function renderMoney() {
+  const ev = cur.ev.filter((e) => e.status === 'Professional' && (e.usd != null || e.eur != null)).sort((a, b) => a.d.localeCompare(b.d));
+  const box = $('#money');
+  if (!ev.length) { box.innerHTML = '<div class="empty">No professional events in this filter.</div>'; return; }
+  let ru = 0, re = 0;
+  const rows = ev.map((e) => { ru += e.usd || 0; re += e.eur || 0; return { e, ru, re }; });
+  const mx = { usd: d3.max(ev, (e) => e.usd || 0) || 1, eur: d3.max(ev, (e) => e.eur || 0) || 1 };
+  const amt = (e) => (e.eur ? `€${fmtN(Math.round(e.eur))}` : e.usd ? `$${fmtN(Math.round(e.usd))}` : '—');
+  box.innerHTML = `<div class="ministats"><div><span class="k">LPGA &amp; majors</span><b>$${fmtN(Math.round(ru))}</b><span class="s">${ev.filter((e) => e.usd).length} paid starts</span></div><div><span class="k">Ladies European Tour</span><b>€${fmtN(Math.round(re))}</b><span class="s">${ev.filter((e) => e.eur).length} paid starts</span></div><div><span class="k">Missed cuts</span><b>${ev.filter((e) => !e.usd && !e.eur).length}</b><span class="s">no cheque</span></div></div>
+    <div class="ladder">${rows.slice().reverse().map(({ e, ru: u, re: r }) => {
+      const cur_ = e.eur ? 'eur' : 'usd', v = e.eur || e.usd || 0;
+      return `<div class="rung"><span class="d">${esc(fMY(pD(e.d)))}</span><span class="t">${evLink(e)} <b class="${e.win ? 'u' : ''}">${esc(e.pos)}</b></span><span class="trk"><span class="fil ${cur_}" style="width:${(100 * v) / mx[cur_]}%"></span></span><span class="num">${amt(e)}</span><span class="cum">${cur_ === 'eur' ? `€${fmtN(Math.round(r))}` : `$${fmtN(Math.round(u))}`}</span></div>`;
+    }).join('')}</div>
+    <p class="hint">Official prize money per start, newest first; the right column is the running total in that tour's currency. Bars are scaled within each currency (red euros, ink dollars). Co-sanctioned LET/LPGA events count once, in dollars.</p>`;
+}
+
+function renderWidgets() {
+  renderNow(); renderSeason(); renderCalendar(); renderProfile(); renderPressure(); renderStreaks(); renderCourses(); renderH2H(); renderMoney();
+}
+function bindWidgets() {
+  $('#season-year').addEventListener('change', (e) => { seasonSel = e.target.value; renderSeason(); });
+  $('#course-sel').addEventListener('change', (e) => { courseSel = e.target.value; renderCourses(); });
+  let t = null;
+  $('#h2h-q').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { h2hQ = e.target.value.trim(); renderH2H(); }, 120); });
+  $('#cal').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-y]'); if (!b) return;
+    const same = F.year === b.dataset.y && F.month === b.dataset.m;
+    F.year = same ? 'All' : b.dataset.y; F.month = same ? 'All' : b.dataset.m;
+    $('#f-year').value = F.year; $('#f-month').value = F.month; render();
+  });
+  document.addEventListener('click', (ev) => {
+    const a = ev.target.closest('a[data-focus]'); if (!a) return;
+    ev.preventDefault(); const e = byId.get(a.dataset.focus); if (!e) return;
+    if (!cur.ev.includes(e)) { Object.assign(F, { era: 'All', year: 'All', month: 'All', q: '' }); $('#f-year').value = 'All'; $('#f-month').value = 'All'; $('#f-q').value = ''; setEra('All'); }
+    focusEvent(e);
+  });
+}
+
+/* =====================================================================
+   Widgets added 30 Nov 2026 (second pass): field, tour status, live tracker,
+   course conditions, weather, shot detail, share card, team & bag, record book.
+   ===================================================================== */
+const ESPN_ID = '5201213';
+const LINKS_RE = /Dundonald|Lytham|Portmarnock|Prince's|Hunstanton|County Down|Hillside|Panmure|Bandon|Conwy|St George|Royal Hague|Tralee|Royal Troon|Carnoustie|St Andrews|Kingsbarns/i;
+const wxOf = (id) => (D.weather || {})[id] || null;
+const fmtWx = (d) => `${Math.round(d.t)}°C · wind ${Math.round(d.w)} km/h${d.g ? ` (gusts ${Math.round(d.g)})` : ''}${d.r > 0.2 ? ` · ${d.r.toFixed(1)} mm rain` : ''}`;
+const sentence = (s) => esc(s);
+
+/* ---------- 1. finish against the field ---------- */
+function drawField() {
+  const fig = $('#fig-field');
+  // missed cuts count too: placed by where she stood after 36 holes
+  const ev = cur.ev.map((e) => (!e.pn && e.a36 ? { ...e, pn: e.a36.pos_num, field: e.a36.players, cut36: true } : e)).filter((e) => e.pn && e.field && e.field > 1 && e.pn <= e.field);
+  if (!ev.length) { emptyFig(fig, 'No events with a field size in this filter.'); $('#field-sum').innerHTML = ''; return; }
+  const W = fig.clientWidth || 900, H = fig.clientHeight || 340, m = { l: 46, r: 14, t: 14, b: 30 };
+  const pct = (e) => (100 * (e.field - e.pn)) / (e.field - 1);
+  const x = d3.scaleUtc().domain(d3.extent(ev, (e) => pD(e.d))).nice().range([m.l, W - m.r]);
+  const y = d3.scaleLinear().domain([0, 100]).range([H - m.b, m.t]);
+  const rr = d3.scaleSqrt().domain([0, d3.max(ev, (e) => e.field)]).range([2, 11]);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Share of the field beaten at each event">`;
+  [0, 25, 50, 75, 100].forEach((t) => { svg += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}%</text>`; });
+  x.ticks(W < 520 ? 4 : 8).forEach((t) => { svg += `<text x="${x(t)}" y="${H - 8}" text-anchor="middle">${t.getUTCFullYear()}</text>`; });
+  ev.sort((a, b) => b.field - a.field).forEach((e) => { svg += `<circle class="fdot" data-id="${esc(e.id)}" cx="${x(pD(e.d)).toFixed(1)}" cy="${y(pct(e)).toFixed(1)}" r="${rr(e.field).toFixed(1)}" style="${e.cut36 ? `fill:none;stroke:${col(e.era)};stroke-width:1.6` : `fill:${col(e.era)}`}"><title>${esc(e.ev)} ${e.d.slice(0, 4)}: ${e.cut36 ? `missed the cut by ${e.a36.her - e.a36.cut_line} (${esc(e.a36.pos)} of ${e.field} after 36 holes)` : `${esc(e.pos)} of ${e.field}`} (beat ${Math.round(pct(e))}%)</title></circle>`; });
+  fig.innerHTML = svg + '</svg>';
+  fig.querySelectorAll('circle[data-id]').forEach((c) => c.addEventListener('click', () => focusEvent(byId.get(c.dataset.id))));
+  const by = d3.rollups(ev, (v) => ({ n: v.length, med: d3.median(v, pct), big: v.filter((e) => e.field >= 100).length }), (e) => e.era);
+  const noField = cur.ev.filter((e) => e.pn && !e.field).length;
+  const nCut = ev.filter((e) => e.cut36).length;
+  $('#field-sum').innerHTML = (nCut ? `<p class="hint" style="grid-column:1/-1">Open circles are missed cuts, placed by where she stood after 36 holes (${nCut} in this filter).</p>` : '') + (noField ? `<p class="hint" style="grid-column:1/-1">${noField} events with a finish but no field size are left out.</p>` : '') + by.sort((a, b) => ERAS.indexOf(a[0]) - ERAS.indexOf(b[0])).map(([k, v]) => `<div><span class="k"><i class="dot" style="background:${col(k)}"></i>${esc(k)}</span><b>${Math.round(v.med)}%</b><span class="s">median share beaten · ${v.n} events</span></div>`).join('');
+}
+
+/* ---------- 7. tour status & LPGA season stats ---------- */
+function renderStatus() {
+  const st = D.standings || {}, ls = st.lpga_stats;
+  const cme = (st.items || []).find((x) => /CME/.test(x.k));
+  const rank = cme ? parseInt(cme.v, 10) : null;
+  let html = `<div class="ministats">${(st.status || []).map((x) => `<div><span class="k">${esc(x.k)}</span><b>${esc(x.v)}</b><span class="s">${esc(x.s)}</span></div>`).join('')}</div>`;
+  if (rank) {
+    const max = Math.max(160, rank + 10), at = (v) => `${(100 * (v - 1)) / (max - 1)}%`;
+    html += `<div class="ladderbar" role="img" aria-label="Race to the CME Globe position ${rank}">
+      <span class="zone z1" style="left:0;width:${at(60)}">Top 60 · Tour Championship</span>
+      <span class="zone z2" style="left:${at(60)};width:calc(${at(80)} - ${at(60)})">61–80 · priority</span>
+      <span class="zone z3" style="left:${at(80)};width:calc(${at(100)} - ${at(80)})">81–100 · card</span>
+      <span class="me" style="left:${at(rank)}"><b>${rank}</b></span></div><p class="hint">Final 2026 Race to the CME Globe position against the LPGA's status lines (top 100 keep full membership for 2027).</p>`;
+  }
+  if (ls) {
+    const lim = Math.max(0.8, d3.max(ls.sg, (d) => Math.abs(d[1]))) * 1.1;
+    html += `<div class="grid2 tight"><div><h3>LPGA strokes gained ${esc(ls.season)}</h3><div class="bars">${ls.sg.map(([l, v, r]) => { const w = (Math.abs(v) / lim) * 50; return `<div class="bar"><span class="lbl">${esc(l)}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${v < 0 ? 50 - w : 50}%;width:${w}%;background:${v > 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num"><b class="${v > 0 ? 'u' : ''}">${signed(v)}</b> · ${ordinal(r)}</span></div>`; }).join('')}</div></div>
+      <div><h3>LPGA season stats</h3><table class="mini-t"><thead><tr><th>Stat</th><th class="n">Value</th><th class="n">Rank</th></tr></thead><tbody>${ls.rows.map(([k, v, r]) => `<tr><td>${esc(k)}</td><td class="n"><b>${esc(v)}</b></td><td class="n">${ordinal(r)}</td></tr>`).join('')}</tbody></table></div></div>
+      <p class="hint">${esc(st.note || '')} Sources: ${(ls.urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i ? 'ALBA' : 'LPGA.com'}</a>`).join(', ')}. As of ${esc(st.as_of || '')}.</p>`;
+  }
+  $('#status-body').innerHTML = html;
+}
+
+/* ---------- 6. live cut-line tracker ---------- */
+async function checkLive() {
+  const box = $('#w-live');
+  box.innerHTML = '<div class="when">Checking the LPGA live leaderboard…</div>';
+  try {
+    const r = await fetch('https://site.api.espn.com/apis/site/v2/sports/golf/lpga/scoreboard', { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const js = await r.json();
+    const ev = (js.events || [])[0];
+    if (!ev) { box.innerHTML = '<div class="big muted">No LPGA event this week</div>'; return; }
+    const comps = ((ev.competitions || [])[0] || {}).competitors || [];
+    const val = (c) => { const s = String(c.score ?? ''); return s === 'E' ? 0 : parseInt(s, 10); };
+    const sorted = comps.filter((c) => !isNaN(val(c))).sort((a, b) => val(a) - val(b));
+    const me = comps.find((c) => String((c.athlete || {}).id) === ESPN_ID || /chacarra/i.test((c.athlete || {}).displayName || ''));
+    const cutLine = sorted.length > 65 ? val(sorted[64]) : null;
+    if (!me) { box.innerHTML = `<div class="big muted">Not in the field</div><div class="when">${esc(ev.name || '')} · ${esc((ev.status || {}).type?.detail || '')}</div>`; return; }
+    const pos = sorted.findIndex((c) => val(c) === val(me)) + 1;
+    const ties = sorted.filter((c) => val(c) === val(me)).length;
+    const inside = cutLine == null ? null : val(me) <= cutLine;
+    const period = (ev.competitions?.[0]?.status?.period) || (ev.status?.period) || 1;
+    const played = (c) => { const ls = (c.linescores || []).filter((r) => (r.linescores || []).length || r.value); const done = (c.linescores || []).filter((r) => (r.linescores || []).length >= 18).length; const cur_ = (c.linescores || []).find((r) => (r.linescores || []).length && r.linescores.length < 18); const thru = c.status?.thru ?? (cur_ ? cur_.linescores.length : 0); return Math.min(72, done * 18 + (cur_ ? thru : 0)) || Math.min(72, (ls.length - 1) * 18 + (thru || 0)); };
+    const cutDone = period >= 3;
+    const pl = sorted.map((c) => ({ tp: val(c), played: played(c), cut: /cut/i.test(c.status?.type?.name || c.status?.displayValue || '') }));
+    const mi = sorted.indexOf(me);
+    const sim = mi >= 0 ? simulateLive(pl, mi, (p) => Math.max(0, 72 - p.played), period, cutDone) : null;
+    box.innerHTML = `<div class="big">${esc(ev.name || '')}</div><div class="count-d"><b>${ties > 1 ? 'T' : ''}${pos}</b>${esc(String(me.score))}</div>
+      <div class="when">${cutLine != null && !cutDone ? `Projected cut (65th): ${cutLine === 0 ? 'E' : tp(cutLine)} · she is <b class="${inside ? 'u' : ''}">${inside ? 'inside' : 'outside'}</b> by ${Math.abs(val(me) - cutLine)}` : cutDone ? 'Cut made; playing the weekend' : 'Projected cut not available yet'}</div>
+      ${sim ? `<div class="ministats"><div><span class="k">Make the cut</span><b>${pc(sim.cut)}</b></div><div><span class="k">Top 10</span><b>${pc(sim.top10)}</b></div><div><span class="k">Win</span><b>${sim.win < 0.005 ? '<1%' : pc(sim.win)}</b></div><div><span class="k">Likely finish</span><b>${sim.med ? ordinal(sim.med) : '–'}</b></div></div>` : ''}
+      <div class="hint">From ESPN's live LPGA leaderboard at ${esc(new Date().toLocaleTimeString())}. Chances come from 3,000 simulations of the holes left: her scoring from the model, everyone else at a typical tour average, cut at 65th and ties.</div>`;
+  } catch (err) {
+    box.innerHTML = `<div class="big muted">Live data blocked here</div><div class="when">This viewer does not allow outside requests. Open the GitHub Pages copy or dist/index.html in a browser and press the button during an event to see her live position and the projected cut.</div>`;
+  }
+}
+
+/* ---------- 9 + 5. scoring by course and conditions ---------- */
+function renderConditions() {
+  const rs = cur.rs.filter((r) => indiv(r) && r.tp != null && r.par);
+  if (!rs.length) { $('#cond').innerHTML = '<div class="empty">No rounds with a par in this filter.</div>'; return; }
+  const row = (label, list, hint) => {
+    if (!list.length) return '';
+    const v = d3.mean(list, (r) => r.tp);
+    return { label, v, n: list.length, hint };
+  };
+  const len = rs.filter((r) => r.y).map((r) => ({ r, L: d3.sum(r.y.split(',').map(Number)) }));
+  const lengthRows = [['Under 6,200 yd', (L) => L < 6200], ['6,200–6,399 yd', (L) => L >= 6200 && L < 6400], ['6,400–6,599 yd', (L) => L >= 6400 && L < 6600], ['6,600 yd and longer', (L) => L >= 6600]]
+    .map(([l, f]) => row(l, len.filter((x) => f(x.L)).map((x) => x.r))).filter(Boolean);
+  const course = (r) => r.course || byId.get(r.id).course || '';
+  const typeRows = [row('Links (by course name)', rs.filter((r) => LINKS_RE.test(course(r)))), row('Parkland, heathland & others', rs.filter((r) => !LINKS_RE.test(course(r))))].filter(Boolean);
+  const parRows = [70, 71, 72, 73].map((p) => row(`Par ${p} courses`, rs.filter((r) => r.par === p))).filter(Boolean);
+  const wxR = rs.map((r) => { const w = wxOf(r.id); const d = w && w[r.rn - 1]; return d ? { r, d } : null; }).filter(Boolean);
+  const wxRows = wxR.length ? [row('Wind under 15 km/h', wxR.filter((x) => x.d.w < 15).map((x) => x.r)), row('Wind 15–24 km/h', wxR.filter((x) => x.d.w >= 15 && x.d.w < 25).map((x) => x.r)), row('Wind 25 km/h and up', wxR.filter((x) => x.d.w >= 25).map((x) => x.r)), row('Wet days (over 2 mm rain)', wxR.filter((x) => x.d.r > 2).map((x) => x.r)), row('Hot days (28°C and up)', wxR.filter((x) => x.d.t >= 28).map((x) => x.r))].filter(Boolean) : [];
+  const all = [...lengthRows, ...typeRows, ...parRows, ...wxRows];
+  const lim = Math.max(0.8, d3.max(all, (d) => Math.abs(d.v))) * 1.1;
+  const bars = (title, rows, note) => rows.length ? `<h3>${title}</h3><div class="bars">${rows.map((d) => { const w = (Math.abs(d.v) / lim) * 50; return `<div class="bar"><span class="lbl">${esc(d.label)}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${d.v < 0 ? 50 - w : 50}%;width:${w}%;background:${d.v < 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num"><b class="${uCls(d.v)}">${signed(d.v)}</b> · ${d.n}</span></div>`; }).join('')}</div>${note ? `<p class="hint">${note}</p>` : ''}` : '';
+  $('#cond').innerHTML = `<div class="grid2 tight"><div>${bars('By course length', lengthRows, `Rounds with full yardage (${len.length}).`)}${bars('By course par', parRows)}</div><div>${bars('By course type', typeRows, 'Links courses are picked by name; grass type isn\'t published by the tours.')}${wxRows.length ? bars('By weather on the day', wxRows, `${wxR.length} rounds with weather (Open-Meteo, daily maximums at the course).`) : '<h3>By weather on the day</h3><p class="hint">No weather stored yet. The updater fills it from Open-Meteo on its next run (scripts/weather.py), then this breaks her scoring down by wind, rain and heat.</p>'}</div></div><p class="hint">Average strokes to par per round, then the number of rounds.</p>`;
+}
+
+/* ---------- 3. shot detail rows for the scorecard ---------- */
+function shotRows(r, cols, seg) {
+  const out = [];
+  const mk = (label, arr, fmt) => `<tr class="shot"><td class="lab">${label}</td>${cols.map((c) => (typeof c === 'string' ? `<td class="tot">${c === 'TOT' || c === 'OUT' || c === 'IN' ? seg(arr.map((v) => (typeof v === 'number' ? v : 0)), c) : ''}</td>` : `<td>${fmt(arr[c - 1])}</td>`)).join('')}</tr>`;
+  if (r.fw) out.push(mk('Fairway', r.fw.split('').map((v) => (v === 'Y' ? 1 : v === 'N' ? 0 : '-')), (v) => (v === 1 ? '<i class="yes" title="hit">●</i>' : v === 0 ? '<i class="no" title="missed">○</i>' : '')));
+  if (r.gi) out.push(mk('Green', r.gi.split('').map((v) => (v === 'Y' ? 1 : v === 'N' ? 0 : '-')), (v) => (v === 1 ? '<i class="yes" title="in regulation">●</i>' : v === 0 ? '<i class="no" title="missed">○</i>' : '')));
+  if (r.pu) out.push(mk('Putts', r.pu.split(',').map(Number), (v) => (isNaN(v) ? '' : `<span class="pt${v >= 3 ? ' three' : v <= 1 ? ' one' : ''}">${v}</span>`)));
+  return out.join('');
+}
+
+/* ---------- 10. shareable event card ---------- */
+function shareCard() {
+  const e = byId.get(scSel); if (!e) return;
+  const rs = (roundsBy.get(e.id) || []).filter(indiv).sort((a, b) => a.rn - b.rn);
+  const c = document.createElement('canvas'); c.width = 1200; c.height = 630;
+  const x = c.getContext('2d');
+  x.fillStyle = '#aa151b'; x.fillRect(0, 0, 1200, 630);
+  x.fillStyle = '#f1bf00'; x.fillRect(0, 520, 1200, 14);
+  x.fillStyle = '#7c0f14'; x.fillRect(0, 534, 1200, 96);
+  x.fillStyle = '#fff';
+  x.font = '600 30px Oswald, Arial Narrow, sans-serif'; x.fillText('CAROLINA LÓPEZ-CHACARRA', 60, 80);
+  x.font = '700 58px "Playfair Display", Georgia, serif';
+  const title = e.ev.length > 34 ? e.ev.slice(0, 33) + '…' : e.ev; x.fillText(title, 60, 170);
+  x.font = '400 28px Inter, Arial, sans-serif'; x.fillText(`${[e.course, e.loc].filter(Boolean).join(' · ').slice(0, 70)}`, 60, 215);
+  x.fillText(fD(pD(e.d)), 60, 255);
+  x.font = '600 150px Oswald, Arial Narrow, sans-serif'; x.fillText(e.pos || '—', 60, 440);
+  x.font = '500 26px Oswald, Arial Narrow, sans-serif'; x.fillText('FINISH', 64, 475);
+  x.textAlign = 'right';
+  x.font = '600 64px Oswald, Arial Narrow, sans-serif';
+  x.fillText(e.r.length ? e.r.join(' · ') : '', 1140, 360);
+  x.font = '500 26px Oswald, Arial Narrow, sans-serif'; x.fillText(e.r.length ? 'ROUNDS' : '', 1140, 395);
+  x.font = '600 90px Oswald, Arial Narrow, sans-serif';
+  x.fillText(e.tot ? `${e.tot}${e.tp != null ? ' (' + (e.tp === 0 ? 'E' : tp(e.tp).replace('−', '-')) + ')' : ''}` : '', 1140, 480);
+  const birdies = rs.filter((r) => r.s).flatMap(holeRows).filter((h) => h.d < 0).length;
+  x.textAlign = 'left'; x.font = '500 26px Inter, Arial, sans-serif'; x.fillStyle = '#fff';
+  x.fillText(`${e.tour} · ${e.era}${birdies ? ` · ${birdies} birdies or better` : ''}`, 60, 590);
+  x.textAlign = 'right'; x.fillText('Career scoreboard', 1140, 590);
+  const url = c.toDataURL('image/png');
+  const dlg = $('#share-dlg');
+  dlg.querySelector('img').src = url;
+  const a = dlg.querySelector('a.dl'); const fname = `${e.d.slice(0, 4)}-${e.ev.replace(/[^A-Za-z0-9]+/g, '-').toLowerCase()}.png`;
+  a.href = '#'; a.onclick = (ev) => { ev.preventDefault(); c.toBlob((b) => b && saveFile(fname, b)); };
+  dlg.dataset.text = `${e.ev} (${fD(pD(e.d))}): ${e.pos}${e.r.length ? ', ' + e.r.join('-') : ''}${e.tot ? ' = ' + e.tot : ''}${e.tp != null ? ' (' + (e.tp === 0 ? 'E' : tp(e.tp)) + ')' : ''}`;
+  dlg.hidden = false; dlg.querySelector('button.close').focus();
+}
+
+/* save a generated file: the artifact viewer's downloads capability, or a plain link elsewhere (GitHub Pages) */
+let dlCap; (async () => { try { dlCap = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { dlCap = null; } })();
+async function saveFile(filename, data, msgEl) {
+  if (dlCap) {
+    try { await dlCap.save({ filename, data }); if (msgEl) msgEl.textContent = LANG === 'es' ? 'Guardado.' : 'Saved.'; }
+    catch (err) { if (msgEl) msgEl.textContent = err && err.code === 'declined' ? '' : (LANG === 'es' ? 'No se pudo guardar aquí.' : 'Could not save from this view.'); }
+    return;
+  }
+  const blob = data instanceof Blob ? data : new Blob([data]);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+/* ---------- 11. bag, team & notes ---------- */
+function renderTeam() {
+  const n = D.notes || {};
+  const bag = n.bag;
+  $('#team-body').innerHTML = `<div class="grid2 tight"><div><h3>In the bag${bag ? ` · ${esc(bag.as_of)}` : ''}</h3>${bag ? `<table class="mini-t"><tbody>${bag.items.map(([k, v]) => `<tr><td>${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`).join('')}</tbody></table><p class="hint">Source: <a href="${esc(bag.url)}" target="_blank" rel="noopener">${esc(bag.src)}</a></p>` : '<p class="hint">No equipment on record.</p>'}</div>
+    <div><h3>Team</h3><table class="mini-t"><tbody>${(n.team || []).map((t) => `<tr><td>${esc(t.k)}</td><td><b>${esc(t.v)}</b><div class="sub">${esc(t.s || '')}${t.url ? ` · <a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.src)}</a>` : ''}</div></td></tr>`).join('')}</tbody></table>
+    <h3 class="mt">Event notes</h3><ul class="mini">${Object.entries(n.events || {}).map(([id, t]) => { const e = byId.get(id); return e ? `<li><span>${esc(fD(pD(e.d)))}</span>${evLink(e)} — ${esc(t.text)}</li>` : ''; }).join('')}</ul><p class="hint">Add notes, caddies or equipment changes in raw/notes.json; they show here and under the event's scorecard.</p></div></div>`;
+}
+
+/* ---------- 12. record book ---------- */
+function renderRecords() {
+  const ind = cur.rs.filter((r) => indiv(r) && r.sc);
+  if (!ind.length) { $('#records-body').innerHTML = '<div class="empty">No rounds in this filter.</div>'; return; }
+  const E = (id) => byId.get(id);
+  const recs = [];
+  const withTp = ind.filter((r) => r.tp != null);
+  const low18 = withTp.slice().sort((a, b) => a.tp - b.tp || a.sc - b.sc)[0];
+  if (low18) recs.push(['Lowest 18 holes (to par)', `${low18.sc} (${tp(low18.tp)})`, E(low18.id), `R${low18.rn}`]);
+  const lowS = ind.slice().sort((a, b) => a.sc - b.sc)[0];
+  if (lowS !== low18) recs.push(['Lowest 18 holes (strokes)', `${lowS.sc}${lowS.tp != null ? ' (' + tp(lowS.tp) + ')' : ''}`, E(lowS.id), `R${lowS.rn}`]);
+  const nines = indCards(ind).flatMap((r) => { const h = holeRows(r); return [{ r, side: 'front nine', v: d3.sum(h.slice(0, 9), (x) => x.d), s: d3.sum(h.slice(0, 9), (x) => x.sc) }, { r, side: 'back nine', v: d3.sum(h.slice(9), (x) => x.d), s: d3.sum(h.slice(9), (x) => x.sc) }]; }).sort((a, b) => a.v - b.v || a.s - b.s);
+  if (nines.length) recs.push(['Lowest nine', `${nines[0].s} (${tp(nines[0].v)})`, E(nines[0].r.id), `R${nines[0].r.rn} ${nines[0].side}`]);
+  [2, 3, 4].forEach((k) => {
+    let best = null;
+    d3.group(withTp, (r) => r.id).forEach((rs, id) => {
+      rs = rs.slice().sort((a, b) => a.rn - b.rn);
+      for (let i = 0; i + k <= rs.length; i++) { const w = rs.slice(i, i + k); if (w[k - 1].rn - w[0].rn !== k - 1) continue; const v = d3.sum(w, (r) => r.tp), s = d3.sum(w, (r) => r.sc); if (!best || v < best.v) best = { v, s, id, from: w[0].rn }; }
+    });
+    if (best) recs.push([`Lowest ${k * 18} holes`, `${best.s} (${tp(best.v)})`, E(best.id), `R${best.from}–R${best.from + k - 1}`]);
+  });
+  const mostB = indCards(ind).map((r) => ({ r, b: holeRows(r).filter((h) => h.d < 0).length })).sort((a, b) => b.b - a.b)[0];
+  if (mostB) recs.push(['Most birdies or better in a round', String(mostB.b), E(mostB.r.id), `R${mostB.r.rn}`]);
+  const big = cur.ev.filter((e) => e.tp != null && e.r.length >= 3).sort((a, b) => a.tp - b.tp)[0];
+  if (big) recs.push(['Lowest event total to par', `${big.tot} (${tp(big.tp)})`, big, `finished ${big.pos}`]);
+  let run = 0, bestRun = { n: 0 };
+  cur.ev.filter((e) => e.mc === 'Y' || e.mc === 'N').sort((a, b) => a.d.localeCompare(b.d)).forEach((e) => { run = e.mc === 'Y' ? run + 1 : 0; if (run > bestRun.n) bestRun = { n: run, e }; });
+  if (bestRun.n) recs.push(['Most cuts made in a row', String(bestRun.n), bestRun.e, 'last event of the run']);
+  let ur = 0, bestUr = { n: 0 };
+  withTp.slice().sort((a, b) => E(a.id).d.localeCompare(E(b.id).d) || a.rn - b.rn).forEach((r) => { ur = r.tp < 0 ? ur + 1 : 0; if (ur > bestUr.n) bestUr = { n: ur, r }; });
+  if (bestUr.n) recs.push(['Most under-par rounds in a row', String(bestUr.n), E(bestUr.r.id), `through R${bestUr.r.rn}`]);
+  const ms = cur.ms.filter((m) => m.outcome === 'W' && /(\d+)&(\d+)/.test(m.result)).sort((a, b) => +b.result.split('&')[0] - +a.result.split('&')[0])[0];
+  if (ms) recs.push(['Biggest match-play win', ms.result, E(ms.event_id), `vs ${ms.opponent}`]);
+  ['LET', 'LPGA', 'Major'].forEach((c) => { const b = cur.ev.filter((e) => (e.cat === c || (c === 'LPGA' && e.tour.includes('LPGA') && e.cat !== 'Major')) && e.pn && !/team,|w\//i.test(e.ev)).sort((a, b) => a.pn - b.pn)[0]; if (b) recs.push([`Best ${c === 'Major' ? 'major' : c} finish`, b.pos, b, '']); });
+  $('#records-body').innerHTML = `<table class="mini-t rec"><thead><tr><th>Record</th><th class="n">Mark</th><th>Event</th></tr></thead><tbody>${recs.map(([k, v, e, s]) => `<tr><td><b class="pk">${esc(k)}</b></td><td class="n big">${esc(v)}</td><td>${e ? evLink(e) : ''} <span class="sub">${e ? esc(e.d.slice(0, 4)) : ''}${s ? ' · ' + esc(s) : ''}</span></td></tr>`).join('')}</tbody></table><p class="hint">Inside the current filters. Multi-round records use consecutive rounds of one event with a known par.</p>`;
+}
+
+function renderWidgets2() { drawField(); renderStatus(); renderConditions(); renderTeam(); renderRecords(); }
+function bindWidgets2() {
+  $('#live-btn').addEventListener('click', checkLive);
+  $('#share-btn').addEventListener('click', shareCard);
+  const dlg = $('#share-dlg');
+  dlg.querySelector('button.close').addEventListener('click', () => { dlg.hidden = true; $('#share-btn').focus(); });
+  dlg.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { dlg.hidden = true; $('#share-btn').focus(); } });
+  dlg.querySelector('button.copy').addEventListener('click', async (ev) => {
+    try { await navigator.clipboard.writeText(dlg.dataset.text || ''); ev.target.textContent = 'Copied'; } catch (err) { ev.target.textContent = 'Copy not allowed here'; }
+    setTimeout(() => { ev.target.textContent = 'Copy summary'; }, 1800);
+  });
+  new ResizeObserver(() => drawField()).observe($('#fig-field'));
+}
+
+/* =====================================================================
+   Split explorer + course predictor (30 Nov 2026, third pass)
+   ===================================================================== */
+const M = D.model;
+const pc = (v) => `${Math.round(100 * v)}%`;
+const TIER_OF = (e) => (e.cat === 'LPGA' || e.cat === 'Major' || /LPGA/.test(e.tour) ? 'lpga' : e.cat === 'LET' || e.cat === 'Q-School' ? 'let' : e.cat === 'College' ? 'college' : /Team|International/.test(e.cat) ? 'team' : 'amateur');
+const TIER_LABEL = { lpga: 'LPGA & majors', let: 'LET', college: 'College', amateur: 'Amateur', team: 'National team' };
+const TURF_LABEL = { links: 'Links (fescue)', cool: 'Cool-season (bent/poa/rye)', transition: 'Transition zone', warm: 'Warm-season (Bermuda/paspalum)' };
+const LEN_CUT = { 3: [150, 175], 4: [360, 400], 5: [480, 520] };
+let allHoles = null;
+function buildHoles() {
+  if (allHoles) return allHoles;
+  allHoles = [];
+  D.rounds.forEach((r) => {
+    if (!indiv(r) || !r.s) return;
+    const e = byId.get(r.id); const s = r.s.split(',').map(Number), y = r.y ? r.y.split(',').map(Number) : null;
+    const w = wxOf(r.id); const wd = w && w[r.rn - 1];
+    const ys = y ? d3.sum(y) : null;
+    for (let i = 0; i < 18; i++) {
+      const par = +r.p[i];
+      allHoles.push({ id: r.id, e, rn: r.rn, hole: i + 1, par, yd: y ? y[i] : null, d: s[i] - par, len: ys, wx: wd });
+    }
+  });
+  return allHoles;
+}
+const DIMS = {
+  par: { label: 'Hole par', f: (h) => `Par ${h.par}`, order: ['Par 3', 'Par 4', 'Par 5'] },
+  hlen: { label: 'Hole length (for its par)', f: (h) => { if (!h.yd) return 'Yardage not published'; const c = LEN_CUT[h.par]; if (!c) return 'Other'; return h.yd < c[0] ? `Short (par ${h.par} < ${c[0]})` : h.yd < c[1] ? `Medium` : `Long (par ${h.par} ${c[1]}+)`; } },
+  tier: { label: 'Tour / level', f: (h) => TIER_LABEL[TIER_OF(h.e)], order: Object.values(TIER_LABEL) },
+  turf: { label: 'Turf (estimated)', f: (h) => TURF_LABEL[(M && M.turf_by_event[h.id]) || 'cool'], order: Object.values(TURF_LABEL) },
+  round: { label: 'Round of the event', f: (h) => `Round ${h.rn}` },
+  stretch: { label: 'Hole number', f: (h) => { const a = Math.floor((h.hole - 1) / 3) * 3 + 1; return `Holes ${a}–${a + 2}`; } },
+  clen: { label: 'Course length', f: (h) => (!h.len ? 'Yardage not published' : h.len < 6200 ? 'Under 6,200 yd' : h.len < 6400 ? '6,200–6,399 yd' : h.len < 6600 ? '6,400–6,599 yd' : '6,600 yd +') },
+  season: { label: 'Season (year)', f: (h) => h.e.d.slice(0, 4) },
+  money: { label: 'Her earnings that week (pro)', f: (h) => { if (h.e.era !== 'Pro tours') return 'Amateur / no prize money'; const m = h.e.usd ?? (h.e.eur != null ? h.e.eur * 1.08 : null); if (h.e.mc === 'N' || !m) return 'Missed cut / unpaid'; return m < 10000 ? 'Under $10k' : m < 30000 ? '$10k–30k' : '$30k +'; } },
+  wind: { label: 'Wind (daily max)', f: (h) => (!h.wx ? 'No weather stored' : h.wx.w < 15 ? 'Calm (< 15 km/h)' : h.wx.w < 25 ? 'Breezy (15–24)' : 'Windy (25+)'), wx: true },
+  temp: { label: 'Temperature (daily max)', f: (h) => (!h.wx ? 'No weather stored' : h.wx.t < 18 ? 'Cool (< 18°C)' : h.wx.t < 28 ? 'Mild (18–27°C)' : 'Hot (28°C +)'), wx: true },
+  rain: { label: 'Rain', f: (h) => (!h.wx ? 'No weather stored' : h.wx.r > 2 ? 'Wet (> 2 mm)' : 'Dry'), wx: true },
+};
+const METRICS = {
+  avg: { label: 'Average to par per hole', v: (hs) => d3.mean(hs, (h) => h.d), fmt: (v) => signed(v), div: true },
+  bir: { label: 'Birdie or better %', v: (hs) => hs.filter((h) => h.d < 0).length / hs.length, fmt: (v) => pc(v), good: 1 },
+  parp: { label: 'Par or better %', v: (hs) => hs.filter((h) => h.d <= 0).length / hs.length, fmt: (v) => pc(v), good: 1 },
+  bog: { label: 'Bogey or worse %', v: (hs) => hs.filter((h) => h.d > 0).length / hs.length, fmt: (v) => pc(v), good: -1 },
+  dbl: { label: 'Double bogey or worse %', v: (hs) => hs.filter((h) => h.d > 1).length / hs.length, fmt: (v) => pc(v), good: -1 },
+};
+function initSplits() {
+  const opt = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.label)}</option>`).join('');
+  $('#sp-row').innerHTML = opt(DIMS, 'par'); $('#sp-col').innerHTML = '<option value="">(none)</option>' + opt(DIMS, 'tier'); $('#sp-met').innerHTML = opt(METRICS, 'avg');
+  ['#sp-row', '#sp-col', '#sp-met', '#sp-par'].forEach((s) => $(s).addEventListener('change', renderSplits));
+}
+function renderSplits() {
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const pf = $('#sp-par').value;
+  const hs = buildHoles().filter((h) => ids.has(h.id) && (!pf || h.par === +pf));
+  const R = DIMS[$('#sp-row').value], C = DIMS[$('#sp-col').value] || null, Mt = METRICS[$('#sp-met').value];
+  const box = $('#splits-out');
+  if (!hs.length) { box.innerHTML = '<div class="empty">No hole-by-hole cards in this filter.</div>'; return; }
+  const all = Mt.v(hs);
+  const keys = (dim) => { const ks = [...new Set(hs.map(dim.f))]; return dim.order ? dim.order.filter((k) => ks.includes(k)).concat(ks.filter((k) => !dim.order.includes(k))) : ks.sort(); };
+  const rk = keys(R), ck = C ? keys(C) : ['All'];
+  const grid = new Map(); hs.forEach((h) => { const k = R.f(h) + '|' + (C ? C.f(h) : 'All'); (grid.get(k) || grid.set(k, []).get(k)).push(h); });
+  const MIN = 18;
+  const cells = [];
+  const span = d3.max([...grid.values()].filter((v) => v.length >= MIN), (v) => Math.abs(Mt.v(v) - all)) || 0.1;
+  const bg = (v) => { const z = (v - all) / span * (Mt.div ? 1 : Mt.good) * (Mt.div ? -1 : 1); const a = Math.min(Math.abs(z), 1) * 0.55; return z > 0 ? `rgba(170,21,27,${a})` : `rgba(28,25,23,${a * 0.8})`; };
+  let html = `<div class="scroll"><table class="mini-t split"><thead><tr><th>${esc(R.label)}</th>${ck.map((c) => `<th class="n">${esc(c)}</th>`).join('')}${C ? '<th class="n">All</th>' : ''}</tr></thead><tbody>`;
+  rk.forEach((r) => {
+    html += `<tr><td>${esc(r)}</td>`;
+    ck.forEach((c) => { const v = grid.get(r + '|' + c); if (!v) { html += '<td class="n muted">–</td>'; return; } const x = Mt.v(v); if (v.length >= MIN) cells.push({ r, c, x, n: v.length }); html += `<td class="n${v.length < MIN ? ' thin' : ''}" style="${v.length >= MIN ? `background:${bg(x)}` : ''}" title="${v.length} holes"><b>${Mt.fmt(x)}</b><span class="nn">${v.length}</span></td>`; });
+    if (C) { const v = hs.filter((h) => R.f(h) === r); html += `<td class="n tot"><b>${Mt.fmt(Mt.v(v))}</b><span class="nn">${v.length}</span></td>`; }
+    html += '</tr>';
+  });
+  html += `</tbody></table></div><p class="hint">Each cell: ${esc(Mt.label.toLowerCase())}, then the number of holes. Red is better than her overall ${Mt.fmt(all)} across ${hs.length.toLocaleString()} holes, dark is worse; cells under ${MIN} holes are left unshaded. Turf is estimated from each course's climate (links by name), because the tours don't publish grass type.</p>`;
+  const anyWx = hs.some((h) => h.wx);
+  if ((R.wx || (C && C.wx)) && !anyWx) html += `<p class="hint"><b>No weather stored yet.</b> The weekly update fills it from Open-Meteo, 40 events a run.</p>`;
+  const sig = cells.filter((c) => c.n >= 40).map((c) => ({ ...c, gap: (c.x - all) * (Mt.div ? -1 : Mt.good) })).sort((a, b) => b.gap - a.gap);
+  if (sig.length > 3) {
+    const li = (c) => `<li><b>${esc(c.r)}${C ? ' · ' + esc(c.c) : ''}</b>: ${Mt.fmt(c.x)} <span class="sub">(${c.n} holes)</span></li>`;
+    html += `<div class="grid2 tight"><div><h3>Strongest</h3><ul class="mini plain">${sig.slice(0, 3).map(li).join('')}</ul></div><div><h3>Weakest</h3><ul class="mini plain">${sig.slice(-3).reverse().map(li).join('')}</ul></div></div>`;
+  }
+  box.innerHTML = html;
+}
+
+/* ---------- predictor ---------- */
+const sigm = (z) => 1 / (1 + Math.exp(-z));
+const ckeyJS = (s) => (s || '').replace(/\(.*?\)/g, '').toLowerCase().replace(/golf (club|course)|country club|g&cc|gc|cc|golf|club|the /g, ' ').replace(/[^a-z]+/g, ' ').trim();
+let pred = { pars: [], yards: [], wx: [] };
+function featJS(par, yd, tier, turf, rn, w, fa) {
+  const ym = M.yard_mean, v = { par4: par === 4, par5: par === 5, [tier]: 1, [turf]: 1, late: rn >= 3, fld: fa ?? 0, fld_na: fa == null };
+  if (yd) v['yd' + par] = Math.max(-3, Math.min(3, (yd - ym[par]) / 25));
+  if (w && M.weather_active) Object.assign(v, { wind: (w.w - 15) / 10, rain: w.r > 2, heat: (w.t - 22) / 10 });
+  return [1, ...M.features.map((f) => +(v[f] || 0))];
+}
+const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+function initPredictor() {
+  if (!M) { $('#pred').innerHTML = '<div class="empty">Model not built. Run scripts/model.py.</div>'; return; }
+  const cs = Object.entries(M.courses).sort((a, b) => b[1].last.localeCompare(a[1].last));
+  const up = (D.upcoming || []).filter((u) => u.course);
+  $('#pr-course').innerHTML = `<option value="__new">New course (type the card in)…</option>${up.map((u, i) => `<option value="__up${i}">Next start: ${esc(u.ev)} (${esc(u.course)})</option>`).join('')}<optgroup label="Courses she has played">${cs.map(([k, c]) => `<option value="${esc(k)}">${esc(c.name)} · ${esc(c.loc || '')}</option>`).join('')}</optgroup>`;
+  $('#pr-course').value = cs.length ? cs[0][0] : '__new';
+  const d0 = new Date(); d0.setUTCDate(d0.getUTCDate() + 3); $('#pr-date').value = d0.toISOString().slice(0, 10);
+  $('#pr-course').addEventListener('change', loadCourse);
+  ['#pr-tier', '#pr-turf', '#pr-rounds', '#pr-date'].forEach((s) => $(s).addEventListener('change', () => { if (s === '#pr-rounds') drawWxInputs(); runPredict(); }));
+  $('#pr-wx').addEventListener('click', fetchForecast);
+  loadCourse();
+}
+function loadCourse() {
+  const k = $('#pr-course').value, c = M.courses[k];
+  if (c) {
+    pred = { key: k, name: c.name, lat: c.lat, lon: c.lon, pars: c.pars.slice(), yards: c.yards ? c.yards.slice() : Array(18).fill(''), wx: [] };
+    $('#pr-turf').value = c.turf; $('#pr-tier').value = c.tier === 'college' ? 'lpga' : c.tier;
+  } else {
+    const u = k.startsWith('__up') ? D.upcoming[+k.slice(4)] : null;
+    pred = { key: u ? ckeyJS(u.course) : '', name: u ? u.course : '', lat: u && u.ll ? u.ll[0] : null, lon: u && u.ll ? u.ll[1] : null, pars: [4, 4, 3, 4, 5, 4, 3, 4, 5, 4, 4, 3, 4, 5, 4, 3, 4, 5], yards: Array(18).fill(''), wx: [] };
+    if (u) { $('#pr-date').value = u.d; const m = M.courses[pred.key]; if (m) { pred.pars = m.pars.slice(); pred.yards = m.yards ? m.yards.slice() : pred.yards; } }
+  }
+  $('#pr-new').hidden = !!c;
+  $('#pr-name').value = pred.name || ''; $('#pr-lat').value = pred.lat ?? ''; $('#pr-lon').value = pred.lon ?? '';
+  drawCardInputs(); drawWxInputs(); runPredict();
+}
+function drawCardInputs() {
+  const row = (lab, arr, cls) => `<tr><td class="lab">${lab}</td>${arr.map((v, i) => `<td><input class="${cls}" data-i="${i}" inputmode="numeric" value="${v ?? ''}" aria-label="${lab} hole ${i + 1}"></td>`).join('')}</tr>`;
+  $('#pr-card').innerHTML = `<table class="sc pr"><thead><tr><th class="lab">Hole</th>${d3.range(1, 19).map((i) => `<th>${i}</th>`).join('')}</tr></thead><tbody>${row('Par', pred.pars, 'ip')}${row('Yards', pred.yards, 'iy')}</tbody></table>`;
+  $('#pr-card').querySelectorAll('input').forEach((inp) => inp.addEventListener('change', () => {
+    const i = +inp.dataset.i, v = parseInt(inp.value, 10);
+    if (inp.classList.contains('ip')) pred.pars[i] = [3, 4, 5].includes(v) ? v : pred.pars[i]; else pred.yards[i] = v > 50 && v < 700 ? v : '';
+    inp.value = inp.classList.contains('ip') ? pred.pars[i] : pred.yards[i]; runPredict();
+  }));
+  ['#pr-name', '#pr-lat', '#pr-lon'].forEach((s) => ($(s).onchange = () => { pred.name = $('#pr-name').value; pred.key = ckeyJS(pred.name); pred.lat = parseFloat($('#pr-lat').value) || null; pred.lon = parseFloat($('#pr-lon').value) || null; runPredict(); }));
+}
+function drawWxInputs() {
+  const n = +$('#pr-rounds').value;
+  while (pred.wx.length < n) pred.wx.push({ w: '', t: '', r: '' });
+  $('#pr-wxin').innerHTML = d3.range(n).map((i) => `<div class="wxday"><b>R${i + 1}</b><label>Wind km/h <input data-i="${i}" data-k="w" inputmode="decimal" value="${pred.wx[i].w}"></label><label>Max °C <input data-i="${i}" data-k="t" inputmode="decimal" value="${pred.wx[i].t}"></label><label>Rain mm <input data-i="${i}" data-k="r" inputmode="decimal" value="${pred.wx[i].r}"></label></div>`).join('');
+  $('#pr-wxin').querySelectorAll('input').forEach((inp) => inp.addEventListener('change', () => { pred.wx[+inp.dataset.i][inp.dataset.k] = inp.value === '' ? '' : +inp.value; runPredict(); }));
+}
+async function fetchForecast() {
+  const msg = $('#pr-wxmsg');
+  if (pred.lat == null || pred.lon == null) { msg.textContent = 'Add the course latitude and longitude first.'; return; }
+  const n = +$('#pr-rounds').value, start = new Date($('#pr-date').value + 'T12:00:00Z'), end = new Date(start); end.setUTCDate(end.getUTCDate() + n - 1);
+  const days = (start - new Date()) / 864e5, iso = (d) => d.toISOString().slice(0, 10);
+  let url, label;
+  if (days <= 15) { url = `https://api.open-meteo.com/v1/forecast?latitude=${pred.lat}&longitude=${pred.lon}&daily=temperature_2m_max,wind_speed_10m_max,wind_gusts_10m_max,precipitation_sum&timezone=auto&start_date=${iso(start)}&end_date=${iso(end)}`; label = 'Open-Meteo forecast'; }
+  else { const a = new Date(start), b = new Date(end); a.setUTCFullYear(a.getUTCFullYear() - 1); b.setUTCFullYear(b.getUTCFullYear() - 1); url = `https://archive-api.open-meteo.com/v1/archive?latitude=${pred.lat}&longitude=${pred.lon}&daily=temperature_2m_max,wind_speed_10m_max,wind_gusts_10m_max,precipitation_sum&timezone=auto&start_date=${iso(a)}&end_date=${iso(b)}`; label = 'same dates last year (too far out for a forecast)'; }
+  msg.textContent = 'Fetching weather…';
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error(r.status); const js = await r.json(); const dd = js.daily;
+    pred.wx = dd.time.map((t, i) => ({ w: Math.round(dd.wind_speed_10m_max[i]), t: Math.round(dd.temperature_2m_max[i]), r: +(dd.precipitation_sum[i] || 0).toFixed(1) }));
+    drawWxInputs(); runPredict(); msg.textContent = `Filled from ${label}.`;
+  } catch (err) { msg.textContent = 'This viewer blocks outside requests. Type the forecast in, or use the GitHub Pages copy where this button fetches it.'; }
+}
+function runPredict() {
+  if (!M) return;
+  const tier = $('#pr-tier').value, turf = $('#pr-turf').value, n = +$('#pr-rounds').value;
+  const ce = M.course_effect[pred.key] || 0;
+  const wxs = d3.range(n).map((i) => { const w = pred.wx[i]; return w && w.w !== '' && w.t !== '' ? { w: +w.w, t: +w.t, r: +w.r || 0 } : null; });
+  const rounds = d3.range(1, n + 1).map((rn) => pred.pars.map((par, i) => { const fc = (M.field_course || {})[pred.key + '|' + (i + 1)]; const x = featJS(par, +pred.yards[i] || null, tier, turf, rn, wxs[rn - 1], fc && fc.par === par ? fc.fa : null); return { exp: dot(x, M.coef.tp) + ce, bir: sigm(dot(x, M.coef.bir)), bog: sigm(dot(x, M.coef.bog)) }; }));
+  const rt = rounds.map((r) => d3.sum(r, (h) => h.exp));
+  const K = 6;
+  const avgH = pred.pars.map((_, i) => {
+    const hist = M.history[pred.key + '|' + (i + 1)];
+    let exp = d3.mean(rounds, (r) => r[i].exp), bir = d3.mean(rounds, (r) => r[i].bir), bog = d3.mean(rounds, (r) => r[i].bog);
+    if (hist && hist.par === pred.pars[i]) { exp += hist.r / (hist.n + K); bir = (hist.b + K * bir) / (hist.n + K); bog = (hist.bo + K * bog) / (hist.n + K); }
+    return { i, par: pred.pars[i], yd: pred.yards[i], exp, bir, bog, hist };
+  });
+  const holeAdj = d3.sum(avgH, (h) => (h.hist && h.hist.par === h.par ? h.hist.r / (h.hist.n + K) : 0));
+  rt.forEach((v, j) => { rt[j] = v + holeAdj; });
+  const par = d3.sum(pred.pars), sd = M.sd_round, z = 1.2816;
+  let total = d3.sum(rt); const sdT = sd * Math.sqrt(n);
+  const fmtTP = (v) => (Math.abs(v) < 0.05 ? 'E' : tp(Math.round(v * 10) / 10));
+  let cutHtml = '';
+  if (M.cut && (tier === 'lpga' || tier === 'let') && n >= 2) {
+    const mu = rt[0] + rt[1], s2 = sd * Math.SQRT2; let p = 0, wsum = 0;
+    for (let k = -40; k <= 40; k++) { const x = mu + (k / 10) * s2, w = Math.exp(-((k / 10) ** 2) / 2); p += w * sigm(M.cut.b0 + M.cut.b1 * x); wsum += w; }
+    cutHtml = `<div><span class="k">Chance to make the cut</span><b>${Math.round((100 * p) / wsum)}%</b><span class="s">rough: from her ${M.cut.n} pro cuts (made ${M.cut.made}) against her 36-hole score</span></div>`;
+  }
+  const attack = new Set(avgH.slice().sort((a, b) => b.bir - b.bog - (a.bir - a.bog)).slice(0, 4).map((h) => h.i));
+  const watch = new Set(avgH.slice().sort((a, b) => b.bog - b.bir - (a.bog - a.bir)).slice(0, 4).map((h) => h.i));
+  const maxP = d3.max(avgH, (h) => Math.max(h.bir, h.bog));
+  const wxNote = wxs.some(Boolean) ? (M.weather_active ? 'Weather is in the model.' : `Weather entered, but it doesn't move the numbers yet: the model needs ${M.min_weather_holes} holes with weather to learn her wind, rain and heat effects (it has ${M.weather_holes}). The weekly update fills it and refits.`) : '';
+  $('#pred-out').innerHTML = `<div class="ministats">
+      ${rt.map((v, i) => `<div><span class="k">Round ${i + 1}</span><b>${Math.round(par + v)}</b><span class="s">${fmtTP(v)} · 80% range ${Math.round(par + v - z * sd)}–${Math.round(par + v + z * sd)}</span></div>`).join('')}
+      <div><span class="k">${n} rounds</span><b>${Math.round(par * n + total)}</b><span class="s">${fmtTP(total)} · 80% range ${Math.round(par * n + total - z * sdT)}–${Math.round(par * n + total + z * sdT)}</span></div>${cutHtml}</div>
+    ${ce ? `<p class="hint">Includes her course history here: ${ce < 0 ? 'better' : 'worse'} than expected by ${Math.abs(ce * 18).toFixed(1)} strokes a round (shrunk toward zero for small samples).</p>` : ''}${wxNote ? `<p class="hint">${esc(wxNote)}</p>` : ''}
+    <div class="scroll"><table class="mini-t ph"><thead><tr><th>Hole</th><th class="n">Par</th><th class="n">Yds</th><th class="n">Field avg</th><th class="n">Expected</th><th>Birdie chance / bogey chance</th><th class="n">Her record here</th><th></th></tr></thead><tbody>
+    ${avgH.map((h) => `<tr class="${attack.has(h.i) ? 'atk' : watch.has(h.i) ? 'wch' : ''}"><td><b>${h.i + 1}</b></td><td class="n">${h.par}</td><td class="n">${h.yd || '–'}</td><td class="n">${(() => { const fc = (M.field_course || {})[pred.key + '|' + (h.i + 1)]; return fc && fc.par === h.par ? signed(fc.fa) : '–'; })()}</td><td class="n"><b class="${uCls(h.exp)}">${signed(h.exp)}</b></td>
+      <td><div class="pbar"><span class="pb" style="width:${(h.bir / maxP) * 50}%"></span><span class="pg" style="width:${(h.bog / maxP) * 50}%"></span></div><span class="sub">${pc(h.bir)} / ${pc(h.bog)}</span></td>
+      <td class="n">${h.hist ? `${signed(h.hist.s / h.hist.n)} <span class="sub">in ${h.hist.n} · ${h.hist.b} birdies, ${h.hist.bo} bogeys</span>` : '<span class="sub">not played</span>'}</td>
+      <td>${attack.has(h.i) ? '<span class="tag atk">Attack</span>' : watch.has(h.i) ? '<span class="tag wch">Watch out</span>' : ''}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function renderModelCard() {
+  if (!M) return;
+  const names = { par4: 'Par 4 (vs par 3)', par5: 'Par 5 (vs par 3)', yd3: 'Par 3: +25 yards', yd4: 'Par 4: +25 yards', yd5: 'Par 5: +25 yards', lpga: 'LPGA & majors (vs college)', let: 'LET (vs college)', amateur: 'Amateur events (vs college)', team: 'National team (vs college)', links: 'Links course', warm: 'Warm-season turf (vs cool)', transition: 'Transition-zone turf (vs cool)', late: 'Rounds 3–4 (vs 1–2)', fld: 'Field scores +1 on the hole', fld_na: 'No field data for the hole', wind: 'Wind +10 km/h', rain: 'Wet day', heat: '+10°C' };
+  const bt = M.backtest;
+  $('#model-card').innerHTML = `<div class="grid2 tight"><div><h3>What moves her score (per hole)</h3><table class="mini-t"><thead><tr><th>Factor</th><th class="n">Strokes</th><th class="n">Birdie odds</th></tr></thead><tbody>${M.features.map((f, i) => `<tr><td>${esc(names[f] || f)}</td><td class="n"><b class="${uCls(M.coef.tp[i + 1])}">${signed(M.coef.tp[i + 1])}</b></td><td class="n">×${Math.exp(M.coef.bir[i + 1]).toFixed(2)}</td></tr>`).join('')}</tbody></table><p class="hint">Negative strokes are good. Birdie odds above 1 mean more birdies.</p></div>
+  <div><h3>How it was built</h3><ul class="mini plain">
+    <li>Fitted on her ${M.holes_used.toLocaleString()} individual holes (${M.rounds_used} full rounds). Golf from ${M.half_life_years} years ago counts half as much as this week's.</li>
+    <li>Three linked models: strokes to par (ridge regression), and birdie-or-better and bogey-or-worse chances (logistic regression).</li>
+    <li>Courses she has played add a course effect and her hole-by-hole record.</li>
+    <li>Round-to-round spread: ±${M.sd_round.toFixed(1)} strokes (one standard deviation), which sets the 80% ranges.</li>
+    ${bt ? `<li><b>Back-test:</b> trained only on golf before 2026, then asked to predict her ${bt.rounds} rounds in 2026. Typical miss ${bt.mae_model} strokes a round, against ${bt.mae_baseline} for simply using her average (correlation ${bt.corr}). It predicted ${signed(bt.mean_pred)} a round on average; she shot ${signed(bt.mean_actual)}. Birdie rate predicted ${pc(bt.birdie_rate_pred)}, actual ${pc(bt.birdie_rate_actual)}.</li>` : ''}
+    <li>Field data: ${M.field_active ? `on — fitted on ${M.field_holes.toLocaleString()} holes where the whole field's scores are known` : `switches on once ${M.min_field_holes} of her holes have the field's scores (now ${M.field_holes}); the weekly update collects them`}.</li><li>Not in the model: purse size and field strength (not stored), grass type (only estimated from climate), weather (${M.weather_active ? 'included' : 'waits for stored weather; refits each Monday/Tuesday'}).</li>
+  </ul><p class="hint">Rebuilt ${esc(M.built)} by scripts/model.py.</p></div></div>`;
+}
+
+/* ---------- against the field (strokes gained vs the field average) ---------- */
+function renderField() {
+  const F_ = D.field || { rounds: [], status: {} };
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const rs = F_.rounds.filter((r) => r.sg != null && ids.has(r.id));
+  const st = Object.entries(F_.status || {});
+  const okN = st.filter(([, v]) => v.ok).length, badN = st.length - okN;
+  const box = $('#field-out');
+  const cov = st.length ? `<p class="hint">Fields stored for ${okN} events${badN ? `; ${badN} not reachable yet (see raw/field_status.json)` : ''}.</p>` : '';
+  if (!rs.length) {
+    box.innerHTML = `<div class="empty">No field data stored yet.</div><p class="hint">The weekly update now collects every player's scores (lpga.com, ESPN, GolfBox, Golfstat) for each event she played, about 25 minutes' worth per run. For a one-off backfill, run the GitHub Action by hand with "field minutes" set to 200. This section then shows how many strokes she beats or loses to the field each round, and the predictor uses each hole's real difficulty.</p>${cov}`;
+    return;
+  }
+  const byEv = d3.rollups(rs, (v) => ({ sg: d3.mean(v, (r) => r.sg), n: v.length, players: d3.max(v, (r) => r.n) }), (r) => r.id).map(([id, v]) => ({ e: byId.get(id), ...v })).filter((x) => x.e).sort((a, b) => a.e.d.localeCompare(b.e.d));
+  const fig = $('#fig-sg'); const W = fig.clientWidth || 900, H = 300, m = { l: 44, r: 12, t: 12, b: 28 };
+  const x = d3.scaleUtc().domain(d3.extent(byEv, (d) => pD(d.e.d))).nice().range([m.l, W - m.r]);
+  const lim = Math.max(3, d3.max(byEv, (d) => Math.abs(d.sg))) * 1.1;
+  const y = d3.scaleLinear().domain([-lim, lim]).range([H - m.b, m.t]);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Strokes gained against the field per round, by event">`;
+  y.ticks(6).forEach((t) => { svg += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"${t === 0 ? ' style="stroke:var(--ink);opacity:.6"' : ''}/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t > 0 ? '+' + t : t}</text>`; });
+  x.ticks(W < 520 ? 4 : 8).forEach((t) => { svg += `<text x="${x(t)}" y="${H - 8}" text-anchor="middle">${t.getUTCFullYear()}</text>`; });
+  byEv.forEach((d) => { svg += `<circle class="fdot" data-id="${esc(d.e.id)}" cx="${x(pD(d.e.d)).toFixed(1)}" cy="${y(d.sg).toFixed(1)}" r="${(3 + d.n).toFixed(1)}" style="fill:${col(d.e.era)}"><title>${esc(d.e.ev)} ${d.e.d.slice(0, 4)}: ${signed(d.sg)} a round vs the field (${d.n} rounds, ${d.players} players)</title></circle>`; });
+  fig.innerHTML = svg + '</svg>';
+  fig.querySelectorAll('circle[data-id]').forEach((c) => c.addEventListener('click', () => focusEvent(byId.get(c.dataset.id))));
+  const by = d3.rollups(rs, (v) => ({ sg: d3.mean(v, (r) => r.sg), n: v.length }), (r) => TIER_LABEL[TIER_OF(byId.get(r.id))]);
+  $('#field-sum2').innerHTML = by.map(([k, v]) => `<div><span class="k">${esc(k)}</span><b class="${v.sg > 0 ? 'u' : ''}">${signed(v.sg)}</b><span class="s">strokes a round vs the field · ${v.n} rounds</span></div>`).join('');
+  box.innerHTML = `<p class="hint">Positive means she beat the field average that round. Dot size is the number of rounds.</p>${cov}`;
+}
+
+/* =====================================================================
+   Fourth pass: stroke-play H2H, hole types vs field, draw, bounce-back,
+   course fit 2027, status tracker, live simulation, rankings, Spanish
+   ===================================================================== */
+const FD = D.field || {};
+const noField = (what) => `<div class="empty">Waiting for field data.</div><p class="hint">${what} The weekly update collects every player's scores; run the GitHub Action once with "field minutes" = 200 to backfill.</p>`;
+
+/* ---------- 1. stroke-play head-to-head ---------- */
+function strokeH2H(q) {
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const opp = (FD.h2h || []).map(([name, evs]) => {
+    const ev = evs.filter((x) => ids.has(x[0]));
+    const t = ev.reduce((a, x) => [a[0] + x[1], a[1] + x[2], a[2] + x[3], a[3] + x[4], a[4] + x[5]], [0, 0, 0, 0, 0]);
+    return { name, ev, rounds: t[0], her: t[1], opp: t[2], w: t[3], l: t[4] };
+  }).filter((o) => o.rounds);
+  if (!(FD.h2h || []).length) return `<h3 class="mt">Stroke play</h3>${noField('Stroke-play head-to-heads compare her round by round with anyone who shared a field with her.')}`;
+  const ql = q.toLowerCase();
+  const list = (ql ? opp.filter((o) => o.name.toLowerCase().includes(ql)) : opp).sort((a, b) => b.rounds - a.rounds).slice(0, ql ? 25 : 12);
+  if (!list.length) return `<h3 class="mt">Stroke play</h3><div class="empty">No stroke-play rounds with that name in this filter.</div>`;
+  return `<h3 class="mt">Stroke play${ql ? '' : ': the players she has shared the most rounds with'}</h3><table class="mini-t"><thead><tr><th>Player</th><th class="n">Rounds</th><th class="n">Her rounds better–worse–same</th><th class="n">Strokes a round</th><th>Events</th></tr></thead><tbody>${list.map((o) => {
+    const diff = (o.opp - o.her) / o.rounds;
+    return `<tr><td><b>${esc(o.name)}</b></td><td class="n">${o.rounds}</td><td class="n big">${o.w}–${o.l}–${o.rounds - o.w - o.l}</td><td class="n"><b class="${diff > 0 ? 'u' : ''}">${signed(diff)}</b></td><td>${o.ev.map((x) => [byId.get(x[0]), x]).filter(([e]) => e).sort((a, b) => b[0].d.localeCompare(a[0].d)).map(([e, x], i) => `<div class="sub"${i >= 5 ? ' hidden' : ''}>${esc(e.ev)} ${e.d.slice(0, 4)}: ${x[2]} v ${x[3]}${x[1] > 1 ? ` (${x[1]} rds)` : ''}</div>`).join('')}${o.ev.length > 5 ? `<button type="button" class="linkbtn" onclick="this.parentElement.querySelectorAll('[hidden]').forEach((d) => { d.hidden = false; }); this.remove();">+ ${o.ev.length - 5} more</button>` : ''}</td></tr>`;
+  }).join('')}</tbody></table><p class="hint">Strokes a round: positive means she averaged fewer strokes than that player in the rounds they both played.</p>`;
+}
+
+/* ---------- 2. hole types vs the field ---------- */
+function renderHoleTypes() {
+  const box = $('#ht-out');
+  const fh = FD.holes || {};
+  if (!Object.keys(fh).length) { box.innerHTML = noField('This compares her score on each kind of hole with how the field played the same holes the same day.'); return; }
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const hs = buildHoles().filter((h) => ids.has(h.id) && fh[h.id + '|' + h.rn] && fh[h.id + '|' + h.rn][h.hole - 1] != null).map((h) => ({ ...h, fd: h.d - fh[h.id + '|' + h.rn][h.hole - 1] }));
+  if (!hs.length) { box.innerHTML = '<div class="empty">No holes with field data in this filter.</div>'; return; }
+  const type = (h) => { const c = LEN_CUT[h.par]; if (!h.yd || !c) return `Par ${h.par}${h.yd ? '' : ' (yardage unknown)'}`; return `${h.yd < c[0] ? 'Short' : h.yd < c[1] ? 'Mid-length' : 'Long'} par ${h.par}`; };
+  const diffType = (h) => { const f = fh[h.id + '|' + h.rn][h.hole - 1]; return f < -0.1 ? 'Easy holes (field under par)' : f > 0.25 ? 'Hard holes (field +0.25 or worse)' : 'Middle holes'; };
+  const rows = (fn) => d3.rollups(hs, (v) => ({ g: -d3.mean(v, (h) => h.fd), n: v.length }), fn).filter(([, v]) => v.n >= 18).sort((a, b) => b[1].g - a[1].g);
+  const bars = (title, rs) => { const lim = Math.max(0.15, d3.max(rs, ([, v]) => Math.abs(v.g))) * 1.1; return `<h3>${title}</h3><div class="bars">${rs.map(([k, v]) => { const w = (Math.abs(v.g) / lim) * 50; return `<div class="bar"><span class="lbl">${esc(k)}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${v.g < 0 ? 50 - w : 50}%;width:${w}%;background:${v.g > 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num"><b class="${v.g > 0 ? 'u' : ''}">${signed(v.g)}</b> · ${v.n}</span></div>`; }).join('')}</div>`; };
+  const tot = -d3.mean(hs, (h) => h.fd);
+  box.innerHTML = `<div class="ministats"><div><span class="k">Per hole vs the field</span><b class="${tot > 0 ? 'u' : ''}">${signed(tot)}</b><span class="s">${hs.length.toLocaleString()} holes · ${signed(tot * 18)} a round</span></div></div><div class="grid2 tight"><div>${bars('By hole type', rows(type))}</div><div>${bars('By how hard the field found it', rows(diffType))}${bars('By par', rows((h) => `Par ${h.par}`))}</div></div><p class="hint">Strokes gained against the field average on that hole that day (positive = better than the field), then the number of holes. Groups under 18 holes are hidden.</p>`;
+}
+
+/* ---------- 3. morning / afternoon draw ---------- */
+function renderDraw() {
+  const box = $('#draw-out');
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const rs = (FD.rounds || []).filter((r) => r.w && ids.has(r.id));
+  if (!rs.length) { box.innerHTML = noField('Tee times come from ESPN. This shows whether her half of the draw (early or late) played easier or harder, and how she scored in each.'); return; }
+  const g = (w) => { const v = rs.filter((r) => r.w === w); return v.length ? { n: v.length, sg: d3.mean(v, (r) => r.sg), luck: d3.mean(v, (r) => r.g) } : null; };
+  const e = g('early'), l = g('late'), luck = d3.sum(rs, (r) => r.g || 0);
+  const card = (lab, x) => x ? `<div><span class="k">${lab}</span><b class="${x.sg > 0 ? 'u' : ''}">${signed(x.sg)}</b><span class="s">vs field · ${x.n} rounds · her half played ${x.luck > 0 ? 'easier' : 'harder'} by ${Math.abs(x.luck).toFixed(2)}</span></div>` : '';
+  box.innerHTML = `<div class="ministats">${card('Early tee times', e)}${card('Late tee times', l)}<div><span class="k">Draw luck, total</span><b class="${luck > 0 ? 'u' : ''}">${signed(luck)}</b><span class="s">strokes the draw has given her over ${rs.length} rounds</span></div></div><p class="hint">Early and late are the two halves of each round's tee sheet. "Draw luck" is how much better (or worse) her half of the field scored than the other half.</p>`;
+}
+
+/* ---------- 4. bounce-back vs the field ---------- */
+function renderBounce() {
+  const box = $('#bb-out');
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const b = Object.entries(FD.bounce || {}).filter(([id]) => ids.has(id)).map(([, v]) => v);
+  if (!b.length) { box.innerHTML = noField('Bounce-back is a birdie or better straight after a bogey or worse.'); return; }
+  const s = b.reduce((a, v) => [a[0] + v.fc, a[1] + v.fb, a[2] + v.hc, a[3] + v.hb], [0, 0, 0, 0]);
+  const fr = s[1] / s[0], hr = s[2] ? s[3] / s[2] : null;
+  box.innerHTML = `<div class="ministats"><div><span class="k">Her bounce-back rate</span><b>${hr == null ? '–' : pc(hr)}</b><span class="s">${s[3]} of ${s[2]} chances</span></div><div><span class="k">Field, same events</span><b>${pc(fr)}</b><span class="s">${s[1].toLocaleString()} of ${s[0].toLocaleString()} chances</span></div><div><span class="k">Difference</span><b class="${hr > fr ? 'u' : ''}">${hr == null ? '–' : (hr > fr ? '+' : '') + Math.round(100 * (hr - fr)) + ' pts'}</b><span class="s">percentage points</span></div></div><p class="hint">Across ${b.length} events where the field's hole-by-hole cards are stored.</p>`;
+}
+
+/* ---------- prediction engine shared by the predictor, course fit and the status tracker ---------- */
+function predictCourse({ key, pars, yards, tier, turf, rounds = 4, wx = [] }) {
+  const ce = (M.course_effect || {})[key] || 0, K = 6;
+  const per = d3.range(1, rounds + 1).map((rn) => d3.sum(pars, (par, i) => {
+    const fc = (M.field_course || {})[key + '|' + (i + 1)];
+    const x = featJS(par, +yards[i] || null, tier, turf, rn, wx[rn - 1], fc && fc.par === par ? fc.fa : null);
+    const hist = M.history[key + '|' + (i + 1)];
+    return dot(x, M.coef.tp) + ce + (hist && hist.par === par ? hist.r / (hist.n + K) : 0);
+  }));
+  return per;
+}
+const cutChance = (mu36) => { if (!M.cut) return null; const s2 = M.sd_round * Math.SQRT2; let p = 0, w = 0; for (let k = -40; k <= 40; k++) { const x = mu36 + (k / 10) * s2, wt = Math.exp(-((k / 10) ** 2) / 2); p += wt * sigm(M.cut.b0 + M.cut.b1 * x); w += wt; } return p / w; };
+
+/* ---------- 5. course fit for the 2027 schedule ---------- */
+let fitRows = [];
+let fitTour = 'lpga';
+function fitEvents(tour) {
+  const out = [];
+  if (tour !== 'let') ((D.schedule || {}).events || []).forEach((ev) => out.push({ ...ev, tour: 'LPGA', tier: 'lpga' }));
+  if (tour !== 'lpga') ((D.schedule_let || {}).events || []).forEach((ev) => { if (tour === 'both' && /AIG Women's Open|Evian Championship/.test(ev.ev)) return; out.push({ ...ev, tour: 'LET', tier: 'let' }); });   // majors appear once, under the LPGA
+  return out;
+}
+function fitRowsFor(evs) {
+  const baseFor = (tier) => d3.mean(Object.values(M.courses).filter((c) => c.tier === tier), (c) => predictCourse({ key: '', pars: c.pars, yards: c.yards || [], tier, turf: c.turf, rounds: 2 })[0]) ?? 0;
+  const base = { lpga: baseFor('lpga'), let: baseFor('let') || baseFor('lpga') };
+  return evs.map((ev) => {
+    const key = ckeyJS(ev.course), c = M.courses[key];
+    const pars = ev.pars || (c ? c.pars : [4, 4, 3, 4, 5, 4, 3, 4, 5, 4, 4, 3, 4, 5, 4, 3, 4, 5]);
+    const yards = ev.yards || (c && c.yards ? c.yards : []);
+    const per = predictCourse({ key, pars, yards, tier: ev.tier, turf: ev.turf, rounds: 4 });
+    const past = D.events.filter((e) => ckeyJS(e.course) === key && key);
+    const basis = c ? (Object.keys(M.field_course || {}).some((k) => k.startsWith(key + '|')) ? 'Her cards + field' : `Her ${c.rounds} rounds here`) : (ev.yards ? 'Estimate (course card, new to her)' : 'Estimate (new course to her)');
+    const par = d3.sum(pars);
+    return { ev, key, c, per, par, fit: base[ev.tier] - per[0], basis, past, cut: cutChance(per[0] + per[1]) };
+  });
+}
+function renderFit() {
+  const box = $('#fit-out');
+  if (!M || !D.schedule || !D.schedule.events) { box.innerHTML = '<div class="empty">No 2027 schedule stored.</div>'; return; }
+  fitRows = fitRowsFor(fitEvents('lpga'));
+  const rows = fitTour === 'lpga' ? fitRows : fitRowsFor(fitEvents(fitTour));
+  const sorted = rows.slice().sort((a, b) => b.fit - a.fit);
+  const SL = D.schedule_let || {}, S = D.schedule;
+  const tag = (r) => (r.ev.type !== 'regular' ? ` · <i>${r.ev.type === 'major' ? 'major' : r.ev.type === 'team' ? 'team event' : 'limited field'}</i>` : '');
+  box.innerHTML = `<div class="seg" role="group" aria-label="Tour" id="fit-tour">${[['lpga', 'LPGA 2027'], ['let', 'LET'], ['both', 'Both']].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${fitTour === k}">${l}</button>`).join('')}</div>
+  <div class="scroll mt"><table class="mini-t fit"><thead><tr><th>Fit</th><th>Dates</th><th>Event</th>${fitTour === 'both' ? '<th>Tour</th>' : ''}<th class="n">Expected round</th><th class="n">Cut chance</th><th>Basis</th><th>Her history</th><th></th></tr></thead><tbody>${sorted.map((r) => `<tr class="${r.ev.type}"><td class="n"><b class="${r.fit > 0 ? 'u' : ''}">${signed(r.fit)}</b></td><td class="sub">${esc(fD(pD(r.ev.d)))}</td><td><b>${esc(r.ev.ev)}</b><div class="sub">${esc(r.ev.course)} · ${esc(r.ev.loc)}${r.ev.pars ? ` · par ${r.par}${r.ev.yards ? `, ${d3.sum(r.ev.yards).toLocaleString()} yd` : ''}` : ''}${tag(r)}</div></td>${fitTour === 'both' ? `<td class="sub">${r.ev.tour}</td>` : ''}<td class="n">${fmtTPx(r.per[0])}</td><td class="n">${r.cut == null || r.ev.type === 'limited' || r.ev.type === 'team' ? '–' : pc(r.cut)}</td><td class="sub">${esc(r.basis)}</td><td class="sub">${r.past.map((e) => `${esc(e.pos)} ${e.d.slice(0, 4)}`).join(', ') || '–'}</td><td>${r.c ? `<button type="button" class="btn sm" data-fit="${esc(r.key)}">Predict</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+  <p class="hint">Fit is how many strokes a round better (positive) or worse than her average course on that tour the model expects her to score there, using her record at the course, the field's hole difficulty, course length and estimated turf. LET courses use their real pars and yardages from the LET's scorecards. New courses rely on turf, length and tour, so their fit sits near zero.</p>
+  <p class="hint">LPGA: <a href="${esc(S.url)}" target="_blank" rel="noopener">${esc(S.src)}</a>.${SL.events ? ` LET: ${esc(SL.note)} Source: <a href="${esc(SL.url)}" target="_blank" rel="noopener">${esc(SL.src)}</a>.` : ''}</p>`;
+  box.querySelectorAll('button[data-fit]').forEach((b) => b.addEventListener('click', () => { $('#pr-course').value = b.dataset.fit; loadCourse(); $('#predict').scrollIntoView({ behavior: 'smooth' }); }));
+  box.querySelector('#fit-tour').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; fitTour = b.dataset.t; renderFit(); });
+}
+const fmtTPx = (v) => (Math.abs(v) < 0.05 ? 'E' : tp(Math.round(v * 10) / 10));
+
+/* ---------- 6. status tracker: simulate a 2027 LPGA season ---------- */
+function initStatus2027() {
+  const S = D.schedule; if (!S || !S.events) return;
+  $('#st-events').innerHTML = S.events.map((ev, i) => `<label class="chk"><input type="checkbox" data-i="${i}" ${ev.type === 'regular' ? 'checked' : ''}> ${esc(ev.ev.replace(/ pres\. by.*| powered by.*| driven by.*/, ''))} <span class="sub">${esc(fD(pD(ev.d)).replace(/, \d{4}$/, ''))}${ev.type !== 'regular' ? ' · ' + ev.type : ''}</span></label>`).join('');
+  $('#st-target').value = S.cme_100th_2026 || 245;
+  ['#st-events', '#st-target', '#st-better'].forEach((s) => $(s).addEventListener('change', runStatus));
+  $('#st-better').addEventListener('input', () => { $('#st-better-v').textContent = signed(+$('#st-better').value).replace('+0.00', '0'); });
+  runStatus();
+}
+function runStatus() {
+  const S = D.schedule; if (!M || !S) return;
+  const pick = [...document.querySelectorAll('#st-events input:checked')].map((x) => S.events[+x.dataset.i]);
+  const target = +$('#st-target').value || 245, better = +$('#st-better').value;
+  // points she earned per made cut in 2026 (LPGA, not the team event)
+  const lp = D.events.filter((e) => e.d >= '2026-01-01' && e.era === 'Pro tours' && (e.cat === 'LPGA' || e.cat === 'Major') && !/team/i.test(e.ev));
+  const made = (D.cme_by_event || []).filter((x) => x.pts > 0).map((x) => x.pts);
+  const madePts = made.length ? made : [5.55, 9.0, 3.2];
+  if (!fitRows.length) renderFit();
+  const N = 4000; const tot = new Float64Array(N); let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const cutP = pick.map((ev) => { const r = fitRows.find((f) => f.ev === ev); const mu = r ? r.per[0] + r.per[1] : 1; return cutChance(mu - 2 * better) ?? 0.35; });
+  for (let s = 0; s < N; s++) { let t = 0; cutP.forEach((p) => { if (rnd() < p) t += madePts[Math.floor(rnd() * madePts.length)] * Math.exp(0.35 * better); }); tot[s] = t; }
+  const sorted = Array.from(tot).sort((a, b) => a - b), q = (p) => sorted[Math.floor(p * (N - 1))];
+  const pIn = sorted.filter((x) => x >= target).length / N;
+  const expCuts = d3.sum(cutP);
+  $('#st-out').innerHTML = `<div class="ministats"><div><span class="k">Chance to finish top 100</span><b class="${pIn >= 0.5 ? 'u' : ''}">${pc(pIn)}</b><span class="s">needs about ${Math.round(target)} points</span></div><div><span class="k">Projected points</span><b>${Math.round(q(0.5))}</b><span class="s">80% range ${Math.round(q(0.1))}–${Math.round(q(0.9))}</span></div><div><span class="k">Expected cuts made</span><b>${expCuts.toFixed(1)}</b><span class="s">of ${pick.length} starts</span></div><div><span class="k">2026, for comparison</span><b>50.6</b><span class="s">points, 144th; ${lp.filter((e) => e.mc === 'Y').length} cuts made in ${lp.length} starts</span></div></div>
+  <p class="hint">A rough simulation (${N.toLocaleString()} seasons). Each start: her cut chance comes from the model's expected 36-hole score at that course; a made cut earns points drawn from what her made cuts earned in 2026 (${madePts.map((x) => x.toFixed(1)).join(', ')}). "Strokes better per round" shifts her scoring and, crudely, the points a made cut is worth. Once field data is stored this will simulate her actual finishing position against each field. LET: she is exempt for 2027 as a 2026 winner.</p>`;
+}
+
+
+/* ---------- 2027 status: LET Order of Merit ---------- */
+function letRankFor(points) {
+  const P = (D.let_oom || {}).points || []; let r = 1; while (r <= P.length && P[r - 1] > points) r++; return r;
+}
+function initLetTracker() {
+  const L = D.let_oom; if (!L || !L.points) { $('#st-tour').hidden = true; return; }
+  const H = L.her;
+  $('#let-head').innerHTML = `<div class="ministats"><div><span class="k">2027 status</span><b class="u">Exempt</b><span class="s">${esc(H.status_2027)}</span></div>
+    <div><span class="k">${L.season} Order of Merit</span><b>${ordinal(H.pos)}</b><span class="s">${H.points.toFixed(2)} points in ${H.starts} starts</span></div>
+    <div><span class="k">Her ${L.season} points per start</span><b>${Math.round(H.points / H.starts)}</b><span class="s">most of it from the win</span></div>
+    <div><span class="k">Top 4 needed in ${L.season}</span><b>${L.points[3].toLocaleString()}</b><span class="s">top 15: ${L.points[14].toLocaleString()} · top 50: ${L.points[49].toLocaleString()}</span></div></div>`;
+  $('#let-paces').innerHTML = [{ label: `Her ${L.season} average`, per: Math.round(H.points / H.starts), who: `${H.points.toFixed(0)} points in ${H.starts} starts` }, ...(L.paces || [])]
+    .map((p) => `<button type="button" class="chip" data-per="${p.per}" title="${esc(p.who)}">${esc(p.label)} · ${p.per}</button>`).join('');
+  $('#let-paces').addEventListener('click', (e) => { const b = e.target.closest('[data-per]'); if (!b) return; $('#let-per').value = b.dataset.per; runLetTracker(); });
+  $('#let-n').addEventListener('input', () => { $('#let-n-v').textContent = $('#let-n').value; runLetTracker(); });
+  $('#let-per').addEventListener('input', runLetTracker);
+  $('#st-tour').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return;
+    $('#st-tour').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    $('#st-let').hidden = b.dataset.t !== 'let'; $('#st-lpga').hidden = b.dataset.t !== 'lpga'; if (b.dataset.t === 'let') runLetTracker(); });
+  runLetTracker();
+}
+function runLetTracker() {
+  const L = D.let_oom; if (!L) return;
+  const n = +$('#let-n').value || 0, per = Math.max(0, +$('#let-per').value || 0), tot = n * per, rk = letRankFor(tot), N = L.points.length;
+  const at = (r) => `${(100 * Math.log(Math.max(1, r))) / Math.log(N)}%`;
+  const next = (L.marks || []).filter((m) => m.pos < rk).sort((a, b) => b.pos - a.pos)[0];
+  const gap = next ? L.points[next.pos - 1] - tot : 0;
+  $('#let-out').innerHTML = `<div class="ministats"><div><span class="k">Projected points</span><b>${Math.round(tot).toLocaleString()}</b><span class="s">${n} starts × ${per} points</span></div>
+    <div><span class="k">Where that finished in ${L.season}</span><b>${rk > N ? 'outside' : ordinal(rk)}</b><span class="s">on the ${L.season} Order of Merit table</span></div>
+    <div><span class="k">${next ? esc(next.label) : 'Top of the list'}</span><b>${next ? '+' + Math.ceil(gap).toLocaleString() : '–'}</b><span class="s">${next ? `more points needed (${Math.ceil(gap / Math.max(1, n))} a start)` : 'already there'}</span></div></div>
+    <div class="olybar" role="img" aria-label="LET Order of Merit scale">${(L.marks || []).map((m, i, arr) => `<span class="zone${i ? ' z2' : ''}" style="left:${i ? at(arr[i - 1].pos) : '0%'};width:calc(${at(m.pos)} - ${i ? at(arr[i - 1].pos) : '0%'})">${esc(m.label)}</span>`).join('')}<span class="pin me" style="left:${at(Math.min(rk, N))}"><b>${rk > N ? "outside" : ordinal(rk)}</b></span></div>
+    <ul class="hint">${(L.marks || []).filter((m) => m.why).map((m) => `<li><b>${esc(m.label)}:</b> ${esc(m.why)}</li>`).join('')}</ul>
+    <p class="hint">Uses the final ${L.season} table as the yardstick; the 2027 lines will move a little. Points per start is an average over every start, missed cuts included: a win is worth several hundred, a missed cut nothing. Sources: <a href="${esc(L.url)}" target="_blank" rel="noopener">${esc(L.source)}</a>; <a href="${esc(L.lpga_link_url)}" target="_blank" rel="noopener">${esc(L.lpga_link_src)}</a>.</p>`;
+}
+/* ---------- 7. live win / top-10 / cut chances ---------- */
+function simulateLive(players, meIdx, holesLeftFn, roundNow, cutDone) {
+  const N = 3000; let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+  const herHole = M ? (M.coef.tp[0] + M.coef.tp[M.features.indexOf('lpga') + 1] + 0.02) : 0.05;
+  let win = 0, top10 = 0, cut = 0; const pos = [];
+  for (let s = 0; s < N; s++) {
+    const tot36 = [], fin = [];
+    players.forEach((p, i) => {
+      const left = holesLeftFn(p), left36 = Math.max(0, 36 - p.played);
+      const mu = i === meIdx ? herHole : 0.06;
+      const add = (h) => h * mu + 0.85 * Math.sqrt(h) * gauss();
+      const a36 = p.played >= 36 ? 0 : add(left36);
+      tot36.push(p.tp36 != null ? p.tp36 : p.tp + a36);
+      fin.push(p.tp + a36 + add(Math.max(0, left - left36)));
+    });
+    let alive = players.map(() => true);
+    if (!cutDone && players.length > 70) { const srt = tot36.slice().sort((a, b) => a - b); const line = srt[64]; alive = tot36.map((x) => x <= line); }
+    else alive = players.map((p) => !p.cut);
+    if (alive[meIdx]) { cut++; const mine = fin[meIdx]; let better = 0; fin.forEach((x, i) => { if (alive[i] && i !== meIdx && x < mine) better++; }); pos.push(better + 1); if (better === 0) win++; if (better < 10) top10++; }
+  }
+  pos.sort((a, b) => a - b);
+  return { cut: cut / N, win: win / N, top10: top10 / N, med: pos.length ? pos[Math.floor(pos.length / 2)] : null };
+}
+
+/* ---------- 13. ranking history ---------- */
+function renderRankings() {
+  const R = D.rankings || {}; const pts = (R.points || []).slice().sort((a, b) => a.date.localeCompare(b.date));
+  const box = $('#rank-out'); const fig = $('#fig-rank');
+  if (!pts.length) { box.innerHTML = '<div class="empty">No ranking points stored.</div>'; fig.innerHTML = ''; return; }
+  const W = fig.clientWidth || 900, H = 260, m = { l: 52, r: 14, t: 14, b: 28 };
+  const x = d3.scaleUtc().domain([pD('2019-01-01'), pD(`${new Date().getUTCFullYear() + 1}-01-01`)]).range([m.l, W - m.r]);
+  const y = d3.scaleLog().domain([1, 2000]).range([m.t, H - m.b]);
+  const color = { WAGR: 'var(--gold,#c49a00)', Rolex: 'var(--red,#aa151b)' };
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="World ranking history">`;
+  [1, 10, 50, 100, 500, 1000].forEach((t) => { svg += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`; });
+  x.ticks(W < 520 ? 4 : 8).forEach((t) => { svg += `<text x="${x(t)}" y="${H - 8}" text-anchor="middle">${t.getUTCFullYear()}</text>`; });
+  d3.groups(pts, (p) => p.system).forEach(([sys, ps]) => {
+    if (ps.length > 1) svg += `<path d="${d3.line().x((p) => x(pD(p.date))).y((p) => y(p.rank))(ps)}" fill="none" stroke="${color[sys] || 'var(--ink)'}" stroke-width="2"/>`;
+    const best = ps.reduce((a, b) => (b.rank < a.rank ? b : a), ps[0]);
+    const lab = new Set([ps[0], ps[ps.length - 1], best]);
+    ps.forEach((p) => { svg += `<circle cx="${x(pD(p.date))}" cy="${y(p.rank)}" r="${lab.has(p) ? 5 : 2.5}" fill="${color[sys] || 'var(--ink)'}"><title>${esc(sys)} ${p.rank} · ${esc(p.date)}</title></circle>${lab.has(p) ? `<text x="${x(pD(p.date)) + 8}" y="${y(p.rank) + (p === best && p !== ps[ps.length - 1] ? -8 : 4)}" class="lab">${esc(sys)} ${p.rank}${p === best && ps.length > 2 ? ' (best)' : ''}</text>` : ''}`; });
+  });
+  fig.innerHTML = svg + '</svg>';
+  box.innerHTML = `<p class="hint">Lower is better (log scale): gold is the World Amateur Golf Ranking, red the Rolex Women's World Golf Rankings. ${(R.peaks || []).map((p) => `Peak elsewhere: ${esc(p.system)} No. ${p.rank} (<a href="${esc(p.url)}" target="_blank" rel="noopener">source</a>).`).join(' ')} Sources: ${[...new Map(pts.map((p) => [p.url, p])).values()].map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)}</a>`).join(' · ')}. The weekly update adds each new Rolex week.</p>`;
+}
+
+function renderFieldWidgets() { renderHoleTypes(); renderDraw(); renderBounce(); renderRankings(); }
+
+/* ---------- 12. Spanish version ---------- */
+const ES = {
+  'Career scoreboard': 'Marcador de carrera', 'Latest result': 'Último resultado', 'Latest title': 'Último título', 'Career-low round': 'Mejor vuelta de su carrera',
+  'Events': 'Torneos', 'Titles': 'Títulos', 'Top 10s': 'Top 10', 'Cuts made': 'Cortes superados', 'Rounds': 'Vueltas', 'Stroke average': 'Promedio de golpes', 'Low round': 'Mejor vuelta', 'Under-par rounds': 'Vueltas bajo par', 'Match record': 'Balance en match play',
+  'All eras': 'Todas las etapas', 'Pro tours': 'Profesional', 'College': 'Universidad', 'Amateur': 'Amateur', 'Junior': 'Junior', 'National team': 'Selección española', 'Year': 'Año', 'All': 'Todos', 'Month': 'Mes', 'Tournament': 'Torneo', 'Reset': 'Restablecer',
+  'January': 'Enero', 'February': 'Febrero', 'March': 'Marzo', 'April': 'Abril', 'May': 'Mayo', 'June': 'Junio', 'July': 'Julio', 'August': 'Agosto', 'September': 'Septiembre', 'October': 'Octubre', 'November': 'Noviembre', 'December': 'Diciembre',
+  'Jan': 'Ene', 'Feb': 'Feb', 'Mar': 'Mar', 'Apr': 'Abr', 'Jun': 'Jun', 'Jul': 'Jul', 'Aug': 'Ago', 'Sep': 'Sep', 'Oct': 'Oct', 'Nov': 'Nov', 'Dec': 'Dic', 'Total': 'Total',
+  'Now': 'Ahora', 'Next start': 'Próximo torneo', 'On this day': 'Tal día como hoy', 'Season standings': 'Clasificaciones de la temporada', 'LET · Order of Merit': 'LET · Orden de Mérito', 'LET · Money list': 'LET · Ganancias', 'LPGA · Race to the CME Globe': 'LPGA · Race to the CME Globe', 'LPGA · Money list': 'LPGA · Ganancias', 'LPGA · Rookie of the Year': 'LPGA · Novata del año', 'LET · Rookie of the Year': 'LET · Novata del año',
+  'Live cut-line tracker': 'Corte en directo', 'Check live leaderboard': 'Ver clasificación en directo', 'Season report card': 'Balance de la temporada', 'Season': 'Temporada', 'Avg to par': 'Media respecto al par', 'Birdies per round': 'Birdies por vuelta', 'Best finish': 'Mejor puesto', 'Official money': 'Ganancias oficiales',
+  'Tour status': 'Estatus en los circuitos', 'LPGA season stats': 'Estadísticas LPGA de la temporada', 'Stat': 'Estadística', 'Value': 'Valor', 'Rank': 'Puesto', 'World ranking history': 'Evolución en el ranking mundial',
+  '2027 course fit': 'Encaje de campos 2027', 'Fit': 'Encaje', 'Dates': 'Fechas', 'Event': 'Torneo', 'Expected round': 'Vuelta prevista', 'Cut chance': 'Prob. de corte', 'Basis': 'Base', 'Her history': 'Su historial', 'Predict': 'Predecir',
+  '2027 status tracker': 'Simulador de estatus 2027', 'Points needed (100th)': 'Puntos necesarios (100.ª)', 'Strokes better per round than 2026': 'Golpes mejor por vuelta que en 2026', 'Events (regular full-field events are ticked)': 'Torneos (marcados los de field completo)',
+  'Chance to finish top 100': 'Prob. de acabar en el top 100', 'Projected points': 'Puntos previstos', 'Expected cuts made': 'Cortes previstos',
+  'Every event, by finish': 'Todos los torneos, por puesto', 'Finish against the field': 'Puesto frente al field', 'Against the field': 'Frente al field', 'No field data stored yet.': 'Aún no hay datos del field.', 'Waiting for field data.': 'Esperando datos del field.',
+  'By type of hole': 'Por tipo de hoyo', 'Early or late draw': 'Salida temprana o tardía', 'Bounce-back': 'Reacción tras bogey', 'Every round': 'Todas las vueltas', 'Calendar': 'Calendario',
+  'Where she has played': 'Dónde ha jugado', 'World': 'Mundo', 'Europe': 'Europa', 'Asia': 'Asia', 'U.S. states': 'Estados de EE. UU.', 'Country': 'País', 'Course history': 'Historial por campo', 'Course': 'Campo', 'Visits': 'Visitas', 'Date': 'Fecha', 'Finish': 'Puesto', 'To par': 'Al par',
+  'Scoring by course and conditions': 'Resultados por campo y condiciones', 'By course length': 'Por longitud del campo', 'By course par': 'Por par del campo', 'By course type': 'Por tipo de campo', 'By weather on the day': 'Por el tiempo del día',
+  'Stats breakdown': 'Desglose estadístico', 'Rows': 'Filas', 'Columns': 'Columnas', 'Measure': 'Medida', 'Holes': 'Hoyos', 'All holes': 'Todos los hoyos', 'Par 3s': 'Pares 3', 'Par 4s': 'Pares 4', 'Par 5s': 'Pares 5', 'Strongest': 'Puntos fuertes', 'Weakest': 'Puntos débiles',
+  'Hole par': 'Par del hoyo', 'Hole length (for its par)': 'Longitud del hoyo (según su par)', 'Tour / level': 'Circuito / nivel', 'Turf (estimated)': 'Césped (estimado)', 'Round of the event': 'Vuelta del torneo', 'Hole number': 'Número de hoyo', 'Course length': 'Longitud del campo', 'Season (year)': 'Temporada (año)', 'Her earnings that week (pro)': 'Sus ganancias esa semana (pro)', 'Wind (daily max)': 'Viento (máx. diario)', 'Temperature (daily max)': 'Temperatura (máx. diaria)', 'Rain': 'Lluvia', '(none)': '(ninguna)',
+  'Average to par per hole': 'Media al par por hoyo', 'Birdie or better %': '% birdie o mejor', 'Par or better %': '% par o mejor', 'Bogey or worse %': '% bogey o peor', 'Double bogey or worse %': '% doble bogey o peor', 'LPGA & majors': 'LPGA y majors',
+  'Course predictor': 'Predicción por campo', 'New course (type the card in)…': 'Campo nuevo (introduce la tarjeta)…', 'Tour': 'Circuito', 'LPGA / major': 'LPGA / major', 'Turf': 'Césped', 'Cool-season (bent/poa/rye)': 'Clima templado (agrostis/poa/ray-grass)', 'Transition zone': 'Zona de transición', 'Warm-season (Bermuda/paspalum)': 'Clima cálido (bermuda/paspalum)', 'Links (fescue)': 'Links (festuca)',
+  'Start': 'Inicio', 'Course name': 'Nombre del campo', 'Latitude': 'Latitud', 'Longitude': 'Longitud', 'Hole': 'Hoyo', 'Weather': 'Tiempo', 'Wind km/h': 'Viento km/h', 'Max °C': 'Máx. °C', 'Rain mm': 'Lluvia mm', 'Fetch forecast': 'Obtener previsión', 'Prediction': 'Predicción', 'Every event on the 2027 LPGA schedule and the LET schedule, ranked by how well the model expects the course to suit her. Switch tours with the buttons. Press Predict to open a course she knows in the predictor.': 'Cada torneo del calendario 2027 del LPGA y del calendario del LET, ordenado según lo bien que el modelo espera que le encaje el campo. Cambia de circuito con los botones. Pulsa Predecir para abrir en el predictor un campo que ya conoce.', 'LPGA 2027': 'LPGA 2027', 'Both': 'Ambos', 'Estimate (course card, new to her)': 'Estimación (tarjeta del campo, nuevo para ella)', "Fit is how many strokes a round better (positive) or worse than her average course on that tour the model expects her to score there, using her record at the course, the field's hole difficulty, course length and estimated turf. LET courses use their real pars and yardages from the LET's scorecards. New courses rely on turf, length and tour, so their fit sits near zero.": 'El encaje es cuántos golpes por vuelta mejor (positivo) o peor que en su campo medio de ese circuito espera el modelo que juegue allí, usando su historial en el campo, la dificultad de los hoyos para el field, la longitud y la hierba estimada. Los campos del LET usan sus pares y yardas reales de las tarjetas del LET. Los campos nuevos dependen de la hierba, la longitud y el circuito, así que su encaje queda cerca de cero.', 'The LET has not announced its 2027 schedule yet, so this is the 2026 LET season (venues, pars and yardages from the LET\'s own results feed). Most events return each year; swap in the 2027 list when it is published.': 'El LET aún no ha publicado su calendario de 2027, así que se usa la temporada 2026 (sedes, pares y yardas del feed de resultados del LET). La mayoría de torneos se repiten cada año; cámbialo por la lista de 2027 cuando se publique.', 'Tour': 'Circuito', 'Jump to': 'Ir a', 'Jump to a widget': 'Ir a una sección', 'Her status on both tours for 2027. LPGA: pick the events she is likely to play; the tracker simulates the season thousands of times and gives her chance of finishing inside the top 100 on the Race to the CME Globe, which keeps full LPGA membership. LET: she is already exempt, so the question is how high she can climb.': 'Su estatus en ambos circuitos para 2027. LPGA: elige los torneos que probablemente jugará; el simulador repite la temporada miles de veces y calcula su probabilidad de acabar en el top 100 de la Race to the CME Globe, que mantiene la tarjeta completa. LET: ya tiene exención, así que la pregunta es hasta dónde puede subir.', 'LPGA': 'LPGA', 'LET': 'LET', 'Uses the final 2026 table as the yardstick; the 2027 lines will move a little. Points per start is an average over every start, missed cuts included: a win is worth several hundred, a missed cut nothing. Sources:': 'Usa la tabla final de 2026 como referencia; los cortes de 2027 cambiarán algo. Los puntos por torneo son una media de todos los torneos, cortes fallados incluidos: una victoria vale varios cientos y un corte fallado, nada. Fuentes:', 'Find any widget…': 'Buscar cualquier sección…', 'LET starts in 2027': 'Torneos del LET en 2027', 'Points per start': 'Puntos por torneo', '2027 status': 'Estatus 2027', 'Exempt': 'Exenta', 'most of it from the win': 'casi todo de la victoria', 'Projected points': 'Puntos previstos', 'on the 2026 Order of Merit table': 'en la tabla de la Orden de Mérito 2026', 'Top of the list': 'Primera de la lista', 'already there': 'ya lo alcanza', 'outside': 'fuera', 'Top 4 · LPGA card': 'Top 4 · tarjeta del LPGA', 'Top 15 · Q-Series': 'Top 15 · Q-Series', 'Top 50': 'Top 50', 'Top 100': 'Top 100',
+  'Exempt for 2027 as a 2026 tournament winner (Hulencourt Women\'s Open).': 'Exenta en 2027 como ganadora de un torneo en 2026 (Hulencourt Women\'s Open).',
+  'The top four on the LET points list get LPGA cards (priority category 9, the same as the Epson Tour top 10). A card rolls down to the next player if one of the four already has better LPGA status, but no further than 10th.': 'Las cuatro primeras de la lista de puntos del LET obtienen tarjeta del LPGA (categoría 9, la misma que el top 10 del Epson Tour). Si una de ellas ya tiene mejor estatus, la tarjeta pasa a la siguiente, como mucho hasta la 10.ª.',
+  'The top 15 and ties were exempt into LPGA Q-Series (the 2024 rule).': 'Las 15 primeras y empatadas tenían exención para la Q-Series del LPGA (norma de 2024).', 'A strong exemption category for the following LET season.': 'Una buena categoría de exención para la siguiente temporada del LET.',
+  'Round 1': 'Vuelta 1', 'Round 2': 'Vuelta 2', 'Round 3': 'Vuelta 3', 'Round 4': 'Vuelta 4', '4 rounds': '4 vueltas', '3 rounds': '3 vueltas', '2 rounds': '2 vueltas', 'Chance to make the cut': 'Prob. de pasar el corte', 'Par': 'Par', 'Yds': 'Yd', 'Field avg': 'Media del field', 'Expected': 'Previsto', 'Birdie chance / bogey chance': 'Prob. birdie / prob. bogey', 'Her record here': 'Su historial aquí', 'Attack': 'Atacar', 'Watch out': 'Cuidado', 'not played': 'no jugado',
+  'About the model': 'Sobre el modelo', 'What moves her score (per hole)': 'Qué influye en su resultado (por hoyo)', 'Factor': 'Factor', 'Strokes': 'Golpes', 'Birdie odds': 'Prob. birdie', 'How it was built': 'Cómo se construyó',
+  'Scoring patterns': 'Patrones de juego', 'Average to par by hole type': 'Media al par por tipo de hoyo', 'How her holes add up': 'Cómo suman sus hoyos', 'Stats profile': 'Perfil estadístico', 'Profile from hole scores': 'Perfil a partir de los hoyos', 'This filter': 'Este filtro', 'Career': 'Carrera', 'Strokes gained & ball-striking': 'Golpes ganados y juego largo', 'Putts / round': 'Putts / vuelta', 'Greens in reg.': 'Greens en regulación', 'Fairways': 'Calles',
+  'Pressure & streaks': 'Presión y rachas', 'Under pressure': 'Bajo presión', 'Birdie streaks': 'Rachas de birdies', 'Longest birdie run': 'Racha de birdies más larga', 'Longest bogey-free': 'Más hoyos sin bogey', 'Most birdies, one round': 'Más birdies en una vuelta', 'Bogey-free rounds': 'Vueltas sin bogey', 'Birdie runs': 'Rachas de birdies',
+  'Record book': 'Libro de récords', 'Record': 'Récord', 'Mark': 'Marca', 'Scorecards': 'Tarjetas', 'Share card': 'Compartir tarjeta', 'Round': 'Vuelta', 'Score': 'Resultado', 'Birdies+': 'Birdies+', 'Bogeys+': 'Bogeys+', 'Putts': 'Putts', 'Greens': 'Greens', 'Momentum': 'Inercia', 'Fairway': 'Calle', 'Green': 'Green',
+  'Match play': 'Match play', 'Head-to-head finder': 'Cara a cara', 'Opponent': 'Rival', 'Matches': 'Partidos', 'Stroke play': 'Juego por golpes', 'Player': 'Jugadora', 'Result': 'Resultado', 'Her match': 'Su partido', 'Source': 'Fuente',
+  'Earnings ladder': 'Escalera de ganancias', 'Ladies European Tour': 'Ladies European Tour', 'Missed cuts': 'Cortes fallados', 'Bag, team and notes': 'Bolsa, equipo y notas', 'In the bag': 'En la bolsa', 'Team': 'Equipo', 'Event notes': 'Notas de torneos',
+  'All results': 'Todos los resultados', 'Era': 'Etapa', 'Cut': 'Corte', 'Data': 'Datos', "What's collected": 'Qué datos hay', 'Hole-by-hole': 'Hoyo a hoyo', 'Round scores': 'Resultados por vuelta', 'Match results': 'Resultados de partidos', 'Finish only': 'Solo puesto',
+  "Next steps: what's left to pull": 'Próximos pasos: qué falta por conseguir', 'Sources and how this updates': 'Fuentes y actualización', 'Copy summary': 'Copiar resumen', 'Close': 'Cerrar', 'Download PNG': 'Descargar PNG',
+  'Records': 'Récords', 'Strokes gained': 'Golpes ganados', 'Make the cut': 'Pasar el corte', 'Top 10': 'Top 10', 'Win': 'Victoria', 'Likely finish': 'Puesto probable', 'Early tee times': 'Salidas tempranas', 'Late tee times': 'Salidas tardías', 'Draw luck, total': 'Suerte en el horario, total',
+  'Her bounce-back rate': 'Su tasa de reacción', 'Field, same events': 'Field, mismos torneos', 'Difference': 'Diferencia', 'Per hole vs the field': 'Por hoyo frente al field', 'By hole type': 'Por tipo de hoyo', 'By par': 'Por par', 'By how hard the field found it': 'Por la dificultad para el field',
+  'Won': 'Ganado', 'Lost': 'Perdido', 'Halved': 'Empatado', 'Missed cut': 'Corte fallado', 'Professional': 'Profesional',
+  // longer notes
+  'One season at a time, inside the era and tournament filters. Arrows compare it with the season before.': 'Temporada a temporada, dentro de los filtros de etapa y torneo. Las flechas la comparan con la anterior.',
+  "Where she stands on each tour's ranking and what it means for next season, with her LPGA season statistics.": 'Su posición en cada circuito y lo que supone para la próxima temporada, con sus estadísticas LPGA.',
+  'Every event on the 2027 LPGA schedule, ranked by how well the model expects the course to suit her. Press Predict to open a course she knows in the predictor.': 'Todos los torneos del calendario LPGA 2027, ordenados según lo bien que el modelo cree que le encaja cada campo. Pulsa Predecir para abrir en la predicción un campo que ya conoce.',
+  'Pick the events she is likely to play. The tracker simulates the season thousands of times and gives her chance of finishing inside the top 100 on the Race to the CME Globe, which keeps full LPGA membership.': 'Elige los torneos que probablemente jugará. El simulador repite la temporada miles de veces y calcula su probabilidad de acabar en el top 100 de la Race to the CME Globe, que mantiene la tarjeta completa del LPGA.',
+  'How much of the field she beat at each event (100% is a win), with dot size showing how big the field was. Click a dot to open the event.': 'Qué parte del field superó en cada torneo (100% es una victoria); el tamaño del punto indica el tamaño del field. Pulsa un punto para abrir el torneo.',
+  'Her score each round against the average of everyone else in that round: a true like-for-like measure that takes out course difficulty and weather. Click a dot to open the event.': 'Su resultado en cada vuelta frente a la media del resto de jugadoras ese día: una comparación justa que elimina la dificultad del campo y el tiempo. Pulsa un punto para abrir el torneo.',
+  'Cut her hole-by-hole record any two ways: par 3s on warm-season turf, par 5s in the wind, long par 4s on the LPGA. Follows the filters above.': 'Cruza sus datos hoyo a hoyo como quieras: pares 3 en césped de clima cálido, pares 5 con viento, pares 4 largos en el LPGA. Sigue los filtros de arriba.',
+  'Pick a course (or type in a new one), the tour, the start date and the weather. The model predicts her score each round, her chance of making the cut, and which holes to attack or treat with care.': 'Elige un campo (o introduce uno nuevo), el circuito, la fecha y el tiempo. El modelo predice su resultado por vuelta, su probabilidad de pasar el corte y qué hoyos atacar o jugar con cuidado.',
+  'From every hole with a published scorecard inside the current filters.': 'A partir de cada hoyo con tarjeta publicada dentro de los filtros actuales.',
+  'Every professional start, newest at the top. Missed cuts earn nothing and show an empty rung.': 'Cada torneo profesional, el más reciente arriba. Los cortes fallados no cobran y aparecen vacíos.',
+  'In rough order of value. Each one names where the data lives.': 'Ordenados aproximadamente por valor. Cada uno indica dónde están los datos.',
+  'Events in the current filters by era and the deepest level of data found so far.': 'Torneos de los filtros actuales por etapa y el nivel de detalle de datos encontrado.',
+  'Every event with hole-by-hole cards inside the current filters. LET cards add putts, greens, fairways and strokes gained.': 'Cada torneo con tarjetas hoyo a hoyo dentro de los filtros. Las tarjetas del LET añaden putts, greens, calles y golpes ganados.',
+};
+const ES_RX = [
+  [/^Showing (\d+) of (\d+) events$/, 'Mostrando $1 de $2 torneos'], [/^(\d+) titles in (\d+) events, from Spanish junior champion to Ladies European Tour winner$/, '$1 títulos en $2 torneos, de campeona junior de España a ganadora en el Ladies European Tour'],
+  [/^Scoreboard · All eras$/, 'Marcador · Todas las etapas'], [/^(\d+) rounds$/, '$1 vueltas'], [/^(\d+) events$/, '$1 torneos'], [/^Par (\d)$/, 'Par $1'], [/^Round (\d)$/, 'Vuelta $1'], [/^Holes (\d+)–(\d+)$/, 'Hoyos $1–$2'],
+];
+/* ---------- Spanish: full-page strings (Nov 2026) ---------- */
+Object.assign(ES, {
+  'numbered finishes': 'puestos numerados', 'no cut events': 'sin torneos con corte', 'no matches in filter': 'sin partidos en el filtro',
+  "CC's edge": 'Ventaja de CC', 'Course predictor': 'Predictor por campo', 'Tour': 'Circuito', 'Turf': 'Hierba', 'Start': 'Inicio', 'Weather': 'Meteorología', 'Prediction': 'Predicción', 'Fetch forecast': 'Obtener previsión', 'About the model': 'Sobre el modelo', 'Course name': 'Nombre del campo', 'Latitude': 'Latitud', 'Longitude': 'Longitud',
+  'Overview': 'Resumen', 'Results': 'Resultados', 'Stats': 'Estadísticas', 'Vs the field': 'Frente al field', 'Predictor': 'Predictor', 'Scorecards': 'Tarjetas', 'About the data': 'Sobre los datos', 'CC vs Sawyer': 'CC contra Sawyer',
+  'Every result found since 2013: junior golf in Madrid and across Spain, the Spanish national team, Wake Forest, and her first seasons on the LPGA and LET (1 professional win so far). Filter by era, year, month or tournament; every chart and table below follows.': 'Todos los resultados encontrados desde 2013: golf junior en Madrid y en toda España, la selección española, Wake Forest y sus primeras temporadas en el LPGA y el LET (1 victoria profesional hasta ahora). Filtra por etapa, año, mes o torneo; todos los gráficos y tablas se actualizan.',
+  'Top 10': 'Top 10', 'per 18 holes': 'por 18 hoyos', 'won-lost-halved': 'ganados-perdidos-empatados', 'No start announced yet': 'Aún sin torneo anunciado',
+  'The tours post her entries a week or two out. Run the updater to check the LET and LPGA feeds.': 'Los circuitos publican sus inscripciones una o dos semanas antes. Ejecuta la actualización para revisar el LET y el LPGA.',
+  'Last result:': 'Último resultado:', 'Under-par rounds': 'Vueltas bajo par',
+  'During an LPGA week, press the button to see her live position and where the projected cut (65th and ties) sits.': 'Durante una semana del LPGA, pulsa el botón para ver su posición en directo y dónde queda el corte previsto (65.ª y empates).',
+  'Arrows compare with 2025; red is better.': 'Las flechas comparan con 2025; el rojo es mejor.', 'pro events only': 'solo torneos profesionales', 'Outside top 100': 'Fuera del top 100',
+  'Finished 144th on the Race to the CME Globe; the top 100 keep full membership. Her 2027 category depends on Q-Series and the 2027 priority list.': 'Terminó 144.ª en la Race to the CME Globe; las 100 primeras conservan la tarjeta completa. Su categoría para 2027 depende de la Q-Series y de la lista de prioridad de 2027.',
+  "Won the 2026 Hulencourt Women's Open; LET tournament winners are exempt for the following season.": "Ganó el Hulencourt Women's Open 2026; las ganadoras de torneos del LET tienen exención para la temporada siguiente.",
+  'Top 60 · Tour Championship': 'Top 60 · Tour Championship', 'Top 100 · full card': 'Top 100 · tarjeta completa',
+  "Final 2026 Race to the CME Globe position against the LPGA's status lines (top 100 keep full membership for 2027).": 'Posición final de 2026 en la Race to the CME Globe frente a los cortes de estatus del LPGA (las 100 primeras conservan la tarjeta completa para 2027).',
+  'LPGA strokes gained 2026': 'Golpes ganados en el LPGA 2026', 'Off the tee': 'Desde el tee', 'Approach': 'Aproximación', 'Around the green': 'Alrededor del green', 'Putting': 'Putt',
+  'Scoring average': 'Promedio de golpes', 'Greens in regulation': 'Greens en regulación', 'Putts per round': 'Putts por vuelta', 'Putts per GIR': 'Putts por green en regulación', 'Rounds in the 60s': 'Vueltas por debajo de 70', 'Sub-par rounds': 'Vueltas bajo par', 'Driving distance': 'Distancia de drive', 'Driving accuracy': 'Precisión desde el tee',
+  "Season standings and LPGA season stats copied by hand from the tours' pages; the updater does not refresh these. Edit this file when the tours publish new figures. Sources:": 'Clasificaciones y estadísticas del LPGA copiadas a mano de las webs de los circuitos; la actualización automática no las cambia. Edita este archivo cuando publiquen nuevas cifras. Fuentes:',
+  'Road to LA28': 'Camino a LA 2028',
+  "Can she make Spain's team for the 2028 Olympics? Qualification runs off the women's world ranking, with country limits. Edit the rankings below as they change; your edits stay in this browser.": '¿Puede entrar en el equipo español para los Juegos de 2028? La clasificación sale del ranking mundial femenino, con límite por país. Edita los rankings de abajo cuando cambien; tus cambios se guardan en este navegador.',
+  'Status today': 'Situación hoy', "Ranked high enough, but not among Spain's top two": 'Ranking suficiente, pero no está entre las dos mejores españolas', 'In, if the list were set today': 'Dentro, si la lista se cerrara hoy', 'Outside on both counts for now': 'Por ahora fuera en ambos criterios', 'Spain spot yes; needs a higher world ranking': 'Plaza española sí; necesita mejor ranking mundial', 'Enter her current Rolex ranking': 'Introduce su ranking Rolex actual',
+  'Her Rolex ranking': 'Su ranking Rolex', 'Among Spaniards': 'Entre las españolas', 'Ranking needed (Paris benchmark)': 'Ranking necesario (referencia de París)', 'Qualification ends': 'Fin de la clasificación',
+  'Where the ranking comes from': 'De dónde sale el ranking', 'Her world ranking is her average points per event over two years, with a minimum divisor of 35. Today that is': 'Su ranking mundial es su media de puntos por torneo en dos años, con un divisor mínimo de 35. Hoy eso es',
+  ', which puts her around': ', lo que la sitúa en torno al puesto', 'The catch:': 'El problema:', 'Top 15': 'Top 15', 'Likely qualifying range': 'Rango probable de clasificación',
+  'Spanish contenders (Rolex ranking)': 'Aspirantes españolas (ranking Rolex)', 'As of': 'A fecha de', 'Add a player': 'Añadir jugadora', 'reset to stored': 'volver a los datos guardados', 'Player': 'Jugadora', 'Rolex': 'Rolex',
+  'The top 15 qualify, up to 4 per country. After that, a country can have at most 2.': 'Se clasifican las 15 primeras, hasta 4 por país. A partir de ahí, un país puede tener como máximo 2.',
+  "LPGA and LET results both count, through the world ranking points each event gives. Her CME Globe points and LET Order of Merit position don't count directly.": 'Cuentan los resultados del LPGA y del LET, a través de los puntos de ranking mundial de cada torneo. Sus puntos de la CME Globe y su puesto en la Orden de Mérito del LET no cuentan directamente.',
+  'In Paris, Spain sent Carlota Ciganda (ranked 30) and Azahara Muñoz (ranked 109).': 'En París, España llevó a Carlota Ciganda (n.º 30) y Azahara Muñoz (n.º 109).',
+  "Women's individual stroke play: 26–29 July 2028, The Riviera Country Club.": 'Individual femenino stroke play: 26–29 de julio de 2028, The Riviera Country Club.',
+  "IGF final women's Olympic Golf Ranking, Paris 2024": 'Ranking Olímpico de Golf femenino final de la IGF, París 2024',
+  'WAGR full ranking, 2022 week 52 (FSGA copy)': 'Ranking WAGR completo, semana 52 de 2022 (copia de la FSGA)', 'Rolex Rankings weekly ranking': 'Ranking semanal Rolex', '. The weekly update adds each new Rolex week.': '. La actualización semanal añade cada nueva semana del Rolex.',
+  'Sep 9 · team': '9 sep · por equipos', '2026, for comparison': '2026, para comparar',
+  'Professional: LPGA.com results and scorecards; Ladies European Tour profile and scorecards (OCS feed) with putts, fairways, greens and strokes gained.': 'Profesional: resultados y tarjetas de LPGA.com; perfil y tarjetas del Ladies European Tour (feed OCS) con putts, calles, greens y golpes ganados.',
+  'College: Golfstat (2021–23 and the 2023 ANNIKA) and Clippd Scoreboard (2023–25) hole-by-hole; match results from Golfstat match pages and Clippd.': 'Universidad: hoyo a hoyo de Golfstat (2021–23 y el ANNIKA 2023) y Clippd Scoreboard (2023–25); resultados de match play de Golfstat y Clippd.',
+  'Amateur, junior and national team: World Amateur Golf Ranking event history; GolfBox (EGA live scoring); RFEG live scoring (mitarjeta.golf); Basque Golf Federation brackets (fvgolf.com); anwagolf.com feeds via the Wayback Machine; ESPN; Madrid and Spanish federation annual reports for non-WAGR junior events.': 'Amateur, junior y selección: historial del World Amateur Golf Ranking; GolfBox (resultados en directo de la EGA); resultados en directo de la RFEG (mitarjeta.golf); cuadros de la Federación Vasca (fvgolf.com); feeds de anwagolf.com vía Wayback Machine; ESPN; memorias anuales de las federaciones madrileña y española para torneos junior fuera del WAGR.',
+  'Map: course coordinates in': 'Mapa: coordenadas de los campos en', ', placed by hand at each course;': ', colocadas a mano en cada campo;', 'pins any new course through OpenStreetMap.': 'sitúa cualquier campo nuevo con OpenStreetMap.',
+  "(or the \"Update results\" GitHub Action, which runs every Monday and Tuesday). ESPN finds her new LPGA and major starts and lpga.com adds the hole-by-hole; the LET's own feed adds LET starts with putts, greens and strokes gained. Then it rebuilds this page.": '(o la GitHub Action "Update results", que se ejecuta cada lunes y martes). ESPN encuentra sus nuevos torneos del LPGA y majors y lpga.com añade el hoyo a hoyo; el feed del LET añade sus torneos del LET con putts, greens y golpes ganados. Después se reconstruye esta página.',
+  'Each dot is one event, placed by final position on a log scale with 1st at the top. Hollow dots are missed cuts that still received a ranked place; events with no numbered finish sit in the two bands below. Click a dot to open its scorecard or its row in the results.': 'Cada punto es un torneo, situado por su puesto final en escala logarítmica, con el 1.º arriba. Los puntos huecos son cortes fallados con puesto asignado; los torneos sin puesto numérico están en las dos franjas de abajo. Pulsa un punto para abrir su tarjeta o su fila en los resultados.',
+  'Missed cut (ranked)': 'Corte fallado (con puesto)', 'Pro missed cut': 'Corte fallado (pro)', 'Match / team': 'Match play / equipos', 'Win': 'Victoria', 'Top 10 finish': 'Top 10',
+  'Each dot is one 18-hole score; the line is her rolling average over the previous 10 rounds. Dow Championship team rounds are left out.': 'Cada punto es una vuelta de 18 hoyos; la línea es su media móvil de las 10 vueltas anteriores. Se excluyen las vueltas por equipos del Dow Championship.',
+  '10-round average': 'Media de 10 vueltas',
+  'Events per month, darker for busier months; gold edges mark a month with a title. Click a month to filter the whole page to it, and again to clear. Faded cells are junior events plotted at an approximate date.': 'Torneos por mes, más oscuro cuantos más torneos; el borde dorado marca un mes con título. Pulsa un mes para filtrar toda la página y otra vez para quitarlo. Las celdas desvaídas son torneos junior con fecha aproximada.',
+  'Countries shaded by number of events; every dot is a course she played, gold where she won. Switch between the world, Europe, Asia and U.S. states; click a country or state to zoom in, then a course to list the results played there.': 'Países sombreados por número de torneos; cada punto es un campo donde jugó, dorado donde ganó. Cambia entre mundo, Europa, Asia y estados de EE. UU.; pulsa un país o estado para acercar y luego un campo para ver sus resultados allí.',
+  'Match play': 'Match play', 'Stroke play: the players she has shared the most rounds with': 'Stroke play: las jugadoras con las que más vueltas ha compartido', 'Her rounds better–worse–same': 'Sus vueltas mejor–peor–igual', 'Strokes a round': 'Golpes por vuelta',
+  'Strokes a round: positive means she averaged fewer strokes than that player in the rounds they both played.': 'Golpes por vuelta: positivo significa que hizo de media menos golpes que esa jugadora en las vueltas que jugaron ambas.',
+  'Match play from her individual matches; stroke play from the stored fields, round by round, for anyone who played the same event.': 'Match play a partir de sus partidos individuales; stroke play a partir de los fields guardados, vuelta a vuelta, con cualquiera que jugara el mismo torneo.',
+  'Her individual matches in college team match play and Spanish federation match play. Her match: won, lost, halved, or not completed (the team result was already decided, or play stopped for darkness). Wake Forest column: the team result, in team points.': 'Sus partidos individuales en el match play universitario por equipos y en el match play de la federación española. Su partido: ganado, perdido, empatado o sin terminar (el resultado del equipo ya estaba decidido o se paró por falta de luz). Columna Wake Forest: el resultado del equipo, en puntos.',
+  'Not completed': 'Sin terminar', 'Round of 32': 'Dieciseisavos', 'Round of 16': 'Octavos', 'Quarterfinal': 'Cuartos de final', 'Semifinal': 'Semifinal', 'Final': 'Final', 'Opponent': 'Rival', 'Result': 'Resultado', 'Round': 'Ronda', 'Team': 'Equipo', 'Won': 'Ganado', 'Lost': 'Perdido', 'Halved': 'Empatado',
+  'no cheque': 'sin premio',
+  "Official prize money per start, newest first; the right column is the running total in that tour's currency. Bars are scaled within each currency (red euros, ink dollars). Co-sanctioned LET/LPGA events count once, in dollars.": 'Premios oficiales por torneo, el más reciente primero; la columna derecha es el total acumulado en la moneda de cada circuito. Las barras se escalan dentro de cada moneda (rojo euros, negro dólares). Los torneos co-sancionados LET/LPGA cuentan una vez, en dólares.',
+  'Final place as published by the tour or by the World Amateur Golf Ranking, which also ranks players who missed a cut (those rows show MC in the cut column). The tabs split the eras, with national-team events on their own.': 'Puesto final según el circuito o el World Amateur Golf Ranking, que también clasifica a quienes fallan el corte (esas filas muestran MC en la columna del corte). Las pestañas separan las etapas, con la selección aparte.',
+  'WAGR event history': 'Historial de torneos del WAGR', 'Madrid regional team': 'Selección de Madrid', 'Match play – details to collect': 'Match play – detalles pendientes', 'Golfstat match play': 'Match play de Golfstat',
+  'Team 2nd': 'Equipo 2.º', 'Team 9th': 'Equipo 9.º', 'Team silver': 'Plata por equipos',
+  'Every course in the current filters, most-visited first, with her record there and, where scorecards exist, her average on each hole.': 'Cada campo dentro de los filtros, el más visitado primero, con su historial allí y, cuando hay tarjetas, su media en cada hoyo.',
+  '6,600 yd and longer': '6.600 yardas o más', 'Links (by course name)': 'Links (por nombre del campo)', "Links courses are picked by name; grass type isn't published by the tours.": 'Los links se identifican por el nombre; los circuitos no publican el tipo de hierba.',
+  'No weather stored yet. The updater fills it from Open-Meteo on its next run (scripts/weather.py), then this breaks her scoring down by wind, rain and heat.': 'Aún no hay meteorología guardada. La actualización la añade desde Open-Meteo en su próxima ejecución (scripts/weather.py) y entonces esto desglosa su juego por viento, lluvia y calor.',
+  'Average strokes to par per round, then the number of rounds.': 'Media de golpes respecto al par por vuelta y, después, el número de vueltas.',
+  "Each cell: average to par per hole, then the number of holes. Red is better than her overall 0.00 across 4,014 holes, dark is worse; cells under 18 holes are left unshaded. Turf is estimated from each course's climate (links by name), because the tours don't publish grass type.": 'Cada celda: media al par por hoyo y número de hoyos. El rojo es mejor que su media global y el oscuro peor; las celdas con menos de 18 hoyos quedan sin sombrear. El tipo de hierba se estima por el clima de cada campo (los links por el nombre), porque los circuitos no lo publican.',
+  'Strokes over par per hole. Right of centre is over par, left is under par.': 'Golpes sobre el par por hoyo. A la derecha del centro es sobre par; a la izquierda, bajo par.',
+  'Eagle or better': 'Eagle o mejor', 'Birdie': 'Birdie', 'Par': 'Par', 'Bogey': 'Bogey', 'Double bogey +': 'Doble bogey +',
+  'The radar is built from hole scores, so it covers every event with a scorecard: college, amateur, LET and LPGA alike. The red shape is the current filter, the dashed one her whole career. Strokes gained, putts, greens and fairways come only from Ladies European Tour cards.': 'El radar se construye con los resultados por hoyo, así que cubre cada torneo con tarjeta: universidad, amateur, LET y LPGA. La forma roja es el filtro actual; la discontinua, toda su carrera. Golpes ganados, putts, greens y calles solo vienen de las tarjetas del Ladies European Tour.',
+  'Birdie rate': 'Tasa de birdies', 'Bogey avoidance': 'Evitar bogeys', 'Par 3s': 'Pares 3', 'Par 4s': 'Pares 4', 'Par 5s': 'Pares 5', 'Closing holes': 'Hoyos finales', 'Front nine': 'Primeros nueve', 'Back nine': 'Segundos nueve',
+  'Final round vs earlier rounds': 'Última vuelta frente a las anteriores', 'Final-round back nine': 'Segundos nueve de la última vuelta', 'Under par in the final round': 'Bajo par en la última vuelta', 'events where she broke par on the last day': 'torneos en los que bajó del par el último día',
+  'Winning final rounds': 'Últimas vueltas ganadoras', 'Extra-hole matches': 'Partidos al hoyo extra', 'won-lost-halved in matches past the 18th': 'ganados-perdidos-empatados en partidos más allá del 18', 'Match-play finals': 'Finales de match play', 'won-lost-halved in championship finals': 'ganados-perdidos-empatados en finales',
+  'birdie after a bogey+': 'birdie tras bogey o peor', 'Lowest 18 holes (to par)': 'Mejores 18 hoyos (al par)', 'Lowest 36 holes': 'Mejores 36 hoyos', 'Lowest 54 holes': 'Mejores 54 hoyos', 'Lowest 72 holes': 'Mejores 72 hoyos', 'Most birdies or better in a round': 'Más birdies o mejor en una vuelta',
+  'Lowest event total to par': 'Mejor total al par en un torneo', 'Most cuts made in a row': 'Más cortes seguidos', 'Most under-par rounds in a row': 'Más vueltas bajo par seguidas', 'Biggest match-play win': 'Mayor victoria en match play', 'Best LET finish': 'Mejor puesto en el LET', 'Best LPGA finish': 'Mejor puesto en el LPGA', 'Best major finish': 'Mejor puesto en un major',
+  'Inside the current filters. Multi-round records use consecutive rounds of one event with a known par.': 'Dentro de los filtros actuales. Los récords de varias vueltas usan vueltas consecutivas de un mismo torneo con par conocido.',
+  'Positive means she beat the field average that round. Dot size is the number of rounds.': 'Positivo significa que mejoró la media del field en esa vuelta. El tamaño del punto es el número de vueltas.',
+  'This compares her score on each kind of hole with how the field played the same holes the same day. The weekly update collects every player\'s scores; run the GitHub Action once with "field minutes" = 200 to backfill.': 'Compara su resultado en cada tipo de hoyo con cómo jugó el field esos mismos hoyos ese día. La actualización semanal recoge los resultados de todas las jugadoras; ejecuta una vez la GitHub Action con "field minutes" = 200 para completar el histórico.',
+  'Tee times come from ESPN. This shows whether her half of the draw (early or late) played easier or harder, and how she scored in each. The weekly update collects every player\'s scores; run the GitHub Action once with "field minutes" = 200 to backfill.': 'Los horarios de salida vienen de ESPN. Muestra si su mitad del cuadro (temprano o tarde) fue más fácil o más difícil y cómo jugó en cada una. La actualización semanal recoge los resultados de todas las jugadoras; ejecuta una vez la GitHub Action con "field minutes" = 200 para completar el histórico.',
+  'Bounce-back is a birdie or better straight after a bogey or worse. The weekly update collects every player\'s scores; run the GitHub Action once with "field minutes" = 200 to backfill.': 'La reacción es un birdie o mejor justo después de un bogey o peor. La actualización semanal recoge los resultados de todas las jugadoras; ejecuta una vez la GitHub Action con "field minutes" = 200 para completar el histórico.',
+  'limited field': 'field reducido', 'Estimate (new course to her)': 'Estimación (campo nuevo para ella)', 'team event': 'torneo por equipos',
+  'Fit is how many strokes a round better (positive) or worse than her average LPGA course the model expects her to score there, using her record at the course, the field\'s hole difficulty, course length and estimated turf. New courses rely on turf and tour only, so their fit sits near zero. Schedule:': 'El encaje es cuántos golpes por vuelta mejor (positivo) o peor que en su campo medio del LPGA espera el modelo que juegue allí, usando su historial en el campo, la dificultad de los hoyos para el field, la longitud y la hierba estimada. Los campos nuevos solo usan hierba y circuito, así que su encaje queda cerca de cero. Calendario:',
+  'The Golf News Net, 2027 LPGA Tour schedule (7 Oct 2026)': 'The Golf News Net, calendario del LPGA 2027 (7 oct 2026)',
+  'Up to 16 days out it pulls the forecast; further out, the same dates last year. Works on the GitHub Pages copy; in this viewer, type it in.': 'Hasta 16 días antes usa la previsión; más allá, las mismas fechas del año anterior. Funciona en la copia de GitHub Pages; en este visor, escríbelo a mano.',
+  'Media del field': 'Media del field', 'Prob. birdie': 'Prob. birdie', 'Par 4 (vs par 3)': 'Par 4 (frente a par 3)', 'Par 5 (vs par 3)': 'Par 5 (frente a par 3)', 'Par 3: +25 yards': 'Par 3: +25 yardas', 'Par 4: +25 yards': 'Par 4: +25 yardas', 'Par 5: +25 yards': 'Par 5: +25 yardas',
+  'LPGA & majors (vs college)': 'LPGA y majors (frente a universidad)', 'LET (vs college)': 'LET (frente a universidad)', 'Amateur events (vs college)': 'Torneos amateur (frente a universidad)', 'National team (vs college)': 'Selección (frente a universidad)', 'Links course': 'Campo links', 'Warm-season turf (vs cool)': 'Hierba de clima cálido (frente a fría)', 'Transition-zone turf (vs cool)': 'Hierba de zona de transición (frente a fría)', 'Rounds 3–4 (vs 1–2)': 'Vueltas 3–4 (frente a 1–2)', 'Late tee time': 'Salida tarde', 'Field strength': 'Nivel del field', 'Field strength unknown': 'Nivel del field desconocido',
+  'Negative strokes are good. Birdie odds above 1 mean more birdies.': 'Los golpes negativos son buenos. Un multiplicador de birdie mayor que 1 significa más birdies.',
+  'Three linked models: strokes to par (ridge regression), and birdie-or-better and bogey-or-worse chances (logistic regression).': 'Tres modelos enlazados: golpes al par (regresión ridge) y probabilidades de birdie o mejor y de bogey o peor (regresión logística).',
+  'Courses she has played add a course effect and her hole-by-hole record.': 'Los campos que ya ha jugado añaden un efecto de campo y su historial hoyo a hoyo.',
+  'Not in the model: purse size and field strength (not stored), grass type (only estimated from climate), weather (waits for stored weather; refits each Monday/Tuesday).': 'Fuera del modelo: bolsa de premios y nivel del field (no guardados), tipo de hierba (solo estimado por el clima), meteorología (espera a tener datos guardados; se reajusta cada lunes/martes).',
+  'IN': 'VUELTA', 'OUT': 'IDA', 'Green': 'Green', 'Putts': 'Putts', 'Fairway': 'Calle', 'SG total': 'Golpes ganados', 'Hole': 'Hoyo', 'Yards': 'Yardas', 'Score': 'Resultado',
+  'Fairway and green rows: ● hit, ○ missed. Shot-by-shot tracking (ShotLink-style) is not published for her events; these per-hole stats are the finest level available.': 'Filas de calle y green: ● acertado, ○ fallado. El seguimiento golpe a golpe (tipo ShotLink) no se publica para sus torneos; estas estadísticas por hoyo son el máximo detalle disponible.',
+  'Running score to par through the event, hole by hole. Red dots are birdies or better, dark dots bogeys or worse; larger dots are eagles and doubles.': 'Resultado acumulado al par durante el torneo, hoyo a hoyo. Los puntos rojos son birdies o mejor; los oscuros, bogeys o peor; los grandes, eagles y dobles.',
+  "Golf Reviews Guide, What's In The Bag": "Golf Reviews Guide, What's In The Bag", 'Not on record': 'Sin datos', 'add to raw/notes.json when known': 'añádelo en raw/notes.json cuando se sepa',
+  'Add notes, caddies or equipment changes in raw/notes.json; they show here and under the event\'s scorecard.': 'Añade notas, caddies o cambios de material en raw/notes.json; aparecen aquí y bajo la tarjeta del torneo.',
+  'Source: Open-Meteo archive': 'Fuente: archivo de Open-Meteo', 'ANWA 2021 and 2023': 'ANWA 2021 y 2023', 'Junior scores and exact dates': 'Resultados junior y fechas exactas', 'Season standings feed': 'Feed de clasificaciones', 'LPGA per-hole stats': 'Estadísticas por hoyo del LPGA', 'Stroke-play fields': 'Fields de stroke play', 'Pro field sizes': 'Tamaño de los fields profesionales',
+  'Friendly rounds only. These scores live here and are never mixed into the career numbers.': 'Solo partidas amistosas. Estos resultados viven aquí y nunca se mezclan con los números de su carrera.',
+  'Golf head to head': 'Cara a cara en golf', 'Mini golf': 'Minigolf', 'As partners': 'Como pareja', 'Current run': 'Racha actual', 'Average score': 'Resultado medio', 'Best rounds': 'Mejores vueltas', "CC's edge per 18": 'Ventaja de CC por 18 hoyos',
+  'strokes per 18 holes, all rounds counted hole for hole': 'golpes por 18 hoyos, contando cada vuelta hoyo a hoyo', 'wins in a row': 'victorias seguidas',
+  'Scores scaled to 18 holes; hollow dots are 9 or 11-hole rounds.': 'Resultados escalados a 18 hoyos; los puntos huecos son vueltas de 9 u 11 hoyos.', 'Show scorecard': 'Ver tarjeta', 'Add a round': 'Añadir una vuelta', 'Every round ': 'Todas las vueltas',
+  'This copy is read-only. Add rounds in the Claude artifact, or send them to Claude.': 'Esta copia es de solo lectura. Añade vueltas en el artifact de Claude o envíaselas a Claude.',
+  'Download rounds': 'Descargar vueltas', 'Save the file as raw/rivalry.json in the code to keep the GitHub copy up to date.': 'Guarda el archivo como raw/rivalry.json en el código para mantener al día la copia de GitHub.',
+  'Save round': 'Guardar vuelta', 'Saved.': 'Guardado.', 'Stroke play': 'Stroke play', 'Partners (same side)': 'Pareja (mismo bando)', 'Sawyer caddied': 'Sawyer de caddie', 'Winner': 'Ganador', 'Margin': 'Margen', 'Notes': 'Notas', 'Holes': 'Hoyos', 'Format': 'Formato',
+  'Result not recorded': 'Resultado sin anotar', 'Won as partners': 'Ganaron como pareja', 'Played together as a team': 'Jugaron juntos como equipo', 'From the scorecard': 'De la tarjeta', 'From the scorecard (date as written on it).': 'De la tarjeta (fecha tal como está escrita).',
+  'Stopped after 11 holes for rain': 'Parada tras 11 hoyos por lluvia', 'Front nine with Mom, Dad and Jake.': 'Primeros nueve con mamá, papá y Jake.', 'With Dad and Caroline': 'Con papá y Caroline', 'Played the back nine first, with Dad and Jake': 'Empezaron por los segundos nueve, con papá y Jake', '72-hole match': 'Partido a 72 hoyos', 'by 1': 'por 1',
+  "Women's Western Amateur, round 1": "Women's Western Amateur, vuelta 1", "Women's Western Amateur, round 2": "Women's Western Amateur, vuelta 2",
+  'Show all': 'Ver todo', 'Show less': 'Ver menos', 'Close': 'Cerrar', 'Copy summary': 'Copiar resumen', 'Download PNG': 'Descargar PNG', 'Share': 'Compartir',
+});
+ES_RX.push(
+  [/^Updated (.+)$/, 'Actualizado $1'], [/^(\d+) starts × ([\d.]+) points$/, '$1 torneos × $2 puntos'], [/^Where that finished in (\d{4})$/, 'Dónde habría acabado en $1'], [/^(\d{4}) Order of Merit$/, 'Orden de Mérito $1'], [/^Her (\d{4}) points per start$/, 'Sus puntos por torneo en $1'], [/^Top 4 needed in (\d{4})$/, 'Necesario para el top 4 en $1'], [/^top 15: ([\d,]+) · top 50: ([\d,]+)$/, 'top 15: $1 · top 50: $2'], [/^([\d.]+) points in (\d+) starts$/, '$1 puntos en $2 torneos'], [/^more points needed \((\d+) a start\)$/, 'puntos más necesarios ($1 por torneo)'], [/^Her (\d{4}) average · (\d+)$/, 'Su media de $1 · $2'], [/^No\. (\d+) pace · (\d+)$/, 'Ritmo del n.º $1 · $2'], [/^incl\. (\d+) as a pro$/, 'incl. $1 como profesional'], [/^Scoreboard · (.+)$/, (m, x) => `Marcador · ${ES[x] || x}`],
+  [/^(\d+)% where a cut applied$/, '$1% donde había corte'], [/^([\d,]+) with scorecards$/, '$1 con tarjeta'], [/^(\d+)% of rounds with a par$/, '$1% de las vueltas con par conocido'],
+  [/^Nothing on (\w+) (\d+); the nearest dates$/, (m, mo, d) => `Nada un ${d} de ${(ES[mo] || mo).toLowerCase()}; las fechas más cercanas`],
+  [/^(\d{4}) season · as last seen on the LET site$/, 'Temporada $1 · según la última consulta a la web del LET'],
+  [/^([\d.]+) points · final (\d{4}) \(top 100 keep full cards\)$/, '$1 puntos · final $2 (las 100 primeras conservan la tarjeta)'],
+  [/^([$€][\d,]+) in (\d+) starts$/, '$1 en $2 torneos'], [/^([\d.,]+) points$/, '$1 puntos'], [/^([\d.,]+) pts$/, '$1 pts'],
+  [/^As of (\d{4}-\d\d-\d\d)\. Entered by hand from the tours' player pages \(raw\/standings\.json\)\.$/, 'A fecha de $1. Introducido a mano desde las fichas de los circuitos (raw/standings.json).'],
+  [/^([▲▼]) ([\d.]+)( pts)? vs (\d{4})$/, '$1 $2$3 frente a $4'], [/^\. As of (\d{4}-\d\d-\d\d)\.$/, '. A fecha de $1.'],
+  [/^Spain gets (\d) places? unless 3\+ Spaniards are top 15$/, 'España tiene $1 plazas salvo que 3 o más españolas estén en el top 15'],
+  [/^as of (.+)$/, 'a fecha de $1'], [/^to make the top (\d): pass (.+) \((\d+)\)$/, 'para entrar en el top $1: superar a $2 ($3)'],
+  [/^the 60th qualifier in (\d{4}) was ranked (\d+)$/, 'la 60.ª clasificada en $1 era la n.º $2'], [/^(\d+) days to go$/, 'faltan $1 días'],
+  [/^estimated from her points \(range (\d+)–(\d+)\)$/, 'estimado con sus puntos (rango $1–$2)'],
+  [/^\. The Hulencourt win is worth ([\d.]+) of those points today\.$/, '. La victoria en Hulencourt vale hoy $1 de esos puntos.'],
+  [/^points fade after 13 weeks and are gone after two years\. On 5 June 2028, when the Olympic list is set, the win will be worth just ([\d.]+) points\. If she earned nothing more, her ranking then would be about (\S+)\. To sit around (\S+) then, she needs an average near ([\d.]+): about (\d+) fresh points over the 2027–28 window if she plays around 40 events \(a win plus a handful of top-20s on the LET, or several top-25s on the LPGA\)\.$/, 'los puntos pierden valor tras 13 semanas y desaparecen a los dos años. El 5 de junio de 2028, cuando se cierre la lista olímpica, la victoria valdrá solo $1 puntos. Si no sumara nada más, su ranking sería entonces aproximadamente el $2. Para estar entonces en torno al $3 necesita una media cercana a $4: unos $5 puntos nuevos en 2027–28 si juega unos 40 torneos (una victoria y varios top 20 en el LET, o varios top 25 en el LPGA).'],
+  [/^(\d+) women qualify through the Olympic Golf Ranking, which follows the Rolex Women's World Golf Rankings\. Points count from (.+) to (.+)\.$/, '$1 jugadoras se clasifican por el Ranking Olímpico de Golf, que sigue al ranking mundial Rolex. Los puntos cuentan del $2 al $3.'],
+  [/^Spanish players inside the world top (\d+), from the Rolex Rankings of (.+)\. The weekly update refreshes them\. Sources:$/, 'Españolas dentro del top $1 mundial, según el ranking Rolex del $2. La actualización semanal las refresca. Fuentes:'],
+  [/^Rolex (\d+) \(best\)$/, 'Rolex $1 (mejor)'],
+  [/^Lower is better \(log scale\): gold is the World Amateur Golf Ranking, red the Rolex Women's World Golf Rankings\. Peak elsewhere: Rolex No\. (\d+) \($/, 'Más bajo es mejor (escala logarítmica): dorado es el World Amateur Golf Ranking y rojo el ranking mundial Rolex. Mejor puesto en otros rankings: Rolex n.º $1 ('],
+  [/^\)\. Peak elsewhere: AmateurGolf\.com women's ranking No\. (\d+) \($/, '). Mejor puesto en otros rankings: ranking femenino de AmateurGolf.com n.º $1 ('],
+  [/^needs about (\d+) points$/, 'necesita unos $1 puntos'], [/^of (\d+) starts$/, 'de $1 torneos'],
+  [/^points, (\d+)\w\w; (\d+) cuts made in (\d+) starts$/, 'puntos, puesto $1; $2 cortes superados en $3 torneos'],
+  [/^A rough simulation \(([\d,]+) seasons\)\. Each start: her cut chance comes from the model's expected 36-hole score at that course; a made cut earns points drawn from what her made cuts earned in 2026 \((.+)\)\. "Strokes better per round" shifts her scoring and, crudely, the points a made cut is worth\. Once field data is stored this will simulate her actual finishing position against each field\. LET: she is exempt for 2027 as a 2026 winner\.$/, 'Una simulación aproximada ($1 temporadas). En cada torneo, su probabilidad de corte sale del resultado a 36 hoyos que el modelo espera en ese campo; un corte superado suma puntos tomados de lo que sumaron sus cortes de 2026 ($2). "Golpes mejor por vuelta" desplaza su juego y, de forma aproximada, los puntos de cada corte. Cuando haya datos del field, simulará su puesto real frente a cada field. LET: tiene exención para 2027 como ganadora en 2026.'],
+  [/^\+ (\d+) more$/, '+ $1 más'], [/^1 hole$/, '1 hoyo'], [/^(\d+) holes$/, '$1 hoyos'], [/^Match round (\d)$/, 'Ronda $1'], [/^Won ([\d.]+)-([\d.]+)$/, 'Ganado $1-$2'], [/^Lost ([\d.]+)-([\d.]+)$/, 'Perdido $1-$2'],
+  [/^Up (\d) thru (\d+) \(suspended for darkness\)$/, '$1 arriba tras $2 (suspendido por falta de luz)'], [/^All square thru (\d+) \(not completed\)$/, 'Empatados tras $1 (sin terminar)'],
+  [/^(\d+) with scorecards$/, '$1 con tarjeta'], [/^([+−-][\d.]+|E) to par$/, '$1 al par'],
+  [/^Average to par on each hole across her (\d+) scorecard rounds here\.$/, 'Media al par en cada hoyo en sus $1 vueltas con tarjeta aquí.'],
+  [/^(\d+) courses in this filter she has played more than once\. Venue names come from each event's source, so the same club can appear under two spellings\.$/, '$1 campos de este filtro jugados más de una vez. Los nombres vienen de la fuente de cada torneo, así que un mismo club puede aparecer escrito de dos formas.'],
+  [/^Rounds with full yardage \((\d+)\)\.$/, 'Vueltas con yardaje completo ($1).'], [/^Par (\d\d) courses$/, 'Campos de par $1'],
+  [/^Par (\d) · (.+)$/, (m, p, t) => `Par ${p} · ${ES[t] || t}`], [/^\(([\d,]+) holes\)$/, '($1 hoyos)'],
+  [/^([\d,]+) holes from (\d+) scorecard rounds\.$/, '$1 hoyos de $2 vueltas con tarjeta.'],
+  [/^([\d,]+) holes from (\d+) scorecard rounds in this filter\. Outer edge is better on every spoke\. Par-type and closing rows are strokes to par per hole; bounce-back is a birdie or better straight after a bogey or worse\.$/, '$1 hoyos de $2 vueltas con tarjeta en este filtro. El borde exterior es mejor en cada eje. Los ejes por tipo de par y de hoyos finales son golpes al par por hoyo; la reacción es un birdie o mejor justo después de un bogey o peor.'],
+  [/^Strokes gained per round against the LET field, (\d+) rounds in this filter: (.+)\. Right of centre is better than the field\.$/, 'Golpes ganados por vuelta frente al field del LET, $1 vueltas en este filtro: $2. A la derecha del centro es mejor que el field.'],
+  [/^(\d+) rounds with putts, greens and fairways \(LET cards, including the co-sanctioned Scottish and British Opens\)\. LPGA-only, college and amateur feeds publish hole scores but not these\.$/, '$1 vueltas con putts, greens y calles (tarjetas del LET, incluidos los co-sancionados Scottish y British Open). Las fuentes del LPGA, universidad y amateur publican el resultado por hoyo pero no esto.'],
+  [/^to par per round, (\d+) stroke-play events of 3\+ rounds where she played the last round$/, 'al par por vuelta, $1 torneos stroke play de 3+ vueltas en los que jugó la última'],
+  [/^vs ([+−-]?[\d.]+)$/, 'frente a $1'], [/^([+−-]?[\d.]+) vs ([+−-]?[\d.]+)$/, '$1 frente a $2'],
+  [/^to par per hole, final round vs earlier rounds \(scorecards\)$/, 'al par por hoyo, última vuelta frente a las anteriores (tarjetas)'], [/^to par per hole, closing three vs holes 1–15$/, 'al par por hoyo, tres últimos frente a hoyos 1–15'],
+  [/^last-round scores in her (\d+) stroke-play titles of 3\+ rounds$/, 'últimas vueltas en sus $1 títulos stroke play de 3+ vueltas'], [/^of (\d+) scorecards$/, 'de $1 tarjetas'], [/^(\d+) in a row$/, '$1 seguidos'],
+  [/^(\d{4}) · last event of the run$/, '$1 · último torneo de la racha'], [/^(\d{4}) · vs (.+)$/, '$1 · frente a $2'],
+  [/^Open circles are missed cuts, placed by where she stood after 36 holes \((\d+) in this filter\)\.$/, 'Los círculos huecos son cortes fallados, situados según su puesto tras 36 hoyos ($1 en este filtro).'],
+  [/^(\d+) events with a finish but no field size are left out\.$/, 'Se excluyen $1 torneos con puesto pero sin tamaño de field.'], [/^median share beaten · (\d+) events$/, 'mediana del field superado · $1 torneos'],
+  [/^strokes a round vs the field · (\d+) rounds?$/, 'golpes por vuelta frente al field · $1 vueltas'], [/^Fields stored for (\d+) events\.$/, 'Fields guardados de $1 torneos.'],
+  [/^Her (\d+) rounds? here$/, 'Sus $1 vueltas aquí'], [/^in (\d+) · (\d+) birdies, (\d+) bogeys$/, 'en $1 · $2 birdies, $3 bogeys'],
+  [/^rough: from her (\d+) pro cuts \(made (\d+)\) against her 36-hole score$/, 'aproximado: de sus $1 cortes profesionales ($2 superados) según su resultado a 36 hoyos'],
+  [/^Fitted on her ([\d,]+) individual holes \((\d+) full rounds\)\. Golf from 2 years ago counts half as much as this week's\.$/, 'Ajustado con sus $1 hoyos individuales ($2 vueltas completas). El golf de hace 2 años cuenta la mitad que el de esta semana.'],
+  [/^Round-to-round spread: ±([\d.]+) strokes \(one standard deviation\), which sets the 80% ranges\.$/, 'Variación entre vueltas: ±$1 golpes (una desviación típica), que fija los rangos del 80%.'],
+  [/^trained only on golf before (\d{4}), then asked to predict her (\d+) rounds in \d{4}\. Typical miss ([\d.]+) strokes a round, against ([\d.]+) for simply using her average \(correlation ([\d.]+)\)\. It predicted ([+−-]?[\d.]+) a round on average; she shot ([+−-]?[\d.]+)\. Birdie rate predicted (\d+)%, actual (\d+)%\.$/, 'entrenado solo con golf anterior a $1 y puesto a predecir sus $2 vueltas siguientes. Error típico de $3 golpes por vuelta, frente a $4 usando simplemente su media (correlación $5). Predijo $6 por vuelta de media; ella hizo $7. Tasa de birdies prevista $8%, real $9%.'],
+  [/^Field data: switches on once 200 of her holes have the field's scores \(now (\d+)\); the weekly update collects them\.$/, 'Datos del field: se activan cuando 200 de sus hoyos tengan los resultados del field (ahora $1); la actualización semanal los recoge.'],
+  [/^Rebuilt (\d{4}-\d\d-\d\d) by scripts\/model\.py\.$/, 'Reconstruido el $1 con scripts/model.py.'],
+  [/^In the bag · (.+) \((.+) win\)$/, 'En la bolsa · $1 (victoria en $2)'], [/^as of (\d{4}) ·$/, 'en $1 ·'], [/^NCAA team champion (\d{4}) ·$/, 'campeona NCAA por equipos $1 ·'],
+  [/^(\d+) rounds against each other$/, '$1 vueltas una contra otro'], [/^(\d+) holes · (.+)$/, (m, n, rest) => `${n} hoyos · ${rest.replace('stroke play', 'stroke play').replace('mini golf', 'minigolf').replace('as partners', 'como pareja').replace('Sawyer on the bag', 'Sawyer de caddie').replace(/(\w+) tees/, (x, c) => `barras ${({ Silver: 'plata', Gold: 'oro', Blue: 'azules', White: 'blancas', Black: 'negras', Red: 'rojas' })[c] || c}`)}`],
+  [/^(\d+) holes, CC v Sawyer \((\d+)\) · (\d+) holes ([\d.]+) v ([\d.]+) \((\d+)\)$/, '$1 hoyos, CC contra Sawyer ($2) · $3 hoyos $4 contra $5 ($6)'],
+  [/^won–lost on the same side · (\d+) more rounds? with no result recorded$/, 'ganados–perdidos en el mismo bando · $1 vuelta más sin resultado anotado'], [/^won–lost on the same side$/, 'ganados–perdidos en el mismo bando'],
+  [/^CC \/ Sawyer, 18 holes · Sawyer has caddied (\d+) rounds$/, 'CC / Sawyer, 18 hoyos · Sawyer ha hecho de caddie $1 vueltas'],
+  [/^Her (\d+) pro starts have no field size.+$/, 'Sus $1 torneos profesionales no tienen tamaño de field.'],
+);
+// phrase-level fallbacks for data text (event notes, match lines, chart tooltips)
+const ES_PH = [
+  [/\bHer matches \(W-L-H ([\d-]+)\)/g, 'Sus partidos (G-P-E $1)'], [/\bHer stroke-play qualifying rounds\b/g, 'Sus vueltas de clasificación stroke play'], [/\bSpain was (\d+)\w\w after stroke play/g, 'España fue $1.ª tras el stroke play'],
+  [/\bfoursomes\b/g, 'foursomes'], [/\bsingles\b/g, 'individual'], [/\bfour-balls\b/g, 'four-ball'], [/\bMixed\b/g, 'Mixto'], [/\bDay (\d)\b/g, 'Día $1'], [/\bMatch round (\d)\b/g, 'Ronda $1'],
+  [/\bQF\b/g, 'Cuartos'], [/\bSF\b/g, 'Semis'], [/\bBronze\b/g, 'Bronce'], [/\bFlight B\b/g, 'Grupo B'],
+  [/\bwon (\d+) holes vs\b/g, 'ganó en el hoyo $1 a'], [/\blost (\d+) holes vs\b/g, 'perdió en el hoyo $1 con'], [/\bwon ([\d&]+|1UP|1 hole|2 holes) vs\b/g, 'ganó $1 a'], [/\blost ([\d&]+|1UP|1 hole|2 holes) vs\b/g, 'perdió $1 con'], [/\bHalved vs\b/g, 'empató con'], [/\bwon vs\b/g, 'ganó a'],
+  [/\bWake Forest won\b/g, 'Wake Forest ganó'], [/\bWake Forest lost\b/g, 'Wake Forest perdió'], [/\(w\/ /g, '(con '], [/\bmargin not published\b/g, 'margen no publicado'], [/\(champion\)/g, '(campeona)'],
+  [/\bInternational team won\./g, 'Ganó el equipo internacional.'], [/\bContinent of Europe won\./g, 'Ganó Europa Continental.'], [/\bSpain won the title\./g, 'España ganó el título.'], [/\bTeam Spain finished (\d+)\w\w\./g, 'España terminó $1.ª.'],
+  [/\bPlayed as an amateur\b/g, 'Jugó como amateur'], [/\bMissed the (\d+)-hole individual cut\b/g, 'Falló el corte individual a $1 hoyos'], [/\bWAGR final place (\d+)/g, 'puesto final WAGR $1'], [/\bWAGR lists\b/g, 'el WAGR indica'],
+  [/\b(\d)(st|nd|rd|th) career college win\b/g, '$1.ª victoria universitaria'], [/\bFirst college win\b/g, 'Primera victoria universitaria'], [/\bSecond straight college win\b/g, 'Segunda victoria universitaria seguida'], [/\bwon by (\d+)\b/g, 'ganó por $1'], [/\bWake Forest won the regional\b/g, 'Wake Forest ganó el regional'],
+  [/\bRunner-up\b/g, 'Subcampeona'], [/\brunner-up\b/g, 'subcampeona'], [/\bTied second\b/g, 'Empatada en segundo lugar'], [/\bas an amateur\b/g, 'como amateur'], [/\bone shot behind\b/g, 'a un golpe de'], [/\bone behind\b/g, 'a uno de'],
+  [/\bExact dates not published in the source; plotted (mid-year|spring)\./g, 'Fechas exactas no publicadas en la fuente; situado a mitad de año.'], [/\bExact dates not published in the source\./g, 'Fechas exactas no publicadas en la fuente.'], [/\bExact dates not in the source\./g, 'Fechas exactas no indicadas en la fuente.'],
+  [/\bRound scores not published\./g, 'Vueltas no publicadas.'], [/\bround scores still to collect\b/g, 'faltan las vueltas'], [/\bchampion\b/g, 'campeona'],
+  [/\bTeam event: R1\/R3 foursomes, R2\/R4 four-ball; scores are team scores\. Money shown is her half of\b/g, 'Torneo por parejas: V1/V3 foursomes, V2/V4 four-ball; los resultados son de equipo. El premio mostrado es su mitad de'],
+  [/\bWeather-shortened to (\d+) holes\b/g, 'Reducido a $1 hoyos por el tiempo'], [/\btop (\d+) & ties earned (\d{4}) LPGA cards\b/g, 'el top $1 y empates obtuvo tarjeta del LPGA $2'], [/\bMoved inside the cut line with a closing (\d+)\b/g, 'Entró en el corte con un $1 final'],
+  [/\bEarned (\d{4}) LET card \(top (\d+)\)/g, 'Obtuvo tarjeta del LET $1 (top $2)'], [/\bTop (\d+) advanced to Final Qualifying\b/g, 'Las $1 primeras pasaron a la fase final'],
+  [/: (T?\d+) of (\d+) \(beat (\d+)%\)/g, ': $1 de $2 (superó al $3%)'], [/ \(beat (\d+)%\)/g, ' (superó al $1%)'],
+  [/([+−-][\d.]+|0\.00) a round vs the field \((\d+) rounds?, (\d+) players\)/g, '$1 por vuelta frente al field ($2 vueltas, $3 jugadoras)'],
+  [/\bR(\d) hole (\d+): /g, 'V$1 hoyo $2: '], [/\bdouble bogey or worse\b/g, 'doble bogey o peor'], [/ for the event\b/g, ' en el torneo'],
+  [/^(\w+) (\d{4}): no events$/, (m, mo, y) => `${ES[mo] || mo} ${y}: sin torneos`], [/^(\w+) (\d{4}): (\d+) events?(, (\d+) won)?$/, (m, mo, y, n, w, k) => `${ES[mo] || mo} ${y}: ${n} torneos${k ? `, ${k} ganados` : ''}`],
+  [/\bPar hole (\d+)/g, 'Par hoyo $1'], [/\bYards hole (\d+)/g, 'Yardas hoyo $1'],
+  [/\bShare of the field beaten at each event\b/g, 'Parte del field superada en cada torneo'], [/\bStrokes gained against the field per round, by event\b/g, 'Golpes ganados al field por vuelta, por torneo'], [/\bFinish position at every event over time\b/g, 'Puesto en cada torneo a lo largo del tiempo'], [/\bScore of every individual round over time\b/g, 'Resultado de cada vuelta a lo largo del tiempo'],
+  [/\bRunning score to par through the event\b/g, 'Resultado acumulado al par durante el torneo'], [/\bMap of events by country\b/g, 'Mapa de torneos por país'], [/\bAverage to par on each hole\b/g, 'Media al par en cada hoyo'], [/\bWorld ranking history\b/g, 'Evolución en el ranking mundial'],
+  [/\bCC and Sawyer scores by round, scaled to 18 holes\b/g, 'Resultados de CC y Sawyer por vuelta, escalados a 18 hoyos'], [/\bWorld ranking scale with Olympic benchmarks\b/g, 'Escala del ranking mundial con las referencias olímpicas'],
+  [/\bRace to the CME Globe position (\d+)/g, 'Posición $1 en la Race to the CME Globe'], [/\bPlayer name\b/g, 'Nombre de la jugadora'], [/\bRolex ranking\b/g, 'Ranking Rolex'], [/\bMap view\b/g, 'Vista del mapa'],
+];
+Object.assign(ES, {"Full fields with hole-by-hole": "Fields completos hoyo a hoyo", "College fields (19 Wake Forest events, from Clippd) and the 2024 Illinois Women's Open are in as round totals. Pro fields have size and round averages only. Run the GitHub Action once with field minutes = 200 to store every player's cards; that switches on the hole-type, early/late and bounce-back cards.": "Los fields universitarios (19 torneos de Wake Forest, de Clippd) y el Illinois Women's Open 2024 están como totales por vuelta. Los fields profesionales solo tienen tamaño y medias por vuelta. Ejecuta una vez la GitHub Action con field minutes = 200 para guardar las tarjetas de todas las jugadoras; eso activa las tarjetas por tipo de hoyo, salida temprana/tardía y reacción tras bogey.", "Source: lpga.com, LET OCS feed, Golfstat, ESPN": "Fuente: lpga.com, feed OCS del LET, Golfstat, ESPN", "Weather": "Meteorología", "Fills itself: scripts/weather.py runs in the Monday/Tuesday Action and adds 40 events a run from Open-Meteo, so the whole career is covered in about four runs.": "Se rellena sola: scripts/weather.py se ejecuta en la Action de lunes y martes y añade 40 torneos por ejecución desde Open-Meteo, así que toda la carrera queda cubierta en unas cuatro ejecuciones.", "Source: Open-Meteo archive": "Fuente: archivo de Open-Meteo", "LPGA Q-Series Stage II": "Q-Series del LPGA, fase II", "Final Qualifying has its four round scores (68-72-71-69). Stage II (Oct 2025) is still finish-only.": "La fase final tiene sus cuatro vueltas (68-72-71-69). La fase II (oct 2025) solo tiene el puesto.", "Source: LPGA qualifying results": "Fuente: resultados de clasificación del LPGA", "USGA and R&A scorecards": "Tarjetas de la USGA y el R&A", "U.S. Women's Open and Women's Amateur cards sit in the USGA's live-scoring app, which keeps no public history. R&A Women's Amateur 2018, 2019, 2022–24 and Girls' Amateur 2017, 2019 are round scores only.": "Las tarjetas del U.S. Women's Open y el Women's Amateur están en la app de resultados de la USGA, que no guarda historial público. El Women's Amateur del R&A 2018, 2019, 2022–24 y el Girls' Amateur 2017 y 2019 solo tienen vueltas.", "Source: USGA and R&A championship scoring": "Fuente: resultados de la USGA y el R&A", "ANWA 2021 and 2023": "ANWA 2021 y 2023", "Round scores are in; no archived hole-by-hole feed exists. Augusta National's media office is the remaining route.": "Las vueltas están; no existe un feed hoyo a hoyo archivado. La oficina de prensa de Augusta National es la vía que queda.", "Source: Augusta National": "Fuente: Augusta National", "Spanish federation scorecards": "Tarjetas de la federación española", "Still missing: 2019 Sub-16 and Sub-18, 2018–19 Spanish Amateur, 2021 Copa de la Reina qualifying. scripts/fetch_rfeg.py sweeps the mitarjeta.golf pages from a home connection.": "Faltan: Sub-16 y Sub-18 de 2019, Campeonato de España Amateur 2018–19 y la clasificación de la Copa de la Reina 2021. scripts/fetch_rfeg.py recorre las páginas de mitarjeta.golf desde una conexión doméstica.", "Source: mitarjeta.golf (RFEG)": "Fuente: mitarjeta.golf (RFEG)", "Junior scores, dates and venues": "Resultados, fechas y sedes junior", "The 2013–2017 Spanish junior titles and Madrid championships have finishes only, and 17 events still have no venue (Madrid championships, Interautonómico team events, the 2019 Match Quadrangular).": "Los títulos junior de España 2013–2017 y los campeonatos de Madrid solo tienen el puesto, y 17 torneos siguen sin sede (campeonatos de Madrid, Interautonómicos por equipos, el Match Quadrangular 2019).", "Source: RFEG and FGM annual reports": "Fuente: memorias de la RFEG y la FGM", "Season standings feed": "Feed de clasificaciones", "Standings and LPGA season stats are typed in by hand (raw/standings.json). The 2026 LET final Order of Merit is \"as last seen\" until the LET posts it.": "Las clasificaciones y estadísticas del LPGA se introducen a mano (raw/standings.json). La Orden de Mérito final del LET 2026 es la última consultada hasta que el LET la publique.", "Source: LET and LPGA stats pages": "Fuente: estadísticas del LET y el LPGA", "LPGA per-hole stats": "Estadísticas por hoyo del LPGA", "Season strokes gained is in; LPGA round cards still lack the per-hole putts, greens and fairways the LET cards carry.": "Los golpes ganados de la temporada están; las tarjetas del LPGA siguen sin putts, greens y calles por hoyo como las del LET.", "Source: LPGA stats feed": "Fuente: estadísticas del LPGA", "Wake Forest won the NCAA team title (first in program history).": "Wake Forest ganó el título NCAA por equipos (el primero de su historia).", "Type a player or school, e.g. Woad or Stanford": "Escribe una jugadora o universidad, p. ej. Woad o Stanford", "e.g. ANNIKA, NCAA, Augusta": "p. ej. ANNIKA, NCAA, Augusta", "e.g. Club de Campo": "p. ej. Club de Campo", "e.g. Pelican Golf Club": "p. ej. Pelican Golf Club", "Won, Lost, CC & Anne won…": "Ganado, perdido, CC y Anne ganaron…", "wind, bets, who chunked it on 18…": "viento, apuestas, quién la pifió en el 18…", "in regulation": "en regulación", "missed": "fallado", "What's collected": "Qué hay recogido", "Next steps: what's left to pull": "Próximos pasos: qué falta por recoger", "Hole-by-hole": "Hoyo a hoyo", "Round scores": "Vueltas", "Match results": "Resultados de match play", "Finish only": "Solo puesto", "Era": "Etapa", "Cut": "Corte", "Data": "Datos", "Source": "Fuente"});
+const ES_NOTES = {"Wake Forest won the NCAA team title (first in program history).": "Wake Forest ganó el título NCAA por equipos (el primero de su historia).", "3rd career college win (won by 4).": "3.ª victoria universitaria (ganó por 4).", "4th career college win; Wake Forest won the regional.": "4.ª victoria universitaria; Wake Forest ganó el regional.", "Earned 2026 LET card (top 20)": "Obtuvo la tarjeta del LET 2026 (top 20)", "Exact dates and round scores not published in the source; plotted spring.": "Fechas exactas y vueltas no publicadas en la fuente; situado en primavera.", "First ANWA cut (5th appearance); closing 68 at Augusta National.": "Primer corte en el ANWA (5.ª participación); cerró con 68 en Augusta National.", "First college win; closing 62, program-record 197 (-19).": "Primera victoria universitaria; cerró con 62, récord del programa con 197 (-19).", "Individual runner-up (to Carla Tejedo Mulet).": "Subcampeona individual (tras Carla Tejedo Mulet).", "Madrid regional team runner-up; lost the final 4-1 to Valencia.": "Selección de Madrid subcampeona; perdió la final 4-1 ante Valencia.", "Madrid under-12 champion with 146. Exact dates and course not given in the source; plotted spring.": "Campeona de Madrid sub-12 con 146. Fechas exactas y campo no indicados en la fuente; situado en primavera.", "Missed the 54-hole individual cut (Clippd: CUT); WAGR final place 79.": "Falló el corte individual a 54 hoyos (Clippd: CUT); puesto final WAGR 79.", "Not counted by WAGR; found on Clippd.": "No cuenta para el WAGR; encontrado en Clippd.", "One of four Spanish players; Spain finished 9th (11th edition).": "Una de las cuatro españolas; España terminó 9.ª (11.ª edición).", "One stroke-play round recorded (85); did not reach match play.": "Una vuelta stroke play registrada (85); no llegó al match play.", "Played as an amateur (WAGR-counted).": "Jugó como amateur (cuenta para el WAGR).", "Played as an amateur (low-amateur contention); WAGR lists T36.": "Jugó como amateur (en la pelea por mejor amateur); el WAGR indica T36.", "Retired during round 2 after going out in 42 (+6 through 9). Round 1: 38-41 = 79 off the 10th tee.": "Se retiró en la vuelta 2 tras hacer 42 en la ida (+6 tras 9). Vuelta 1: 38-41 = 79 saliendo por el 10.", "Runner-up (match play). Exact dates not published in the source.": "Subcampeona (match play). Fechas exactas no publicadas en la fuente.", "Runner-up as an amateur, one shot behind Ana Peláez (69-66=135). Final round 69; first round 67 derived from the total.": "Subcampeona como amateur, a un golpe de Ana Peláez (69-66=135). Última vuelta 69; primera vuelta 67 calculada a partir del total.", "Runner-up in the girls' under-16 division, five behind Julia López (142). Round scores not published.": "Subcampeona en la categoría sub-16, a cinco de Julia López (142). Vueltas no publicadas.", "Runner-up to Odette Font (Spanish under-14 championship). Exact dates not published in the source.": "Subcampeona tras Odette Font (campeonato de España sub-14). Fechas exactas no publicadas en la fuente.", "Runner-up, three shots behind Blanca Fernández. Held a few days after the Spanish Sub-16 in Salamanca.": "Subcampeona, a tres golpes de Blanca Fernández. Se jugó pocos días después del Campeonato de España Sub-16 en Salamanca.", "Second straight college win.": "Segunda victoria universitaria seguida.", "Spain won the team silver medal (with Luis Montojo). Honoured with the FGM gold medal for merit. Exact dates not in the source.": "España ganó la plata por equipos (con Luis Montojo). Recibió la medalla de oro al mérito de la FGM. Fechas exactas no indicadas en la fuente.", "Spanish under-10 champion. Exact dates not published in the source; plotted mid-year.": "Campeona de España sub-10. Fechas exactas no publicadas en la fuente; situado a mitad de año.", "Spanish under-12 champion. Exact dates not published in the source; plotted mid-year.": "Campeona de España sub-12. Fechas exactas no publicadas en la fuente; situado a mitad de año.", "Stroke-play qualifying 70-70; won R64 (vs O'Keefe, 19 holes) and R32; lost R16 to Lau 5&4. WAGR final place 9.": "Clasificación stroke play 70-70; ganó en treintaidosavos (a O'Keefe, en el hoyo 19) y dieciseisavos; perdió en octavos con Lau 5&4. Puesto final WAGR 9.", "Team Spain finished 5th.": "España terminó 5.ª.", "Tied second as an amateur (71-71), one behind Lauren Beaudreau in a 92-player field; co-leader with two holes left after a bogey on 16. Hole-by-hole cards and the full field from BlueGolf.": "Segunda empatada como amateur (71-71), a uno de Lauren Beaudreau en un field de 92 jugadoras; colíder a falta de dos hoyos tras un bogey en el 16. Tarjetas hoyo a hoyo y field completo de BlueGolf.", "Tied second in the girls' individual; Spain team silver (660, +12) with Josele Ballester, Álvaro Mueller-Baumgart and Natalia Aseguinolaza.": "Segunda empatada en la individual femenina; plata por equipos para España (660, +12) con Josele Ballester, Álvaro Mueller-Baumgart y Natalia Aseguinolaza.", "Top 45 advanced to Final Qualifying; round scores still to collect (LPGA results PDF).": "Las 45 primeras pasaron a la fase final; faltan las vueltas (PDF de resultados del LPGA).", "Weather-shortened to 72 holes; top 25 & ties earned 2026 LPGA cards. Moved inside the cut line with a closing 69.": "Reducido a 72 hoyos por el tiempo; el top 25 y empates obtuvo tarjeta del LPGA 2026. Entró en el corte con un 69 final.", "Won (stroke-play qualifying 70, then match play).": "Ganó (clasificación stroke play con 70 y después match play).", "Won (stroke-play qualifying, then match play).": "Ganó (clasificación stroke play y después match play).", "Team event: R1/R3 foursomes, R2/R4 four-ball; scores are team scores. Money shown is her half of": "Torneo por parejas: V1/V3 foursomes, V2/V4 four-ball; los resultados son de equipo. El premio mostrado es su mitad de", "First LET win in her third LET start, as a rookie; came from two behind.": "Primera victoria en el LET en su tercer torneo, como novata; remontó dos golpes.", "Played as the 2025 Inkster Award winner; the award's $15,000 went toward Q-School. Won her round-of-64 match on the 19th hole.": "Jugó como ganadora del Inkster Award 2025; los 15.000 $ del premio fueron para la escuela de clasificación. Ganó su partido de treintaidosavos en el hoyo 19.", "Went 4-0-0 for Team International; clinched her singles 1 up over Megha Ganne with six closing pars.": "Hizo 4-0-0 con el equipo Internacional; ganó su individual 1 arriba a Megha Ganne con seis pares finales.", "Part of Spain's silver-medal team with Josele Ballester, Álvaro Mueller-Baumgart and Natalia Aseguinolaza.": "Parte del equipo español de plata con Josele Ballester, Álvaro Mueller-Baumgart y Natalia Aseguinolaza.", "Sawyer caddied for her both stroke-play days at Onwentsia.": "Sawyer le hizo de caddie los dos días de stroke play en Onwentsia.", "T2 as an amateur, one shot behind the winner.": "T2 como amateur, a un golpe de la ganadora."};
+ES_PH.unshift([/: missed the cut by (\d+) \((T?\d+) of (\d+) after 36 holes\)/g, ': corte fallado por $1 ($2 de $3 tras 36 hoyos)']);
+ES_PH.push(
+  [/ & (\w[\w ]*?) beat Sawyer & /g, ' y $1 ganaron a Sawyer y '], [/\bSawyer won by (\d+)/g, 'Sawyer ganó por $1'], [/\bCC won by (\d+)/g, 'CC ganó por $1'], [/\bCC beat Sawyer\b/g, 'CC ganó a Sawyer'], [/\bSawyer beat CC\b/g, 'Sawyer ganó a CC'],
+  [/, (\d{4}) · round (\d)$/, ', $1 · vuelta $2'], [/^holes · /, 'hoyos · '],
+  [/^Includes her course history here: (better|worse) than expected by ([\d.]+) strokes a round \(shrunk toward zero for small samples\)\.$/, (m, bw, n) => `Incluye su historial en este campo: ${bw === 'better' ? 'mejor' : 'peor'} de lo esperado por ${n} golpes por vuelta (ajustado hacia cero con pocas vueltas).`],
+  [/, (\d{4}) · round (\d)$/, ', $1 · vuelta $2'], [/^holes · /, 'hoyos · '],
+  [/\bUp (\d) thru (\d+) \(suspended for darkness\)/g, '$1 arriba tras $2 (suspendido por falta de luz)'], [/\bAll square thru (\d+) \(not completed\)/g, 'empatados tras $1 (sin terminar)'],
+  [/^Halved · /, 'Empate · '], [/^1 hole · /, '1 hoyo · '], [/(\d)th-(\d)th\b/g, '$1.º-$2.º'], [/\bRound of 32\b/g, 'Dieciseisavos'], [/\bRound of 16\b/g, 'Octavos'], [/\bQuarterfinal\b/g, 'Cuartos de final'], [/\bfinal individual\b/g, 'final individual'],
+  [/\bwon 1 hole a\b/g, 'ganó 1 arriba a'], [/\bganó 1 hole a\b/g, 'ganó por 1 hoyo a'], [/\bperdió 1 hole con\b/g, 'perdió por 1 hoyo con'], [/\bperdió 2 holes con\b/g, 'perdió por 2 hoyos con'], [/\bganó 2 holes a\b/g, 'ganó por 2 hoyos a'],
+  [/\(England\)/g, '(Inglaterra)'], [/\(Scotland\)/g, '(Escocia)'], [/\(Denmark\)/g, '(Dinamarca)'], [/\(Italy\)/g, '(Italia)'], [/\(Germany\)/g, '(Alemania)'], [/\(France\)/g, '(Francia)'], [/\(Sweden\)/g, '(Suecia)'], [/\(Czech Republic\)/g, '(Chequia)'], [/\(Spain\)/g, '(España)'], [/\(Iceland\)/g, '(Islandia)'], [/\(Poland\)/g, '(Polonia)'], [/\(Ireland\)/g, '(Irlanda)'], [/\(USA\)/g, '(EE. UU.)'], [/\(Asia-Pacific\)/g, '(Asia-Pacífico)'],
+  [/(\d) points ÷ (\d+) = /, '$1 puntos ÷ $2 = '], [/\b(\d+)(st|nd|rd|th)\b/g, '$1.º'],
+  [/\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d+), (\d{4})\b/g, (m, mo, d, y) => `${d} ${(ES[mo] || mo).toLowerCase()} ${y}`], [/\b(\d+) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) (\d{4})\b/g, (m, d, mo, y) => `${d} ${(ES[mo] || mo).toLowerCase()} ${y}`],
+  [/\bHole (\d+), par (\d): /g, 'Hoyo $1, par $2: '], [/^Team (\d+)(st|nd|rd|th) (\d{4}), Team silver (\d{4})$/, 'Equipo $1.º $3, plata por equipos $4'], [/\bvenue TBA\b/g, 'sede por confirmar'],
+);
+ES_PH.unshift([new RegExp(Object.keys(ES_NOTES).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), (m) => ES_NOTES[m]]);
+const ES_ATTR = ['aria-label', 'title', 'placeholder', 'label'];
+
+let LANG = 'en'; const orig = new WeakMap(); let mo = null;
+function trNode(n) {
+  const raw = orig.has(n) ? orig.get(n) : n.nodeValue; const s = raw.trim(); if (!s) return;
+  const t = trStr(s);
+  if (t != null && t !== s) { if (!orig.has(n)) orig.set(n, raw); n.nodeValue = raw.replace(s, t); }
+}
+function trStr(s) {
+  let t = ES[s]; if (t != null) return t;
+  for (const [rx, rep] of ES_RX) if (rx.test(s)) { let r = s.replace(rx, rep); for (const [px, pr] of ES_PH) r = r.replace(px, pr); return r; }
+  let u = s; for (const [rx, rep] of ES_PH) u = u.replace(rx, rep);
+  return u !== s ? u : null;
+}
+const origAttr = new WeakMap();
+function trAttrs(root) {
+  const els = root.querySelectorAll ? [...(root.matches && root.matches('[aria-label],[title],[placeholder],optgroup[label]') ? [root] : []), ...root.querySelectorAll('[aria-label],[title],[placeholder],optgroup[label]')] : [];
+  els.forEach((el) => {
+    const o = origAttr.get(el) || {};
+    ES_ATTR.forEach((a) => {
+      const v = el.getAttribute(a); if (!v) return;
+      if (LANG === 'es') { const t = trStr(v.trim()); if (t != null && t !== v) { if (!(a in o)) o[a] = v; el.setAttribute(a, t); } }
+      else if (a in o) { el.setAttribute(a, o[a]); delete o[a]; }
+    });
+    origAttr.set(el, o);
+  });
+}
+function applyLang(root = document.body) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const nodes = []; while ((n = w.nextNode())) nodes.push(n);
+  if (LANG === 'es') nodes.forEach(trNode); else nodes.forEach((x) => { if (orig.has(x)) { x.nodeValue = orig.get(x); orig.delete(x); } });
+  root.querySelectorAll?.('[placeholder]').forEach((el) => { if (LANG === 'es' && el.placeholder.startsWith('Type a player')) el.placeholder = 'Escribe una jugadora o universidad, p. ej. Woad o Stanford'; });
+  trAttrs(root);
+}
+function setLang(l) {
+  LANG = l; document.documentElement.lang = l;
+  $('#lang-en').setAttribute('aria-pressed', l === 'en'); $('#lang-es').setAttribute('aria-pressed', l === 'es');
+  try { localStorage.setItem('cc-lang', l); } catch (e) { /* storage unavailable */ }
+  if (mo) { mo.disconnect(); mo = null; }
+  if (l === 'es') render(); applyLang();
+  if (l === 'es') { mo = new MutationObserver((ms) => { mo.disconnect(); ms.forEach((m) => m.addedNodes.forEach((a) => (a.nodeType === 3 ? trNode(a) : a.nodeType === 1 && applyLang(a)))); mo.observe(document.body, { childList: true, subtree: true }); }); mo.observe(document.body, { childList: true, subtree: true }); }
+  else render();
+}
+function initLang() {
+  $('#lang-en').addEventListener('click', () => setLang('en')); $('#lang-es').addEventListener('click', () => setLang('es'));
+  let l = 'en'; try { l = localStorage.getItem('cc-lang') || (navigator.language || '').startsWith('es') && 'es' || 'en'; } catch (e) { /* storage unavailable */ }
+  if (l === 'es') setLang('es');
+}
+
+/* ---------- estimate her Rolex ranking from her points ---------- */
+function rolexEstimate(asOf, extra = []) {
+  const RP = D.rolex_points; if (!RP || !RP.events) return null;
+  const t = pD(asOf);
+  const age = (d) => (t - pD(d)) / (7 * 864e5);
+  const w = (d) => { const a = age(d); return a < 0 ? 0 : a <= 13 ? 1 : a >= 104 ? 0 : 1 - (a - 13) / 91; };
+  const evs = [...RP.events, ...extra];
+  const inWin = evs.filter((e) => age(e.date) >= 0 && age(e.date) < 104);
+  const zeros = (RP.zero_point_starts || 0);
+  const n = inWin.length + zeros;
+  const sum = (k) => d3.sum(inWin, (e) => (e[k] ?? e.pts) * w(e.date));
+  const div = Math.max(35, n);
+  const toRank = (avg) => {
+    const a = (RP.anchors || []).slice().sort((x, y) => y[0] - x[0]);
+    if (!a.length || avg <= 0) return null;
+    for (let i = 0; i < a.length - 1; i++) {
+      const [a1, r1] = a[i], [a2, r2] = a[i + 1];
+      if (avg <= a1 && avg >= a2) { const s = Math.log(r2 / r1) / Math.log(a2 / a1); return Math.round(r1 * Math.pow(avg / a1, s)); }
+    }
+    const [a1, r1] = avg > a[0][0] ? a[0] : a[a.length - 1], [a2, r2] = avg > a[0][0] ? a[1] : a[a.length - 2];
+    const s = Math.log(r2 / r1) / Math.log(a2 / a1); return Math.round(r1 * Math.pow(avg / a1, s));
+  };
+  const avg = sum('pts') / div, lo = sum('lo') / div, hi = sum('hi') / div;
+  const avgFor = (rank) => { const a = (RP.anchors || []).slice().sort((x, y) => y[0] - x[0]); for (let i = 0; i < a.length - 1; i++) { const [a1, r1] = a[i], [a2, r2] = a[i + 1]; if (rank >= r1 && rank <= r2) { const s = Math.log(r2 / r1) / Math.log(a2 / a1); return a1 * Math.pow(rank / r1, 1 / s); } } return null; };
+  return { avg, rank: toRank(avg), rankLo: toRank(hi), rankHi: toRank(lo), div, n, total: sum('pts'), avgFor, w };
+}
+
+/* ---------- Road to LA28: Olympic qualification for Spain ---------- */
+function oly() { const O = JSON.parse(JSON.stringify(D.olympics || {})); let saved = {}; try { saved = JSON.parse(localStorage.getItem('cc-oly') || '{}'); } catch (e) { /* storage unavailable */ } const lastR = ((D.rankings || {}).points || []).filter((x) => x.system === 'Rolex').sort((a, b) => a.date.localeCompare(b.date)).pop();
+  if (lastR && O.her && lastR.date > (O.her.as_of || '')) O.her = { ...O.her, rolex: lastR.rank, as_of: lastR.date };
+  const e0 = rolexEstimate(new Date().toISOString().slice(0, 10));
+  if (e0 && e0.rank && O.her && (O.her.as_of || '') < '2026-07-06') O.her = { ...O.her, rolex: e0.rank, as_of: 'estimate', est: true };
+  return { O, saved: saved.her != null, her: saved.her ?? O.her?.rolex, rivals: saved.rivals || (O.rivals || []).map((r) => ({ ...r })) }; }
+function saveOly(st) { try { localStorage.setItem('cc-oly', JSON.stringify({ her: st.her, rivals: st.rivals })); } catch (e) { /* storage unavailable */ } }
+function renderOlympics() {
+  const box = $('#oly-out'); const st = oly(); const O = st.O; if (!O.window) { box.innerHTML = '<div class="empty">No Olympic data.</div>'; return; }
+  const today = new Date().toISOString().slice(0, 10);
+  const est = rolexEstimate(today), fin = rolexEstimate(O.window[1]);
+  const her = +st.her || null;
+  const sp = [...st.rivals.filter((r) => r.name && +r.rolex).map((r) => ({ name: r.name, rk: +r.rolex })), ...(her ? [{ name: 'Carolina López-Chacarra', rk: her, me: true }] : [])].sort((a, b) => a.rk - b.rk);
+  const top15 = sp.filter((p) => p.rk <= O.top_n).length;
+  const slots = top15 >= 2 ? Math.min(O.max_top, Math.max(2, top15)) : O.max_country;
+  const myPos = sp.findIndex((p) => p.me) + 1;
+  const spainOK = myPos && (myPos <= slots && (myPos <= O.max_country || her <= O.top_n));
+  const bench = O.paris.last_rolex, rankOK = her && her <= bench;
+  const days = Math.ceil((pD(O.window[1]) - new Date()) / 864e5);
+  const verdict = !her ? 'Enter her current Rolex ranking' : spainOK && rankOK ? 'In, if the list were set today' : spainOK ? `Spain spot yes; needs a higher world ranking` : rankOK ? 'Ranked high enough, but not among Spain\'s top two' : 'Outside on both counts for now';
+  const need = sp.filter((p) => !p.me)[slots - 1];
+  const W = 100, at = (r) => `${Math.max(0, Math.min(100, (100 * Math.log(r)) / Math.log(1200)))}%`;
+  box.innerHTML = `<div class="ministats"><div><span class="k">Status today</span><b class="${spainOK && rankOK ? 'u' : ''}">${esc(verdict)}</b><span class="s">Spain gets ${slots} place${slots > 1 ? 's' : ''} unless 3+ Spaniards are top 15</span></div>
+      <div><span class="k">Her Rolex ranking</span><b>${her ? (O.her?.est && !st.saved ? '~' : '') + her : '–'}</b><span class="s">${O.her?.est ? `estimated from her points (range ${est.rankLo}–${est.rankHi})` : esc('as of ' + (O.her?.as_of || ''))}</span></div>
+      <div><span class="k">Among Spaniards</span><b>${myPos ? ordinal(myPos) : '–'}</b><span class="s">${need ? `to make the top ${slots}: pass ${esc(need.name)} (${need.rk})` : ''}</span></div>
+      <div><span class="k">Ranking needed (Paris benchmark)</span><b>~${bench}</b><span class="s">the 60th qualifier in 2024 was ranked ${bench}</span></div>
+      <div><span class="k">Qualification ends</span><b>${esc(fD(pD(O.window[1])))}</b><span class="s">${days > 0 ? `${days} days to go` : 'closed'}</span></div></div>
+    ${est ? `<div class="olyest"><h3>Where the ranking comes from</h3><p>Her world ranking is her average points per event over two years, with a minimum divisor of 35. Today that is <b>${est.total.toFixed(2)} points ÷ ${est.div} = ${est.avg.toFixed(3)}</b>, which puts her around <b>${ordinal(est.rank)}</b>${est.rankLo !== est.rankHi ? ` (likely ${est.rankLo}–${est.rankHi})` : ''}. The Hulencourt win is worth ${(9.8 * est.w('2026-07-05')).toFixed(1)} of those points today.</p>
+      <p><b>The catch:</b> points fade after 13 weeks and are gone after two years. On 5 June 2028, when the Olympic list is set, the win will be worth just ${(9.8 * fin.w('2026-07-05')).toFixed(2)} points. If she earned nothing more, her ranking then would be about ${fin.rank ? ordinal(fin.rank) : 'unranked'}. To sit around ${ordinal(O.paris.last_rolex)} then, she needs an average near ${(est.avgFor(O.paris.last_rolex) || 0.3).toFixed(2)}: about ${Math.round((est.avgFor(O.paris.last_rolex) || 0.3) * 40)} fresh points over the 2027–28 window if she plays around 40 events (a win plus a handful of top-20s on the LET, or several top-25s on the LPGA).</p></div>` : ''}
+    <div class="olybar" role="img" aria-label="World ranking scale with Olympic benchmarks"><span class="zone" style="left:0;width:${at(O.top_n)}">Top ${O.top_n}</span><span class="zone z2" style="left:${at(O.top_n)};width:calc(${at(bench)} - ${at(O.top_n)})">Likely qualifying range</span>
+      ${sp.map((p, i) => `<span class="pin${p.me ? ' me' : ''}" style="left:${at(p.rk)}" title="${esc(p.name)} ${p.rk}">${p.me || i < slots ? `<b>${p.me ? 'CC ' : esc(p.name.split(' ').slice(-1)[0]) + ' '}${p.rk}</b>` : ''}</span>`).join('')}</div>
+    <div class="grid2 tight"><div><h3>Spanish contenders (Rolex ranking)</h3><table class="mini-t oly"><thead><tr><th>Player</th><th class="n">Rolex</th><th>As of</th><th></th></tr></thead><tbody>
+      <tr class="me"><td><b>Carolina López-Chacarra</b></td><td class="n"><input id="oly-her" inputmode="numeric" value="${her || ''}" aria-label="Her Rolex ranking"></td><td class="sub">${esc(O.her?.as_of || '')}</td><td></td></tr>
+      ${st.rivals.map((r, i) => `<tr><td><input data-i="${i}" data-k="name" value="${esc(r.name || '')}" aria-label="Player name"></td><td class="n"><input data-i="${i}" data-k="rolex" inputmode="numeric" value="${esc(String(r.rolex || ''))}" aria-label="Rolex ranking"></td><td class="sub">${esc(r.as_of || 'you')}</td><td><button type="button" class="linkbtn" data-del="${i}">remove</button></td></tr>`).join('')}
+      </tbody></table><button type="button" class="btn sm" id="oly-add">Add a player</button> <button type="button" class="linkbtn" id="oly-reset">reset to stored</button></div>
+    <div><h3>How it works</h3><ul class="mini plain">
+      <li>${O.field} women qualify through the Olympic Golf Ranking, which follows the Rolex Women's World Golf Rankings. Points count from ${esc(fD(pD(O.window[0])))} to ${esc(fD(pD(O.window[1])))}.</li>
+      <li>The top ${O.top_n} qualify, up to ${O.max_top} per country. After that, a country can have at most ${O.max_country}.</li>
+      <li>LPGA and LET results both count, through the world ranking points each event gives. Her CME Globe points and LET Order of Merit position don't count directly.</li>
+      <li>In Paris, Spain sent ${O.paris.spain.map(([n, r]) => `${esc(n)} (ranked ${r})`).join(' and ')}.</li>
+      <li>${esc(O.event_dates)}.</li></ul>
+      <p class="hint">${esc(O.note)} Sources: <a href="${esc(O.rules_url)}" target="_blank" rel="noopener">${esc(O.rules_src)}</a>; <a href="${esc(O.paris.url)}" target="_blank" rel="noopener">${esc(O.paris.src)}</a>.</p></div></div>`;
+  const upd = () => { saveOly(st); renderOlympics(); };
+  $('#oly-her').addEventListener('change', (e) => { st.her = +e.target.value || null; upd(); });
+  box.querySelectorAll('input[data-i]').forEach((inp) => inp.addEventListener('change', () => { st.rivals[+inp.dataset.i][inp.dataset.k] = inp.value; st.rivals[+inp.dataset.i].as_of = 'you'; upd(); }));
+  box.querySelectorAll('button[data-del]').forEach((b) => b.addEventListener('click', () => { st.rivals.splice(+b.dataset.del, 1); upd(); }));
+  $('#oly-add').addEventListener('click', () => { st.rivals.push({ name: '', rolex: '', as_of: 'you' }); upd(); });
+  $('#oly-reset').addEventListener('click', () => { try { localStorage.removeItem('cc-oly'); } catch (e) { /* storage unavailable */ } renderOlympics(); });
+}
+
+/* ---------- CC vs Sawyer: a separate, living rivalry tab ---------- */
+let rivDb = null, rivRounds = (D.rivalry && D.rivalry.rounds) || [], rivLive = false;
+const VIEWS = {
+  overview: ['now', 'season', 'status', 'ranking', 'olympics', 'tracker'],
+  results: ['events', 'results', 'rounds', 'calendar', 'map', 'matchplay', 'earnings'],
+  stats: ['splits', 'profile', 'scoring', 'courses', 'conditions', 'clutch', 'records'],
+  field: ['field', 'vsfield'],
+  predict: ['predict', 'fit'],
+  cards: ['scorecards'],
+  about: ['team', 'coverage', 'next'],
+};
+const viewOf = (id) => Object.keys(VIEWS).find((k) => VIEWS[k].includes(id)) || 'overview';
+let curView = 'overview';
+function showTab(t, keepScroll) {
+  if (t === 'career') t = 'overview';
+  const riv = t === 'riv';
+  curView = t;
+  document.querySelectorAll('body > section.hero, body > nav.rail, body > main, body > footer').forEach((el) => { el.hidden = riv; });
+  if (!riv) {
+    $('body > section.hero').hidden = t !== 'overview';
+    const order = VIEWS[t] || [];
+    document.querySelectorAll('main > section.sec').forEach((sec) => { sec.hidden = !order.includes(sec.id); sec.style.order = order.indexOf(sec.id); });
+  }
+  $('#rivalry').hidden = !riv;
+  document.querySelectorAll('.viewtabs [data-view]').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === t));
+  if (riv) renderRivalry(); else renderJump();
+  if (!keepScroll) window.scrollTo(0, 0);
+  try { history.replaceState(null, '', t === 'overview' ? location.pathname + location.search : '#' + (riv ? 'cc-vs-sawyer' : t)); } catch (e) { /* not allowed here */ }
+}
+// a jump to a section on another tab (e.g. "open the scorecard") switches tabs first
+{
+  const siv = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function (o) {
+    const sec = this.closest && this.closest('main > section.sec');
+    if (sec && sec.hidden) showTab(viewOf(sec.id), true);
+    return siv.call(this, o);
+  };
+}
+
+/* ---------- jump bar: the widgets in the current view, plus a finder for every widget ---------- */
+const VIEW_LABEL = { overview: 'Overview', results: 'Results', stats: 'Stats', field: 'Vs the field', predict: 'Predictor', cards: 'Scorecards', about: 'About the data' };
+function secTitle(id) { const h = document.querySelector(`#${id} > h2`); return h ? h.textContent.trim() : id; }
+function renderJump() {
+  const box = $('#jump'); if (!box) return;
+  const ids = VIEWS[curView] || [];
+  const opts = Object.keys(VIEWS).map((v) => `<optgroup label="${esc(VIEW_LABEL[v])}">${VIEWS[v].map((id) => `<option value="${id}">${esc(secTitle(id))}</option>`).join('')}</optgroup>`).join('');
+  box.innerHTML = `<span class="jl">Jump to</span>${ids.map((id) => `<button type="button" data-jump="${id}">${esc(secTitle(id))}</button>`).join('')}<select aria-label="Find any widget"><option value="">Find any widget…</option>${opts}</select>`;
+  if (LANG === 'es') applyLang(box);
+}
+function jumpTo(id) {
+  const sec = document.getElementById(id); if (!sec) return;
+  if (sec.hidden) showTab(viewOf(id), true);
+  requestAnimationFrame(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+}
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-jump]'); if (b) jumpTo(b.dataset.jump); });
+document.addEventListener('change', (e) => { if (e.target.closest && e.target.closest('#jump') && e.target.tagName === 'SELECT' && e.target.value) { jumpTo(e.target.value); e.target.value = ''; } });
+function rivWinner(r) {
+  if (r.format === 'match') return r.winner || 'halved';
+  if (r.format === 'mini') return r.winner || null;
+  if (r.format && r.format !== 'stroke') return null;
+  if (r.cc == null || r.sawyer == null) return null;
+  return +r.cc < +r.sawyer ? 'cc' : +r.sawyer < +r.cc ? 'sawyer' : 'halved';
+}
+const RIV_FMT = { stroke: 'stroke play', match: 'match play', team: 'as partners', mini: 'mini golf', caddie: 'Sawyer on the bag' };
+function rivCard(r) {
+  const n = Math.max((r.cc_holes || []).length, (r.s_holes || []).length, (r.par_holes || []).length); if (!n) return '';
+  const st = r.start || 1, rows = [['Hole', d3.range(n).map((i) => st + i)], ['Par', r.par_holes], ['CC', r.cc_holes], ['Sawyer', r.s_holes]].filter(([, v]) => v && v.length);
+  const cls = (v, i) => { const p = (r.par_holes || [])[i]; return p && v ? (v < p ? ' class="u"' : v > p ? ' class="ov"' : '') : ''; };
+  return `<details class="rivcard"><summary>Show scorecard</summary><div class="scroll"><table class="mini-t"><tbody>${rows.map(([l, v], k) => `<tr><td class="sub">${l}</td>${v.map((x, i) => `<td class="n"${k >= 2 ? cls(x, i) : ''}>${x ?? ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+}
+function renderRivalry() {
+  const rs = rivRounds.slice().sort((a, b) => (a.date || '0').localeCompare(b.date || '0'));
+  const golf = rs.filter((r) => !r.format || r.format === 'stroke' || r.format === 'match');
+  const w = { cc: 0, sawyer: 0, halved: 0 }; golf.forEach((r) => { const x = rivWinner(r); if (x) w[x]++; });
+  const mw = { cc: 0, sawyer: 0 }; rs.filter((r) => r.format === 'mini').forEach((r) => { const x = rivWinner(r); if (x && mw[x] != null) mw[x]++; });
+  const s18 = golf.filter((r) => r.format !== 'match' && +r.holes === 18 && r.cc && r.sawyer);
+  const s9 = golf.filter((r) => r.format !== 'match' && +r.holes === 9 && r.cc && r.sawyer);
+  const avg = (v, k) => (v.length ? d3.mean(v, (r) => +r[k]) : null);
+  const team = rs.filter((r) => r.format === 'team'), mini = rs.filter((r) => r.format === 'mini'), cad = rs.filter((r) => r.format === 'caddie');
+  const tw = team.filter((r) => /won/i.test(r.result || '')).length, tl = team.filter((r) => /lost/i.test(r.result || '')).length;
+  const runW = (() => { let k = 0, who = null; for (const r of rs.filter((x) => x.format !== 'team' && x.format !== 'caddie').reverse()) { const x = rivWinner(r); if (!x || x === 'halved') continue; if (!who) who = x; if (x !== who) break; k++; } return who ? `${who === 'cc' ? 'CC' : 'Sawyer'} ×${k}` : '–'; })();
+  const strokes = golf.filter((r) => r.format !== 'match' && r.cc && r.sawyer && r.holes);
+  const perHole = strokes.length ? d3.sum(strokes, (r) => +r.sawyer - +r.cc) / d3.sum(strokes, (r) => +r.holes) : null;
+  const best = (k) => d3.min(s18, (r) => +r[k]);
+  $('#riv-stats').innerHTML = `<div class="ministats"><div><span class="k">Golf head to head</span><b>CC ${w.cc} – ${w.sawyer} Sawyer</b><span class="s">${golf.length} rounds against each other${w.halved ? ` · ${w.halved} halved` : ''}</span></div>
+    <div><span class="k">Mini golf</span><b>CC ${mw.cc} – ${mw.sawyer} Sawyer</b><span class="s">${mini.map((r) => esc(`${r.result}${r.date ? ' (' + r.date.slice(0, 4) + ')' : ''}`)).join(' · ') || 'no rounds yet'}</span></div>
+    <div><span class="k">Average score</span><b>${s18.length ? avg(s18, 'cc').toFixed(1) + ' v ' + avg(s18, 'sawyer').toFixed(1) : '–'}</b><span class="s">18 holes, CC v Sawyer (${s18.length})${s9.length ? ` · 9 holes ${avg(s9, 'cc').toFixed(1)} v ${avg(s9, 'sawyer').toFixed(1)} (${s9.length})` : ''}</span></div>
+    <div><span class="k">CC's edge</span><b>${perHole == null ? '–' : (perHole * 18).toFixed(1)}</b><span class="s">strokes per 18 holes, all rounds counted hole for hole</span></div>
+    <div><span class="k">Current run</span><b>${runW}</b><span class="s">wins in a row</span></div>
+    <div><span class="k">As partners</span><b>${team.length ? `${tw}–${tl}` : '–'}</b><span class="s">won–lost on the same side${team.length - tw - tl ? ` · ${team.length - tw - tl} more round${team.length - tw - tl > 1 ? 's' : ''} with no result recorded` : ''}</span></div>
+    <div><span class="k">Best rounds</span><b>${best('cc') ?? '–'} / ${best('sawyer') ?? '–'}</b><span class="s">CC / Sawyer, 18 holes${cad.length ? ` · Sawyer has caddied ${cad.length} round${cad.length > 1 ? 's' : ''}` : ''}</span></div></div>`;
+  const fig = $('#riv-fig');
+  const chart = strokes.filter((r) => r.date).map((r) => ({ ...r, c18: (+r.cc * 18) / +r.holes, s18: (+r.sawyer * 18) / +r.holes }));
+  if (chart.length >= 2) {
+    const W = fig.clientWidth || 900, H = 240, m = { l: 40, r: 70, t: 12, b: 28 };
+    const x = d3.scalePoint().domain(chart.map((_, i) => i)).range([m.l, W - m.r]);
+    const ys = chart.flatMap((r) => [r.c18, r.s18]); const y = d3.scaleLinear().domain([d3.min(ys) - 2, d3.max(ys) + 2]).nice().range([H - m.b, m.t]);
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="CC and Sawyer scores by round, scaled to 18 holes">`;
+    y.ticks(5).forEach((t) => { svg += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`; });
+    chart.forEach((r, i) => { svg += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">${esc((r.date || '').slice(2, 7).replace('-', '/'))}</text>`; });
+    [['c18', 'var(--red,#aa151b)', 'CC'], ['s18', 'var(--ink)', 'Sawyer']].forEach(([k, c, lab]) => {
+      svg += `<path d="${d3.line().x((_, i) => x(i)).y((r) => y(r[k]))(chart)}" fill="none" stroke="${c}" stroke-width="2.5"/>`;
+      chart.forEach((r, i) => { svg += `<circle cx="${x(i)}" cy="${y(r[k])}" r="${+r.holes === 18 ? 4.5 : 3}" fill="${+r.holes === 18 ? c : 'var(--card,#fff)'}" stroke="${c}" stroke-width="2"><title>${esc(lab)} ${esc(String(k === 'c18' ? r.cc : r.sawyer))} over ${r.holes} · ${esc(r.course || '')} ${esc(r.date || '')}</title></circle>`; });
+      svg += `<text x="${W - m.r + 8}" y="${y(chart[chart.length - 1][k]) + 4}" style="fill:${c};font-weight:600">${lab}</text>`;
+    });
+    fig.innerHTML = svg + '</svg><p class="hint">Scores scaled to 18 holes; hollow dots are 9 or 11-hole rounds.</p>';
+  } else fig.innerHTML = '';
+  const resTxt = (r) => { const x = rivWinner(r); if (x) return x === 'cc' ? '<b class="u">CC</b>' : x === 'sawyer' ? '<b>Sawyer</b>' : 'Halved'; return esc(r.result || ''); };
+  $('#riv-list').innerHTML = rs.length ? `<div class="scroll"><table class="mini-t rivt"><thead><tr><th>Date</th><th>Course</th><th class="n">CC</th><th class="n">Sawyer</th><th>Result</th><th>Notes</th>${rivLive ? '<th></th>' : ''}</tr></thead><tbody>${rs.slice().reverse().map((r) => `<tr><td class="sub">${r.date ? esc(r.date) : '<b>date?</b>'}</td><td><b>${esc(r.course || '')}</b><div class="sub">${r.holes ? esc(String(r.holes)) + ' holes · ' : ''}${esc(RIV_FMT[r.format || 'stroke'] || '')}${r.tees ? ' · ' + esc(r.tees) + ' tees' : ''}${r.par ? ' · par ' + esc(String(r.par)) : ''}</div>${rivCard(r)}</td><td class="n big ${rivWinner(r) === 'cc' ? 'u' : ''}">${esc(String(r.cc ?? '–'))}</td><td class="n big">${esc(String(r.sawyer ?? '–'))}</td><td>${resTxt(r)}${r.margin ? ' ' + esc(r.margin) : ''}</td><td class="sub">${esc(r.notes || '')}</td>${rivLive ? `<td><button type="button" class="linkbtn" data-rdel="${esc(r.id)}">delete</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
+    : '<div class="empty">No rounds yet. Add the first one below.</div>';
+  $('#riv-list').querySelectorAll('button[data-rdel]').forEach((b) => b.addEventListener('click', async () => {
+    if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'confirm delete'; return; }
+    try { await rivDb.collection('rivalry').doc(b.dataset.rdel).delete(); } catch (e) { $('#riv-msg').textContent = 'Could not delete: you may not have permission to change this page.'; }
+  }));
+  $('#riv-mode').textContent = rivLive ? 'Saved to this page: everyone you share it with sees the same rounds.' : 'This copy is read-only. Add rounds in the Claude artifact, or send them to Claude.';
+  $('#riv-form').hidden = !rivLive;
+}
+async function initRivalry() {
+  document.querySelectorAll('.viewtabs [data-view]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.view)));
+  $('#riv-format').addEventListener('change', (e) => { $('#riv-matchrow').hidden = e.target.value !== 'match'; $('#riv-resrow').hidden = !['team', 'mini', 'caddie'].includes(e.target.value); });
+  $('#riv-form').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const f = new FormData(ev.target), g = (k) => (f.get(k) || '').toString().trim();
+    const r = { date: g('date'), course: g('course').slice(0, 80), holes: +g('holes') || 18, result: g('result').slice(0, 60), par: +g('par') || null, cc: g('cc') ? +g('cc') : null, sawyer: g('sawyer') ? +g('sawyer') : null, format: g('format') || 'stroke', winner: g('winner') || null, margin: g('margin').slice(0, 12), notes: g('notes').slice(0, 200), added: new Date().toISOString() };
+    const msg = $('#riv-msg');
+    if (!r.date || !r.course) { msg.textContent = 'Add a date and a course.'; return; }
+    if (r.format === 'stroke' && (!(r.cc > 10 && r.cc < 200) || !(r.sawyer > 10 && r.sawyer < 200))) { msg.textContent = 'Add both scores (numbers).'; return; }
+    try { const id = `${r.date}-${Math.random().toString(36).slice(2, 8)}`; await rivDb.collection('rivalry').doc(id).set(r); ev.target.reset(); msg.textContent = 'Saved.'; }
+    catch (e) { msg.textContent = 'Could not save: you may not have permission to add to this page.'; }
+  });
+  const h = location.hash.slice(1);
+  showTab(h === 'cc-vs-sawyer' ? 'riv' : VIEWS[h] ? h : 'overview', true);
+  renderRivalry();
+  $('#riv-dl').addEventListener('click', () => {
+    const rounds = rivRounds.map(({ added, ...r }) => r).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    const blob = new Blob([JSON.stringify({ note: 'CC vs Sawyer recreational rounds, kept apart from her career stats.', updated: new Date().toISOString().slice(0, 10), rounds }, null, 1)], { type: 'application/json' });
+    saveFile('rivalry.json', blob, $('#riv-msg'));
+  });
+  try {
+    const db = window.claude && window.claude.use ? await window.claude.use('db') : null;
+    if (!db) return;
+    rivDb = db; rivLive = true;
+    const timer = setTimeout(() => { $('#riv-msg').textContent = 'Still loading rounds…'; }, 10000);
+    db.collection('rivalry').onSnapshot((snap) => {
+      clearTimeout(timer);
+      const docs = snap.docs ? snap.docs : snap;
+      rivRounds = docs.map((d) => ({ id: d.id, ...(typeof d.data === 'function' ? d.data() : d.data || d) }));
+      renderRivalry();
+    }, () => { clearTimeout(timer); $('#riv-msg').textContent = 'Could not load saved rounds.'; });
+    renderRivalry();
+  } catch (e) { /* stays read-only */ }
+}
+
+initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initLang();
+}

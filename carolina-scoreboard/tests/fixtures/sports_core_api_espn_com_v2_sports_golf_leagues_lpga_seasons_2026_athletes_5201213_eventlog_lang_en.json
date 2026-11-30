@@ -1,0 +1,27 @@
+{
+ "events": {
+  "count": 2,
+  "items": [
+   {
+    "event": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/lpga/events/401835138?lang=en&region=us"
+    },
+    "competitor": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/lpga/events/401835138/competitions/401835138/competitors/5201213?lang=en&region=us"
+    },
+    "played": true,
+    "league": "lpga"
+   },
+   {
+    "event": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/lpga/events/401835171?lang=en&region=us"
+    },
+    "competitor": {
+     "$ref": "http://sports.core.api.espn.com/v2/sports/golf/leagues/lpga/events/401835171/competitions/401835171/competitors/5201213?lang=en&region=us"
+    },
+    "played": true,
+    "league": "lpga"
+   }
+  ]
+ }
+}

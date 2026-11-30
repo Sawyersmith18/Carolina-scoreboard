@@ -1,0 +1,346 @@
+event_id,round,date,course,team_score,par,score,to_par,front,back,eagles,birdies,pars,bogeys,doubles_plus,putts,fairways,fairways_possible,gir,sg_total,sg_ott,sg_app,sg_arg,sg_putt,holes_available,source,source_url
+2026-lpga-chna,1,2026-03-05,Jian Lake Blue Bay Golf Course,,72,69,-3,35,34,0,5,11,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-chna,2,2026-03-06,Jian Lake Blue Bay Golf Course,,72,72,0,35,37,0,5,8,5,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-chna,3,2026-03-07,Jian Lake Blue Bay Golf Course,,72,78,6,39,39,0,0,12,6,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-chna,4,2026-03-08,Jian Lake Blue Bay Golf Course,,72,76,4,40,36,0,1,12,5,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-rrd1,1,2026-03-19,Sharon Heights Golf and Country Club,,72,71,-1,36,35,0,3,13,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-rrd1,2,2026-03-20,Sharon Heights Golf and Country Club,,72,76,4,39,37,0,2,12,3,1,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-scaz,1,2026-03-26,Whirlwind Golf Club at Wild Horse Pass,,72,74,2,36,38,0,1,14,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-scaz,2,2026-03-27,Whirlwind Golf Club at Wild Horse Pass,,72,67,-5,34,33,0,7,9,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-jmla,1,2026-04-16,El Caballero Country Club,,72,70,-2,36,34,0,4,12,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-jmla,2,2026-04-17,El Caballero Country Club,,72,74,2,37,37,0,1,14,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-pcmx,1,2026-04-30,El Camaleón Golf Course at Mayakoba,,72,75,3,39,36,0,3,11,3,1,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-pcmx,2,2026-05-01,El Camaleón Golf Course at Mayakoba,,72,72,0,37,35,0,3,12,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-cinc,1,2026-05-14,Maketewah Country Club,,70,75,5,38,37,0,2,9,7,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-cinc,2,2026-05-15,Maketewah Country Club,,70,72,2,35,37,1,4,7,5,1,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-atcy,1,2026-05-29,Seaview Hotel and Golf Club (Bay Course),,71,72,1,39,33,0,1,15,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-atcy,2,2026-05-30,Seaview Hotel and Golf Club (Bay Course),,71,76,5,37,39,0,0,13,5,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-glbi,1,2026-06-11,Midland Country Club,Y,70,70,0,36,34,0,2,14,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-glbi,2,2026-06-12,Midland Country Club,Y,70,67,-3,32,35,0,4,13,1,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-glbi,3,2026-06-13,Midland Country Club,Y,70,68,-2,35,33,0,5,10,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-glbi,4,2026-06-14,Midland Country Club,Y,70,66,-4,32,34,0,5,12,1,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-mgan,1,2026-06-18,Blythefield Country Club,,72,71,-1,36,35,0,3,13,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-mgan,2,2026-06-19,Blythefield Country Club,,72,75,3,37,38,0,0,15,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-lham,1,2026-06-25,Hazeltine National Golf Club,,72,76,4,37,39,0,1,14,1,2,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-lham,2,2026-06-26,Hazeltine National Golf Club,,72,69,-3,34,35,0,6,9,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-lham,3,2026-06-27,Hazeltine National Golf Club,,72,79,7,39,40,0,3,8,5,2,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-lham,4,2026-06-28,Hazeltine National Golf Club,,72,72,0,34,38,0,3,12,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-scot,1,2026-07-23,Dundonald Links,,72,77,5,38,39,0,1,12,4,1,34,11,14,11,,,,,,Y,LPGA.com scorecards + LET stats,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-scot,2,2026-07-24,Dundonald Links,,72,74,2,37,37,0,2,12,4,0,31,10,14,11,,,,,,Y,LPGA.com scorecards + LET stats,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-brit,1,2026-07-30,Royal Lytham & St Annes Golf Club,,71,76,5,38,38,0,0,13,5,0,32,11,14,10,,,,,,Y,LPGA.com scorecards + LET stats,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-brit,2,2026-07-31,Royal Lytham & St Annes Golf Club,,71,75,4,36,39,0,5,7,4,2,27,10,14,9,,,,,,Y,LPGA.com scorecards + LET stats,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-port,1,2026-08-13,Columbia Edgewater Country Club,,72,67,-5,35,32,1,5,10,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-port,2,2026-08-14,Columbia Edgewater Country Club,,72,73,1,37,36,0,2,13,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-port,3,2026-08-15,Columbia Edgewater Country Club,,72,69,-3,34,35,0,4,13,1,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-port,4,2026-08-16,Columbia Edgewater Country Club,,72,71,-1,35,36,0,4,11,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-caop,1,2026-08-20,Royal Mayfair Golf & Country Club,,70,69,-1,36,33,0,4,12,1,1,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-caop,2,2026-08-21,Royal Mayfair Golf & Country Club,,70,73,3,38,35,0,1,13,4,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-boma,1,2026-08-27,TPC Boston,,72,75,3,39,36,0,2,11,5,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-boma,2,2026-08-28,TPC Boston,,72,70,-2,35,35,0,3,14,1,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-nwrk,1,2026-09-25,Pinnacle Country Club,,71,70,-1,34,36,0,3,13,2,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-nwrk,2,2026-09-26,Pinnacle Country Club,,71,69,-2,38,31,0,5,10,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-lott,1,2026-10-01,Hoakalei Country Club,,72,71,-1,36,35,0,4,11,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-lpga-lott,2,2026-10-02,Hoakalei Country Club,,72,74,2,37,37,0,3,10,5,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2025-lpga-usop,1,2025-05-29,Erin Hills,,72,76,4,37,39,0,2,11,4,1,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2025-lpga-usop,2,2025-05-30,Erin Hills,,72,69,-3,34,35,0,4,13,1,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2025-lpga-usop,3,2025-05-31,Erin Hills,,72,74,2,39,35,2,1,10,3,2,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2025-lpga-usop,4,2025-06-01,Erin Hills,,72,76,4,38,38,0,1,12,5,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2025-lpga-mgan,1,2025-06-12,Blythefield Country Club,,72,71,-1,36,35,0,4,11,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2025-lpga-mgan,2,2025-06-13,Blythefield Country Club,,72,75,3,37,38,0,2,11,5,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2025-lpga-port,1,2025-08-14,Columbia Edgewater Country Club,,72,72,0,36,36,0,3,12,3,0,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2025-lpga-port,2,2025-08-15,Columbia Edgewater Country Club,,72,72,0,37,35,0,4,11,2,1,,,,,,,,,,Y,LPGA.com scorecards,https://www.lpga.com/athletes/carolina-chacarra/104972/results
+2026-let-pif,1,2026-02-11,Riyadh Golf Club,,72,67,-5,34,33,0,5,13,0,0,29,13,14,16,3.82,0.71,1.92,-0.06,1.25,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2026-let-pif,2,2026-02-12,Riyadh Golf Club,,72,71,-1,34,37,0,2,15,1,0,32,13,14,15,0.53,0.30,0.55,1.12,-1.44,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2026-let-pif,3,2026-02-13,Riyadh Golf Club,,72,70,-2,35,35,0,3,14,1,0,30,13,14,14,-0.33,-0.10,0.11,1.98,-2.32,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2026-let-pif,4,2026-02-14,Riyadh Golf Club,,72,71,-1,32,39,1,2,12,3,0,29,13,14,11,-0.23,0.29,1.59,-0.32,-1.79,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2026-let-hulencourt,1,2026-07-02,Hulencourt Golf Club,,72,70,-2,35,35,0,5,10,3,0,29,14,14,13,4.75,2.58,0.62,0.51,1.03,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2026-let-hulencourt,2,2026-07-03,Hulencourt Golf Club,,72,65,-7,33,32,0,7,11,0,0,26,10,14,15,9.28,1.10,3.13,-0.69,5.73,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2026-let-hulencourt,3,2026-07-04,Hulencourt Golf Club,,72,73,1,38,35,0,1,16,0,1,32,11,14,13,1.37,0.06,1.47,-0.94,0.78,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2026-let-hulencourt,4,2026-07-05,Hulencourt Golf Club,,72,68,-4,34,34,0,4,14,0,0,29,14,14,15,4.19,2.29,0.28,-1.04,2.66,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2025-let-lasella,1,2025-09-18,La Sella Golf Resort,,72,73,1,36,37,0,2,14,1,1,34,11,14,15,1.02,0.32,1.78,1.31,-2.39,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2025-let-lasella,2,2025-09-19,La Sella Golf Resort,,72,72,0,34,38,1,2,11,4,0,30,10,14,11,0.67,-1.18,0.03,0.13,1.69,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2025-let-lasella,3,2025-09-20,La Sella Golf Resort,,72,71,-1,35,36,0,2,15,1,0,32,12,14,15,0.55,1.16,0.08,0.93,-1.63,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2025-let-lasella,4,2025-09-21,La Sella Golf Resort,,72,70,-2,35,35,0,4,12,2,0,29,11,14,11,2.32,0.35,0.33,0.01,1.62,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2025-let-qschool,1,2025-12-16,Royal Golf Marrakech,,72,71,-1,36,35,0,3,13,2,0,,,,,,,,,,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2025-let-qschool,2,2025-12-17,Al Maaden Golf Marrakech,,73,68,-5,32,36,1,4,12,1,0,,,,,,,,,,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2025-let-qschool,3,2025-12-18,Royal Golf Marrakech,,72,70,-2,36,34,0,3,14,1,0,,,,,,,,,,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+2025-let-qschool,4,2025-12-19,Al Maaden Golf Marrakech,,73,70,-3,34,36,0,5,11,2,0,,,,,,,,,,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
+wagr-262085,1,2025-10-01,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-262085,2,2025-10-02,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-262085,3,2025-10-03,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-262085,4,2025-10-04,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-259647,1,2025-08-04,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-259647,2,2025-08-05,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-258800,1,2025-07-08,Golf de Chantilly,,70,67,-3,34,33,0,4,13,1,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/5183949/language/2057/
+wagr-258800,2,2025-07-09,Golf de Chantilly,,70,71,1,35,36,0,4,9,5,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/5183949/language/2057/
+wagr-263767,1,2025-05-16,Omni La Costa (North),,72,75,3,38,37,0,4,9,4,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-263767,2,2025-05-17,Omni La Costa (North),,72,73,1,37,36,0,1,15,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-263767,3,2025-05-18,Omni La Costa (North),,72,73,1,35,38,0,4,9,5,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-263742,1,2025-05-05,The Rawls Course,,72,69,-3,33,36,0,5,11,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-263742,2,2025-05-06,The Rawls Course,,72,71,-1,34,37,0,3,13,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-263742,3,2025-05-07,The Rawls Course,,72,69,-3,34,35,0,4,13,1,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-256815,1,2025-04-16,Sedgefield CC,,72,74,2,38,36,0,4,8,6,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-256815,2,2025-04-17,Sedgefield CC,,72,74,2,36,38,0,2,13,2,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-256815,3,2025-04-17,Sedgefield CC,,72,68,-4,33,35,0,4,14,0,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-256539,1,2025-04-02,Champions Retreat GC,,72,70,-2,35,35,0,2,16,0,0,,,,,,,,,,Y,ESPN scorecard,https://www.espn.com/golf/player/scorecards/_/id/5201213/tournamentId/401756479
+wagr-256539,2,2025-04-03,Champions Retreat GC,,72,72,0,36,36,0,3,12,3,0,,,,,,,,,,Y,ESPN scorecard,https://www.espn.com/golf/player/scorecards/_/id/5201213/tournamentId/401756479
+wagr-256539,3,2025-04-05,Augusta National GC,,72,68,-4,36,32,1,4,11,2,0,,,,,,,,,,Y,ESPN scorecard,https://www.espn.com/golf/player/scorecards/_/id/5201213/tournamentId/401756479
+wagr-261384,1,2025-03-24,Colonial CC,,70,68,-2,36,32,0,4,12,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-261384,2,2025-03-25,Colonial CC,,70,69,-1,36,33,0,3,13,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-261384,3,2025-03-25,Colonial CC,,70,70,0,34,36,0,1,16,1,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-256193,1,2025-03-03,Long Cove Club,,71,71,0,37,34,0,2,15,0,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-256193,2,2025-03-04,Long Cove Club,,71,75,4,39,36,0,2,11,4,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-256193,3,2025-03-05,Long Cove Club,,71,74,3,38,36,0,2,11,5,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-255932,1,2025-02-16,Suntree CC (Classic),,72,73,1,38,35,0,2,13,3,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-255932,2,2025-02-17,Suntree CC (Classic),,72,70,-2,35,35,0,2,16,0,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-255932,3,2025-02-18,Suntree CC (Classic),,72,74,2,39,35,0,2,13,2,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-254083,1,2024-10-28,Ridglea CC (North),,71,70,-1,35,35,1,2,12,3,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-254083,2,2024-10-29,Ridglea CC (North),,71,72,1,34,38,0,4,9,5,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-254083,3,2024-10-29,Ridglea CC (North),,71,70,-1,34,36,0,4,11,3,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236410,1,2024-10-21,Oklahoma City G&CC,,70,66,-4,35,31,0,6,10,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236410,2,2024-10-22,Oklahoma City G&CC,,70,70,0,35,35,0,1,16,1,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236410,3,2024-10-22,Oklahoma City G&CC,,70,70,0,34,36,0,3,12,3,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236423,1,2024-10-11,UNC Finley GC,,70,67,-3,31,36,0,5,11,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236423,2,2024-10-12,UNC Finley GC,,70,72,2,35,37,0,1,14,3,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236423,3,2024-10-13,UNC Finley GC,,70,69,-1,34,35,0,5,11,0,2,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236285,1,2024-09-30,Westmoreland CC,,72,74,2,36,38,0,1,14,3,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236285,2,2024-10-01,Westmoreland CC,,72,70,-2,34,36,0,4,12,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-236285,3,2024-10-01,Westmoreland CC,,72,77,5,39,38,1,2,8,5,2,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-235850,1,2024-09-09,Royal GC,,72,67,-5,33,34,0,5,13,0,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-235850,2,2024-09-10,Royal GC,,72,71,-1,35,36,0,2,15,1,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-235850,3,2024-09-11,Royal GC,,72,68,-4,35,33,0,6,10,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-235173,1,2024-08-05,,,,79,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-235173,2,2024-08-06,,,,80,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-234626,1,2024-07-15,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-234626,2,2024-07-16,,,,78,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-233739,1,2024-06-24,,,,77,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-233739,2,2024-06-25,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-233246,1,2024-05-17,Omni La Costa (Champions),,72,78,6,38,40,0,1,10,7,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-233246,2,2024-05-18,Omni La Costa (Champions),,72,71,-1,37,34,0,4,11,3,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-233246,3,2024-05-19,Omni La Costa (Champions),,72,75,3,36,39,0,4,9,4,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-233246,4,2024-05-20,Omni La Costa (Champions),,72,77,5,35,42,0,2,11,4,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-233051,1,2024-05-06,Bermuda Run CC (West),,72,69,-3,37,32,0,5,11,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-233051,2,2024-05-07,Bermuda Run CC (West),,72,73,1,37,36,0,1,15,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-233051,3,2024-05-08,Bermuda Run CC (West),,72,75,3,36,39,0,1,14,2,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-232446,1,2024-04-18,Porters Neck CC,,72,69,-3,33,36,0,5,12,0,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-232446,2,2024-04-19,Porters Neck CC,,72,71,-1,37,34,0,3,13,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-232446,3,2024-04-20,Porters Neck CC,,72,71,-1,37,34,0,3,14,0,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-232217,1,2024-04-03,Champions Retreat GC,,72,74,2,37,37,0,3,10,5,0,,,,,,,,,,Y,anwagolf.com scoring feed (Wayback Machine archive),https://web.archive.org/web/20240406162506/https://www.anwagolf.com/en_US/scores/feeds/2024/scores.json
+wagr-232217,2,2024-04-04,Champions Retreat GC,,72,74,2,37,37,0,2,12,4,0,,,,,,,,,,Y,anwagolf.com scoring feed (Wayback Machine archive),https://web.archive.org/web/20240406162506/https://www.anwagolf.com/en_US/scores/feeds/2024/scores.json
+wagr-226353,1,2023-10-09,,,72,71,-1,35,36,0,3,13,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-226353,2,2023-10-10,,,72,69,-3,34,35,0,5,11,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-226353,3,2023-10-10,,,72,67,-5,32,35,0,7,9,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-226235,1,2023-10-02,,,72,72,0,36,36,0,2,14,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-226235,2,2023-10-03,,,72,69,-3,33,36,0,5,11,2,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-226235,3,2023-10-03,,,72,70,-2,35,35,0,2,16,0,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-226067,1,2023-09-23,,,70,63,-7,31,32,0,7,11,0,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-226067,2,2023-09-24,,,70,70,0,36,34,0,3,13,1,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-226067,3,2023-09-25,,,70,70,0,36,34,0,4,10,4,0,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+wagr-225856,1,2023-09-11,Royal Golf Club,,72,73,1,35,38,0,3,11,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=28146
+wagr-225856,2,2023-09-12,Royal Golf Club,,72,69,-3,33,36,0,5,11,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=28146
+wagr-225856,3,2023-09-13,Royal Golf Club,,72,69,-3,35,34,0,5,11,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=28146
+wagr-224772,1,2023-07-26,Tegelberga GK (Gamla banan),,71,70,-1,36,34,0,3,13,2,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/4108038/language/2057/
+wagr-224772,2,2023-07-27,Tegelberga GK (Gamla banan),,71,72,1,36,36,0,2,13,3,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/4108038/language/2057/
+wagr-224772,3,2023-07-28,Tegelberga GK (Gamla banan),,71,72,1,36,36,0,1,15,2,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/4108038/language/2057/
+wagr-224772,4,2023-07-29,Tegelberga GK (Gamla banan),,71,71,0,36,35,0,3,12,3,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/4108038/language/2057/
+wagr-224376,1,2023-07-11,Tawast Golf & Country Club,,72,74,2,36,38,0,5,7,5,1,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/4083475/language/2057/
+wagr-224376,2,2023-07-12,Tawast Golf & Country Club,,72,69,-3,35,34,0,5,11,2,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/4083475/language/2057/
+wagr-223964,1,2023-06-13,,,,85,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-223469,1,2023-05-19,Grayhawk Golf Club,,72,72,0,39,33,0,4,12,0,2,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26045
+wagr-223469,2,2023-05-20,Grayhawk Golf Club,,72,74,2,37,37,0,2,12,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26045
+wagr-223469,3,2023-05-21,Grayhawk Golf Club,,72,73,1,38,35,0,4,9,5,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26045
+wagr-223469,4,2023-05-22,Grayhawk Golf Club,,72,68,-4,34,34,0,5,12,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26045
+wagr-229448,1,2023-05-08,Lonnie Poole Golf Course at NC State,,72,75,3,38,37,0,1,13,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=28079
+wagr-229448,2,2023-05-09,Lonnie Poole Golf Course at NC State,,72,68,-4,36,32,0,5,12,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=28079
+wagr-229448,3,2023-05-10,Lonnie Poole Golf Course at NC State,,72,74,2,37,37,0,1,14,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=28079
+wagr-222791,1,2023-04-13,Sedgefield Country Club,,72,76,4,39,37,0,2,10,6,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27479
+wagr-222791,2,2023-04-14,Sedgefield Country Club,,72,71,-1,36,35,0,4,12,1,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27479
+wagr-222791,3,2023-04-14,Sedgefield Country Club,,72,73,1,35,38,0,4,9,5,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27479
+wagr-222573,1,2023-03-29,Champions Retreat GC,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-222573,2,2023-03-30,Champions Retreat GC,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-222350,1,2023-03-11,Forest Hills Golf Club,,72,68,-4,34,34,0,4,14,0,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27090
+wagr-222350,2,2023-03-12,Forest Hills Golf Club,,72,73,1,37,36,0,3,11,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27090
+wagr-222206,1,2023-02-27,Long Cove Club,,71,73,2,37,36,0,2,12,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27194
+wagr-222206,2,2023-02-28,Long Cove Club,,71,73,2,38,35,0,2,13,2,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27194
+wagr-222206,3,2023-03-01,Long Cove Club,,71,74,3,38,36,0,0,15,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27194
+wagr-227891,1,2023-02-13,Albany Golf Club,,72,77,5,37,40,0,1,12,4,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26749
+wagr-227891,2,2023-02-14,Albany Golf Club,,72,70,-2,34,36,0,5,10,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26749
+wagr-227891,3,2023-02-15,Albany Golf Club,,72,78,6,39,39,0,1,11,5,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26749
+wagr-222015,1,2023-02-05,Eagle Creek Golf Club,,72,68,-4,34,34,0,5,12,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25883
+wagr-222015,2,2023-02-06,Eagle Creek Golf Club,,72,70,-2,34,36,0,4,12,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25883
+wagr-222015,3,2023-02-07,Eagle Creek Golf Club,,72,70,-2,33,37,0,3,14,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25883
+wagr-77312,1,2022-10-28,CC of Landfall (Dye Course),,72,72,0,38,34,0,2,14,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25917
+wagr-77312,2,2022-10-29,CC of Landfall (Dye Course),,72,71,-1,36,35,0,3,13,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25917
+wagr-77312,3,2022-10-30,CC of Landfall (Dye Course),,72,71,-1,36,35,0,5,9,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25917
+wagr-77214,1,2022-10-10,Seminole Golf Club,,72,70,-2,33,37,0,3,14,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27116
+wagr-77214,2,2022-10-11,Seminole Golf Club,,72,72,0,37,35,0,2,14,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27116
+wagr-77214,3,2022-10-11,Seminole Golf Club,,72,69,-3,34,35,0,6,9,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=27116
+wagr-76792,1,2022-09-19,Cherokee Country Club,,71,68,-3,35,33,0,4,13,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26139
+wagr-76792,2,2022-09-20,Cherokee Country Club,,71,67,-4,35,32,0,5,12,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26139
+wagr-76792,3,2022-09-20,Cherokee Country Club,,71,69,-2,34,35,0,4,13,0,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26139
+wagr-76670,1,2022-09-12,Royal Golf Club,,72,74,2,36,38,0,2,12,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26674
+wagr-76670,2,2022-09-13,Royal Golf Club,,72,75,3,39,36,0,3,10,4,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26674
+wagr-76670,3,2022-09-14,Royal Golf Club,,72,70,-2,32,38,0,5,10,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26674
+wagr-77931,1,2022-08-24,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-77931,2,2022-08-25,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-77931,3,2022-08-26,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-77931,4,2022-08-27,,,,76,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-218848,1,2022-07-20,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-218848,2,2022-07-21,,,,68,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-218848,3,2022-07-22,,,,67,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-218848,4,2022-07-23,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-75245,1,2022-07-05,Conwy Golf Club,,73,75,2,39,36,0,5,9,2,2,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/3552862/language/2057/
+wagr-75245,2,2022-07-06,Conwy Golf Club,,73,74,1,37,37,0,2,14,1,1,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/3552862/language/2057/
+wagr-74692,1,2022-06-20,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-74692,2,2022-06-21,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-74504,1,2022-05-20,Grayhawk Golf Club,,72,74,2,36,38,0,3,11,3,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24975
+wagr-74504,2,2022-05-21,Grayhawk Golf Club,,72,78,6,41,37,0,2,10,4,2,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24975
+wagr-74504,3,2022-05-22,Grayhawk Golf Club,,72,73,1,37,36,0,2,13,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24975
+wagr-220218,1,2022-05-09,Vanderbilt Legends Club,,72,72,0,35,37,0,4,11,2,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25455
+wagr-220218,2,2022-05-10,Vanderbilt Legends Club,,72,71,-1,35,36,0,4,11,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25455
+wagr-220218,3,2022-05-11,Vanderbilt Legends Club,,72,69,-3,31,38,0,6,10,1,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=25455
+wagr-74047,1,2022-04-14,The Reserve Golf Club of Pawleys Island,,72,76,4,37,39,0,2,11,4,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24899
+wagr-74047,2,2022-04-15,The Reserve Golf Club of Pawleys Island,,72,78,6,38,40,0,0,14,3,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24899
+wagr-74047,3,2022-04-15,The Reserve Golf Club of Pawleys Island,,72,74,2,40,34,0,3,10,5,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24899
+wagr-73879,1,2022-03-30,Champions Retreat GC,,72,76,4,37,39,0,3,8,7,0,,,,,,,,,,Y,anwagolf.com scoring feed (Wayback Machine archive),https://web.archive.org/web/20220826183018/https://www.anwagolf.com/en_US/scores/feeds/2022/scores.json
+wagr-73879,2,2022-03-31,Champions Retreat GC,,72,77,5,38,39,0,0,14,3,1,,,,,,,,,,Y,anwagolf.com scoring feed (Wayback Machine archive),https://web.archive.org/web/20220826183018/https://www.anwagolf.com/en_US/scores/feeds/2022/scores.json
+wagr-73740,1,2022-03-25,University of Georgia Golf Course,,72,73,1,40,33,0,4,9,5,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23258
+wagr-73740,2,2022-03-26,University of Georgia Golf Course,,72,74,2,35,39,0,3,11,3,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23258
+wagr-73740,3,2022-03-27,University of Georgia Golf Course,,72,70,-2,35,35,0,3,14,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23258
+wagr-218900,1,2022-03-13,Palos Verdes Golf Club,,71,75,4,38,37,0,3,10,3,2,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23392
+wagr-218900,2,2022-03-14,Palos Verdes Golf Club,,71,70,-1,35,35,0,4,12,1,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23392
+wagr-218900,3,2022-03-15,Palos Verdes Golf Club,,71,72,1,36,36,0,1,15,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23392
+wagr-66196,1,2022-02-28,Long Cove Club,,71,71,0,34,37,0,5,9,3,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24780
+wagr-66196,2,2022-03-01,Long Cove Club,,71,69,-2,34,35,0,5,10,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24780
+wagr-66196,3,2022-03-02,Long Cove Club,,71,69,-2,32,37,0,5,10,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24780
+wagr-73448,1,2022-02-06,Eagle Creek Golf Club,,72,69,-3,35,34,0,4,13,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23024
+wagr-73448,2,2022-02-07,Eagle Creek Golf Club,,72,66,-6,34,32,0,6,12,0,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23024
+wagr-73448,3,2022-02-08,Eagle Creek Golf Club,,72,62,-10,28,34,1,8,9,0,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23024
+wagr-69797,1,2021-11-04,Whispering Pines Golf Club,,72,76,4,37,39,0,2,10,6,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24681
+wagr-69797,2,2021-11-05,Whispering Pines Golf Club,,72,71,-1,37,34,0,4,11,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24681
+wagr-69797,3,2021-11-06,Whispering Pines Golf Club,,72,76,4,38,38,0,1,12,5,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24681
+wagr-72316,1,2021-10-29,CC of Landfall (Dye Course),,72,73,1,34,39,0,3,11,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24108
+wagr-72316,2,2021-10-30,CC of Landfall (Dye Course),,72,70,-2,35,35,0,3,14,1,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24108
+wagr-72316,3,2021-10-31,CC of Landfall (Dye Course),,72,73,1,37,36,0,1,15,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=24108
+wagr-72297,1,2021-10-15,UNC Finley Golf Course,,72,70,-2,33,37,0,4,12,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23486
+wagr-72297,2,2021-10-16,UNC Finley Golf Course,,72,72,0,36,36,0,4,10,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23486
+wagr-72297,3,2021-10-17,UNC Finley Golf Course,,72,72,0,37,35,0,2,14,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23486
+wagr-68375,1,2021-09-26,Bryan Park Champions Course,,72,68,-4,33,35,0,6,10,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23487
+wagr-68375,2,2021-09-27,Bryan Park Champions Course,,72,73,1,36,37,0,2,13,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23487
+wagr-68375,3,2021-09-28,Bryan Park Champions Course,,72,71,-1,36,35,0,3,13,2,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23487
+wagr-72252,1,2021-09-13,Royal Golf Club,,72,72,0,37,35,1,3,9,5,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23847
+wagr-72252,2,2021-09-14,Royal Golf Club,,72,73,1,37,36,0,2,13,3,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23847
+wagr-72252,3,2021-09-15,Royal Golf Club,,72,77,5,40,37,0,1,12,4,1,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=23847
+wagr-67786,1,2021-07-21,Royal Park I Roveri (Allianz Course),,72,73,1,36,37,0,2,13,3,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/3041648/language/2057/
+wagr-67786,2,2021-07-22,Royal Park I Roveri (Allianz Course),,72,72,0,37,35,0,1,16,1,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/3041648/language/2057/
+wagr-67786,3,2021-07-23,Royal Park I Roveri (Allianz Course),,72,72,0,37,35,0,3,13,1,1,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/3041648/language/2057/
+wagr-67786,4,2021-07-24,Royal Park I Roveri (Allianz Course),,72,68,-4,35,33,0,6,10,2,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/3041648/language/2057/
+wagr-67559,1,2021-07-06,Royal County Down (Championship),,73,71,-2,33,38,2,2,11,2,1,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/3021783/language/2057/
+wagr-67559,2,2021-07-07,Royal County Down (Championship),,73,75,2,37,38,1,3,8,5,1,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/3021783/language/2057/
+wagr-66689,1,2021-04-16,,,,69,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-66689,2,2021-04-17,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-66689,3,2021-04-18,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-68359,1,2021-03-31,Champions Retreat GC,,,76,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-68359,2,2021-04-01,Champions Retreat GC,,,78,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-66127,1,2021-03-03,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-66127,2,2021-03-04,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-65829,1,2021-01-09,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-65829,2,2021-01-10,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-65829,3,2021-01-11,,,,68,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-65829,4,2021-01-12,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-61615,1,2020-09-23,Green Resort Hruba Borsa,,72,76,4,41,35,0,4,8,4,2,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/2649015/language/2057/
+wagr-61618,1,2020-09-09,Upsala GK (Stora banan),,72,73,1,37,36,0,1,15,2,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/2631380/language/2057/
+wagr-60850,1,2020-07-23,Escorpión Golf,,72,69,-3,35,34,0,5,11,2,0,,,,,,,,,,Y,RFEG live scoring (mitarjeta.golf),https://mitarjeta.golf/ficha/7250
+wagr-60850,2,2020-07-24,Escorpión Golf,,72,74,2,39,35,0,2,12,4,0,,,,,,,,,,Y,RFEG live scoring (mitarjeta.golf),https://mitarjeta.golf/ficha/7250
+wagr-60850,3,2020-07-25,Escorpión Golf,,72,68,-4,36,32,0,5,12,1,0,,,,,,,,,,Y,RFEG live scoring (mitarjeta.golf),https://mitarjeta.golf/ficha/7250
+wagr-60850,4,2020-07-26,Escorpión Golf,,72,73,1,40,33,0,3,11,4,0,,,,,,,,,,Y,RFEG live scoring (mitarjeta.golf),https://mitarjeta.golf/ficha/7250
+wagr-59830,1,2020-07-14,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59830,2,2020-07-15,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59830,3,2020-07-16,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59687,1,2020-02-26,,,,68,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59687,2,2020-02-27,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59507,1,2020-01-29,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59507,2,2020-01-30,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59507,3,2020-01-31,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59507,4,2020-02-01,,,,67,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-52322,1,2019-12-05,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-52322,2,2019-12-06,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-52322,3,2019-12-07,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54746,1,2019-11-08,Barceló Montecastillo Golf,,72,77,5,38,39,0,2,10,5,1,,,,,,,,,,Y,RFEG live scoring (mitarjeta.golf),https://mitarjeta.golf/ficha/6493
+wagr-54746,2,2019-11-09,Barceló Montecastillo Golf,,72,71,-1,38,33,0,6,8,3,1,,,,,,,,,,Y,RFEG live scoring (mitarjeta.golf),https://mitarjeta.golf/ficha/6493
+wagr-54746,3,2019-11-10,Barceló Montecastillo Golf,,72,74,2,35,39,0,3,12,2,1,,,,,,,,,,Y,RFEG live scoring (mitarjeta.golf),https://mitarjeta.golf/ficha/6493
+wagr-55176,1,2019-09-24,,,,80,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-55176,2,2019-09-25,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-55176,3,2019-09-26,,,,76,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-55176,4,2019-09-27,,,,80,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54682,1,2019-08-13,,,,79,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54682,2,2019-08-14,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-52911,1,2019-08-01,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57207,1,2019-07-25,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57207,2,2019-07-26,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54921,1,2019-07-09,Parador de El Saler,,72,74,2,39,35,0,3,12,2,1,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/2076268/language/2057/
+wagr-54921,2,2019-07-10,Parador de El Saler,,72,79,7,38,41,0,3,7,6,2,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/2076268/language/2057/
+wagr-54822,1,2019-06-11,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54822,2,2019-06-12,,,,78,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54848,1,2019-05-26,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54848,2,2019-05-27,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54848,3,2019-05-28,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54848,4,2019-05-29,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-56362,1,2019-05-10,,,,69,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-56362,2,2019-05-11,,,,68,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-56362,3,2019-05-12,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57294,1,2019-05-02,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57294,2,2019-05-03,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57294,3,2019-05-04,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54651,1,2019-04-18,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54651,2,2019-04-19,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57295,1,2019-04-11,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57295,2,2019-04-12,,,,76,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57295,3,2019-04-13,,,,80,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57295,4,2019-04-14,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54605,1,2019-03-15,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54605,2,2019-03-16,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54605,3,2019-03-17,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54574,1,2019-01-09,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54574,2,2019-01-10,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54574,3,2019-01-11,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54574,4,2019-01-12,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-46995,1,2018-12-07,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-46995,2,2018-12-08,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-46995,3,2018-12-09,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-41720,1,2018-07-31,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-41720,2,2018-08-01,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43862,1,2018-07-04,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43862,2,2018-07-05,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43862,3,2018-07-06,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43800,1,2018-06-26,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43800,2,2018-06-27,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43830,1,2018-05-31,,,,77,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43830,2,2018-06-01,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43830,3,2018-06-02,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43830,4,2018-06-03,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43568,1,2018-03-16,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43568,2,2018-03-17,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43568,3,2018-03-18,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38360,1,2017-08-15,,,,78,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38360,2,2017-08-16,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38741,1,2017-07-20,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38741,2,2017-07-21,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38741,3,2017-07-22,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38741,4,2017-07-23,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38591,1,2017-07-05,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38591,2,2017-07-06,,,,69,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-38591,3,2017-07-07,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+clippd-231053,1,2023-10-30,East Lake GC,,72,73,1,37,36,0,2,14,1,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
+2025-lpga-qsf,1,2025-12-05,RTJ Trail at Magnolia Grove (Crossings & Falls),,,68,,,,,,,,,,,,,,,,,,N,Golf News Net,https://thegolfnewsnet.com/golfnewsnetteam/2025/12/09/2025-lpga-q-series-final-qualifying-final-results-prize-money-payout-leaderboard-who-earned-lpga-status-139834
+2025-lpga-qsf,2,2025-12-06,RTJ Trail at Magnolia Grove (Crossings & Falls),,,72,,,,,,,,,,,,,,,,,,N,Golf News Net,https://thegolfnewsnet.com/golfnewsnetteam/2025/12/09/2025-lpga-q-series-final-qualifying-final-results-prize-money-payout-leaderboard-who-earned-lpga-status-139834
+2025-lpga-qsf,3,2025-12-07,RTJ Trail at Magnolia Grove (Crossings & Falls),,,71,,,,,,,,,,,,,,,,,,N,Golf News Net,https://thegolfnewsnet.com/golfnewsnetteam/2025/12/09/2025-lpga-q-series-final-qualifying-final-results-prize-money-payout-leaderboard-who-earned-lpga-status-139834
+2025-lpga-qsf,4,2025-12-08,RTJ Trail at Magnolia Grove (Crossings & Falls),,,69,,,,,,,,,,,,,,,,,,N,Golf News Net,https://thegolfnewsnet.com/golfnewsnetteam/2025/12/09/2025-lpga-q-series-final-qualifying-final-results-prize-money-payout-leaderboard-who-earned-lpga-status-139834
+man-2020-santander-madrid,1,2020-10-27,Golf Santander,,,67,,,,,,,,,,,,,,,,,,N,Wikipedia (Ana Peláez) + FGM Memoria 2020,https://en.wikipedia.org/wiki/Ana_Pel%C3%A1ez
+man-2020-santander-madrid,2,2020-10-28,Golf Santander,,,69,,,,,,,,,,,,,,,,,,N,Wikipedia (Ana Peláez) + FGM Memoria 2020,https://en.wikipedia.org/wiki/Ana_Pel%C3%A1ez
+man-2021-esp-absoluto,1,2021-05-31,Real Club de Golf de La Coruña,,,79,,,,,,,,,,,,,,,,,,N,RFEG live scoring (mitarjeta.golf),https://rfegolf.livegolfscoring.es/ficha/9070
+man-2018-eym,1,2018-07-26,Hauger Golf Club,,,73,,,,,,,,,,,,,,,,,,N,EGA results (European Young Masters 2018),https://www.ega-golf.ch/sites/default/files/eym_18_nor_complete_results_1.pdf
+man-2018-eym,2,2018-07-27,Hauger Golf Club,,,72,,,,,,,,,,,,,,,,,,N,EGA results (European Young Masters 2018),https://www.ega-golf.ch/sites/default/files/eym_18_nor_complete_results_1.pdf
+man-2018-eym,3,2018-07-28,Hauger Golf Club,,,71,,,,,,,,,,,,,,,,,,N,EGA results (European Young Masters 2018),https://www.ega-golf.ch/sites/default/files/eym_18_nor_complete_results_1.pdf
+man-2024-il-womens-open,1,2024-07-22,Mistwood Golf Club,,72,71,-1,37,34,0,4,12,1,1,,,,,,,,,,Y,BlueGolf (Illinois PGA live scoring),https://ilpga.bluegolf.com/
+man-2024-il-womens-open,2,2024-07-23,Mistwood Golf Club,,72,71,-1,35,36,0,3,13,2,0,,,,,,,,,,Y,BlueGolf (Illinois PGA live scoring),https://ilpga.bluegolf.com/

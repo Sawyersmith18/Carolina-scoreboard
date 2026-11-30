@@ -1,0 +1,10 @@
+# RFEG live scoring (mitarjeta.golf) hole-by-hole cards. C|wagr_id|round|course|pars|scores (OUT/IN/TOT included)
+# 2019 Internacional de España Stroke Play Femenino: https://mitarjeta.golf/ficha/6493
+# 2020 Cto. de España Individual Femenino 'II Memorial Emma Villacieros': https://mitarjeta.golf/ficha/7250
+C|54746|1|Barceló Montecastillo Golf|4,3,5,4,4,4,4,3,5,36,4,3,5,4,3,4,5,4,4,36,72|5,3,5,5,4,4,5,2,5,38,4,5,5,4,3,5,4,5,4,39,77
+C|54746|2|Barceló Montecastillo Golf|4,3,5,4,4,4,4,3,5,36,4,3,5,4,3,4,5,4,4,36,72|3,2,5,6,4,4,4,4,6,38,4,3,4,3,3,3,5,5,3,33,71
+C|54746|3|Barceló Montecastillo Golf|4,3,5,4,4,4,4,3,5,36,4,3,5,4,3,4,5,4,4,36,72|4,3,5,4,4,4,4,2,5,35,4,3,6,7,3,3,4,4,5,39,74
+C|60850|1|Escorpión Golf|5,4,5,3,5,4,4,3,4,37,4,4,3,4,3,5,4,3,5,35,72|5,4,4,3,4,4,3,3,5,35,4,4,3,5,3,5,3,3,4,34,69
+C|60850|2|Escorpión Golf|5,4,5,3,5,4,4,3,4,37,4,4,3,4,3,5,4,3,5,35,72|6,4,5,3,5,4,5,3,4,39,4,4,3,5,3,4,4,4,4,35,74
+C|60850|3|Escorpión Golf|5,4,5,3,5,4,4,3,4,37,4,4,3,4,3,5,4,3,5,35,72|6,4,5,2,4,4,4,3,4,36,4,4,3,4,2,5,3,3,4,32,68
+C|60850|4|Escorpión Golf|5,4,5,3,5,4,4,3,4,37,4,4,3,4,3,5,4,3,5,35,72|6,4,5,3,6,5,5,3,3,40,4,4,3,4,2,4,4,3,5,33,73

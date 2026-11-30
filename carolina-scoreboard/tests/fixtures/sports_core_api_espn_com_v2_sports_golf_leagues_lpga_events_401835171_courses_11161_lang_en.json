@@ -1,0 +1,104 @@
+{
+ "id": "11161",
+ "name": "Hoakalei Country Club",
+ "address": {
+  "city": "Ewa Beach",
+  "state": "HI",
+  "zipCode": "96706",
+  "country": "USA"
+ },
+ "totalYards": 6530,
+ "shotsToPar": 72,
+ "holes": [
+  {
+   "number": 1,
+   "shotsToPar": 5,
+   "totalYards": 495
+  },
+  {
+   "number": 2,
+   "shotsToPar": 4,
+   "totalYards": 372
+  },
+  {
+   "number": 3,
+   "shotsToPar": 4,
+   "totalYards": 341
+  },
+  {
+   "number": 4,
+   "shotsToPar": 3,
+   "totalYards": 155
+  },
+  {
+   "number": 5,
+   "shotsToPar": 5,
+   "totalYards": 540
+  },
+  {
+   "number": 6,
+   "shotsToPar": 4,
+   "totalYards": 397
+  },
+  {
+   "number": 7,
+   "shotsToPar": 4,
+   "totalYards": 418
+  },
+  {
+   "number": 8,
+   "shotsToPar": 4,
+   "totalYards": 390
+  },
+  {
+   "number": 9,
+   "shotsToPar": 3,
+   "totalYards": 161
+  },
+  {
+   "number": 10,
+   "shotsToPar": 4,
+   "totalYards": 399
+  },
+  {
+   "number": 11,
+   "shotsToPar": 5,
+   "totalYards": 511
+  },
+  {
+   "number": 12,
+   "shotsToPar": 3,
+   "totalYards": 180
+  },
+  {
+   "number": 13,
+   "shotsToPar": 4,
+   "totalYards": 355
+  },
+  {
+   "number": 14,
+   "shotsToPar": 4,
+   "totalYards": 383
+  },
+  {
+   "number": 15,
+   "shotsToPar": 3,
+   "totalYards": 135
+  },
+  {
+   "number": 16,
+   "shotsToPar": 4,
+   "totalYards": 384
+  },
+  {
+   "number": 17,
+   "shotsToPar": 4,
+   "totalYards": 382
+  },
+  {
+   "number": 18,
+   "shotsToPar": 5,
+   "totalYards": 532
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+W|222791|ACC Women's Golf Championship|2023-04-13|2023-04-14|United States||Golfstat|Collegiate|Strokeplay|3|0|19|220|76-71-73|55
+W|222573|Augusta National Women's Amateur Championship|2023-03-29|2023-04-01|United States||Augusta National|All Ages|Strokeplay|3|0|32|147|73-74|72
+W|222350|Valspar Augusta Invitational|2023-03-11|2023-03-12|United States||Golfstat|Collegiate|Strokeplay|2|0|6|141|68-73|71
+W|222206|Darius Rucker Intercollegiate|2023-02-27|2023-03-01|United States||Golfstat|Collegiate|Strokeplay|3|0|30|220|73-73-74|88
+W|227891|Nexus Collegiate|2023-02-13|2023-02-15|United States||Golfstat|Collegiate|Strokeplay|3|0|18|225|77-70-78|62
+W|222015|UCF Challenge|2023-02-05|2023-02-07|United States||Golfstat|Collegiate|Strokeplay|3|0|11|208|68-70-70|81
+W|77312|Landfall Tradition|2022-10-28|2022-10-30|United States||Golfstat|Collegiate|Strokeplay|3|0|13|214|72-71-71|87
+W|77214|Jackson T. Stephens Cup Stroke|2022-10-10|2022-10-11|United States||Golfstat|Collegiate|Strokeplay|3|0|3|211|70-72-69|37
+W|76792|Mercedes-Benz Intercollegiate|2022-09-19|2022-09-20|United States||Golfstat|Collegiate|Strokeplay|3|0|4|204|68-67-69|73
+W|76670|ANNIKA Intercollegiate Presented by 3M|2022-09-12|2022-09-14|United States||Golfstat|Collegiate|Strokeplay|3|0|19|219|74-75-70|60
+W|77931|World Amateur Team Championship - Espirito Santo Trophy|2022-08-24|2022-08-27|France||International Golf Federation|All Ages|Strokeplay|4|0|21|288|70-72-70-76|152
+W|218848|World University Golf Championships|2022-07-20|2022-07-23|Italy||FISU|Collegiate|Strokeplay|4|0|2|280|71-68-67-74|28
+W|75245|European Ladies' Team Championship|2022-07-05|2022-07-09|Wales||European Golf Association|All Ages|Matchplay|0|0|Participant|0||118
+W|74650|Arnold Palmer Cup|2022-07-01|2022-07-03|United States||Golf Coaches Association of America|Collegiate|Matchplay|0|1|Participant|0||48
+W|74692|The Womens Amateur Championship|2022-06-20|2022-06-25|England||The R&A|All Ages|Strokeplay/Matchplay|2|0|33|146|72-74|142
+W|74504|NCAA D1 Women's Championship|2022-05-20|2022-05-25|United States||Golfstat|Collegiate|Strokeplay|4|0|83|225|74-78-73|131
+W|220218|NCAA Franklin Regional|2022-05-09|2022-05-11|United States||Golfstat|Collegiate|Strokeplay|3|0|7|212|72-71-69|59
+W|74047|ACC Women's Golf Championship|2022-04-14|2022-04-15|United States||Golfstat|Collegiate|Strokeplay|3|0|35|228|76-78-74|58
+W|73879|Augusta National Women's Amateur Championship|2022-03-30|2022-04-02|United States||Augusta National|All Ages|Strokeplay|3|0|43|153|76-77|72
+W|73740|Liz Murphey Collegiate Classic|2022-03-25|2022-03-27|United States||Golfstat|Collegiate|Strokeplay|3|0|2|217|73-74-70|78
+W|218900|Northrop Grumman Regional Challenge|2022-03-13|2022-03-15|United States||Golfstat|Collegiate|Strokeplay|3|0|12|217|75-70-72|81
+W|66196|Darius Rucker Intercollegiate|2022-02-28|2022-03-02|United States||Golfstat|Collegiate|Strokeplay|3|0|1|209|71-69-69|87
+W|73448|UCF Challenge|2022-02-06|2022-02-08|United States||Golfstat|Collegiate|Strokeplay|3|0|1|197|69-66-62|92
+W|69797|Spirit International Amateur Championship|2021-11-04|2021-11-06|United States||Texas Golf Association|All Ages|Strokeplay|3|0|15|223|76-71-76|39
+W|72316|Landfall Tradition|2021-10-29|2021-10-31|United States||Golfstat|Collegiate|Strokeplay|3|0|17|216|73-70-73|89
+W|72297|Ruth's Chris Tar Heel Invite|2021-10-15|2021-10-17|United States||Golfstat|Collegiate|Strokeplay|3|0|16|214|70-72-72|88
+W|68375|Bryan National Collegiate|2021-09-26|2021-09-28|United States||Golfstat|Collegiate|Strokeplay|3|0|5|212|68-73-71|44
+W|72252|ANNIKA Intercollegiate Presented by 3M|2021-09-13|2021-09-15|United States||Golfstat|Collegiate|Strokeplay|3|0|36|222|72-73-77|59
+W|67786|European Ladies' Amateur Championship|2021-07-21|2021-07-24|Italy||European Golf Association|All Ages|Strokeplay|4|0|6|285|73-72-72-68|142
+W|68878|Cto. España Federaciones Autonómicas Absoluto|2021-07-13|2021-07-17|Spain||Royal Spanish Golf Federation|All Ages|Matchplay|0|0|Participant|0||40
+W|67559|European Ladies' Team Championship|2021-07-06|2021-07-10|Ireland||European Golf Association|All Ages|Matchplay|0|0|Participant|0||112
+W|66689|Campeonato de Madrid|2021-04-16|2021-04-18|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|1|212|69-72-71|39
+W|68359|Augusta National Women's Amateur Championship|2021-03-31|2021-04-03|United States||Augusta National|All Ages|Strokeplay|3|0|48|154|76-78|81
+W|66127|Spanish International Ladies' Amateur Championship|2021-03-03|2021-03-07|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay/Matchplay|2|5|5|145|74-71|86
+W|65829|Copa Andalucia|2021-01-09|2021-01-12|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|4|0|2|283|73-72-68-70|45
+W|61615|European Girls' Team Championship|2020-09-23|2020-09-26|Slovakia||European Golf Association|Junior|Matchplay|0|0|Participant|0||53

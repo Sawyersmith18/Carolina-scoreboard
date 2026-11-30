@@ -1,0 +1,101 @@
+{
+ "games": "LA28",
+ "window": [
+  "2026-06-08",
+  "2028-06-05"
+ ],
+ "field": 60,
+ "top_n": 15,
+ "max_top": 4,
+ "max_country": 2,
+ "rules_src": "International Golf Federation, 9 June 2026",
+ "rules_url": "https://www.igfgolf.org/news/2026/06/09/olympic-golf-qualification-process-officially-underway-for-la28-olympic-games",
+ "event_dates": "Women's individual stroke play: 26–29 July 2028, The Riviera Country Club",
+ "paris": {
+  "last_rolex": 321,
+  "last_name": "Ines Laklalech (60th)",
+  "spain": [
+   [
+    "Carlota Ciganda",
+    30
+   ],
+   [
+    "Azahara Muñoz",
+    109
+   ]
+  ],
+  "src": "IGF final women's Olympic Golf Ranking, Paris 2024",
+  "url": "https://www.igfgolf.org/news/2024/06/25/qualifiers-womens-olympic-golf-competition-paris"
+ },
+ "her": {
+  "rolex": 321,
+  "as_of": "2026-11-30",
+  "avg": 0.38,
+  "src": "Rolex Rankings, 30 Nov 2026",
+  "url": "https://www.rolexrankings.com/players/12313",
+  "id": 12313
+ },
+ "rivals": [
+  {
+   "name": "Carlota Ciganda",
+   "rolex": 56,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/2218"
+  },
+  {
+   "name": "Julia López Ramírez",
+   "rolex": 79,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/11405"
+  },
+  {
+   "name": "Ana Peláez Triviño",
+   "rolex": 146,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/6587"
+  },
+  {
+   "name": "Carla Tejedo Mulet",
+   "rolex": 160,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/11946"
+  },
+  {
+   "name": "Luna Sobrón Galmés",
+   "rolex": 285,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/5996"
+  },
+  {
+   "name": "Nuria Iturrioz",
+   "rolex": 294,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/6039"
+  },
+  {
+   "name": "Paula Martín Sampedro",
+   "rolex": 357,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/10597"
+  },
+  {
+   "name": "Carla Bernat Escuder",
+   "rolex": 371,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/10776"
+  },
+  {
+   "name": "Blanca Fernández",
+   "rolex": 402,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/11887"
+  },
+  {
+   "name": "Azahara Muñoz",
+   "rolex": 415,
+   "as_of": "2026-11-30",
+   "url": "https://www.rolexrankings.com/players/3288"
+  }
+ ],
+ "note": "Spanish players inside the world top 420, from the Rolex Rankings of 30 Nov 2026. The weekly update refreshes them."
+}

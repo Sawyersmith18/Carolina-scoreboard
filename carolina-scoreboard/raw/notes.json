@@ -1,0 +1,78 @@
+{
+ "about": "Equipment, team and per-event notes. Add a line under events with an event_id from data/events.csv; keep a source for each fact.",
+ "bag": {
+  "as_of": "July 2026 (Hulencourt Women's Open win)",
+  "items": [
+   [
+    "Woods",
+    "Titleist GT"
+   ],
+   [
+    "Irons",
+    "Titleist T-Series"
+   ],
+   [
+    "Wedges",
+    "Titleist Vokey SM11"
+   ],
+   [
+    "Putter",
+    "Scotty Cameron Newport"
+   ],
+   [
+    "Ball",
+    "Titleist Pro V1x"
+   ]
+  ],
+  "src": "Golf Reviews Guide, What's In The Bag",
+  "url": "https://golfreviewsguide.com/carolina-chacarra-whats-in-the-bag/"
+ },
+ "team": [
+  {
+   "k": "College",
+   "v": "Wake Forest University, 2021–25",
+   "s": "NCAA team champion 2023",
+   "src": "Wake Forest Athletics",
+   "url": "https://godeacs.com"
+  },
+  {
+   "k": "Caddie",
+   "v": "Not on record",
+   "s": "add to raw/notes.json when known",
+   "src": "",
+   "url": ""
+  }
+ ],
+ "events": {
+  "2026-let-hulencourt": {
+   "text": "First LET win in her third LET start, as a rookie; came from two behind. Bag: Titleist GT woods, T-Series irons, Vokey SM11, Scotty Cameron Newport, Pro V1x.",
+   "src": "Golf Monthly / Golf Reviews Guide",
+   "url": "https://golfreviewsguide.com/carolina-chacarra-whats-in-the-bag/"
+  },
+  "wagr-259647": {
+   "text": "Played as the 2025 Inkster Award winner; the award's $15,000 went toward Q-School. Won her round-of-64 match on the 19th hole.",
+   "src": "ASAP Sports transcript, 6 Aug 2025",
+   "url": "https://asaptext.com/asap_media/media/1017/1062/transcripts/158733.pdf"
+  },
+  "wagr-258569": {
+   "text": "Went 4-0-0 for Team International; clinched her singles 1 up over Megha Ganne with six closing pars.",
+   "src": "Arnold Palmer Cup",
+   "url": "https://arnoldpalmercup.com/2025"
+  },
+  "man-2018-eym": {
+   "text": "Part of Spain's silver-medal team with Josele Ballester, Álvaro Mueller-Baumgart and Natalia Aseguinolaza.",
+   "src": "RFEG Mi Revista de Golf nº 87",
+   "url": "https://rfegolf.es/ArtculosDocumento/MI%20REVISTA%20DE%20GOLF/Mi%20Revista%20de%20Golf%202020/MRG87.pdf"
+  },
+  "wagr-234626": {
+   "text": "Sawyer caddied for her both stroke-play days at Onwentsia.",
+   "src": "Sawyer",
+   "url": ""
+  },
+  "man-2024-il-womens-open": {
+   "text": "T2 as an amateur, one shot behind the winner.",
+   "src": "Illinois PGA",
+   "url": "https://www.ipga.com/beaudreau-claims-2024-phil-kosin-illinois-womens-open-championship/"
+  }
+ }
+}

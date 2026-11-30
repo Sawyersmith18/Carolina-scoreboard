@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carolina López-Chacarra · Career Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0]?.cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="mast">
+  <div class="wrap mast-in">
+    <div class="bug">
+      <img src="img/carolina.jpg" alt="Carolina López-Chacarra in a Titleist cap">
+      <div class="bug-txt">
+        <div class="first">Carolina</div>
+        <div class="last">López-Chacarra</div>
+        <div class="meta"><span class="flag" role="img" aria-label="Spain"></span><span>ESP · Madrid · LET &amp; LPGA</span></div>
+      </div>
+    </div>
+    <div class="ticker" id="ticker" aria-live="polite"></div>
+    <div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-es" aria-pressed="false">ES</button></div>
+  </div>
+</header>
+<div class="tabs wrap viewtabs" role="tablist" aria-label="Views">
+  <button type="button" role="tab" data-view="overview" aria-selected="true">Overview</button>
+  <button type="button" role="tab" data-view="results" aria-selected="false">Results</button>
+  <button type="button" role="tab" data-view="stats" aria-selected="false">Stats</button>
+  <button type="button" role="tab" data-view="field" aria-selected="false">Vs the field</button>
+  <button type="button" role="tab" data-view="predict" aria-selected="false">Predictor</button>
+  <button type="button" role="tab" data-view="cards" aria-selected="false">Scorecards</button>
+  <button type="button" role="tab" data-view="about" aria-selected="false">About the data</button>
+  <button type="button" role="tab" data-view="riv" id="tab-riv" aria-selected="false">CC vs Sawyer</button>
+</div>
+
+<section class="wrap rivalry" id="rivalry" hidden>
+  <h1>CC vs Sawyer</h1>
+  <p class="lede">Friendly rounds only. These scores live here and are never mixed into the career numbers.</p>
+  <div class="card"><div id="riv-stats"></div><div class="fig" id="riv-fig"></div></div>
+  <div class="card mt2"><h3>Every round</h3><div id="riv-list"></div></div>
+  <div class="card mt2"><h3>Add a round</h3><p class="hint" id="riv-mode"></p>
+    <form id="riv-form" class="scbar sp" hidden>
+      <label>Date <input type="date" name="date" required></label>
+      <label>Course <input name="course" maxlength="80" placeholder="e.g. Club de Campo" required></label>
+      <label>Holes <input name="holes" inputmode="numeric" size="3" value="18"></label>
+      <label>Par <input name="par" inputmode="numeric" size="4"></label>
+      <label>Format <select name="format" id="riv-format"><option value="stroke">Stroke play</option><option value="match">Match play</option><option value="team">Partners (same side)</option><option value="mini">Mini golf</option><option value="caddie">Sawyer caddied</option></select></label>
+      <label>CC <input name="cc" inputmode="numeric" size="4"></label>
+      <label>Sawyer <input name="sawyer" inputmode="numeric" size="4"></label>
+      <span id="riv-matchrow" hidden><label>Winner <select name="winner"><option value="cc">CC</option><option value="sawyer">Sawyer</option><option value="halved">Halved</option></select></label> <label>Margin <input name="margin" size="6" placeholder="3&amp;2"></label></span>
+      <span id="riv-resrow" hidden><label>Result <input name="result" size="16" placeholder="Won, Lost, CC &amp; Anne won…"></label></span>
+      <label class="wide">Notes <input name="notes" maxlength="200" placeholder="wind, bets, who chunked it on 18…"></label>
+      <button type="submit" class="btn">Save round</button>
+    </form><p class="hint" id="riv-msg" aria-live="polite"></p><p><button type="button" class="btn" id="riv-dl">Download rounds</button> <span class="hint">Save the file as raw/rivalry.json in the code to keep the GitHub copy up to date.</span></p></div>
+</section>
+
+<section class="wrap hero">
+  <h1 id="title">Career scoreboard</h1>
+  <p class="lede" id="lede"></p>
+  <div class="board" aria-label="Career scoreboard">
+    <div class="board-head"><span id="board-scope">Career leaders board</span><span id="board-asof"></span></div>
+    <div class="plates" id="plates"></div>
+  </div>
+</section>
+
+<nav class="rail" aria-label="Filters">
+  <div class="wrap rail-in">
+    <div class="chips" id="era-chips" role="group" aria-label="Era"></div>
+    <div class="field"><label for="f-year">Year</label><select id="f-year"></select></div>
+    <div class="field"><label for="f-month">Month</label><select id="f-month"></select></div>
+    <div class="field"><label for="f-q">Tournament</label><input id="f-q" type="search" list="ev-names" placeholder="e.g. ANNIKA, NCAA, Augusta" autocomplete="off"><datalist id="ev-names"></datalist></div>
+    <button class="reset" id="f-reset" type="button">Reset</button>
+    <span class="count" id="f-count"></span>
+  </div>
+  <div class="wrap jump" id="jump" aria-label="Jump to a widget"></div>
+</nav>
+
+<main class="wrap">
+
+  <section class="sec" id="now">
+    <h2>Now</h2>
+    <div class="grid3">
+      <div class="card"><h3>Next start</h3><div id="w-next"></div></div>
+      <div class="card"><h3>On this day</h3><div id="w-otd"></div></div>
+      <div class="card"><h3>Season standings</h3><div id="w-stand"></div></div>
+    </div>
+    <div class="card live"><h3>Live cut-line tracker</h3><div class="livebar"><button type="button" class="btn" id="live-btn">Check live leaderboard</button><div id="w-live"><div class="when">During an LPGA week, press the button to see her live position and where the projected cut (65th and ties) sits.</div></div></div></div>
+  </section>
+
+  <section class="sec" id="season">
+    <h2>Season report card</h2>
+    <p class="note">One season at a time, inside the era and tournament filters. Arrows compare it with the season before.</p>
+    <div class="card"><div class="scbar"><label for="season-year" class="visually">Season</label><select id="season-year" aria-label="Season"></select></div><div id="season-card"></div></div>
+  </section>
+
+  <section class="sec" id="status">
+    <h2>Tour status</h2>
+    <p class="note">Where she stands on each tour's ranking and what it means for next season, with her LPGA season statistics.</p>
+    <div class="card" id="status-body"></div>
+  </section>
+
+  <section class="sec" id="olympics">
+    <h2>Road to LA28</h2>
+    <p class="note">Can she make Spain's team for the 2028 Olympics? Qualification runs off the women's world ranking, with country limits. Edit the rankings below as they change; your edits stay in this browser.</p>
+    <div class="card" id="oly-out"></div>
+  </section>
+
+  <section class="sec" id="ranking">
+    <h2>World ranking history</h2>
+    <div class="card"><div class="fig" id="fig-rank"></div><div id="rank-out"></div></div>
+  </section>
+
+  <section class="sec" id="fit">
+    <h2>2027 course fit</h2>
+    <p class="note">Every event on the 2027 LPGA schedule and the LET schedule, ranked by how well the model expects the course to suit her. Switch tours with the buttons. Press Predict to open a course she knows in the predictor.</p>
+    <div class="card" id="fit-out"></div>
+  </section>
+
+  <section class="sec" id="tracker">
+    <h2>2027 status tracker</h2>
+    <p class="note">Her status on both tours for 2027. LPGA: pick the events she is likely to play; the tracker simulates the season thousands of times and gives her chance of finishing inside the top 100 on the Race to the CME Globe, which keeps full LPGA membership. LET: she is already exempt, so the question is how high she can climb.</p>
+    <div class="seg" role="group" aria-label="Tour" id="st-tour"><button type="button" data-t="lpga" aria-pressed="true">LPGA</button><button type="button" data-t="let" aria-pressed="false">LET</button></div>
+    <div class="card" id="st-let" hidden>
+      <div id="let-head"></div>
+      <div class="scbar sp"><label>LET starts in 2027 <input type="range" id="let-n" min="2" max="26" step="1" value="14"> <b id="let-n-v">14</b></label>
+        <label>Points per start <input id="let-per" inputmode="decimal" size="5" value="57"></label></div>
+      <div class="chips" id="let-paces"></div>
+      <div id="let-out"></div>
+    </div>
+    <div class="card" id="st-lpga">
+      <div class="scbar sp"><label>Points needed (100th) <input id="st-target" inputmode="decimal" size="6"></label>
+        <label>Strokes better per round than 2026 <input type="range" id="st-better" min="-1" max="2" step="0.25" value="0"> <b id="st-better-v">0</b></label></div>
+      <details><summary>Events (regular full-field events are ticked)</summary><div class="chkgrid" id="st-events"></div></details>
+      <div id="st-out"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="events">
+    <h2>Every event, by finish</h2>
+    <p class="note">Each dot is one event, placed by final position on a log scale with 1st at the top. Hollow dots are missed cuts that still received a ranked place; events with no numbered finish sit in the two bands below. Click a dot to open its scorecard or its row in the results.</p>
+    <div class="card"><div class="legend" id="lg-events"></div><div class="fig tall" id="fig-events" role="img" aria-label="Finish position at every event over time"></div></div>
+  </section>
+
+  <section class="sec" id="field">
+    <h2>Finish against the field</h2>
+    <p class="note">How much of the field she beat at each event (100% is a win), with dot size showing how big the field was. Click a dot to open the event.</p>
+    <div class="card"><div class="fig" id="fig-field" role="img" aria-label="Share of the field beaten at each event"></div><div class="ministats" id="field-sum"></div></div>
+  </section>
+
+  <section class="sec" id="vsfield">
+    <h2>Against the field</h2>
+    <p class="note">Her score each round against the average of everyone else in that round: a true like-for-like measure that takes out course difficulty and weather. Click a dot to open the event.</p>
+    <div class="card"><div class="fig" id="fig-sg"></div><div class="ministats" id="field-sum2"></div><div id="field-out"></div></div>
+    <div class="grid2 mt2">
+      <div class="card"><h3>By type of hole</h3><div id="ht-out"></div></div>
+      <div class="card"><h3>Early or late draw</h3><div id="draw-out"></div><h3 class="mt">Bounce-back</h3><div id="bb-out"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="rounds">
+    <h2>Every round</h2>
+    <p class="note">Each dot is one 18-hole score; the line is her rolling average over the previous 10 rounds. Dow Championship team rounds are left out.</p>
+    <div class="card"><div class="legend" id="lg-rounds"></div><div class="fig" id="fig-rounds" role="img" aria-label="Score of every individual round over time"></div></div>
+  </section>
+
+  <section class="sec" id="calendar">
+    <h2>Calendar</h2>
+    <p class="note">Events per month, darker for busier months; gold edges mark a month with a title. Click a month to filter the whole page to it, and again to clear. Faded cells are junior events plotted at an approximate date.</p>
+    <div class="card scroll" id="cal"></div>
+  </section>
+
+  <section class="sec" id="map">
+    <h2>Where she has played</h2>
+    <p class="note">Countries shaded by number of events; every dot is a course she played, gold where she won. Switch between the world, Europe, Asia and U.S. states; click a country or state to zoom in, then a course to list the results played there.</p>
+    <div class="mapgrid">
+      <div class="card">
+        <div class="mapbar">
+          <div class="seg" role="group" aria-label="Map view"><button type="button" id="mv-world" aria-pressed="true">World</button><button type="button" id="mv-europe" aria-pressed="false">Europe</button><button type="button" id="mv-asia" aria-pressed="false">Asia</button><button type="button" id="mv-us" aria-pressed="false">U.S. states</button></div>
+          <div class="mkey" id="map-key"></div>
+        </div>
+        <div class="fig" id="fig-map" role="img" aria-label="Map of events by country"></div>
+      </div>
+      <div class="card panel" id="map-panel"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="courses">
+    <h2>Course history</h2>
+    <p class="note">Every course in the current filters, most-visited first, with her record there and, where scorecards exist, her average on each hole.</p>
+    <div class="card"><div class="scbar"><label for="course-sel" class="visually">Course</label><select id="course-sel" aria-label="Course"></select></div><div id="course-card"></div></div>
+  </section>
+
+  <section class="sec" id="conditions">
+    <h2>Scoring by course and conditions</h2>
+    <div class="card" id="cond"></div>
+  </section>
+
+  <section class="sec" id="splits">
+    <h2>Stats breakdown</h2>
+    <p class="note">Cut her hole-by-hole record any two ways: par 3s on warm-season turf, par 5s in the wind, long par 4s on the LPGA. Follows the filters above.</p>
+    <div class="card"><div class="scbar sp">
+      <label>Rows <select id="sp-row"></select></label><label>Columns <select id="sp-col"></select></label>
+      <label>Measure <select id="sp-met"></select></label><label>Holes <select id="sp-par"><option value="">All holes</option><option value="3">Par 3s</option><option value="4">Par 4s</option><option value="5">Par 5s</option></select></label></div>
+      <div id="splits-out"></div></div>
+  </section>
+
+  <section class="sec" id="predict">
+    <h2>Course predictor</h2>
+    <p class="note">Pick a course (or type in a new one), the tour, the start date and the weather. The model predicts her score each round, her chance of making the cut, and which holes to attack or treat with care.</p>
+    <div class="card" id="pred">
+      <div class="scbar sp">
+        <label>Course <select id="pr-course"></select></label>
+        <label>Tour <select id="pr-tier"><option value="lpga">LPGA / major</option><option value="let">LET</option><option value="college">College</option><option value="amateur">Amateur</option><option value="team">National team</option></select></label>
+        <label>Turf <select id="pr-turf"><option value="cool">Cool-season (bent/poa/rye)</option><option value="transition">Transition zone</option><option value="warm">Warm-season (Bermuda/paspalum)</option><option value="links">Links (fescue)</option></select></label>
+        <label>Start <input type="date" id="pr-date"></label>
+        <label>Rounds <select id="pr-rounds"><option>4</option><option>3</option><option>2</option></select></label>
+      </div>
+      <div class="scbar sp" id="pr-new" hidden><label>Course name <input id="pr-name" placeholder="e.g. Pelican Golf Club"></label><label>Latitude <input id="pr-lat" inputmode="decimal" size="8"></label><label>Longitude <input id="pr-lon" inputmode="decimal" size="8"></label></div>
+      <div class="scroll" id="pr-card"></div>
+      <h3 class="mt">Weather</h3>
+      <div class="wxrow"><div id="pr-wxin"></div><div><button type="button" class="btn" id="pr-wx">Fetch forecast</button><p class="hint" id="pr-wxmsg">Up to 16 days out it pulls the forecast; further out, the same dates last year. Works on the GitHub Pages copy; in this viewer, type it in.</p></div></div>
+      <h3 class="mt">Prediction</h3>
+      <div id="pred-out"></div>
+      <details class="mt"><summary>About the model</summary><div id="model-card"></div></details>
+    </div>
+  </section>
+
+  <section class="sec" id="scoring">
+    <h2>Scoring patterns</h2>
+    <p class="note">From every hole with a published scorecard inside the current filters.</p>
+    <div class="grid2">
+      <div class="card"><h3>Average to par by hole type</h3><div class="bars" id="partype"></div></div>
+      <div class="card"><h3>How her holes add up</h3><div class="bars" id="mix"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="profile">
+    <h2>Stats profile</h2>
+    <p class="note">The radar is built from hole scores, so it covers every event with a scorecard: college, amateur, LET and LPGA alike. The red shape is the current filter, the dashed one her whole career. Strokes gained, putts, greens and fairways come only from Ladies European Tour cards.</p>
+    <div class="grid2">
+      <div class="card"><h3>Profile from hole scores</h3><div class="radar" id="radar"></div><div id="radar-tab"></div></div>
+      <div class="card"><h3>Strokes gained &amp; ball-striking</h3><div class="bars" id="sg"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="clutch">
+    <h2>Pressure &amp; streaks</h2>
+    <div class="grid2">
+      <div class="card"><h3>Under pressure</h3><div id="pressure"></div></div>
+      <div class="card"><h3>Birdie streaks</h3><div id="streaks"></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="records">
+    <h2>Record book</h2>
+    <div class="card" id="records-body"></div>
+  </section>
+
+  <section class="sec" id="scorecards">
+    <h2>Scorecards</h2>
+    <p class="note">Every event with hole-by-hole cards inside the current filters. LET cards add putts, greens, fairways and strokes gained.</p>
+    <div class="card">
+      <div class="scbar"><label class="field" for="sc-event"><span class="visually">Event</span></label><select id="sc-event" aria-label="Event"></select><button type="button" class="btn" id="share-btn">Share card</button></div>
+      <div class="scroll" id="scorecard"></div>
+      <div class="sckey"><span><b class="mk eag">3</b> Eagle or better</span><span><b class="mk bir">3</b> Birdie</span><span><b class="mk">4</b> Par</span><span><b class="mk bog">5</b> Bogey</span><span><b class="mk dbl">6</b> Double bogey +</span></div>
+      <div class="meta-line" id="sc-meta"></div>
+      <div class="scroll" id="sc-stats"></div>
+      <h3 class="mt">Momentum</h3>
+      <div class="momentum" id="momentum"></div>
+      <p class="hint">Running score to par through the event, hole by hole. Red dots are birdies or better, dark dots bogeys or worse; larger dots are eagles and doubles.</p>
+    </div>
+  </section>
+
+  <section class="sec" id="matchplay">
+    <h2>Match play</h2>
+    <div class="card h2h"><h3>Head-to-head finder</h3>
+      <div class="scbar"><label class="visually" for="h2h-q">Opponent</label><input id="h2h-q" type="search" list="h2h-names" placeholder="Type a player or school, e.g. Woad or Stanford" autocomplete="off"><datalist id="h2h-names"></datalist></div>
+      <div id="h2h-out"></div>
+      <p class="hint">Match play from her individual matches; stroke play from the stored fields, round by round, for anyone who played the same event.</p>
+    </div>
+    <p class="note">Her individual matches in college team match play and Spanish federation match play. Her match: won, lost, halved, or not completed (the team result was already decided, or play stopped for darkness). Wake Forest column: the team result, in team points.</p>
+    <div class="scroll"><table class="stack" id="t-matches"><thead><tr><th>Date</th><th>Event</th><th>Round</th><th>Opponent</th><th>Result</th><th>Her match</th><th>Wake Forest</th><th>Source</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="sec" id="earnings">
+    <h2>Earnings ladder</h2>
+    <p class="note">Every professional start, newest at the top. Missed cuts earn nothing and show an empty rung.</p>
+    <div class="card" id="money"></div>
+  </section>
+
+  <section class="sec" id="team">
+    <h2>Bag, team and notes</h2>
+    <div class="card" id="team-body"></div>
+  </section>
+
+  <section class="sec" id="results">
+    <h2>All results</h2>
+    <p class="note">Final place as published by the tour or by the World Amateur Golf Ranking, which also ranks players who missed a cut (those rows show MC in the cut column). The tabs split the eras, with national-team events on their own.</p>
+    <div class="tabs" role="tablist" id="res-tabs" aria-label="Era"></div>
+    <div class="scroll"><table class="stack" id="t-results"><thead><tr>
+      <th class="sort" data-k="d" aria-sort="descending">Date</th><th>Event</th><th>Era</th><th class="sort n" data-k="pn">Finish</th><th>Cut</th><th>Rounds</th><th class="sort n" data-k="tot">Total</th><th class="sort n" data-k="tp">To par</th><th>Data</th><th>Source</th>
+    </tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="sec" id="coverage">
+    <h2>What's collected</h2>
+    <p class="note">Events in the current filters by era and the deepest level of data found so far.</p>
+    <div class="scroll"><table class="stack" id="t-cov"><thead><tr><th>Era</th><th class="n">Events</th><th class="n">Hole-by-hole</th><th class="n">Round scores</th><th class="n">Match results</th><th class="n">Finish only</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="sec" id="next">
+    <h2>Next steps: what's left to pull</h2>
+    <p class="note">In rough order of value. Each one names where the data lives.</p>
+    <ol class="steps">
+      <li><b>Full fields with hole-by-hole</b><span>College fields (19 Wake Forest events, from Clippd) and the 2024 Illinois Women's Open are in as round totals. Pro fields have size and round averages only. Run the GitHub Action once with field minutes = 200 to store every player's cards; that switches on the hole-type, early/late and bounce-back cards.</span><span class="tag">Source: lpga.com, LET OCS feed, Golfstat, ESPN</span></li>
+      <li><b>Weather</b><span>Fills itself: scripts/weather.py runs in the Monday/Tuesday Action and adds 40 events a run from Open-Meteo, so the whole career is covered in about four runs.</span><span class="tag">Source: Open-Meteo archive</span></li>
+      <li><b>LPGA Q-Series Stage II</b><span>Final Qualifying has its four round scores (68-72-71-69). Stage II (Oct 2025) is still finish-only.</span><span class="tag">Source: LPGA qualifying results</span></li>
+      <li><b>USGA and R&amp;A scorecards</b><span>U.S. Women's Open and Women's Amateur cards sit in the USGA's live-scoring app, which keeps no public history. R&amp;A Women's Amateur 2018, 2019, 2022–24 and Girls' Amateur 2017, 2019 are round scores only.</span><span class="tag">Source: USGA and R&amp;A championship scoring</span></li>
+      <li><b>ANWA 2021 and 2023</b><span>Round scores are in; no archived hole-by-hole feed exists. Augusta National's media office is the remaining route.</span><span class="tag">Source: Augusta National</span></li>
+      <li><b>Spanish federation scorecards</b><span>Still missing: 2019 Sub-16 and Sub-18, 2018–19 Spanish Amateur, 2021 Copa de la Reina qualifying. scripts/fetch_rfeg.py sweeps the mitarjeta.golf pages from a home connection.</span><span class="tag">Source: mitarjeta.golf (RFEG)</span></li>
+      <li><b>Junior scores, dates and venues</b><span>The 2013–2017 Spanish junior titles and Madrid championships have finishes only, and 17 events still have no venue (Madrid championships, Interautonómico team events, the 2019 Match Quadrangular).</span><span class="tag">Source: RFEG and FGM annual reports</span></li>
+      <li><b>Season standings feed</b><span>Standings and LPGA season stats are typed in by hand (raw/standings.json). The 2026 LET final Order of Merit is "as last seen" until the LET posts it.</span><span class="tag">Source: LET and LPGA stats pages</span></li>
+      <li><b>LPGA per-hole stats</b><span>Season strokes gained is in; LPGA round cards still lack the per-hole putts, greens and fairways the LET cards carry.</span><span class="tag">Source: LPGA stats feed</span></li>
+    </ol>
+  </section>
+
+  <details class="src">
+    <summary>Sources and how this updates</summary>
+    <ul>
+      <li>Professional: LPGA.com results and scorecards; Ladies European Tour profile and scorecards (OCS feed) with putts, fairways, greens and strokes gained.</li>
+      <li>College: Golfstat (2021–23 and the 2023 ANNIKA) and Clippd Scoreboard (2023–25) hole-by-hole; match results from Golfstat match pages and Clippd.</li>
+      <li>Amateur, junior and national team: World Amateur Golf Ranking event history; GolfBox (EGA live scoring); RFEG live scoring (mitarjeta.golf); Basque Golf Federation brackets (fvgolf.com); anwagolf.com feeds via the Wayback Machine; ESPN; Madrid and Spanish federation annual reports for non-WAGR junior events.</li>
+      <li>Map: course coordinates in <code>raw/venues.json</code>, placed by hand at each course; <code>scripts/geocode.py</code> pins any new course through OpenStreetMap.</li>
+      <li>New results: run <code>python scripts/update.py</code> (or the "Update results" GitHub Action, which runs every Monday and Tuesday). ESPN finds her new LPGA and major starts and lpga.com adds the hole-by-hole; the LET's own feed adds LET starts with putts, greens and strokes gained. Then it rebuilds this page.</li>
+    </ul>
+  </details>
+</main>
+<div class="dlg" id="share-dlg" role="dialog" aria-modal="true" aria-label="Share card" hidden>
+  <div class="dlg-in"><img alt="Event share card"><div class="dlg-act"><a class="btn dl" href="#">Download PNG</a><button type="button" class="btn copy">Copy summary</button><button type="button" class="btn close">Close</button></div>
+  <p class="hint">In this viewer downloads are blocked: right-click the image and save it, or use the GitHub Pages copy where Download works.</p></div>
+</div>
+
+<footer><div class="wrap"><span>Carolina López-Chacarra · career results dashboard</span><span id="foot-built"></span></div></footer>
+
+<script src="vendor/d3.v7.9.0.min.js"></script>
+<script src="vendor/topojson-client.v3.1.0.min.js"></script>
+<script src="vendor/geo.js"></script>
+<script src="data/dashboard-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

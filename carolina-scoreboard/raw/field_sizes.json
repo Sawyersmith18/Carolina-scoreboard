@@ -1,0 +1,580 @@
+{
+ "note": "Field size (starters) and per-round field averages, read 2026-11-30 from lpga.com results and the LET OCS results feed. Used where no full field file is stored yet; GLBI (Dow) counts teams. after36 = her place after two rounds among players who finished two rounds, and the 36-hole cut score.",
+ "events": {
+  "2026-lpga-chna": {
+   "field_size": 108,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 107,
+     "mean": 72.963,
+     "sd": 3.701
+    },
+    "2": {
+     "players": 107,
+     "mean": 73.57,
+     "sd": 3.346
+    },
+    "3": {
+     "players": 74,
+     "mean": 72.932,
+     "sd": 2.965
+    },
+    "4": {
+     "players": 74,
+     "mean": 74.649,
+     "sd": 2.826
+    }
+   },
+   "after36": {
+    "pos": "T16",
+    "pos_num": 16,
+    "players": 108,
+    "her": 141,
+    "cut_line": 148
+   }
+  },
+  "2026-lpga-rrd1": {
+   "field_size": 144,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 143,
+     "mean": 72.573,
+     "sd": 3.338
+    },
+    "2": {
+     "players": 143,
+     "mean": 72.65,
+     "sd": 3.027
+    },
+    "3": {
+     "players": 65,
+     "mean": 70.446,
+     "sd": 2.977
+    },
+    "4": {
+     "players": 65,
+     "mean": 71.6,
+     "sd": 3.171
+    }
+   },
+   "after36": {
+    "pos": "T89",
+    "pos_num": 89,
+    "players": 144,
+    "her": 147,
+    "cut_line": 144
+   }
+  },
+  "2026-lpga-scaz": {
+   "field_size": 144,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 143,
+     "mean": 69.573,
+     "sd": 3.065
+    },
+    "2": {
+     "players": 143,
+     "mean": 69.965,
+     "sd": 2.549
+    },
+    "3": {
+     "players": 76,
+     "mean": 70.75,
+     "sd": 3.345
+    },
+    "4": {
+     "players": 76,
+     "mean": 69.632,
+     "sd": 2.549
+    }
+   },
+   "after36": {
+    "pos": "T91",
+    "pos_num": 91,
+    "players": 144,
+    "her": 141,
+    "cut_line": 139
+   }
+  },
+  "2026-lpga-jmla": {
+   "field_size": 144,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 143,
+     "mean": 70.469,
+     "sd": 3.003
+    },
+    "2": {
+     "players": 140,
+     "mean": 72.536,
+     "sd": 3.036
+    },
+    "3": {
+     "players": 65,
+     "mean": 70.631,
+     "sd": 2.749
+    },
+    "4": {
+     "players": 65,
+     "mean": 72.385,
+     "sd": 3.001
+    }
+   },
+   "after36": {
+    "pos": "T80",
+    "pos_num": 80,
+    "players": 141,
+    "her": 144,
+    "cut_line": 142
+   }
+  },
+  "2026-lpga-pcmx": {
+   "field_size": 123,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 122,
+     "mean": 73.32,
+     "sd": 3.79
+    },
+    "2": {
+     "players": 121,
+     "mean": 73.107,
+     "sd": 3.406
+    },
+    "3": {
+     "players": 75,
+     "mean": 73.293,
+     "sd": 2.637
+    },
+    "4": {
+     "players": 75,
+     "mean": 71.533,
+     "sd": 3.164
+    }
+   },
+   "after36": {
+    "pos": "T76",
+    "pos_num": 76,
+    "players": 122,
+    "her": 147,
+    "cut_line": 146
+   }
+  },
+  "2026-lpga-cinc": {
+   "field_size": 143,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 142,
+     "mean": 71.873,
+     "sd": 2.698
+    },
+    "2": {
+     "players": 140,
+     "mean": 70.75,
+     "sd": 3.154
+    },
+    "3": {
+     "players": 77,
+     "mean": 70.481,
+     "sd": 2.757
+    },
+    "4": {
+     "players": 77,
+     "mean": 70.195,
+     "sd": 2.584
+    }
+   },
+   "after36": {
+    "pos": "T116",
+    "pos_num": 116,
+    "players": 141,
+    "her": 147,
+    "cut_line": 142
+   }
+  },
+  "2026-lpga-atcy": {
+   "field_size": 143,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 142,
+     "mean": 71.866,
+     "sd": 3.355
+    },
+    "2": {
+     "players": 138,
+     "mean": 73.862,
+     "sd": 3.264
+    },
+    "3": {
+     "players": 75,
+     "mean": 70.227,
+     "sd": 2.341
+    }
+   },
+   "after36": {
+    "pos": "T94",
+    "pos_num": 94,
+    "players": 139,
+    "her": 148,
+    "cut_line": 145
+   }
+  },
+  "2026-lpga-glbi": {
+   "field_size": 72,
+   "source": "lpga.com",
+   "rounds": {}
+  },
+  "2026-lpga-mgan": {
+   "field_size": 144,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 143,
+     "mean": 71.797,
+     "sd": 2.217
+    },
+    "2": {
+     "players": 141,
+     "mean": 71.184,
+     "sd": 2.578
+    },
+    "3": {
+     "players": 66,
+     "mean": 70.909,
+     "sd": 2.509
+    },
+    "4": {
+     "players": 66,
+     "mean": 70.182,
+     "sd": 2.576
+    }
+   },
+   "after36": {
+    "pos": "T108",
+    "pos_num": 108,
+    "players": 142,
+    "her": 146,
+    "cut_line": 142
+   }
+  },
+  "2026-lpga-lham": {
+   "field_size": 156,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 155,
+     "mean": 73.135,
+     "sd": 3.213
+    },
+    "2": {
+     "players": 153,
+     "mean": 73.052,
+     "sd": 2.837
+    },
+    "3": {
+     "players": 68,
+     "mean": 72.456,
+     "sd": 2.757
+    },
+    "4": {
+     "players": 68,
+     "mean": 73.471,
+     "sd": 2.768
+    }
+   },
+   "after36": {
+    "pos": "T55",
+    "pos_num": 55,
+    "players": 154,
+    "her": 145,
+    "cut_line": 145
+   }
+  },
+  "2026-lpga-scot": {
+   "field_size": 144,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 143,
+     "mean": 76.545,
+     "sd": 3.924
+    },
+    "2": {
+     "players": 141,
+     "mean": 74.546,
+     "sd": 3.411
+    },
+    "3": {
+     "players": 65,
+     "mean": 75.108,
+     "sd": 3.424
+    },
+    "4": {
+     "players": 65,
+     "mean": 73.169,
+     "sd": 2.664
+    }
+   },
+   "after36": {
+    "pos": "T66",
+    "pos_num": 66,
+    "players": 142,
+    "her": 151,
+    "cut_line": 150
+   }
+  },
+  "2026-lpga-brit": {
+   "field_size": 144,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 143,
+     "mean": 73.35,
+     "sd": 3.109
+    },
+    "2": {
+     "players": 143,
+     "mean": 73.566,
+     "sd": 3.081
+    },
+    "3": {
+     "players": 68,
+     "mean": 73.103,
+     "sd": 2.976
+    },
+    "4": {
+     "players": 68,
+     "mean": 72.5,
+     "sd": 2.968
+    }
+   },
+   "after36": {
+    "pos": "T113",
+    "pos_num": 113,
+    "players": 144,
+    "her": 151,
+    "cut_line": 146
+   }
+  },
+  "2026-lpga-port": {
+   "field_size": 144,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 143,
+     "mean": 71.105,
+     "sd": 3.056
+    },
+    "2": {
+     "players": 143,
+     "mean": 70.713,
+     "sd": 3.375
+    },
+    "3": {
+     "players": 64,
+     "mean": 70.281,
+     "sd": 2.565
+    },
+    "4": {
+     "players": 64,
+     "mean": 70.453,
+     "sd": 3.01
+    }
+   },
+   "after36": {
+    "pos": "T48",
+    "pos_num": 48,
+    "players": 144,
+    "her": 140,
+    "cut_line": 140
+   }
+  },
+  "2026-lpga-lott": {
+   "field_size": 120,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 119,
+     "mean": 71.05,
+     "sd": 2.74
+    },
+    "2": {
+     "players": 119,
+     "mean": 70.21,
+     "sd": 2.933
+    },
+    "3": {
+     "players": 72,
+     "mean": 70.278,
+     "sd": 2.583
+    },
+    "4": {
+     "players": 72,
+     "mean": 71.417,
+     "sd": 2.919
+    }
+   },
+   "after36": {
+    "pos": "T97",
+    "pos_num": 97,
+    "players": 120,
+    "her": 145,
+    "cut_line": 141
+   }
+  },
+  "2026-lpga-nwrk": {
+   "field_size": 143,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 142,
+     "mean": 69.275,
+     "sd": 2.89
+    },
+    "2": {
+     "players": 142,
+     "mean": 69.472,
+     "sd": 2.918
+    },
+    "3": {
+     "players": 69,
+     "mean": 68.884,
+     "sd": 2.737
+    }
+   },
+   "after36": {
+    "pos": "T71",
+    "pos_num": 71,
+    "players": 143,
+    "her": 139,
+    "cut_line": 138
+   }
+  },
+  "2026-lpga-boma": {
+   "field_size": 143,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 142,
+     "mean": 73.268,
+     "sd": 3.209
+    },
+    "2": {
+     "players": 141,
+     "mean": 71.787,
+     "sd": 3.096
+    },
+    "3": {
+     "players": 67,
+     "mean": 72.239,
+     "sd": 2.546
+    },
+    "4": {
+     "players": 67,
+     "mean": 72.313,
+     "sd": 2.711
+    }
+   },
+   "after36": {
+    "pos": "T68",
+    "pos_num": 68,
+    "players": 142,
+    "her": 145,
+    "cut_line": 144
+   }
+  },
+  "2026-lpga-caop": {
+   "field_size": 156,
+   "source": "lpga.com",
+   "rounds": {
+    "1": {
+     "players": 155,
+     "mean": 70.51,
+     "sd": 3.008
+    },
+    "2": {
+     "players": 154,
+     "mean": 70.461,
+     "sd": 3.113
+    },
+    "3": {
+     "players": 69,
+     "mean": 69.087,
+     "sd": 3.001
+    },
+    "4": {
+     "players": 69,
+     "mean": 70.536,
+     "sd": 2.759
+    }
+   },
+   "after36": {
+    "pos": "T89",
+    "pos_num": 89,
+    "players": 155,
+    "her": 142,
+    "cut_line": 140
+   }
+  },
+  "2026-let-hulencourt": {
+   "field_size": 132,
+   "source": "LET (OCS)",
+   "rounds": {
+    "1": {
+     "players": 128,
+     "mean": 74.844,
+     "sd": 3.42
+    },
+    "2": {
+     "players": 127,
+     "mean": 74.346,
+     "sd": 2.997
+    },
+    "3": {
+     "players": 69,
+     "mean": 74.246,
+     "sd": 2.579
+    },
+    "4": {
+     "players": 69,
+     "mean": 72.217,
+     "sd": 2.868
+    }
+   }
+  },
+  "2026-let-pif": {
+   "field_size": 120,
+   "source": "LET (OCS)",
+   "rounds": {
+    "1": {
+     "players": 119,
+     "mean": 71.0,
+     "sd": 2.864
+    },
+    "2": {
+     "players": 118,
+     "mean": 71.475,
+     "sd": 2.745
+    },
+    "3": {
+     "players": 64,
+     "mean": 69.516,
+     "sd": 2.778
+    },
+    "4": {
+     "players": 64,
+     "mean": 70.531,
+     "sd": 2.687
+    }
+   }
+  }
+ }
+}

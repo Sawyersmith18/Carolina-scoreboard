@@ -1,0 +1,36 @@
+W|61618|European Ladies' Team Championship|2020-09-09|2020-09-12|Sweden||European Golf Association|All Ages|Matchplay|0|0|Participant|0||48
+W|60850|Campeonato de Espana Amateur "II Memorial Emma Villacieros"|2020-07-23|2020-07-26|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|4|0|3|284|69-74-68-73|64
+W|59830|Campeonato de Madrid|2020-07-14|2020-07-16|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|4|219|73-74-72|13
+W|59687|Spanish International Ladies' Amateur Championship|2020-02-26|2020-03-01|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay/Matchplay|2|5|3|141|68-73|77
+W|59507|Portuguese Internacional Ladies Amateur Championship|2020-01-29|2020-02-01|Portugal||Portuguese Golf Federation|All Ages|Strokeplay|4|0|2|281|72-70-72-67|88
+W|52322|"Memorial Celia Barquin" Copa Principado de Asturias|2019-12-05|2019-12-07|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|3|215|72-71-72|34
+W|54746|Spanish International Stroke Play|2019-11-08|2019-11-10|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|3|222|77-71-74|75
+W|55176|World Junior Girls Championship|2019-09-24|2019-09-27|Canada||Golf Canada|Junior|Strokeplay|4|0|35|307|80-71-76-80|58
+W|55706|Cto. España de Federaciones Autonómicas Sub-18|2019-09-03|2019-09-06|Spain||Royal Spanish Golf Federation|Junior|Matchplay|0|0|Participant|0||22
+W|54682|R&A Girls Amateur Championship|2019-08-13|2019-08-17|Scotland||The R&A / Ladies Golf Union|Junior|Strokeplay/Matchplay|2|6|5|149|79-70|130
+W|52911|Copa Federacion Vasca|2019-08-01|2019-08-04|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay/Matchplay|1|3|1|70|70|7
+W|57207|European Young Masters|2019-07-25|2019-07-27|Czechia||European Golf Association|Junior|Strokeplay|2|0|16|145|74-71|40
+W|54921|European Girls' Team Championship|2019-07-09|2019-07-13|Spain||European Golf Association|Junior|Matchplay|0|0|Participant|0||92
+W|57176|The Junior Vagliano Trophy|2019-06-28|2019-06-29|England||R&A/European Golf Association|Junior|Matchplay|0|0|Participant|0||12
+W|55268|Cto. España Federaciones Autonómicas Absoluto|2019-06-17|2019-06-21|Spain||Royal Spanish Golf Federation|All Ages|Matchplay|0|0|Participant|0||37
+W|54822|The Womens Amateur Championship|2019-06-11|2019-06-15|Ireland||The R&A / Ladies Golf Union|All Ages|Strokeplay/Matchplay|2|0|113|159|81-78|144
+W|54848|Campeonato de Espana Amateur "I Memorial Emma Villacieros"|2019-05-26|2019-05-29|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|4|0|2|289|73-75-70-71|60
+W|56362|Copa Castilla y Leon Femenina|2019-05-10|2019-05-12|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|3|207|69-68-70|21
+W|57294|Campeonato de Espana Sub-16 Femenino|2019-05-02|2019-05-04|Spain||Royal Spanish Golf Federation|Junior|Strokeplay|3|0|2|218|70-75-73|13
+W|54651|Internationaux de France U21 - Trophee Esmond|2019-04-18|2019-04-22|France||French Golf Federation|Junior|Strokeplay/Matchplay|2|5|32|146|75-71|117
+W|57295|Campeonato de Espana Sub-18 Femenino|2019-04-11|2019-04-14|Spain||Royal Spanish Golf Federation|Junior|Strokeplay|4|0|23|318|81-76-80-81|29
+W|54605|Campeonato de Madrid|2019-03-15|2019-03-17|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|10|221|74-72-75|44
+W|56187|Match Quadrangular|2019-02-15|2019-02-17|Spain||Royal Spanish Golf Federation|All Ages|Matchplay|0|0|Participant|0||25
+W|54574|Copa Andalucia|2019-01-09|2019-01-12|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|4|0|11|300|73-81-74-72|44
+W|46995|"Memorial Celia Barquin" Copa Principado de Asturias|2018-12-07|2018-12-09|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|3|221|73-75-73|32
+W|44839|Interautonomico de Espana Sub-18|2018-09-04|2018-09-07|Spain||Royal Spanish Golf Federation|Junior|Matchplay|0|0|Participant|0||20
+W|41720|Copa Federacion Vasca|2018-07-31|2018-08-03|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay/Matchplay|2|3|1|146|74-72|10
+W|43862|Campeonato Junior Y U25 de Madrid|2018-07-04|2018-07-06|Spain||Royal Spanish Golf Federation|Junior|Strokeplay|3|0|4|221|75-73-73|3
+W|43800|Ladies' British Open Amateur Championship|2018-06-26|2018-06-30|England||The R&A / Ladies Golf Union|All Ages|Strokeplay/Matchplay|2|6|33|146|72-74|142
+W|44295|Inter Autonomico de Espana|2018-06-17|2018-06-21|Spain||Royal Spanish Golf Federation|All Ages|Matchplay|0|0|Participant|0||33
+W|43830|Campeonato de Espana Amateur|2018-05-31|2018-06-03|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|4|0|24|295|77-70-74-74|55
+W|43568|Campeonato de Madrid|2018-03-16|2018-03-18|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|4|220|72-73-75|31
+W|40085|Interautonomico de Espana Sub-18|2017-09-05|2017-09-08|Spain||Royal Spanish Golf Federation|Junior|Matchplay|0|0|Participant|0||24
+W|38360|Girls' British Open Amateur Championship|2017-08-15|2017-08-19|England||The R&A / Ladies Golf Union|Junior|Strokeplay/Matchplay|2|6|33|152|78-74|114
+W|38741|Grand Prix des Landes|2017-07-20|2017-07-23|France||French Golf Federation|All Ages|Strokeplay|4|0|14|292|70-74-73-75|27
+W|38591|Campeonato Junior de Madrid|2017-07-05|2017-07-07|Spain||Royal Spanish Golf Federation|Junior|Strokeplay|3|0|1|213|74-69-70|4
