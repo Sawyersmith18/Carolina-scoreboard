@@ -41,7 +41,7 @@ def get_json(url, tries=3, referer=None):
     raise RuntimeError(f"could not fetch {url}: {last}")
 
 
-def get_text(url, tries=3):
+def get_text(url, tries=3, headers=None):
     if FIXTURES:
         path = os.path.join(FIXTURES, fixture_name(url).replace(".json", ".html"))
         with open(path, encoding="utf-8") as f:
@@ -49,7 +49,7 @@ def get_text(url, tries=3):
     last = None
     for i in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"})
+            req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9,en;q=0.8", **(headers or {})})
             with urllib.request.urlopen(req, timeout=30) as r:
                 return _body(r).decode("utf-8", "replace")
         except (urllib.error.URLError, TimeoutError) as e:

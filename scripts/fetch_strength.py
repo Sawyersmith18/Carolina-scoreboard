@@ -19,7 +19,7 @@ Run: python3 scripts/fetch_strength.py   (scripts/update.py runs it every week)
 import csv, gzip, json, os, re, sys, time
 from datetime import date, timedelta
 from concurrent.futures import ThreadPoolExecutor
-from common import ROOT, RAW, get_json, load_json, save_json, log
+from common import ROOT, RAW, get_json, get_text, load_json, save_json, log
 
 ROLEX = "https://www.rolexrankings.com"
 LPGA = "https://www.lpga.com/-/statistics"
@@ -307,6 +307,91 @@ def fetch_let_ranks():
     log(f"let ranks: {len(rows)} ranked LET members for the week of {wk}")
 
 
+# ---------------------------------------------------------------- 7. this week's world rank of every LPGA player (from their LPGA.com profiles)
+def parse_profile_links(js):
+    """statstable -> {name: profile path} for every player listed."""
+    out = {}
+    for r in ((js.get("result") or {}).get("rows") or []):
+        for f in r.get("fields", []):
+            p = f.get("player")
+            if p and (p.get("profileLink") or {}).get("href"):
+                out[f"{p.get('firstName', '')} {p.get('lastName', '')}".strip()] = p["profileLink"]["href"]
+    return out
+
+
+def parse_world_rank(text):
+    m = re.search(r'worldRank\\?"\s*:\s*(\d+)', text or "")
+    return int(m[1]) if m else None
+
+
+def fetch_lpga_ranks():
+    """Each LPGA player's profile shows her Rolex Ranking. Asking for the page's data form (RSC) is ~70 KB a player,
+    about 15 MB for the whole tour; ranks are merged into this week's ranking file next to the LET members'."""
+    y = date.today().year
+    try:
+        links = parse_profile_links(get_json(f"{LPGA}/statstable?year={y}&tableId={CME_TABLE}&tournamentId=", tries=2,
+                                             referer="https://www.lpga.com/stats-and-rankings/race-to-cme-globe/rankings"))
+    except Exception as ex:   # noqa: BLE001
+        log(f"lpga ranks: player list not readable ({ex})"); return
+    if not links: return
+
+    def one(item):
+        name, href = item
+        if late("lpga ranks"): return name, None
+        try:
+            return name, parse_world_rank(get_text("https://www.lpga.com" + href, tries=2, headers={"RSC": "1"}))
+        except Exception:   # noqa: BLE001
+            return name, None
+    with ThreadPoolExecutor(6) as ex:
+        got = [(n, r) for n, r in ex.map(one, links.items()) if r]
+    if not got: log("lpga ranks: no ranks read"); return
+    os.makedirs(WEEKS, exist_ok=True)
+    wk = monday(date.today()).isoformat()
+    p = os.path.join(WEEKS, f"{wk}.json.gz")
+    old = {"week": wk, "source": "LET member list", "rows": []}
+    if os.path.exists(p):
+        with gzip.open(p, "rt", encoding="utf-8") as g: old = json.load(g)
+    if old.get("source", "").startswith("Rolex Rankings"): return   # a full list from the Rolex site itself is better
+    have = {r[0] for r in old["rows"]}
+    rows = old["rows"] + [[n, "", r, None] for n, r in got if n not in have]
+    rows.sort(key=lambda r: r[2])
+    if rows != old["rows"]:
+        with gzip.open(p, "wt", encoding="utf-8") as g:
+            json.dump({"week": wk, "source": "LET member list + LPGA.com profiles", "rows": rows}, g)
+    log(f"lpga ranks: {len(got)} of {len(links)} LPGA players' world ranks for the week of {wk}")
+
+
+# ---------------------------------------------------------------- 8. a Rolex snapshot you saved from your browser (raw/rolex_inbox)
+def import_rolex_inbox():
+    """Files saved by the 'Save Rolex snapshot' bookmark (rolex_snapshot_<date>.json.gz) are dropped in raw/rolex_inbox/.
+    Each becomes that week's full ranking list (names, ranks, average points) and refreshes her Rolex event points."""
+    inbox = os.path.join(RAW, "rolex_inbox")
+    if not os.path.isdir(inbox): return
+    for fn in sorted(os.listdir(inbox)):
+        if not fn.startswith("rolex_snapshot"): continue
+        path = os.path.join(inbox, fn)
+        try:
+            with (gzip.open(path, "rt", encoding="utf-8") if fn.endswith(".gz") else open(path, encoding="utf-8")) as g: snap = json.load(g)
+        except Exception as ex:   # noqa: BLE001
+            log(f"rolex inbox: {fn} not readable ({ex})"); continue
+        wk = snap.get("week") or fn[15:25]
+        os.makedirs(WEEKS, exist_ok=True)
+        with gzip.open(os.path.join(WEEKS, f"{wk}.json.gz"), "wt", encoding="utf-8") as g:
+            json.dump({"week": wk, "source": "Rolex Rankings (saved from the browser)", "rows": snap.get("rows", [])}, g)
+        if snap.get("her"):
+            old = load_json("rolex_events.json", {"events": {}})
+            evs = {**old.get("events", {}), **{str(k): v for k, v in (snap.get("events") or {}).items()}}
+            save_json("rolex_events.json", {"fetched": wk, "player": snap.get("player", {}), "her": snap["her"], "events": evs})
+        rk = load_json("rankings.json", {"points": []})
+        me = next((r for r in snap.get("rows", []) if "chacarra" in r[0].lower()), None)
+        if me and not any(p["system"] == "Rolex" and p["date"] == wk for p in rk["points"]):
+            rk["points"] = sorted(rk["points"] + [{"date": wk, "system": "Rolex", "rank": me[2], "avg": me[3], "src": "Rolex Rankings (saved from the browser)",
+                                                    "url": "https://www.rolexrankings.com/players/12313"}], key=lambda p: (p["system"], p["date"]))
+            save_json("rankings.json", rk)
+        os.replace(path, os.path.join(inbox, "done_" + fn))
+        log(f"rolex inbox: imported {fn} ({len(snap.get('rows', []))} players, week {wk})")
+
+
 def lpga_seasons():
     ys = {int(e["start"][:4]) for e in load_json("lpga_events.json", [])}
     ys.add(date.today().year)
@@ -316,7 +401,9 @@ def lpga_seasons():
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else ""
     if only in ("", "rolex"): fetch_rolex()
+    if only in ("", "inbox"): import_rolex_inbox()
     if only in ("", "letranks"): fetch_let_ranks()
+    if only in ("", "lpgaranks"): fetch_lpga_ranks()
     if only in ("", "cme"): fetch_cme(lpga_seasons())
     if only in ("", "upcoming"): fetch_upcoming()
     if only in ("", "rolex", "rolexevents"): fetch_rolex_events()

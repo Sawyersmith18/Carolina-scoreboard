@@ -369,6 +369,17 @@
     <div class="scroll"><table class="stack" id="t-cov"><thead><tr><th>Era</th><th class="n">Events</th><th class="n">Hole-by-hole</th><th class="n">Round scores</th><th class="n">Match results</th><th class="n">Finish only</th></tr></thead><tbody></tbody></table></div>
   </section>
 
+  <section class="sec" id="rolexsave">
+    <h2>Update the world rankings by hand</h2>
+    <p class="note">The Rolex Rankings site blocks automated requests, so its full list (with average points, which the Olympic projection needs) comes from your browser. Ranks for LET and LPGA players are collected automatically every week; this adds everyone else and the points.</p>
+    <div class="card"><ol class="steps">
+      <li>Drag this button to your browser's bookmarks bar (once): <a class="btn" href="javascript:(async () => { if (!/rolexrankings%5C.com$/.test(location.hostname)) { alert('Open www.rolexrankings.com first, then click this bookmark again.'); return; } const j = async (u) => (await fetch(u)).json(); const L = await j('/core/rankings/list?count=3000'); const rows = L.list.items.filter((i) => i.rank).map((i) => [`${i.name_first} ${i.name_last}`.trim(), i.country_code, i.rank, i.points_average]); const det = await j('/core/player/detail?count=300&id=12313'); const her = det.list.items.map((i) => ({ id: i.id, name: i.name, tour: i.tour, year: i.year, week: i.week_num, pos: i.pos, points: i.points %7C%7C 0, rank_after: i.rank_after })); const events = {}; for (const h of her) { const e = await j(`/core/event/detail?count=300&id=${h.id}`); events[h.id] = { name: e.event.tournament_name, tour: e.event.tour, start: e.event.start_date, end: e.event.end_date, points: e.list.items.map((i) => [i.sort_pos, i.pos, i.points %7C%7C 0]) }; } const snap = { week: L.week.publish_date, source: 'Rolex Rankings (browser)', rows, player: det.player, her, events }; const gz = new Blob([JSON.stringify(snap)]).stream().pipeThrough(new CompressionStream('gzip')); const a = document.createElement('a'); a.href = URL.createObjectURL(await new Response(gz).blob()); a.download = `rolex_snapshot_${snap.week}.json.gz`; document.body.appendChild(a); a.click(); alert(`Saved ${a.download}: ${rows.length} players, her ${her.length} ranked events. Put it in the repo's raw/rolex_inbox folder and push.`); })();">Save Rolex snapshot</a></li>
+      <li>Open <a href="https://www.rolexrankings.com/rankings" target="_blank" rel="noopener">rolexrankings.com</a> and click the bookmark. It downloads <code>rolex_snapshot_&lt;date&gt;.json.gz</code> (about 45 KB).</li>
+      <li>Move the file into the <code>raw/rolex_inbox</code> folder of the Carolina Scoreboard repo and push with GitHub Desktop. On github.com you can also open that folder, choose <i>Add file → Upload files</i>, and commit.</li>
+      <li>The next update (or <i>Actions → Update results → Run workflow</i>) imports it. Once a month is plenty.</li>
+    </ol></div>
+  </section>
+
   <section class="sec" id="next">
     <h2>Next steps: what's left to pull</h2>
     <p class="note">In rough order of value. Each one names where the data lives.</p>

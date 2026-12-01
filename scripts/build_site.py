@@ -100,14 +100,19 @@ def data_json(name, default):
     return json.load(open(p_, encoding="utf-8")) if os.path.exists(p_) else default
 h2h = [[v["name"], [[eid] + x for eid, x in v["ev"].items()]] for v in data_json("field_h2h.json", {}).values()]
 def rolex_avgs():
-    """Average points of every ranked player in the latest stored Rolex week (to turn a projected average into a rank)."""
+    """Average points against rank, from the latest week that has points (a snapshot saved from the browser).
+    The shape of that curve barely moves, so one snapshot every few months is enough to turn a projected
+    average into a rank; the weekly ranks themselves come from the LET list and LPGA.com."""
     import gzip as _gz
     d = os.path.join(ROOT, "raw", "rolex_weeks")
-    if not os.path.isdir(d) or not os.listdir(d): return None
-    fn = sorted(os.listdir(d))[-1]
-    with _gz.open(os.path.join(d, fn), "rt", encoding="utf-8") as g: wk = json.load(g)
-    if not any(r[3] for r in wk.get("rows", [])): return None   # weeks from the LET member list carry ranks, not points
-    return {"week": wk.get("week", fn[:10]), "avg": sorted((r[3] or 0 for r in wk.get("rows", [])), reverse=True)}
+    if not os.path.isdir(d): return None
+    for fn in sorted(os.listdir(d), reverse=True):
+        with _gz.open(os.path.join(d, fn), "rt", encoding="utf-8") as g: wk = json.load(g)
+        if any(r[3] for r in wk.get("rows", [])):
+            return {"week": wk.get("week", fn[:10]), "avg": sorted((r[3] or 0 for r in wk.get("rows", [])), reverse=True)}
+    return None
+
+
 def lpga_stats():
     """LPGA season stat tables, trimmed to the numbers the dashboard uses."""
     keep = {"sg": ["strokes_gained_average", "strokes_gained_tee_to_green_average", "strokes_gained_off_the_tee_average", "strokes_gained_approach_the_green_average",

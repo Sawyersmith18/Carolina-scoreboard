@@ -438,3 +438,5 @@ main.wrap > section.sec > .note{max-width:80ch}
 tr.clk{cursor:pointer}
 @media (max-width:700px){.holemap{grid-template-columns:repeat(3,minmax(0,1fr))}.bars.se .bar{grid-template-columns:1fr;gap:2px}}
 th.sortable{cursor:pointer;user-select:none}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px;line-height:1.5}
+ol.steps .btn{margin-left:6px;text-decoration:none}

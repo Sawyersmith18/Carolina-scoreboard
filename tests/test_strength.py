@@ -63,4 +63,26 @@ mem = {"MEMBERS": {"PLAYER": [{"FORENAME_1": "Carolina", "SURNAME": "Lopez Chaca
 rows = fs.parse_let_members(mem)
 ok(rows == [["Carla Tejedo Mulet", "ESP", 160, None], ["Carolina Lopez Chacarra", "ESP", 321, None]], "LET member list -> ranked members")
 ok(rt.Rolex({"week": "w", "rows": rows}).get("Carolina López-Chacarra") == (321, None), "her rank found in the LET list")
+# LPGA profile rank, profile links
+ok(fs.parse_world_rank('..\\"worldRank\\":321,\\"worldRankImage') == 321 and fs.parse_world_rank('"worldRank":1,') == 1, "world rank from an LPGA profile")
+links = fs.parse_profile_links({"result": {"rows": [{"fields": [{"player": {"firstName": "Nelly", "lastName": "Korda", "profileLink": {"href": "/athletes/nelly-korda/98350/overview"}}}]}]}})
+ok(links == {"Nelly Korda": "/athletes/nelly-korda/98350/overview"}, "profile links from a stat table")
+
+# a browser-saved Rolex snapshot dropped in raw/rolex_inbox is imported (run in a scratch raw folder)
+import gzip, json, subprocess, tempfile, shutil
+tmp = tempfile.mkdtemp()
+os.makedirs(os.path.join(tmp, "rolex_inbox"))
+json.dump({"points": []}, open(os.path.join(tmp, "rankings.json"), "w"))
+snap = {"week": "2026-11-30", "rows": [["Nelly Korda", "USA", 1, 12.33], ["Carolina Chacarra", "ESP", 321, 0.38]],
+        "player": {"id": 12313}, "her": [{"id": 6200, "year": 2026, "week": 33, "points": 0.96}],
+        "events": {"6200": {"name": "Portland", "tour": "LPGA", "points": [[1, "1", 31.5]]}}}
+with gzip.open(os.path.join(tmp, "rolex_inbox", "rolex_snapshot_2026-11-30.json.gz"), "wt") as g: json.dump(snap, g)
+r = subprocess.run([sys.executable, "-c", "import sys; sys.path.insert(0, 'scripts'); import fetch_strength as f; f.import_rolex_inbox()"],
+                   cwd=ROOT, env={**os.environ, "CC_RAW": tmp}, capture_output=True, text=True)
+wk = json.load(gzip.open(os.path.join(tmp, "rolex_weeks", "2026-11-30.json.gz"), "rt"))
+rk = json.load(open(os.path.join(tmp, "rankings.json")))
+ev = json.load(open(os.path.join(tmp, "rolex_events.json")))
+ok(len(wk["rows"]) == 2 and rk["points"][0]["rank"] == 321 and ev["events"]["6200"]["points"][0][2] == 31.5
+   and os.path.exists(os.path.join(tmp, "rolex_inbox", "done_rolex_snapshot_2026-11-30.json.gz")), "Rolex snapshot imported from the inbox")
+shutil.rmtree(tmp)
 print("all strength tests passed")
