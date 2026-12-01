@@ -444,7 +444,8 @@ def run(max_minutes, only=None, force=False, list_only=False):
             if steps: log(f"  {eid:24} {e['event'][:44]:44} -> {', '.join(s for s, _ in steps)}")
             continue
         if not steps: continue
-        if os.path.exists(path(eid)) and not force and status.get(eid, {}).get("source") != "Clippd": done += 1; continue
+        totals_only = status.get(eid, {}).get("source") in ("Clippd", "anwagolf.com past results")   # retried in case cards appear
+        if os.path.exists(path(eid)) and not force and not totals_only: done += 1; continue
         if (time.time() - t0) / 60 > max_minutes: log("  time budget used; the next run continues"); break
         got, errs = None, []
         for src, arg in steps:
@@ -462,6 +463,8 @@ def run(max_minutes, only=None, force=False, list_only=False):
                 errs.append(f"{src}: only {len(got['players']) if got else 0} players"); got = None
             except Exception as ex:   # noqa: BLE001
                 errs.append(f"{src}: {ex}")
+        if got and os.path.exists(path(eid)) and totals_only and not any(r.get("holes") for p in got["players"] for r in p["rounds"].values()):
+            log(f"  = {eid}: still round totals only; keeping what is stored"); continue
         if got:
             got.update(event_id=eid, event=e["event"], date=e["date"], fetched=date.today().isoformat())
             save(eid, got); n_new += 1

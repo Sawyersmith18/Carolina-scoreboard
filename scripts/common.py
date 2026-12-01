@@ -1,5 +1,5 @@
 """Shared helpers for the update scripts: polite HTTP with a cache/fixture switch, dates, file paths."""
-import json, os, re, sys, time, urllib.error, urllib.request
+import gzip, json, os, re, sys, time, urllib.error, urllib.request
 from datetime import date, datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,6 +12,12 @@ FIXTURES = os.environ.get("CC_FIXTURES")
 
 def fixture_name(url):
     return re.sub(r"[^A-Za-z0-9]+", "_", url.split("://", 1)[-1]).strip("_")[:180] + ".json"
+
+
+def _body(r):
+    """Response bytes, un-gzipped when the server (or a Wayback 'id_' capture) hands back a compressed body."""
+    b = r.read()
+    return gzip.decompress(b) if b[:2] == b"\x1f\x8b" else b
 
 
 def get_json(url, tries=3, referer=None):
@@ -28,7 +34,7 @@ def get_json(url, tries=3, referer=None):
         try:
             req = urllib.request.Request(url, headers=headers)
             with urllib.request.urlopen(req, timeout=30) as r:
-                return json.loads(r.read().decode("utf-8-sig"))
+                return json.loads(_body(r).decode("utf-8-sig"))
         except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as e:
             last = e
             time.sleep(1.5 * (i + 1))
@@ -45,7 +51,7 @@ def get_text(url, tries=3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9,en;q=0.8"})
             with urllib.request.urlopen(req, timeout=30) as r:
-                return r.read().decode("utf-8", "replace")
+                return _body(r).decode("utf-8", "replace")
         except (urllib.error.URLError, TimeoutError) as e:
             last = e
             time.sleep(1.5 * (i + 1))
