@@ -108,6 +108,8 @@ def rolex_avgs():
     if not os.path.isdir(d): return None
     for fn in sorted(os.listdir(d), reverse=True):
         with _gz.open(os.path.join(d, fn), "rt", encoding="utf-8") as g: wk = json.load(g)
+        if wk.get("avg_curve"):
+            return {"week": wk.get("week", fn[:10]), "avg": sorted(wk["avg_curve"], reverse=True)}
         if any(r[3] for r in wk.get("rows", [])):
             return {"week": wk.get("week", fn[:10]), "avg": sorted((r[3] or 0 for r in wk.get("rows", [])), reverse=True)}
     return None

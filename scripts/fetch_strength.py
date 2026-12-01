@@ -302,8 +302,9 @@ def fetch_let_ranks():
         with gzip.open(p, "rt", encoding="utf-8") as g: old = json.load(g)
         if old.get("source") != "LET member list" and len(old.get("rows", [])) >= len(rows): return   # a full Rolex list is better
         if old.get("rows") == rows: return
+    curve = {k: old[k] for k in ("avg_curve", "avg_curve_source") if os.path.exists(p) and k in old}
     with gzip.open(p, "wt", encoding="utf-8") as g:
-        json.dump({"week": wk, "source": "LET member list", "rows": rows}, g)
+        json.dump({"week": wk, "source": "LET member list", "rows": rows, **curve}, g)
     log(f"let ranks: {len(rows)} ranked LET members for the week of {wk}")
 
 
@@ -361,7 +362,7 @@ def fetch_lpga_ranks():
     rows.sort(key=lambda r: r[2])
     if rows != old["rows"]:
         with gzip.open(p, "wt", encoding="utf-8") as g:
-            json.dump({"week": wk, "source": "LET member list + LPGA.com profiles", "rows": rows}, g)
+            json.dump({**{k: old[k] for k in ("avg_curve", "avg_curve_source") if k in old}, "week": wk, "source": "LET member list + LPGA.com profiles", "rows": rows}, g)
     log(f"lpga ranks: {len(got)} of {len(links)} LPGA players' world ranks for the week of {wk}")
 
 
