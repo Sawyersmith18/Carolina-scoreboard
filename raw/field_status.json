@@ -1,143 +1,144 @@
 {
  "wagr-225856": {
   "ok": true,
-  "source": "Clippd",
+  "source": "Golfstat",
   "players": 60,
-  "cards": 0,
-  "when": "2026-11-30"
+  "starters": 60,
+  "cards": 180,
+  "when": "2026-12-01"
  },
  "wagr-226067": {
   "ok": true,
   "source": "Clippd",
   "players": 84,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-226235": {
   "ok": true,
   "source": "Clippd",
   "players": 81,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-226353": {
   "ok": true,
   "source": "Clippd",
   "players": 39,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "clippd-231053": {
   "ok": true,
   "source": "Clippd",
   "players": 20,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-232446": {
   "ok": true,
   "source": "Clippd",
   "players": 64,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-233051": {
   "ok": true,
   "source": "Clippd",
   "players": 69,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-233246": {
   "ok": true,
   "source": "Clippd",
   "players": 164,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-256193": {
   "ok": true,
   "source": "Clippd",
   "players": 90,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-236285": {
   "ok": true,
   "source": "Clippd",
   "players": 81,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-236410": {
   "ok": true,
   "source": "Clippd",
   "players": 36,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-236423": {
   "ok": true,
   "source": "Clippd",
   "players": 90,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-261384": {
   "ok": true,
   "source": "Clippd",
   "players": 75,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-254083": {
   "ok": true,
   "source": "Clippd",
   "players": 60,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-235850": {
   "ok": true,
   "source": "Clippd",
   "players": 60,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-255932": {
   "ok": true,
   "source": "Clippd",
   "players": 90,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-256815": {
   "ok": true,
   "source": "Clippd",
   "players": 77,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-263767": {
   "ok": true,
   "source": "Clippd",
   "players": 157,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-263742": {
   "ok": true,
   "source": "Clippd",
   "players": 67,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "man-2024-il-womens-open": {
   "ok": true,
   "source": "BlueGolf (Illinois PGA leaderboard)",
   "players": 92,
   "cards": 0,
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "2026-lpga-lott": {
   "ok": true,
@@ -296,14 +297,14 @@
   "errors": [
    "ESPN: event not found on ESPN scoreboard"
   ],
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "2025-lpga-qs2": {
   "ok": false,
   "errors": [
    "ESPN: event not found on ESPN scoreboard"
   ],
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "2025-let-lasella": {
   "ok": true,
@@ -348,16 +349,18 @@
  "wagr-256539": {
   "ok": false,
   "errors": [
+   "ANWA: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte",
    "ESPN: event not found on ESPN scoreboard"
   ],
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-232217": {
   "ok": false,
   "errors": [
+   "ANWA: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte",
    "ESPN: event not found on ESPN scoreboard"
   ],
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-224772": {
   "ok": true,
@@ -376,88 +379,100 @@
   "when": "2026-11-30"
  },
  "wagr-223469": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 155,
+  "starters": 155,
+  "cards": 528,
+  "when": "2026-12-01"
  },
  "wagr-229448": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 65,
+  "starters": 65,
+  "cards": 189,
+  "when": "2026-12-01"
  },
  "wagr-222791": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 59,
+  "starters": 59,
+  "cards": 169,
+  "when": "2026-12-01"
  },
  "wagr-222573": {
   "ok": false,
   "errors": [
+   "ANWA: no Wayback capture of the 2023 ANWA feed",
    "ESPN: event not found on ESPN scoreboard"
   ],
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-222350": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 78,
+  "starters": 78,
+  "cards": 156,
+  "when": "2026-12-01"
  },
  "wagr-222206": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 90,
+  "starters": 90,
+  "cards": 270,
+  "when": "2026-12-01"
  },
  "wagr-227891": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 63,
+  "starters": 63,
+  "cards": 189,
+  "when": "2026-12-01"
  },
  "wagr-222015": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 96,
+  "starters": 96,
+  "cards": 287,
+  "when": "2026-12-01"
  },
  "wagr-77312": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 96,
+  "starters": 96,
+  "cards": 287,
+  "when": "2026-12-01"
  },
  "wagr-77214": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 39,
+  "starters": 39,
+  "cards": 117,
+  "when": "2026-12-01"
  },
  "wagr-76792": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 78,
+  "starters": 78,
+  "cards": 233,
+  "when": "2026-12-01"
  },
  "wagr-76670": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 60,
+  "starters": 60,
+  "cards": 180,
+  "when": "2026-12-01"
  },
  "wagr-75245": {
   "ok": true,
@@ -468,95 +483,108 @@
   "when": "2026-11-30"
  },
  "wagr-74504": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 127,
+  "starters": 127,
+  "cards": 454,
+  "when": "2026-12-01"
  },
  "wagr-220218": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 66,
+  "starters": 66,
+  "cards": 197,
+  "when": "2026-12-01"
  },
  "wagr-74047": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 58,
+  "starters": 58,
+  "cards": 169,
+  "when": "2026-12-01"
  },
  "wagr-73879": {
   "ok": false,
   "errors": [
+   "ANWA: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte",
    "ESPN: event not found on ESPN scoreboard"
   ],
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-73740": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 82,
+  "starters": 82,
+  "cards": 246,
+  "when": "2026-12-01"
  },
  "wagr-218900": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 84,
+  "starters": 84,
+  "cards": 249,
+  "when": "2026-12-01"
  },
  "wagr-66196": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 90,
+  "starters": 90,
+  "cards": 269,
+  "when": "2026-12-01"
  },
  "wagr-73448": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 99,
+  "starters": 99,
+  "cards": 297,
+  "when": "2026-12-01"
  },
  "wagr-69797": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 40,
+  "starters": 40,
+  "cards": 119,
+  "when": "2026-12-01"
  },
  "wagr-72316": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 96,
+  "starters": 96,
+  "cards": 286,
+  "when": "2026-12-01"
  },
  "wagr-72297": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 96,
+  "starters": 96,
+  "cards": 287,
+  "when": "2026-12-01"
  },
  "wagr-68375": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 66,
+  "starters": 66,
+  "cards": 197,
+  "when": "2026-12-01"
  },
  "wagr-72252": {
-  "ok": false,
-  "errors": [
-   "Golfstat: only 0 players"
-  ],
-  "when": "2026-11-30"
+  "ok": true,
+  "source": "Golfstat",
+  "players": 60,
+  "starters": 60,
+  "cards": 180,
+  "when": "2026-12-01"
  },
  "wagr-67786": {
   "ok": true,
@@ -577,9 +605,10 @@
  "wagr-68359": {
   "ok": false,
   "errors": [
+   "ANWA: no Wayback capture of the 2021 ANWA feed",
    "ESPN: event not found on ESPN scoreboard"
   ],
-  "when": "2026-11-30"
+  "when": "2026-12-01"
  },
  "wagr-61615": {
   "ok": true,
