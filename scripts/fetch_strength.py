@@ -13,6 +13,8 @@ lists of her next starts.
   3. Entry lists of her announced next starts (raw/upcoming.json)
        LPGA: ESPN's competitor list for the event; LET: the round-1 draw feed  -> raw/upcoming_fields.json
 Run: python3 scripts/fetch_strength.py   (scripts/update.py runs it every week)
+     python3 scripts/fetch_strength.py rolex   (only the Rolex Rankings parts: the Rolex site refuses GitHub's
+     servers, so run this on your own computer now and then and commit raw/rolex_weeks and raw/rolex_events.json)
 """
 import csv, gzip, json, os, re, sys, time
 from datetime import date, timedelta
@@ -26,6 +28,16 @@ ESPN = "https://sports.core.api.espn.com/v2/sports/golf/leagues/lpga"
 OCS = "https://api.euro.ocs-software.com/let/cache/let"
 WEEKS = os.path.join(RAW, "rolex_weeks")
 DEADLINE = time.time() + 10 * 60      # whatever is not fetched in 10 minutes waits for next week's run
+
+
+BLOCKED = set()     # hosts that refused us this run (403): stop asking them
+
+
+def blocked(host, ex=None):
+    if ex is not None and "403" in str(ex):
+        if host not in BLOCKED: log(f"  {host} refused the request (403); skipping it for the rest of this run. Run 'python3 scripts/fetch_strength.py {'rolex' if 'rolex' in host else ''}' on your own computer to fill it in.")
+        BLOCKED.add(host)
+    return host in BLOCKED
 
 
 def late(what):
@@ -70,13 +82,14 @@ def event_dates():
 def fetch_rolex(max_new=200):
     os.makedirs(WEEKS, exist_ok=True)
     have = stored_weeks()
-    want = [d for d in event_dates() if d.isoformat() not in have] + [monday(date.today())]
+    want = [monday(date.today())] + [d for d in event_dates() if d.isoformat() not in have]
     n = 0
     for d in want[:max_new]:
-        if late("rolex weeks"): break
+        if late("rolex weeks") or blocked("rolexrankings.com"): break
         try:
             wk, rows = rolex_week(d)
         except Exception as ex:   # noqa: BLE001
+            if blocked("rolexrankings.com", ex): break
             log(f"  rolex {d}: not readable ({ex})"); continue
         if not rows: continue
         # file under the requested Monday (and the publish date, if it differs, so both lookups hit)
@@ -183,20 +196,22 @@ def parse_event_points(js):
 
 
 def fetch_rolex_events(pid=12313):
+    if blocked("rolexrankings.com"): return
     try:
-        det = get_json(f"{ROLEX}/core/player/detail?count=300&id={pid}", referer=f"{ROLEX}/players/{pid}")
+        det = get_json(f"{ROLEX}/core/player/detail?count=300&id={pid}", tries=2, referer=f"{ROLEX}/players/{pid}")
     except Exception as ex:   # noqa: BLE001
-        log(f"rolex events: her history not readable ({ex})"); return
+        blocked("rolexrankings.com", ex); log(f"rolex events: her history not readable ({ex})"); return
     items = (det.get("list") or {}).get("items") or []
     old = load_json("rolex_events.json", {"her": [], "events": {}})
     evs = old.get("events", {})
     for i in items:
         k = str(i["id"])
         if k in evs and evs[k].get("points"): continue
-        if late("rolex events"): break
+        if late("rolex events") or blocked("rolexrankings.com"): break
         try:
-            evs[k] = parse_event_points(get_json(f"{ROLEX}/core/event/detail?count=300&id={k}", referer=f"{ROLEX}/events/{k}"))
+            evs[k] = parse_event_points(get_json(f"{ROLEX}/core/event/detail?count=300&id={k}", tries=2, referer=f"{ROLEX}/events/{k}"))
         except Exception as ex:   # noqa: BLE001
+            if blocked("rolexrankings.com", ex): break
             log(f"  rolex event {k}: not readable ({ex})")
     her = [{"id": i["id"], "name": i.get("name", ""), "tour": i.get("tour", ""), "year": i.get("year"), "week": i.get("week_num"),
             "pos": i.get("pos", ""), "points": i.get("points") or 0, "rank_after": i.get("rank_after")} for i in items]
@@ -252,7 +267,7 @@ def main():
     if only in ("", "rolex"): fetch_rolex()
     if only in ("", "cme"): fetch_cme(lpga_seasons())
     if only in ("", "upcoming"): fetch_upcoming()
-    if only in ("", "rolexevents"): fetch_rolex_events()
+    if only in ("", "rolex", "rolexevents"): fetch_rolex_events()
     if only in ("", "stats"): fetch_lpga_stats(lpga_seasons())
 
 
