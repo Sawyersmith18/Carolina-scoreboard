@@ -328,6 +328,10 @@ def fetch_lpga_ranks():
     """Each LPGA player's profile shows her Rolex Ranking. Asking for the page's data form (RSC) is ~70 KB a player,
     about 15 MB for the whole tour; ranks are merged into this week's ranking file next to the LET members'."""
     y = date.today().year
+    p0 = os.path.join(WEEKS, f"{monday(date.today()).isoformat()}.json.gz")
+    if os.path.exists(p0):   # the ranking changes once a week (Mondays): one pull per week is enough
+        with gzip.open(p0, "rt", encoding="utf-8") as g: src0 = json.load(g).get("source", "")
+        if "LPGA.com" in src0 or src0.startswith("Rolex Rankings"): log("lpga ranks: already stored for this week"); return
     try:
         links = parse_profile_links(get_json(f"{LPGA}/statstable?year={y}&tableId={CME_TABLE}&tournamentId=", tries=2,
                                              referer="https://www.lpga.com/stats-and-rankings/race-to-cme-globe/rankings"))
