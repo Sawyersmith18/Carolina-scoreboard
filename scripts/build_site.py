@@ -99,10 +99,32 @@ def data_json(name, default):
     p_ = os.path.join(ROOT, "data", name)
     return json.load(open(p_, encoding="utf-8")) if os.path.exists(p_) else default
 h2h = [[v["name"], [[eid] + x for eid, x in v["ev"].items()]] for v in data_json("field_h2h.json", {}).values()]
+def rolex_avgs():
+    """Average points of every ranked player in the latest stored Rolex week (to turn a projected average into a rank)."""
+    import gzip as _gz
+    d = os.path.join(ROOT, "raw", "rolex_weeks")
+    if not os.path.isdir(d) or not os.listdir(d): return None
+    fn = sorted(os.listdir(d))[-1]
+    with _gz.open(os.path.join(d, fn), "rt", encoding="utf-8") as g: wk = json.load(g)
+    return {"week": wk.get("week", fn[:10]), "avg": sorted((r[3] or 0 for r in wk.get("rows", [])), reverse=True)}
+def lpga_stats():
+    """LPGA season stat tables, trimmed to the numbers the dashboard uses."""
+    keep = {"sg": ["strokes_gained_average", "strokes_gained_tee_to_green_average", "strokes_gained_off_the_tee_average", "strokes_gained_approach_the_green_average",
+                   "strokes_gained_around_the_green_average", "strokes_gained_putting_average"],
+            "drive": ["drive_distance_average"], "gir": ["greens_in_regulation_percentage"], "sand": ["sand_save_percentage"],
+            "putts": ["putts_per_round_average"], "scoring": ["scoring_average_per_round", "scoring_rounds_played"]}
+    out = {}
+    d = os.path.join(ROOT, "raw", "lpga_stats")
+    if not os.path.isdir(d): return None
+    for fn in sorted(os.listdir(d)):
+        js = json.load(open(os.path.join(d, fn), encoding="utf-8"))
+        out[str(js["season"])] = {k: {"title": t["title"], "cols": keep.get(k, []), "rows": [[n, [v.get(c) for c in keep.get(k, [])]] for n, v in t["rows"]]}
+                                  for k, t in js.get("tables", {}).items()}
+    return out or None
 payload = {"field": {"rounds": field_rounds, "holes": field_holes, "h2h": h2h, "bounce": data_json("field_summary.json", {}).get("bounce", {}),
                      "status": raw_json("field_status.json", {})},
            "schedule": raw_json("schedule_2027.json", {}), "olympics": raw_json("olympics.json", {}), "rolex_points": raw_json("rolex_points.json", {}), "rivalry": raw_json("rivalry.json", {"rounds": []}), "let_oom": raw_json("let_oom_2026.json", {}), "schedule_let": raw_json("schedule_let.json", {}),
-           "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
+           "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "insights": data_json("insights.json", None), "rolex_events": raw_json("rolex_events.json", None), "lpga_stats": lpga_stats(), "rolex_avgs": rolex_avgs(), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {})}
 os.makedirs(os.path.join(SITE, "data"), exist_ok=True)

@@ -6,11 +6,15 @@ lists of her next starts.
   2. Race to CME Globe points, per tournament, for every LPGA season she has played
        lpga.com/-/statistics/tournamentSelect?year=Y and .../statstable?...&tournamentId=T  -> raw/cme/<year>.json
      (the standings going into an event are the sum of the points from the tournaments before it)
+  4. Her Rolex Ranking points event by event, and the points every finishing position paid there
+       rolexrankings.com/core/player/detail and /core/event/detail  -> raw/rolex_events.json
+  5. LPGA season stats for every player (strokes gained, driving, greens, sand saves, putts, scoring)
+       lpga.com statstable  -> raw/lpga_stats/<year>.json
   3. Entry lists of her announced next starts (raw/upcoming.json)
        LPGA: ESPN's competitor list for the event; LET: the round-1 draw feed  -> raw/upcoming_fields.json
 Run: python3 scripts/fetch_strength.py   (scripts/update.py runs it every week)
 """
-import csv, gzip, json, os, re, sys
+import csv, gzip, json, os, re, sys, time
 from datetime import date, timedelta
 from concurrent.futures import ThreadPoolExecutor
 from common import ROOT, RAW, get_json, load_json, save_json, log
@@ -21,6 +25,12 @@ CME_TABLE = "162ac4c4-eccb-4237-ab37-4df94aa99e13"
 ESPN = "https://sports.core.api.espn.com/v2/sports/golf/leagues/lpga"
 OCS = "https://api.euro.ocs-software.com/let/cache/let"
 WEEKS = os.path.join(RAW, "rolex_weeks")
+DEADLINE = time.time() + 10 * 60      # whatever is not fetched in 10 minutes waits for next week's run
+
+
+def late(what):
+    if time.time() < DEADLINE: return False
+    log(f"  {what}: time budget used up; the rest waits for the next run"); return True
 
 
 def monday(d):
@@ -39,7 +49,7 @@ def parse_rolex(js):
 
 
 def rolex_week(d):
-    js = get_json(f"{ROLEX}/core/rankings/list?count=3000&date={d.isoformat()}", referer=f"{ROLEX}/rankings")
+    js = get_json(f"{ROLEX}/core/rankings/list?count=3000&date={d.isoformat()}", tries=2, referer=f"{ROLEX}/rankings")
     return parse_rolex(js)
 
 
@@ -63,6 +73,7 @@ def fetch_rolex(max_new=200):
     want = [d for d in event_dates() if d.isoformat() not in have] + [monday(date.today())]
     n = 0
     for d in want[:max_new]:
+        if late("rolex weeks"): break
         try:
             wk, rows = rolex_week(d)
         except Exception as ex:   # noqa: BLE001
@@ -104,8 +115,9 @@ def fetch_cme(seasons):
         keep = {t["id"]: t for t in old["tournaments"]}
         for t in ts:
             if t["id"] in done: t["rows"] = keep[t["id"]]["rows"]; continue   # a finished event's points don't change
+            if late(f"cme {y}"): t["rows"] = []; continue
             try:
-                js = get_json(f"{LPGA}/statstable?year={y}&tableId={CME_TABLE}&tournamentId={t['id']}",
+                js = get_json(f"{LPGA}/statstable?year={y}&tableId={CME_TABLE}&tournamentId={t['id']}", tries=2,
                               referer="https://www.lpga.com/stats-and-rankings/race-to-cme-globe/rankings")
                 t["rows"] = parse_cme_rows(js)
             except Exception as ex:   # noqa: BLE001
@@ -163,6 +175,72 @@ def fetch_upcoming():
     save_json("upcoming_fields.json", out)
 
 
+# ---------------------------------------------------------------- 4. her Rolex points by event, and what each finish paid
+def parse_event_points(js):
+    ev = js.get("event") or {}
+    pts = [[i.get("sort_pos"), i.get("pos", ""), i.get("points") or 0] for i in (js.get("list") or {}).get("items") or []]
+    return {"name": ev.get("tournament_name", ""), "tour": ev.get("tour", ""), "start": ev.get("start_date", ""), "end": ev.get("end_date", ""), "points": pts}
+
+
+def fetch_rolex_events(pid=12313):
+    try:
+        det = get_json(f"{ROLEX}/core/player/detail?count=300&id={pid}", referer=f"{ROLEX}/players/{pid}")
+    except Exception as ex:   # noqa: BLE001
+        log(f"rolex events: her history not readable ({ex})"); return
+    items = (det.get("list") or {}).get("items") or []
+    old = load_json("rolex_events.json", {"her": [], "events": {}})
+    evs = old.get("events", {})
+    for i in items:
+        k = str(i["id"])
+        if k in evs and evs[k].get("points"): continue
+        if late("rolex events"): break
+        try:
+            evs[k] = parse_event_points(get_json(f"{ROLEX}/core/event/detail?count=300&id={k}", referer=f"{ROLEX}/events/{k}"))
+        except Exception as ex:   # noqa: BLE001
+            log(f"  rolex event {k}: not readable ({ex})")
+    her = [{"id": i["id"], "name": i.get("name", ""), "tour": i.get("tour", ""), "year": i.get("year"), "week": i.get("week_num"),
+            "pos": i.get("pos", ""), "points": i.get("points") or 0, "rank_after": i.get("rank_after")} for i in items]
+    save_json("rolex_events.json", {"fetched": date.today().isoformat(), "player": det.get("player", {}), "her": her, "events": evs})
+    log(f"rolex events: {len(her)} of her events, {sum(1 for e in evs.values() if e.get('points'))} points tables")
+
+
+# ---------------------------------------------------------------- 5. LPGA season stats for every player (her part of the game against the tour)
+STAT_TABLES = {"sg": "299e3094-a7ec-40a9-8ace-7b2721af6e02", "drive": "3397ed12-0dd3-4f8a-b316-da9975bcbe78",
+               "gir": "4c9def7b-e7c7-49b7-ad4c-5ee782bfeedc", "sand": "6223ca47-e67a-43b0-8135-b8cf0fbd93c2",
+               "putts": "c1023e31-fd8c-4450-ac4a-8908f7cf773e", "scoring": "67d8e94b-96a8-4a69-958a-dc6aa0b2f0bf"}
+
+
+def parse_stat_table(js):
+    """statstable -> {"title", "rows": [[name, {field: value}], ...]}"""
+    res = js.get("result") or {}
+    rows = []
+    for r in res.get("rows") or []:
+        name, vals = "", {}
+        for f in r.get("fields", []):
+            if f.get("player"): name = f"{f['player'].get('firstName', '')} {f['player'].get('lastName', '')}".strip()
+            elif f.get("fieldName"): vals[f["fieldName"]] = f.get("value")
+        if name: rows.append([name, vals])
+    return {"title": res.get("title", ""), "rows": rows}
+
+
+def fetch_lpga_stats(seasons):
+    os.makedirs(os.path.join(RAW, "lpga_stats"), exist_ok=True)
+    for y in seasons:
+        path = os.path.join(RAW, "lpga_stats", f"{y}.json")
+        if os.path.exists(path) and y < date.today().year and json.load(open(path)).get("tables", {}).get("sg"): continue   # past seasons are final
+        tables = {}
+        for k, tid in STAT_TABLES.items():
+            if late("lpga stats"): break
+            try:
+                tables[k] = parse_stat_table(get_json(f"{LPGA}/statstable?year={y}&tableId={tid}&tournamentId=", tries=2,
+                                                      referer="https://www.lpga.com/stats-and-rankings"))
+            except Exception as ex:   # noqa: BLE001
+                log(f"  lpga stats {y} {k}: not readable ({ex})")
+        if tables:
+            save_json(f"lpga_stats/{y}.json", {"season": y, "fetched": date.today().isoformat(), "tables": tables})
+            log(f"lpga stats {y}: " + ", ".join(f"{k} {len(v['rows'])}" for k, v in tables.items()))
+
+
 def lpga_seasons():
     ys = {int(e["start"][:4]) for e in load_json("lpga_events.json", [])}
     ys.add(date.today().year)
@@ -174,6 +252,8 @@ def main():
     if only in ("", "rolex"): fetch_rolex()
     if only in ("", "cme"): fetch_cme(lpga_seasons())
     if only in ("", "upcoming"): fetch_upcoming()
+    if only in ("", "rolexevents"): fetch_rolex_events()
+    if only in ("", "stats"): fetch_lpga_stats(lpga_seasons())
 
 
 if __name__ == "__main__":

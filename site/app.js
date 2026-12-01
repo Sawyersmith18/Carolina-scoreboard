@@ -1613,6 +1613,7 @@ function renderFieldWidgets() { renderHoleTypes(); renderDraw(); renderBounce();
 
 /* ---------- 12. Spanish version ---------- */
 const ES = {
+  "The week ahead": "La semana que viene", "Her next start on one card: course fit, the field, the simulated result and the forecast once it is within range.": "Su próximo torneo en una tarjeta: encaje del campo, el field, el resultado simulado y la previsión del tiempo cuando esté disponible.", "Part of the game": "Partes del juego", "Where her strokes come from: the LPGA season statistics for every player, with her place on each, and strokes gained against the field in LET events.": "De dónde salen sus golpes: las estadísticas de temporada del LPGA de todas las jugadoras, con su puesto en cada una, y los golpes ganados frente al field en torneos del LET.", "Travel": "Viajes", "How far she travels between events, and whether long trips show up in her first round.": "Cuánto viaja entre torneos y si los viajes largos se notan en su primera vuelta.", "Head-to-head ladder": "Clasificación cara a cara", "The players she has met most, and her record against each in stroke play.": "Las jugadoras con las que más ha coincidido y su balance contra cada una en stroke play.", "Hole map for her next course": "Mapa de hoyos de su próximo campo", "Every hole of her next course, coloured by where the model expects her to gain or lose strokes.": "Cada hoyo de su próximo campo, coloreado según dónde espera el modelo que gane o pierda golpes.", "Course finder": "Buscador de campos", "Pick any course, including the 2027 venues she has never seen, to find the courses she has played that are most like it and how she did there.": "Elige cualquier campo, también las sedes de 2027 que no conoce, para ver los campos jugados que más se le parecen y cómo le fue allí.", "Against the field": "Frente al field", "Situations against the field": "Situaciones frente al field", "How she plays when in contention, near the cut line, in final rounds and after a good or bad round, against her own normal level against the field. Uses every stored field, so it reaches back to college and amateur events.": "Cómo juega cuando está en la pelea, cerca del corte, en las últimas vueltas y tras una buena o mala vuelta, frente a su propio nivel habitual contra el field. Usa todos los fields guardados, así que incluye la universidad y el amateur.", "Opening rounds": "Primeras vueltas", "Final rounds": "Últimas vueltas", "Starting a round inside the top 10": "Empezando una vuelta dentro del top 10", "Starting a round inside the top 3": "Empezando una vuelta dentro del top 3", "Second round, starting near the cut line": "Segunda vuelta, empezando cerca del corte", "The round after a bad one (3+ worse than the field)": "La vuelta tras una mala (3+ peor que el field)", "The round after a great one (3+ better)": "La vuelta tras una muy buena (3+ mejor)", "Career travel between events": "Viajes entre torneos en su carrera", "As a pro": "Como profesional", "Longest hop": "Viaje más largo", "First round against her normal level, by distance travelled": "Primera vuelta frente a su nivel habitual, según la distancia recorrida", "By time zones crossed": "Según husos horarios cruzados", "Latest trips": "Últimos viajes", "To": "A", "From": "Desde", "Distance": "Distancia", "Flight": "Vuelo", "Time zones": "Husos", "Days": "Días", "Round 1 vs field": "Vuelta 1 vs field", "Under 500 km": "Menos de 500 km", "500–3,000 km": "500–3.000 km", "3,000–7,000 km": "3.000–7.000 km", "Over 7,000 km": "Más de 7.000 km", "0–2 time zones": "0–2 husos", "3–5 time zones": "3–5 husos", "6+ time zones": "6+ husos", "Wind": "Viento", "Gusts": "Rachas", "Tee time": "Hora de salida", "Temperature": "Temperatura", "Rain": "Lluvia", "Wind under 15 km/h": "Viento por debajo de 15 km/h", "Wind 15–24 km/h": "Viento 15–24 km/h", "Wind 25 km/h and up": "Viento de 25 km/h o más", "Gusts under 35 km/h": "Rachas por debajo de 35 km/h", "Gusts 35–49 km/h": "Rachas 35–49 km/h", "Gusts 50 km/h and up": "Rachas de 50 km/h o más", "Under 15 °C": "Menos de 15 °C", "15–24 °C": "15–24 °C", "25 °C and up": "25 °C o más", "Dry (under 1 mm)": "Seco (menos de 1 mm)", "Some rain (1–5 mm)": "Algo de lluvia (1–5 mm)", "Wet (5 mm and up)": "Mojado (5 mm o más)", "Early half of the draw": "Primera mitad de las salidas", "Late half of the draw": "Segunda mitad de las salidas", "Met most often": "Más veces enfrentadas", "Her best records": "Sus mejores balances", "Her toughest opponents": "Sus rivales más duras", "Opponent": "Rival", "Rounds": "Vueltas", "She was better": "Ella mejor", "Opponent better": "Rival mejor", "Strokes a round": "Golpes por vuelta", "Most similar courses she has played": "Campos jugados más parecidos", "Likeness": "Parecido", "Her average": "Su media", "vs the field": "vs el field", "Attack": "Atacar", "Steady": "Neutro", "Take care": "Con cuidado", "Course fit": "Encaje del campo", "Next start": "Próximo torneo", "Likely next start": "Probable próximo torneo", "Likely finish if she plays the weekend": "Puesto probable si juega el fin de semana", "Forecast": "Previsión", "Today": "Hoy", "Projection to June 2028": "Proyección a junio de 2028", "Strokes a round better than now": "Golpes por vuelta mejor que ahora", "Starts simulated": "Torneos simulados", "Strokes gained: total": "Golpes ganados: total", "Off the tee": "Desde el tee", "Approach": "Aproximación", "Around the green": "Alrededor del green", "Putting": "Putt", "Driving distance (yd)": "Distancia de drive (yd)", "Greens in regulation": "Greens en regulación", "Sand saves": "Salvadas desde bunker", "Putts per round": "Putts por vuelta", "Scoring average": "Promedio de golpes", "Total": "Total",
   'Field strength: every player in the stored fields is rated (Field strength, in the Field tab). It changes her cut chance, finish and points in the simulator, but not her predicted score, because her rounds show no clear effect of field strength on how she scores.': 'Nivel del field: cada jugadora de los fields guardados tiene una valoración (Nivel del field, en la pestaña Field). Cambia su probabilidad de corte, su puesto y sus puntos en el simulador, pero no su resultado previsto, porque sus vueltas no muestran un efecto claro del nivel del field en cómo puntúa.',
   "Plays an event 3,000 times: her expected level at that course against every player in the field, each with her own rating. Pick one of her next starts once its entry list is out, any 2027 event (using last year's field there, or a typical one), or replay a past field.": "Juega un torneo 3.000 veces: su nivel esperado en ese campo contra cada jugadora del field, cada una con su propia valoración. Elige uno de sus próximos torneos cuando salga la lista de inscritas, cualquier torneo de 2027 (con el field del año pasado o uno típico) o repite un field pasado.", "How strong each of her pro fields was, from a rating of every player in the stored fields, with the world ranking and Race to CME Globe standing at the time.": "Qué nivel tuvo cada uno de sus fields profesionales, a partir de una valoración de cada jugadora de los fields guardados, con el ranking mundial y la posición en la Race to CME Globe de aquel momento.", "Her form, strokes a round better": "Su forma, golpes por vuelta mejor", "Negative means the player is expected to score that many strokes a round better than her.": "Negativo significa que se espera que esa jugadora haga esos golpes por vuelta menos que ella.", "The field:": "El field:", "Ratings are built by the weekly update.": "Las valoraciones las genera la actualización semanal.",
   'Simulate against the field': 'Simular contra el field', 'Field strength': 'Nivel del field', 'Event': 'Torneo', 'Makes the cut': 'Pasa el corte', 'Top 25': 'Top 25', 'Finish if she makes the cut': 'Puesto si pasa el corte', 'Expected CME points': 'Puntos CME esperados', 'Strongest players in the field': 'Las mejores del field', 'Strongest players in that field': 'Las mejores de ese field', 'Player': 'Jugadora', 'vs her a round': 'frente a ella por vuelta', 'Rolex then': 'Rolex entonces', 'CME then': 'CME entonces', 'Head to head with her': 'Cara a cara con ella', 'Her rating in pro fields': 'Su nivel en fields profesionales', 'Her level on the LPGA': 'Su nivel en el LPGA', 'Players rated': 'Jugadoras valoradas', 'Rolex Ranking now': 'Rolex Ranking actual', 'Does a stronger field hurt her score?': '¿Un field más fuerte empeora su resultado?', 'No clear sign': 'Sin señal clara', 'Yes, a little': 'Sí, un poco', 'Field vs average LPGA field': 'Field frente al field medio del LPGA', 'Rolex top 100 in field': 'Top 100 Rolex en el field', 'Her Rolex then': 'Su Rolex entonces', 'Her CME then': 'Su CME entonces', 'Her finish': 'Su puesto', 'Entry list out': 'Lista de inscritas publicada', '2027 LPGA · typical field': 'LPGA 2027 · field típico', 'LET · typical field': 'LET · field típico', 'Replay a past field': 'Repetir un field pasado', 'no cut': 'sin corte', 'everyone plays every round': 'todas juegan todas las vueltas',
@@ -1667,6 +1668,17 @@ const ES = {
   'Every event with hole-by-hole cards inside the current filters. LET cards add putts, greens, fairways and strokes gained.': 'Cada torneo con tarjetas hoyo a hoyo dentro de los filtros. Las tarjetas del LET añaden putts, greens, calles y golpes ganados.',
 };
 const ES_RX = [
+  [/^(\d{4}) LPGA season, against every player with enough rounds$/, "Temporada $1 del LPGA, frente a todas las jugadoras con suficientes vueltas"],
+  [/^LET events with strokes gained \((\d+) rounds, against that field\)$/, "Torneos del LET con golpes ganados ($1 vueltas, frente a ese field)"],
+  [/^(\d+)\w* of (\d+) · tour median (.+)$/, "$1.ª de $2 · mediana del circuito $3"],
+  [/^(\d+) trips · ([\d.]+) times round the world$/, "$1 viajes · $2 vueltas al mundo"],
+  [/^about (\d+) hours in the air · (\d+) trips$/, "unas $1 horas de vuelo · $2 viajes"],
+  [/^Projected Rolex Ranking, (.+)$/, "Rolex Ranking proyectado, $1"],
+  [/^Inside the Paris 2024 line \((\d+)\)$/, "Dentro de la línea de París 2024 ($1)"],
+  [/^of 1,500 simulated paths$/, "de 1.500 trayectorias simuladas"],
+  [/^plus her (\d+) ranked events still counting$/, "más sus $1 torneos que aún puntúan"],
+  [/^(\d+) rounds, her (\d+) vs (\d+) \((.+) a round\)$/, "$1 vueltas, ella $2 frente a $3 ($4 por vuelta)"],
+  [/^Next: (.+)$/, "Próximo: $1"],
   [/^(\d+) of (\d+) players are rated better than her; on average the field is ([\d.]+) strokes a round better than her, after a course fit of (\S+) a round\. Field from (.+)\.$/, "$1 de $2 jugadoras tienen mejor valoración que ella; de media el field es $3 golpes por vuelta mejor que ella, tras un encaje del campo de $4 por vuelta. Field: $5."],
   [/^(\d+) of (\d+) players are rated better than her; on average the field is ([\d.]+) strokes a round better than her\. Field from (.+)\.$/, "$1 de $2 jugadoras tienen mejor valoración que ella; de media el field es $3 golpes por vuelta mejor que ella. Field: $4."],
   [/^(\d+) of (\d+) players are rated better than her; on average the field is ([\d.]+) strokes a round worse than her, after a course fit of (\S+) a round\. Field from (.+)\.$/, "$1 de $2 jugadoras tienen mejor valoración que ella; de media el field es $3 golpes por vuelta peor que ella, tras un encaje del campo de $4 por vuelta. Field: $5."],
@@ -2011,11 +2023,11 @@ function renderOlympics() {
 /* ---------- CC vs Sawyer: a separate, living rivalry tab ---------- */
 let rivDb = null, rivRounds = (D.rivalry && D.rivalry.rounds) || [], rivLive = false;
 const VIEWS = {
-  overview: ['now', 'season', 'status', 'ranking', 'olympics', 'tracker'],
+  overview: ['now', 'week', 'season', 'status', 'ranking', 'olympics', 'tracker'],
   results: ['map', 'events', 'results', 'rounds', 'calendar', 'matchplay', 'earnings'],
-  stats: ['splits', 'profile', 'scoring', 'courses', 'conditions', 'clutch', 'records'],
-  field: ['field', 'vsfield', 'strength'],
-  predict: ['predict', 'simfield', 'fit'],
+  stats: ['splits', 'partgame', 'profile', 'scoring', 'courses', 'conditions', 'travel', 'clutch', 'situations', 'records'],
+  field: ['field', 'vsfield', 'strength', 'h2hladder'],
+  predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],
   cards: ['scorecards'],
   about: ['team', 'coverage', 'next'],
 };
@@ -2182,6 +2194,7 @@ function typicalField(ev, tour) {
   const use = (pool.length ? pool : pe.filter(([, e]) => e.tour === tour)).slice().sort((a, b) => a[1].str - b[1].str);
   if (!use.length) return null;
   const mid = use[Math.floor(use.length / 2)];
+  if (ev.type === 'limited') { const n = /tournament of champions/i.test(ev.ev || '') ? 40 : Math.min(ev.field || 66, 80); return { ratings: mid[1].ratings.slice(0, n), best: mid[1].best, basis: `the best ${n} players of a typical ${tour} field (a limited-field event)`, eid: mid[0] }; }
   return { ratings: mid[1].ratings, best: mid[1].best, basis: `a typical ${tour}${major ? ' major' : ''} field (median strength: ${mid[1].event} ${mid[1].date.slice(0, 4)})`, eid: mid[0] };
 }
 function cutRule(name, tour, type) {
@@ -2311,5 +2324,280 @@ function trackerSims(pick, better) {
   });
 }
 
-initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderStrength(); initLang();
+
+/* ---------- Dec 2026 widgets: part of the game, pressure, travel, course finder, conditions vs field,
+   hole map for the next course, the week ahead, head-to-head ladder, Olympic projection ---------- */
+const IN = D.insights;
+const seBar = (rows, lim) => `<div class="bars se">${rows.map((d) => { const w = Math.min(50, (Math.abs(d.v) / lim) * 50); return `<div class="bar"><span class="lbl">${esc(d.label)}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${d.v < 0 ? 50 - w : 50}%;width:${w}%;background:${d.v >= 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num">${signed(d.v)}${d.se != null ? ` <span class="sub">±${d.se.toFixed(2)}</span>` : ''} <span class="sub">(${d.n})</span></span></div>`; }).join('')}</div>`;
+const hav = (a, b) => { const R = 6371, p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180, dp = p2 - p1, dl = (b[1] - a[1]) * Math.PI / 180; const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+const isHer = (n) => /chacarra/i.test(n || '');
+const arr = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v.trim().startsWith('[') ? JSON.parse(v) : null);
+
+/* part of the game: LPGA season stats against the whole tour */
+function renderPartGame() {
+  const box = $('#pg-out'); if (!box) return;
+  const S = D.lpga_stats;
+  const letR = D.rounds.filter((r) => r.sg_total != null);
+  if (!S && !letR.length) { box.innerHTML = '<div class="empty">LPGA season stats arrive with the weekly update.</div>'; return; }
+  const yrs = S ? Object.keys(S).sort().reverse().filter((y) => (S[y].sg || { rows: [] }).rows.some(([n]) => isHer(n))) : [];
+  const y = yrs[0];
+  let html = '';
+  if (y) {
+    const T = S[y];
+    const metric = (tab, col, label, better, fmt) => {
+      const t = T[tab]; if (!t) return null;
+      const ci = t.cols.indexOf(col); const vals = t.rows.map(([n, v]) => [n, v[ci]]).filter(([, v]) => v != null && v !== '').map(([n, v]) => [n, +v]);
+      const me = vals.find(([n]) => isHer(n)); if (!me) return null;
+      const sorted = vals.map(([, v]) => v).sort((a, b) => (better === 'high' ? b - a : a - b));
+      const rank = sorted.findIndex((v) => (better === 'high' ? v <= me[1] : v >= me[1])) + 1;
+      const med = sorted[Math.floor(sorted.length / 2)];
+      return { label, v: me[1], rank, n: sorted.length, med, pct: 1 - (rank - 1) / Math.max(1, sorted.length - 1), fmt };
+    };
+    const f2 = (v) => signed(v, 2), pctF = (v) => `${(100 * v).toFixed(1)}%`;
+    const rows = [
+      metric('sg', 'strokes_gained_average', 'Strokes gained: total', 'high', f2),
+      metric('sg', 'strokes_gained_off_the_tee_average', 'Off the tee', 'high', f2),
+      metric('sg', 'strokes_gained_approach_the_green_average', 'Approach', 'high', f2),
+      metric('sg', 'strokes_gained_around_the_green_average', 'Around the green', 'high', f2),
+      metric('sg', 'strokes_gained_putting_average', 'Putting', 'high', f2),
+      metric('drive', 'drive_distance_average', 'Driving distance (yd)', 'high', (v) => v.toFixed(1)),
+      metric('gir', 'greens_in_regulation_percentage', 'Greens in regulation', 'high', pctF),
+      metric('sand', 'sand_save_percentage', 'Sand saves', 'high', pctF),
+      metric('putts', 'putts_per_round_average', 'Putts per round', 'low', (v) => v.toFixed(2)),
+      metric('scoring', 'scoring_average_per_round', 'Scoring average', 'low', (v) => v.toFixed(2)),
+    ].filter(Boolean);
+    html += `<h3>${y} LPGA season, against every player with enough rounds</h3><div class="pgrid">${rows.map((r) => `<div class="pg"><span class="k">${esc(r.label)}</span><b>${r.fmt(r.v)}</b><span class="s">${ord(r.rank)} of ${r.n} · tour median ${r.fmt(r.med)}</span><span class="pbar"><span style="width:${Math.round(100 * r.pct)}%"></span></span></div>`).join('')}</div>
+      <p class="hint">Strokes gained compares each shot with what an average LPGA player would take from the same spot, summed per round. The bar shows how much of the tour she is ahead of (full bar = best on tour). Source: LPGA.com season statistics.</p>`;
+  }
+  if (letR.length) {
+    const cats = [['sg_total', 'Total'], ['sg_ott', 'Off the tee'], ['sg_app', 'Approach'], ['sg_arg', 'Around the green'], ['sg_putt', 'Putting']];
+    const rs = cats.map(([k, l]) => ({ label: l, v: d3.mean(letR, (r) => r[k]), n: letR.length }));
+    html += `<h3 class="mt">LET events with strokes gained (${letR.length} rounds, against that field)</h3>${seBar(rs, Math.max(0.5, d3.max(rs, (d) => Math.abs(d.v))) * 1.1)}`;
+  }
+  box.innerHTML = html;
+}
+
+/* pressure: strokes gained against the field in different situations, against her normal level */
+function renderPressure() {
+  const box = $('#press-out'); if (!box) return;
+  if (!IN || !IN.pressure) { box.innerHTML = '<div class="empty">Built by the weekly update.</div>'; return; }
+  const rows = IN.pressure.filter((p) => p.k !== 'all').map((p) => ({ label: p.label, v: p.sg, se: p.se, n: p.n }));
+  const cl = IN.pressure.find((p) => p.k === 'cut_line');
+  box.innerHTML = `${seBar(rows, Math.max(1, d3.max(rows, (d) => Math.abs(d.v) + (d.se || 0))) * 1.05)}
+    <p class="hint">Strokes a round better (+) or worse (−) than her normal level against the field, in each situation; the small number is how many rounds. "Normal level" is her average against the field in that stage of her career (pro ${signed(IN.era_mean['Pro tours'] ?? 0)}, college ${signed(IN.era_mean.College ?? 0)}, amateur ${signed(IN.era_mean.Amateur ?? 0)} a round), so stronger pro fields don't count against her. Positions come from the stored fields' running totals. ± is one standard error: anything inside about twice that could be chance.</p>
+    ${cl && cl.sg < -2 * cl.se ? `<p class="hint"><b>Worth watching:</b> in second rounds she starts within ten places of the cut number she has averaged ${signed(cl.sg)} against her normal level (${cl.n} rounds). Starting in contention she has played better than normal, so this looks specific to the cut line rather than to pressure in general.</p>` : ''}`;
+}
+
+/* travel */
+function renderTravel() {
+  const box = $('#trav-out'); if (!box) return;
+  if (!IN || !IN.travel) { box.innerHTML = '<div class="empty">Built by the weekly update.</div>'; return; }
+  const T = IN.travel, pro = T.filter((t) => t.era === 'Pro tours');
+  const tot = d3.sum(T, (t) => t.km), proKm = d3.sum(pro, (t) => t.km), proH = d3.sum(pro, (t) => t.flight_h || 0);
+  const rows = (list) => list.map((d) => ({ label: d.k, v: d.sg, se: d.se, n: d.n }));
+  const lim = Math.max(1, d3.max([...IN.travel_by_km, ...IN.travel_by_tz], (d) => Math.abs(d.sg) + (d.se || 0))) * 1.05;
+  const recent = T.slice(-14).reverse();
+  box.innerHTML = `<div class="ministats"><div><span class="k">Career travel between events</span><b>${Math.round(tot).toLocaleString()} km</b><span class="s">${T.length} trips · ${(tot / 40075).toFixed(1)} times round the world</span></div>
+    <div><span class="k">As a pro</span><b>${Math.round(proKm).toLocaleString()} km</b><span class="s">about ${Math.round(proH)} hours in the air · ${pro.length} trips</span></div>
+    <div><span class="k">Longest hop</span><b>${Math.round(d3.max(T, (t) => t.km)).toLocaleString()} km</b><span class="s">${esc((T.find((t) => t.km === d3.max(T, (x) => x.km)) || {}).ev || '')}</span></div></div>
+    <div class="grid2 tight"><div><h3>First round against her normal level, by distance travelled</h3>${seBar(rows(IN.travel_by_km), lim)}</div><div><h3>By time zones crossed</h3>${seBar(rows(IN.travel_by_tz), lim)}</div></div>
+    <h3 class="mt">Latest trips</h3><div class="scroll"><table class="mini-t"><thead><tr><th>To</th><th>From</th><th class="n">Distance</th><th class="n">Flight</th><th class="n">Time zones</th><th class="n">Days</th><th class="n">Round 1 vs field</th></tr></thead><tbody>${recent.map((t) => `<tr><td><b>${esc(t.ev)}</b><div class="sub">${esc(fD(pD(t.d)))}</div></td><td class="sub">${esc(t.from)}</td><td class="n">${t.km.toLocaleString()} km</td><td class="n">${t.flight_h ? t.flight_h + ' h' : t.drive_h != null ? `drive ${t.drive_h} h` : '–'}</td><td class="n">${t.tz}</td><td class="n">${t.days}</td><td class="n">${t.sg_r1 == null ? '–' : `<b class="${t.sg_r1 >= 0 ? 'u' : ''}">${signed(t.sg_r1, 1)}</b>`}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">Distance is the straight line between the two venues; flight time assumes about 780 km/h plus 45 minutes, and trips under 400 km count as a drive. Time zones come from the change in longitude, so they are approximate. Round 1 is measured against her normal level in that stage of her career, like the pressure widget. Gaps over 60 days are left out of the comparison.</p>`;
+}
+
+/* course finder: the courses she has played that look most like any course */
+function courseFeat(pars, yards, turf) {
+  const ps = pars.map(Number), ys = (yards || []).map(Number);
+  const by = (p) => ps.map((x, i) => (x === p ? ys[i] : null)).filter((v) => v);
+  const tot = ys.length === 18 && ys.every((v) => v) ? d3.sum(ys) : null;
+  return { par: d3.sum(ps), p3: ps.filter((x) => x === 3).length, p5: ps.filter((x) => x === 5).length, tot, l3: by(3).length ? d3.mean(by(3)) : null, l4: by(4).length ? d3.mean(by(4)) : null, l5: by(5).length ? d3.mean(by(5)) : null, turf };
+}
+function courseDist(a, b) {
+  let d = 0, w = 0;
+  const add = (x, y, sc, wt) => { if (x == null || y == null) return; d += wt * ((x - y) / sc) ** 2; w += wt; };
+  add(a.tot, b.tot, 250, 3); add(a.l3, b.l3, 15, 1); add(a.l4, b.l4, 20, 1.5); add(a.l5, b.l5, 25, 1); add(a.par, b.par, 1, 1); add(a.p3, b.p3, 1, 0.5); add(a.p5, b.p5, 1, 0.5);
+  d += 1.5 * (a.turf === b.turf ? 0 : a.turf === 'links' || b.turf === 'links' ? 2 : 1); w += 1.5;
+  return w ? Math.sqrt(d / w) : 9;
+}
+function finderCourses() {
+  const out = [];
+  Object.entries(M.courses || {}).forEach(([k, c]) => out.push({ k, name: c.name, loc: c.loc, pars: arr(c.pars) || [], yards: arr(c.yards), turf: c.turf, played: true, rounds: c.rounds }));
+  [...((D.schedule || {}).events || []), ...((D.schedule_let || {}).events || [])].forEach((ev) => { const k = ckeyJS(ev.course); if (out.some((c) => c.k === k)) return; const mc = (M.courses || {})[k]; out.push({ k, name: ev.course, loc: ev.loc, pars: ev.pars || (mc ? arr(mc.pars) : null), yards: ev.yards || null, turf: ev.turf, played: false, ev: ev.ev }); });
+  return out.filter((c) => c.pars && c.pars.length === 18);
+}
+function initFinder() {
+  const box = $('#cf-out'); if (!box || !M) return;
+  const cs = finderCourses().sort((a, b) => (a.played === b.played ? a.name.localeCompare(b.name) : a.played ? 1 : -1));
+  $('#cf-course').innerHTML = `<optgroup label="New to her (2027 schedules)">${cs.filter((c) => !c.played).map((c) => `<option value="${esc(c.k)}">${esc(c.name)} · ${esc(c.ev || c.loc || '')}</option>`).join('')}</optgroup><optgroup label="Courses she has played">${cs.filter((c) => c.played).map((c) => `<option value="${esc(c.k)}">${esc(c.name)}</option>`).join('')}</optgroup>`;
+  $('#cf-course').addEventListener('change', runFinder); runFinder();
+}
+function runFinder() {
+  const cs = finderCourses(), t = cs.find((c) => c.k === $('#cf-course').value); if (!t) return;
+  const ft = courseFeat(t.pars, t.yards, t.turf);
+  const sgOf = new Map((FD.rounds || []).map((r) => [r.id + '|' + r.rn, r.sg]));
+  const her = (k) => { const rs = D.rounds.filter((r) => !r.team && ckeyJS(r.course || (byId.get(r.id) || {}).course) === k && r.tp != null); const sg = rs.map((r) => sgOf.get(r.id + '|' + r.rn)).filter((v) => v != null); return { n: rs.length, tp: rs.length ? d3.mean(rs, (r) => r.tp) : null, sg: sg.length ? d3.mean(sg) : null, nsg: sg.length }; };
+  const sim = cs.filter((c) => c.played && c.k !== t.k).map((c) => ({ c, d: courseDist(ft, courseFeat(c.pars, c.yards, c.turf)), h: her(c.k) })).filter((x) => x.h.n).sort((a, b) => a.d - b.d).slice(0, 6);
+  const wsg = sim.filter((x) => x.h.sg != null); const est = wsg.length ? d3.sum(wsg, (x) => x.h.sg * x.h.nsg / (0.5 + x.d)) / d3.sum(wsg, (x) => x.h.nsg / (0.5 + x.d)) : null;
+  $('#cf-res').innerHTML = `<p class="hint">${esc(t.name)}: par ${ft.par}${ft.tot ? `, ${ft.tot.toLocaleString()} yd` : ''}, ${ft.p3} par 3s and ${ft.p5} par 5s, ${esc(t.turf || '')} turf${t.played ? `. She has played it (${t.rounds} rounds).` : '. New to her.'}</p>
+    <div class="scroll"><table class="mini-t"><thead><tr><th>Most similar courses she has played</th><th class="n">Likeness</th><th class="n">Rounds</th><th class="n">Her average</th><th class="n">vs the field</th></tr></thead><tbody>${sim.map((x) => `<tr><td><b>${esc(x.c.name)}</b><div class="sub">${esc(x.c.loc || '')} · par ${d3.sum(x.c.pars)}${x.c.yards ? `, ${d3.sum(x.c.yards).toLocaleString()} yd` : ''} · ${esc(x.c.turf || '')}</div></td><td class="n">${Math.max(0, Math.round(100 - 40 * x.d))}%</td><td class="n">${x.h.n}</td><td class="n">${fmtTPx(x.h.tp)}</td><td class="n">${x.h.sg == null ? '–' : `<b class="${x.h.sg >= 0 ? 'u' : ''}">${signed(x.h.sg, 1)}</b>`}</td></tr>`).join('')}</tbody></table></div>
+    ${est != null ? `<p class="hint">On the courses most like this one she has averaged <b>${signed(est, 1)}</b> strokes a round against the field (closer matches count more).</p>` : ''}
+    <p class="hint">Likeness compares total length, the average length of the par 3s, 4s and 5s, par, the number of par 3s and 5s, and the turf. Courses with no stored yardage are matched on par layout and turf only.</p>`;
+}
+
+/* conditions against the field (weather is the same for everyone, so this shows how she handles it relative to them) */
+function renderCondField() {
+  const box = $('#condf-out'); if (!box) return;
+  const rs = (FD.rounds || []).map((r) => { const w = wxOf(r.id); const d = w && w[r.rn - 1]; const e = byId.get(r.id); return d && e && r.sg != null ? { ...r, d, era: e.era } : null; }).filter(Boolean);
+  if (rs.length < 20) { box.innerHTML = '<div class="empty">Not enough rounds with both weather and a stored field yet.</div>'; return; }
+  const em = d3.rollup(rs, (v) => d3.mean(v, (r) => r.sg), (r) => r.era);
+  const adj = (r) => r.sg - em.get(r.era);
+  const grp = (label, f) => { const v = rs.filter(f); return v.length >= 5 ? { label, v: d3.mean(v, adj), se: d3.deviation(v, adj) / Math.sqrt(v.length), n: v.length } : null; };
+  const wind = [grp('Wind under 15 km/h', (r) => r.d.w < 15), grp('Wind 15–24 km/h', (r) => r.d.w >= 15 && r.d.w < 25), grp('Wind 25 km/h and up', (r) => r.d.w >= 25)].filter(Boolean);
+  const gust = [grp('Gusts under 35 km/h', (r) => r.d.g < 35), grp('Gusts 35–49 km/h', (r) => r.d.g >= 35 && r.d.g < 50), grp('Gusts 50 km/h and up', (r) => r.d.g >= 50)].filter(Boolean);
+  const temp = [grp('Under 15 °C', (r) => r.d.t < 15), grp('15–24 °C', (r) => r.d.t >= 15 && r.d.t < 25), grp('25 °C and up', (r) => r.d.t >= 25)].filter(Boolean);
+  const rain = [grp('Dry (under 1 mm)', (r) => r.d.r < 1), grp('Some rain (1–5 mm)', (r) => r.d.r >= 1 && r.d.r < 5), grp('Wet (5 mm and up)', (r) => r.d.r >= 5)].filter(Boolean);
+  const wave = [grp('Early half of the draw', (r) => r.w === 'early'), grp('Late half of the draw', (r) => r.w === 'late')].filter(Boolean);
+  const all = [...wind, ...gust, ...temp, ...rain, ...wave], lim = Math.max(1, d3.max(all, (d) => Math.abs(d.v) + (d.se || 0))) * 1.05;
+  box.innerHTML = `<div class="grid2 tight"><div><h3>Wind</h3>${seBar(wind, lim)}<h3>Gusts</h3>${seBar(gust, lim)}<h3>Tee time</h3>${seBar(wave, lim)}</div><div><h3>Temperature</h3>${seBar(temp, lim)}<h3>Rain</h3>${seBar(rain, lim)}</div></div>
+    <p class="hint">Strokes a round better (+) or worse (−) than her normal level against the field (${rs.length} rounds with stored weather and field). Everyone in the round faced the same weather, so this shows whether she copes with it better or worse than the players around her. Weather is the day's maximum wind and gusts, mean temperature and total rain at the course (Open-Meteo). The tee-time halves use each round's real draw.</p>`;
+}
+
+/* hole map for her next course */
+function nextEvent() {
+  const today = new Date().toISOString().slice(0, 10);
+  const up = (RT && RT.upcoming || []).find((u) => u.start >= today);
+  const sch = [...((D.schedule || {}).events || []).filter((e) => e.type !== 'team').map((e) => ({ ...e, tour: 'LPGA', tier: 'lpga' })), ...((D.schedule_let || {}).events || []).map((e) => ({ ...e, tour: 'LET', tier: 'let', d: e.d.replace(/^2026/, '2027') }))].filter((e) => e.d >= today).sort((a, b) => (a.d < b.d ? -1 : 1));
+  if (up) { const m = sch.find((e) => Math.abs(pD(e.d) - pD(up.start)) < 4 * 864e5); return { ev: m || { ev: up.name, d: up.start, tour: up.tour, tier: up.tour.toLowerCase() }, up, entered: true }; }
+  const firstLPGA = sch.find((e) => e.tour === 'LPGA' && e.type === 'regular');
+  return firstLPGA ? { ev: firstLPGA, up: null, entered: false } : null;
+}
+function holeMapFor(ev) {
+  const key = ckeyJS(ev.course), c = M.courses[key];
+  const pars = ev.pars || (c ? arr(c.pars) : null); if (!pars) return null;
+  const yards = ev.yards || (c ? arr(c.yards) || [] : []);
+  const K = 6;
+  return pars.map((par, i) => {
+    const fc = (M.field_course || {})[key + '|' + (i + 1)];
+    const exp = d3.mean([1, 2, 3, 4], (rn) => { const x = featJS(par, +yards[i] || null, ev.tier, ev.turf, rn, null, fc && fc.par === par ? fc.fa : null); return dot(x, M.coef.tp); }) + ((M.course_effect || {})[key] || 0);
+    const bir = d3.mean([1, 2, 3, 4], (rn) => sigm(dot(featJS(par, +yards[i] || null, ev.tier, ev.turf, rn, null, fc && fc.par === par ? fc.fa : null), M.coef.bir)));
+    const bog = d3.mean([1, 2, 3, 4], (rn) => sigm(dot(featJS(par, +yards[i] || null, ev.tier, ev.turf, rn, null, fc && fc.par === par ? fc.fa : null), M.coef.bog)));
+    const h = M.history[key + '|' + (i + 1)];
+    const e2 = h && h.par === par ? exp + h.r / (h.n + K) : exp;
+    return { n: i + 1, par, yd: +yards[i] || null, exp: e2, bir: h && h.par === par ? (h.b + K * bir) / (h.n + K) : bir, bog: h && h.par === par ? (h.bo + K * bog) / (h.n + K) : bog, fa: fc ? fc.fa : null, hist: h };
+  });
+}
+function renderDanger() {
+  const box = $('#dg-out'); if (!box || !M) return;
+  const nx = nextEvent(); if (!nx) { box.innerHTML = '<div class="empty">No upcoming event stored.</div>'; return; }
+  const opts = [nx.ev, ...[...((D.schedule || {}).events || []).map((e) => ({ ...e, tour: 'LPGA', tier: 'lpga' })), ...((D.schedule_let || {}).events || []).map((e) => ({ ...e, tour: 'LET', tier: 'let' }))].filter((e) => e.ev !== nx.ev.ev && holeMapFor(e))];
+  const sel = $('#dg-ev') ? +$('#dg-ev').value : 0, ev = opts[sel] || nx.ev;
+  const hm = holeMapFor(ev);
+  const pick = `<div class="scbar sp"><label>Event <select id="dg-ev">${opts.map((e, i) => `<option value="${i}" ${i === sel ? 'selected' : ''}>${esc(i === 0 ? `Next: ${e.ev}` : `${e.ev} (${e.tour})`)}</option>`).join('')}</select></label></div>`;
+  if (!hm) { box.innerHTML = `${pick}<div class="empty mt">No scorecard stored for ${esc(ev.course || ev.ev)} yet; pick another event.</div>`; $('#dg-ev').addEventListener('change', renderDanger); return; }
+  nx.ev = ev;
+  const col = (v) => (v <= -0.08 ? 'att' : v >= 0.18 ? 'car' : 'mid');
+  box.innerHTML = `${pick}<p class="hint"><b>${esc(nx.ev.ev)}</b> · ${esc(nx.ev.course || '')} · ${esc(fD(pD(nx.ev.d)))}${sel === 0 ? (nx.entered ? ' · she is entered' : ' · her likely next start') : ''}</p>
+    <div class="holemap">${hm.map((h) => `<div class="hm ${col(h.exp)}" title="Hole ${h.n}"><span class="no">${h.n}</span><span class="pr">Par ${h.par}${h.yd ? ` · ${h.yd}` : ''}</span><b>${signed(h.exp, 2)}</b><span class="bb">birdie ${pc(h.bir)} · bogey+ ${pc(h.bog)}</span>${h.hist ? `<span class="hi">her ${h.hist.n} times here</span>` : ''}</div>`).join('')}</div>
+    <div class="legend"><span class="hm att">Attack</span><span class="hm mid">Steady</span><span class="hm car">Take care</span></div>
+    <p class="hint">Each hole shows the model's expected score to par for her (average of four rounds, no weather), and her birdie and bogey-or-worse chances, from the hole's par and length, the field's scoring there when stored, and her own record on the hole. Green holes are where she should expect to gain; red ones where par is a good score.</p>`;
+  $('#dg-ev').addEventListener('change', renderDanger);
+}
+
+/* the week ahead */
+async function renderWeek() {
+  const box = $('#wk-out'); if (!box || !M) return;
+  const nx = nextEvent(); if (!nx) { box.innerHTML = '<div class="empty">No upcoming event stored.</div>'; return; }
+  const ev = nx.ev, tour = ev.tour || 'LPGA';
+  if (!fitRows.length) renderFit();
+  const fr = fitRowsFor([{ ...ev, tier: ev.tier || tour.toLowerCase() }])[0];
+  let S = null;
+  if (RT && RT.events) {
+    if (nx.up && nx.up.field && nx.up.field.length) S = { field: nx.up.field.map((p) => p.r), basis: 'the entry list' };
+    else { const tf = typicalField(ev, tour); if (tf) S = { field: tf.ratings, basis: tf.basis }; }
+  }
+  let x = null;
+  if (S) { const pos = simEvent(S.field, herLvl(tour) - (fr ? fr.fit : 0), { sd: RT.sd_pro || RT.sd_round, rounds: ev.rounds || 4, cut: cutRule(ev.ev, tour, ev.type), n: 2000, seed: 5 }); x = simSummary(pos, tour === 'LPGA' ? cmeTable(ev.ev) : null); }
+  const days = Math.ceil((pD(ev.d) - new Date()) / 864e5);
+  box.innerHTML = `<div class="wk"><div><span class="k">${nx.entered ? 'Next start' : 'Likely next start'}</span><b>${esc(ev.ev)}</b><span class="s">${esc(ev.course || '')} · ${esc(ev.loc || '')} · ${esc(fD(pD(ev.d)))}${days > 0 ? ` · in ${days} days` : ''}</span></div>
+    <div class="ministats">${fr ? `<div><span class="k">Course fit</span><b class="${fr.fit > 0 ? 'u' : ''}">${signed(fr.fit, 1)}</b><span class="s">expected round ${fmtTPx(fr.per[0])}, 80% ${rng80(fr.per[0])}</span></div>` : ''}
+    ${x ? `<div><span class="k">Makes the cut</span><b>${cutRule(ev.ev, tour, ev.type) ? pc(x.cut) : 'no cut'}</b><span class="s">top 25 ${pc(x.top25)} · top 10 ${pc(x.top10)}</span></div><div><span class="k">Likely finish if she plays the weekend</span><b>${x.med ? ord(x.med) : '–'}</b><span class="s">${x.med ? `80% ${ord(x.lo)}–${ord(x.hi)}` : ''}</span></div>` : ''}
+    <div id="wk-wx"><span class="k">Forecast</span><b>–</b><span class="s">${days > 15 ? 'available about two weeks before the start' : 'loading…'}</span></div></div>
+    <p class="hint">${nx.entered ? 'She is on the entry list.' : 'She has no announced start yet; this is the first full-field event on the 2027 schedule.'} Field: ${esc(S ? S.basis : 'not available')}. Tee times appear when the draw is published.</p></div>`;
+  if (days <= 15 && days >= -4 && ev.lat != null) {
+    try {
+      const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ev.lat}&longitude=${ev.lon}&daily=temperature_2m_max,wind_speed_10m_max,wind_gusts_10m_max,precipitation_sum&timezone=auto&forecast_days=16`);
+      const j = await r.json(); const di = j.daily.time.indexOf(ev.d);
+      if (di >= 0) { const rng = d3.range(di, Math.min(di + (ev.rounds || 4), j.daily.time.length)); $('#wk-wx').innerHTML = `<span class="k">Forecast</span><b>${Math.round(d3.max(rng, (i) => j.daily.wind_speed_10m_max[i]))} km/h wind</b><span class="s">gusts to ${Math.round(d3.max(rng, (i) => j.daily.wind_gusts_10m_max[i]))} · ${Math.round(d3.mean(rng, (i) => j.daily.temperature_2m_max[i]))} °C · ${d3.sum(rng, (i) => j.daily.precipitation_sum[i]).toFixed(1)} mm rain</span>`; }
+    } catch (e) { $('#wk-wx').innerHTML = '<span class="k">Forecast</span><b>–</b><span class="s">not reachable from this page</span>'; }
+  }
+}
+
+/* head-to-head ladder */
+let h2hSort = 'rounds';
+function renderH2H() {
+  const box = $('#h2h-out'); if (!box) return;
+  const H = (FD.h2h || []).map(([name, evs]) => { const n = d3.sum(evs, (e) => e[1]), herS = d3.sum(evs, (e) => e[2]), oppS = d3.sum(evs, (e) => e[3]); return { name, evs, n, ev: evs.length, w: d3.sum(evs, (e) => e[4]), l: d3.sum(evs, (e) => e[5]), diff: (oppS - herS) / n }; }).filter((h) => h.n >= 4);
+  if (!H.length) { box.innerHTML = '<div class="empty">No head-to-head data.</div>'; return; }
+  const sorted = H.slice().sort(h2hSort === 'rounds' ? (a, b) => b.n - a.n : h2hSort === 'best' ? (a, b) => b.diff - a.diff : (a, b) => a.diff - b.diff).slice(0, 40);
+  const rated = new Map(); if (RT) Object.values(RT.events).forEach((e) => e.best.forEach((b) => rated.set(b.name, b.r)));
+  box.innerHTML = `<div class="seg" role="group" id="h2h-sort">${[['rounds', 'Met most often'], ['best', 'Her best records'], ['worst', 'Her toughest opponents']].map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${h2hSort === k}">${l}</button>`).join('')}</div>
+    <div class="scroll mt"><table class="mini-t"><thead><tr><th>Opponent</th><th class="n">Events</th><th class="n">Rounds</th><th class="n">She was better</th><th class="n">Opponent better</th><th class="n">Strokes a round</th></tr></thead><tbody>${sorted.map((h, i) => `<tr class="clk" data-i="${i}"><td><b>${esc(h.name)}</b></td><td class="n">${h.ev}</td><td class="n">${h.n}</td><td class="n">${h.w}</td><td class="n">${h.l}</td><td class="n"><b class="${h.diff >= 0 ? 'u' : ''}">${signed(h.diff, 2)}</b></td></tr><tr class="det" data-d="${i}" hidden><td colspan="6">${h.evs.slice().sort((a, b) => ((byId.get(a[0]) || {}).d < (byId.get(b[0]) || {}).d ? 1 : -1)).map((e) => { const ev = byId.get(e[0]) || {}; return `<div class="sub">${esc(ev.d || '')} · ${esc(ev.ev || e[0])}: ${e[1]} rounds, her ${e[2]} vs ${e[3]} (${signed((e[3] - e[2]) / e[1], 1)} a round)</div>`; }).join('')}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">Every stroke-play round she shared with each player in the stored fields, opponents met at least four rounds. "Strokes a round" is positive when she scored lower on average. Click a row for the events.</p>`;
+  box.querySelector('#h2h-sort').addEventListener('click', (e) => { const b = e.target.closest('[data-k]'); if (!b) return; h2hSort = b.dataset.k; renderH2H(); });
+  box.querySelectorAll('tr.clk').forEach((tr) => tr.addEventListener('click', () => { const d = box.querySelector(`tr[data-d="${tr.dataset.i}"]`); d.hidden = !d.hidden; }));
+}
+
+/* Olympic projection: simulate her starts to the June 2028 cut-off and rebuild her Rolex average */
+function olyProjection(better) {
+  const RE = D.rolex_events, AV = D.rolex_avgs, O = (D.olympics || {});
+  if (!RE || !RE.events || !AV || !RT || !RT.events || !O.window) return null;
+  // what each finishing position paid in her stored Rolex events, by tour (median per position)
+  const byTour = {};
+  Object.values(RE.events).forEach((e) => { const t = /LET/.test(e.tour) ? 'LET' : 'LPGA'; const maj = MAJ_RX.test(e.name); const k = t + (maj ? 'M' : ''); (e.points || []).forEach(([sp, , pts]) => { (byTour[k] = byTour[k] || [])[sp - 1] = [...((byTour[k] || [])[sp - 1] || []), pts]; }); });
+  const table = (k) => (byTour[k] || byTour.LPGA || []).map((v) => (v && v.length ? d3.median(v) : 0));
+  const cutoff = pD(O.window[1]);
+  const wk = (d) => Math.round((cutoff - d) / (7 * 864e5));
+  const decay = (w) => (w < 0 ? 0 : w <= 13 ? 1 : w >= 104 ? 0 : 1 - (w - 13) / 91);
+  // her points already earned, dated by ISO week
+  const weekDate = (y, w) => new Date(Date.UTC(y, 0, 1 + 7 * (w - 1)));
+  const past = (RE.her || []).map((h) => ({ d: weekDate(h.year, h.week), p: h.points })).filter((h) => wk(h.d) < 104);
+  // schedule to the cut-off: 2027 full-field LPGA events, then the first half of 2027 again for 2028
+  const evs = ((D.schedule || {}).events || []).filter((e) => e.type === 'regular' || e.type === 'major');
+  const plan = [...evs.map((e) => ({ e, d: pD(e.d) })), ...evs.map((e) => ({ e, d: new Date(+pD(e.d) + 364 * 864e5) }))].filter((x) => x.d <= cutoff);
+  const sims = plan.map(({ e, d }) => { const tf = typicalField(e, 'LPGA'); if (!tf) return null; const fr = fitRows.find((f) => f.ev === e); const pos = simEvent(tf.ratings, herLvl('LPGA') - (fr ? fr.fit : 0) - better, { sd: RT.sd_pro || RT.sd_round, rounds: e.rounds || 4, cut: cutRule(e.ev, 'LPGA', e.type), n: 300, seed: 31 + e.ev.length + d.getUTCFullYear() }); const T = table(MAJ_RX.test(e.ev) ? 'LPGAM' : 'LPGA'); return { d, pts: Array.from(pos).map((p) => (p > 0 && p <= T.length ? T[p - 1] : 0)) }; }).filter(Boolean);
+  const N = 1500; let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const ranks = [];
+  for (let s = 0; s < N; s++) {
+    let tot = d3.sum(past, (h) => h.p * decay(wk(h.d))), n = past.length;
+    sims.forEach((x) => { tot += x.pts[Math.floor(rnd() * x.pts.length)] * decay(wk(x.d)); n++; });
+    const avg = tot / Math.max(35, n);
+    let r = 1; while (r <= AV.avg.length && AV.avg[r - 1] > avg) r++;
+    ranks.push(r);
+  }
+  ranks.sort((a, b) => a - b);
+  const q = (p) => ranks[Math.floor(p * (ranks.length - 1))];
+  return { med: q(0.5), lo: q(0.1), hi: q(0.9), ranks, starts: sims.length, past: past.length };
+}
+let olyView = 'today';
+function wrapOlympics() {
+  const box = $('#oly-out'); if (!box || !D.rolex_events) return;
+  const host = box.parentElement;
+  if (!$('#oly-seg')) { const seg = document.createElement('div'); seg.className = 'seg'; seg.id = 'oly-seg'; seg.setAttribute('role', 'group'); seg.innerHTML = '<button type="button" data-v="today" aria-pressed="true">Today</button><button type="button" data-v="proj" aria-pressed="false">Projection to June 2028</button>'; host.insertBefore(seg, box); const pj = document.createElement('div'); pj.id = 'oly-proj'; pj.hidden = true; host.insertBefore(pj, box.nextSibling);
+    seg.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; olyView = b.dataset.v; seg.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', x === b)); box.hidden = olyView !== 'today'; pj.hidden = olyView === 'today'; if (olyView === 'proj') renderOlyProj(); }); }
+}
+function renderOlyProj() {
+  const pj = $('#oly-proj'); if (!pj) return;
+  pj.innerHTML = `<div class="scbar sp"><label>Strokes a round better than now <input type="range" id="oly-better" min="-1" max="2" step="0.25" value="${pj.dataset.b || 0}"> <b id="oly-better-v">${signed(+(pj.dataset.b || 0), 2)}</b></label></div><div id="oly-proj-out" class="mt"><div class="empty">Simulating…</div></div>`;
+  $('#oly-better').addEventListener('change', (e) => { pj.dataset.b = e.target.value; renderOlyProj(); });
+  setTimeout(() => {
+    if (!fitRows.length) renderFit();
+    const b = +(pj.dataset.b || 0), P = olyProjection(b), O = D.olympics;
+    if (!P) { $('#oly-proj-out').innerHTML = '<div class="empty">The projection needs the Rolex event points, which the weekly update collects.</div>'; return; }
+    const line = O.paris.last_rolex, pIn = P.ranks.filter((r) => r <= line).length / P.ranks.length;
+    $('#oly-proj-out').innerHTML = `<div class="ministats"><div><span class="k">Projected Rolex Ranking, ${esc(fD(pD(O.window[1])))}</span><b>${P.med}</b><span class="s">80% range ${P.lo}–${P.hi}</span></div><div><span class="k">Inside the Paris 2024 line (${line})</span><b class="${pIn >= 0.5 ? 'u' : ''}">${pc(pIn)}</b><span class="s">of 1,500 simulated paths</span></div><div><span class="k">Starts simulated</span><b>${P.starts}</b><span class="s">plus her ${P.past} ranked events still counting</span></div></div>
+      <p class="hint">Each path plays her 2027 full-field LPGA events and the first half of the 2028 schedule (2027's events again) against their fields, gives each finish the Rolex points that position paid in her stored events, and rebuilds her average at the cut-off: points count fully for 13 weeks and then fade to nothing over two years, divided by her events (at least 35). Other players are held where they are today, so this shows her own trajectory, not the exact list. The Olympic place also depends on where she sits among Spain's players (the Today view).</p>`;
+  }, 30);
+}
+
+initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderStrength(); renderPartGame(); renderPressure(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2H(); wrapOlympics(); initLang();
 }

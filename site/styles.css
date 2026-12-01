@@ -415,3 +415,25 @@ main.wrap > section.sec > .note{max-width:80ch}
 .btn:hover,.btn:focus-visible{color:#fff}
 .jump{padding-block:6px 8px}
 .jump{padding:6px max(4vw,16px) 8px;max-width:1240px;margin:0 auto}
+/* Dec 2026 widgets */
+.bars.se .bar{grid-template-columns:minmax(140px,240px) minmax(0,1fr) 140px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.pg{display:flex;flex-direction:column;gap:2px;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.pg .k{font:500 12px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.pg b{font-size:22px;font-variant-numeric:tabular-nums}
+.pg .s{font-size:12px;color:var(--muted)}
+.pbar{height:6px;background:var(--paper);border-radius:3px;overflow:hidden;margin-top:4px}
+.pbar span{display:block;height:100%;background:var(--under)}
+.holemap{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.hm{display:flex;flex-direction:column;gap:1px;padding:6px;border-radius:6px;border:1px solid var(--line);font-size:11px;line-height:1.25}
+.hm .no{font:600 15px/1 var(--cond)}
+.hm b{font-size:15px;font-variant-numeric:tabular-nums}
+.hm .bb,.hm .pr,.hm .hi{color:var(--muted)}
+.hm.att{background:color-mix(in srgb,var(--under) 16%,transparent)}
+.hm.car{background:color-mix(in srgb,#c0392b 16%,transparent)}
+.legend{display:flex;gap:8px;margin-top:8px}.legend .hm{flex-direction:row;padding:2px 8px}
+.wk>div:first-child{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.wk>div:first-child b{font-size:22px}
+.wk .k{font:500 12px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr.clk{cursor:pointer}
+@media (max-width:700px){.holemap{grid-template-columns:repeat(3,minmax(0,1fr))}.bars.se .bar{grid-template-columns:1fr;gap:2px}}

@@ -43,4 +43,17 @@ ok(fs.parse_let_draw(draw) == ["Anna Huang", "Carolina Lopez-Chacarra"], "LET dr
 ok(rt.key("Lopez-Chacarra, Carolina") == "HER" and rt.key("Carolina López-Chacarra Coto") == "HER", "her name in every spelling")
 ok(rt.key("Lottie Woad (a)") == rt.key("Woad, Lottie") == "lottie woad", "amateur tag and Last, First")
 ok(rt.h2h_key("Anna Huang") == "a huang", "head-to-head key matches field_stats")
+# LPGA season stat table and Rolex event points
+tab = {"result": {"title": "SG Total", "rows": [{"fields": [{"fieldName": "strokes_gained_rank", "value": 121},
+        {"fieldName": "PlayerId", "player": {"firstName": "Carolina", "lastName": "Chacarra"}}, {"fieldName": "strokes_gained_putting_average", "value": 0.49}]}]}}
+t = fs.parse_stat_table(tab)
+ok(t["title"] == "SG Total" and t["rows"][0][0] == "Carolina Chacarra" and t["rows"][0][1]["strokes_gained_putting_average"] == 0.49, "LPGA stat table -> name and values")
+ev = {"event": {"tournament_name": "The Standard Portland Classic", "tour": "LPGA", "start_date": "2026-08-13"},
+      "list": {"items": [{"pos": "1", "sort_pos": 1, "points": 31.5}, {"pos": "2T", "sort_pos": 2, "points": 15.75}]}}
+e = fs.parse_event_points(ev)
+ok(e["tour"] == "LPGA" and e["points"][1] == [2, "2T", 15.75], "Rolex event detail -> points by finishing position")
+
+# travel distance
+import insights
+ok(abs(insights.km((40.4, -3.7), (41.9, -87.6)) - 6730) < 60, "Madrid to Chicago is about 6,730 km")
 print("all strength tests passed")

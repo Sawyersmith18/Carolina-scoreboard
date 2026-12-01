@@ -91,6 +91,12 @@
     <div class="card live"><h3>Live cut-line tracker</h3><div class="livebar"><button type="button" class="btn" id="live-btn">Check live leaderboard</button><div id="w-live"><div class="when">During an LPGA week, press the button to see her live position and where the projected cut (65th and ties) sits.</div></div></div></div>
   </section>
 
+  <section class="sec" id="week">
+    <h2>The week ahead</h2>
+    <p class="note">Her next start on one card: course fit, the field, the simulated result and the forecast once it is within range.</p>
+    <div class="card" id="wk-out"></div>
+  </section>
+
   <section class="sec" id="season">
     <h2>Season report card</h2>
     <p class="note">One season at a time, inside the era and tournament filters. Arrows compare it with the season before.</p>
@@ -122,10 +128,22 @@
       <div id="sim-out" class="mt"></div></div>
   </section>
 
+  <section class="sec" id="danger">
+    <h2>Hole map for her next course</h2>
+    <p class="note">Every hole of her next course, coloured by where the model expects her to gain or lose strokes.</p>
+    <div class="card" id="dg-out"></div>
+  </section>
+
   <section class="sec" id="fit">
     <h2>2027 course fit</h2>
     <p class="note">Every event on the 2027 LPGA schedule and the LET schedule, in schedule order or ranked by how well the model expects the course to suit her. Press Predict on any row to open that event in the predictor.</p>
     <div class="card" id="fit-out"></div>
+  </section>
+
+  <section class="sec" id="finder">
+    <h2>Course finder</h2>
+    <p class="note">Pick any course, including the 2027 venues she has never seen, to find the courses she has played that are most like it and how she did there.</p>
+    <div class="card"><div class="scbar sp"><label>Course <select id="cf-course"></select></label></div><div id="cf-res" class="mt"></div><div id="cf-out"></div></div>
   </section>
 
   <section class="sec" id="tracker">
@@ -175,6 +193,12 @@
     <div class="card" id="str-out"></div>
   </section>
 
+  <section class="sec" id="h2hladder">
+    <h2>Head-to-head ladder</h2>
+    <p class="note">The players she has met most, and her record against each in stroke play.</p>
+    <div class="card" id="h2h-out"></div>
+  </section>
+
   <section class="sec" id="rounds">
     <h2>Every round</h2>
     <p class="note">Each dot is one 18-hole score; the line is her rolling average over the previous 10 rounds. Dow Championship team rounds are left out.</p>
@@ -211,6 +235,7 @@
   <section class="sec" id="conditions">
     <h2>Scoring by course and conditions</h2>
     <div class="card" id="cond"></div>
+    <div class="card mt2"><h3>Against the field</h3><div id="condf-out"></div></div>
   </section>
 
   <section class="sec" id="splits">
@@ -243,6 +268,18 @@
     </div>
   </section>
 
+  <section class="sec" id="partgame">
+    <h2>Part of the game</h2>
+    <p class="note">Where her strokes come from: the LPGA season statistics for every player, with her place on each, and strokes gained against the field in LET events.</p>
+    <div class="card" id="pg-out"></div>
+  </section>
+
+  <section class="sec" id="travel">
+    <h2>Travel</h2>
+    <p class="note">How far she travels between events, and whether long trips show up in her first round.</p>
+    <div class="card" id="trav-out"></div>
+  </section>
+
   <section class="sec" id="scoring">
     <h2>Scoring patterns</h2>
     <p class="note">From every hole with a published scorecard inside the current filters.</p>
@@ -267,6 +304,12 @@
       <div class="card"><h3>Under pressure</h3><div id="pressure"></div></div>
       <div class="card"><h3>Birdie streaks</h3><div id="streaks"></div></div>
     </div>
+  </section>
+
+  <section class="sec" id="situations">
+    <h2>Situations against the field</h2>
+    <p class="note">How she plays when in contention, near the cut line, in final rounds and after a good or bad round, against her own normal level against the field. Uses every stored field, so it reaches back to college and amateur events.</p>
+    <div class="card" id="press-out"></div>
   </section>
 
   <section class="sec" id="records">

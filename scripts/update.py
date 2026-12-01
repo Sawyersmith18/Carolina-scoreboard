@@ -64,6 +64,7 @@ def main():
     r = subprocess.run([sys.executable, os.path.join(HERE, "fetch_strength.py")])
     if r.returncode: print("! rankings/entry lists not refreshed; carrying on with what is stored", flush=True)
     step("ratings.py")
+    step("insights.py")
     step("model.py")
     step("build_site.py")
     print(f"Done: {len(new)} new event(s). Open dist/index.html (or site/index.html).")
