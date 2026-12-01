@@ -107,7 +107,7 @@ def run(season, dry=False):
         except (KeyError, ValueError):
             st = None
         if st and st >= date.today() and t.get("result_found") != "Y":   # entered, not played yet
-            upcoming.append({"name": name, "start": st.isoformat(), "tour": "LET", "src": "LET scoring feed",
+            upcoming.append({"name": name, "start": st.isoformat(), "tour": "LET", "src": "LET scoring feed", "code": t.get("tourn_code", ""),
                              "status": "" if t.get("entry_code") == "E" else (t.get("entry_text") or t.get("entry_code") or "")})
         if t.get("entry_code") != "E":
             log(f"  skip {name}: entry code {t.get('entry_code')} ({t.get('entry_text', '')})"); continue

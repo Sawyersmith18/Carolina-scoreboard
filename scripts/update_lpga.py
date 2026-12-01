@@ -123,12 +123,13 @@ def run(season, dry=False, use_lpga_com=True, include_live=False):
     for it in allit:                      # entered but not yet played -> "Next start" card
         if it.get("played"): continue
         try:
-            ev, _ = espn_event(re.search(r"events/(\d+)", it["event"]["$ref"])[1])
+            up_id = re.search(r"events/(\d+)", it["event"]["$ref"])[1]
+            ev, _ = espn_event(up_id)
         except Exception as ex:   # noqa: BLE001
             log(f"  ? upcoming event not readable ({ex})"); continue
         if ev.get("date", "")[:10] >= date.today().isoformat():
             upcoming.append({"name": ev.get("name", ""), "start": ev.get("date", "")[:10],
-                             "end": (ev.get("endDate") or "")[:10], "tour": "LPGA", "src": "ESPN"})
+                             "end": (ev.get("endDate") or "")[:10], "tour": "LPGA", "src": "ESPN", "espn": up_id})
     set_upcoming("LPGA", upcoming, dry)
     new, cards = [], []
     for it in items:

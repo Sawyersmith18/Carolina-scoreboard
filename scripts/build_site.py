@@ -102,7 +102,7 @@ h2h = [[v["name"], [[eid] + x for eid, x in v["ev"].items()]] for v in data_json
 payload = {"field": {"rounds": field_rounds, "holes": field_holes, "h2h": h2h, "bounce": data_json("field_summary.json", {}).get("bounce", {}),
                      "status": raw_json("field_status.json", {})},
            "schedule": raw_json("schedule_2027.json", {}), "olympics": raw_json("olympics.json", {}), "rolex_points": raw_json("rolex_points.json", {}), "rivalry": raw_json("rivalry.json", {"rounds": []}), "let_oom": raw_json("let_oom_2026.json", {}), "schedule_let": raw_json("schedule_let.json", {}),
-           "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "model": model, "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
+           "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {})}
 os.makedirs(os.path.join(SITE, "data"), exist_ok=True)

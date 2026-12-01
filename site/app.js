@@ -1342,7 +1342,7 @@ function renderModelCard() {
     <li>Courses she has played add a course effect and her hole-by-hole record.</li>
     <li>Round-to-round spread: ±${M.sd_round.toFixed(1)} strokes (one standard deviation) inside the data it was fitted on; ±${sdPred().toFixed(1)} on rounds it had not seen (the back-test). The 80% ranges use the wider, out-of-sample figure, so about 8 rounds in 10 should land inside them. On courses new to her the middle of the range is itself less certain.</li>
     ${bt ? `<li><b>Back-test:</b> trained only on golf before 2026, then asked to predict her ${bt.rounds} rounds in 2026. Typical miss ${bt.mae_model} strokes a round, against ${bt.mae_baseline} for simply using her average (correlation ${bt.corr}). It predicted ${signed(bt.mean_pred)} a round on average; she shot ${signed(bt.mean_actual)}. Birdie rate predicted ${pc(bt.birdie_rate_pred)}, actual ${pc(bt.birdie_rate_actual)}.</li>` : ''}
-    <li>Field data: ${M.field_active ? `on — fitted on ${M.field_holes.toLocaleString()} holes where the whole field's scores are known` : `switches on once ${M.min_field_holes} of her holes have the field's scores (now ${M.field_holes}); the weekly update collects them`}.</li><li>Not in the model: purse size and field strength (not stored), grass type (only estimated from climate), weather (${M.weather_active ? 'included' : 'waits for stored weather; refits each Monday/Tuesday'}).</li>
+    <li>Field data: ${M.field_active ? `on — fitted on ${M.field_holes.toLocaleString()} holes where the whole field's scores are known` : `switches on once ${M.min_field_holes} of her holes have the field's scores (now ${M.field_holes}); the weekly update collects them`}.</li>${D.ratings ? '<li>Field strength: every player in the stored fields is rated (Field strength, in the Field tab). It changes her cut chance, finish and points in the simulator, but not her predicted score, because her rounds show no clear effect of field strength on how she scores.</li>' : ''}<li>Not in the model: purse size, grass type (only estimated from climate), weather (${M.weather_active ? 'included' : 'waits for stored weather; refits each Monday/Tuesday'}).</li>
   </ul><p class="hint">Rebuilt ${esc(M.built)} by scripts/model.py.</p></div></div>`;
 }
 
@@ -1515,13 +1515,16 @@ function runStatus() {
   const madePts = made.length ? made : [5.55, 9.0, 3.2];
   if (!fitRows.length) renderFit();
   const N = 4000; const tot = new Float64Array(N); let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const cutP = pick.map((ev) => { const r = fitRows.find((f) => f.ev === ev); const mu = r ? r.per[0] + r.per[1] : 1; return cutChance(mu - 2 * better) ?? 0.35; });
-  for (let s = 0; s < N; s++) { let t = 0; cutP.forEach((p) => { if (rnd() < p) t += madePts[Math.floor(rnd() * madePts.length)] * Math.exp(0.35 * better); }); tot[s] = t; }
+  const sims = trackerSims(pick, better);
+  const useSims = sims && sims.every(Boolean);
+  const cutP = useSims ? sims.map((x) => x.cut) : pick.map((ev) => { const r = fitRows.find((f) => f.ev === ev); const mu = r ? r.per[0] + r.per[1] : 1; return cutChance(mu - 2 * better) ?? 0.35; });
+  if (useSims) { for (let s = 0; s < N; s++) { let t = 0; sims.forEach((x) => { t += x.pts[Math.floor(rnd() * x.pts.length)]; }); tot[s] = t; } }
+  else { for (let s = 0; s < N; s++) { let t = 0; cutP.forEach((p) => { if (rnd() < p) t += madePts[Math.floor(rnd() * madePts.length)] * Math.exp(0.35 * better); }); tot[s] = t; } }
   const sorted = Array.from(tot).sort((a, b) => a - b), q = (p) => sorted[Math.floor(p * (N - 1))];
   const pIn = sorted.filter((x) => x >= target).length / N;
   const expCuts = d3.sum(cutP);
   $('#st-out').innerHTML = `<div class="ministats"><div><span class="k">Chance to finish top 100</span><b class="${pIn >= 0.5 ? 'u' : ''}">${pc(pIn)}</b><span class="s">needs about ${Math.round(target)} points</span></div><div><span class="k">Projected points</span><b>${Math.round(q(0.5))}</b><span class="s">80% range ${Math.round(q(0.1))}–${Math.round(q(0.9))}</span></div><div><span class="k">Expected cuts made</span><b>${expCuts.toFixed(1)}</b><span class="s">of ${pick.length} starts</span></div><div><span class="k">2026, for comparison</span><b>50.6</b><span class="s">points, 144th; ${lp.filter((e) => e.mc === 'Y').length} cuts made in ${lp.length} starts</span></div></div>
-  <p class="hint">A rough simulation (${N.toLocaleString()} seasons). Each start: her cut chance comes from the model's expected 36-hole score at that course; a made cut earns points drawn from what her made cuts earned in 2026 (${madePts.map((x) => x.toFixed(1)).join(', ')}). "Strokes better per round" shifts her scoring and, crudely, the points a made cut is worth. Once field data is stored this will simulate her actual finishing position against each field. LET: she is exempt for 2027 as a 2026 winner.</p>`;
+  <p class="hint">${useSims ? `A simulation of ${N.toLocaleString()} seasons. Each start is played 500 times against that event's field (last year's field where it is stored, otherwise a typical one), using every player's rating: she makes the cut when fewer than the cut number are ahead of her after 36 holes, and her finish earns the Race to CME Globe points that position paid in the stored seasons (majors pay more). "Strokes better per round" shifts her level. LET: she is exempt for 2027 as a 2026 winner.` : `A rough simulation (${N.toLocaleString()} seasons). Each start: her cut chance comes from the model's expected 36-hole score at that course; a made cut earns points drawn from what her made cuts earned in 2026 (${madePts.map((x) => x.toFixed(1)).join(', ')}). "Strokes better per round" shifts her scoring and, crudely, the points a made cut is worth. Once field data is stored this will simulate her actual finishing position against each field. LET: she is exempt for 2027 as a 2026 winner.`}</p>`;
 }
 
 
@@ -1610,6 +1613,9 @@ function renderFieldWidgets() { renderHoleTypes(); renderDraw(); renderBounce();
 
 /* ---------- 12. Spanish version ---------- */
 const ES = {
+  'Field strength: every player in the stored fields is rated (Field strength, in the Field tab). It changes her cut chance, finish and points in the simulator, but not her predicted score, because her rounds show no clear effect of field strength on how she scores.': 'Nivel del field: cada jugadora de los fields guardados tiene una valoración (Nivel del field, en la pestaña Field). Cambia su probabilidad de corte, su puesto y sus puntos en el simulador, pero no su resultado previsto, porque sus vueltas no muestran un efecto claro del nivel del field en cómo puntúa.',
+  "Plays an event 3,000 times: her expected level at that course against every player in the field, each with her own rating. Pick one of her next starts once its entry list is out, any 2027 event (using last year's field there, or a typical one), or replay a past field.": "Juega un torneo 3.000 veces: su nivel esperado en ese campo contra cada jugadora del field, cada una con su propia valoración. Elige uno de sus próximos torneos cuando salga la lista de inscritas, cualquier torneo de 2027 (con el field del año pasado o uno típico) o repite un field pasado.", "How strong each of her pro fields was, from a rating of every player in the stored fields, with the world ranking and Race to CME Globe standing at the time.": "Qué nivel tuvo cada uno de sus fields profesionales, a partir de una valoración de cada jugadora de los fields guardados, con el ranking mundial y la posición en la Race to CME Globe de aquel momento.", "Her form, strokes a round better": "Su forma, golpes por vuelta mejor", "Negative means the player is expected to score that many strokes a round better than her.": "Negativo significa que se espera que esa jugadora haga esos golpes por vuelta menos que ella.", "The field:": "El field:", "Ratings are built by the weekly update.": "Las valoraciones las genera la actualización semanal.",
+  'Simulate against the field': 'Simular contra el field', 'Field strength': 'Nivel del field', 'Event': 'Torneo', 'Makes the cut': 'Pasa el corte', 'Top 25': 'Top 25', 'Finish if she makes the cut': 'Puesto si pasa el corte', 'Expected CME points': 'Puntos CME esperados', 'Strongest players in the field': 'Las mejores del field', 'Strongest players in that field': 'Las mejores de ese field', 'Player': 'Jugadora', 'vs her a round': 'frente a ella por vuelta', 'Rolex then': 'Rolex entonces', 'CME then': 'CME entonces', 'Head to head with her': 'Cara a cara con ella', 'Her rating in pro fields': 'Su nivel en fields profesionales', 'Her level on the LPGA': 'Su nivel en el LPGA', 'Players rated': 'Jugadoras valoradas', 'Rolex Ranking now': 'Rolex Ranking actual', 'Does a stronger field hurt her score?': '¿Un field más fuerte empeora su resultado?', 'No clear sign': 'Sin señal clara', 'Yes, a little': 'Sí, un poco', 'Field vs average LPGA field': 'Field frente al field medio del LPGA', 'Rolex top 100 in field': 'Top 100 Rolex en el field', 'Her Rolex then': 'Su Rolex entonces', 'Her CME then': 'Su CME entonces', 'Her finish': 'Su puesto', 'Entry list out': 'Lista de inscritas publicada', '2027 LPGA · typical field': 'LPGA 2027 · field típico', 'LET · typical field': 'LET · field típico', 'Replay a past field': 'Repetir un field pasado', 'no cut': 'sin corte', 'everyone plays every round': 'todas juegan todas las vueltas',
   'Career scoreboard': 'Marcador de carrera', 'Latest result': 'Último resultado', 'Latest title': 'Último título', 'Career-low round': 'Mejor vuelta de su carrera',
   'Events': 'Torneos', 'Titles': 'Títulos', 'Top 10s': 'Top 10', 'Cuts made': 'Cortes superados', 'Rounds': 'Vueltas', 'Stroke average': 'Promedio de golpes', 'Low round': 'Mejor vuelta', 'Under-par rounds': 'Vueltas bajo par', 'Match record': 'Balance en match play',
   'All eras': 'Todas las etapas', 'Pro tours': 'Profesional', 'College': 'Universidad', 'Amateur': 'Amateur', 'Junior': 'Junior', 'National team': 'Selección española', 'Year': 'Año', 'All': 'Todos', 'Month': 'Mes', 'Tournament': 'Torneo', 'Reset': 'Restablecer',
@@ -1629,7 +1635,7 @@ const ES = {
   'Hole par': 'Par del hoyo', 'Hole length (for its par)': 'Longitud del hoyo (según su par)', 'Tour / level': 'Circuito / nivel', 'Turf (estimated)': 'Césped (estimado)', 'Round of the event': 'Vuelta del torneo', 'Hole number': 'Número de hoyo', 'Course length': 'Longitud del campo', 'Season (year)': 'Temporada (año)', 'Her earnings that week (pro)': 'Sus ganancias esa semana (pro)', 'Wind (daily max)': 'Viento (máx. diario)', 'Temperature (daily max)': 'Temperatura (máx. diaria)', 'Rain': 'Lluvia', '(none)': '(ninguna)',
   'Average to par per hole': 'Media al par por hoyo', 'Birdie or better %': '% birdie o mejor', 'Par or better %': '% par o mejor', 'Bogey or worse %': '% bogey o peor', 'Double bogey or worse %': '% doble bogey o peor', 'LPGA & majors': 'LPGA y majors',
   'Course predictor': 'Predicción por campo', 'New course (type the card in)…': 'Campo nuevo (introduce la tarjeta)…', 'Tour': 'Circuito', 'LPGA / major': 'LPGA / major', 'Turf': 'Césped', 'Cool-season (bent/poa/rye)': 'Clima templado (agrostis/poa/ray-grass)', 'Transition zone': 'Zona de transición', 'Warm-season (Bermuda/paspalum)': 'Clima cálido (bermuda/paspalum)', 'Links (fescue)': 'Links (festuca)',
-  'Start': 'Inicio', 'Course name': 'Nombre del campo', 'Latitude': 'Latitud', 'Longitude': 'Longitud', 'Hole': 'Hoyo', 'Weather': 'Tiempo', 'Wind km/h': 'Viento km/h', 'Max °C': 'Máx. °C', 'Rain mm': 'Lluvia mm', 'Fetch forecast': 'Obtener previsión', 'Prediction': 'Predicción', 'Every event on the 2027 LPGA schedule and the LET schedule, ranked by how well the model expects the course to suit her. Switch tours with the buttons. Press Predict to open a course she knows in the predictor.': 'Cada torneo del calendario 2027 del LPGA y del calendario del LET, ordenado según lo bien que el modelo espera que le encaje el campo. Cambia de circuito con los botones. Pulsa Predecir para abrir en el predictor un campo que ya conoce.', 'LPGA 2027': 'LPGA 2027', 'Both': 'Ambos', 'Estimate (course card, new to her)': 'Estimación (tarjeta del campo, nuevo para ella)', "Fit is how many strokes a round better (positive) or worse than her average course on that tour the model expects her to score there, using her record at the course, the field's hole difficulty, course length and estimated turf. LET courses use their real pars and yardages from the LET's scorecards. New courses rely on turf, length and tour, so their fit sits near zero. The 80% line under each expected round is where about 8 of 10 of her rounds there should land.": 'El encaje es cuántos golpes por vuelta mejor (positivo) o peor que en su campo medio de ese circuito espera el modelo que juegue allí, usando su historial en el campo, la dificultad de los hoyos para el field, la longitud y la hierba estimada. Los campos del LET usan sus pares y yardas reales de las tarjetas del LET. Los campos nuevos dependen de la hierba, la longitud y el circuito, así que su encaje queda cerca de cero. La línea del 80% bajo cada vuelta esperada marca dónde deberían caer unas 8 de cada 10 de sus vueltas allí.', 'The LET has not announced its 2027 schedule yet, so this is the 2026 LET season (venues, pars and yardages from the LET\'s own results feed). Most events return each year; swap in the 2027 list when it is published.': 'El LET aún no ha publicado su calendario de 2027, así que se usa la temporada 2026 (sedes, pares y yardas del feed de resultados del LET). La mayoría de torneos se repiten cada año; cámbialo por la lista de 2027 cuando se publique.', 'Tour': 'Circuito', 'Jump to': 'Ir a', 'Pick a course (any course, including ones she has never played), the tour, the start date and the weather. The model predicts her score each round, her chance of making the cut, and which holes to attack or treat with care. Every 2027 LPGA and LET course is in the list with its date and tour filled in. For a course she has never played, the prediction comes from its card (par and length of each hole), its turf, the tour, the weather and the strength of the field, all learned from her other rounds.': 'Elige un campo (cualquiera, también los que nunca ha jugado), el circuito, la fecha de inicio y la meteorología. El modelo predice su resultado en cada vuelta, su probabilidad de pasar el corte y qué hoyos atacar o tratar con cuidado. Todos los campos del LPGA y del LET de 2027 están en la lista con su fecha y circuito. En un campo que nunca ha jugado, la predicción sale de su tarjeta (par y longitud de cada hoyo), la hierba, el circuito, la meteorología y el nivel del field, aprendidos de sus otras vueltas.', 'Every event on the 2027 LPGA schedule and the LET schedule, in schedule order or ranked by how well the model expects the course to suit her. Press Predict on any row to open that event in the predictor.': 'Cada torneo del calendario 2027 del LPGA y del calendario del LET, en orden del calendario o según lo bien que el modelo espera que le encaje el campo. Pulsa Predecir en cualquier fila para abrir ese torneo en el predictor.', 'Schedule order': 'Orden del calendario', 'Best fit first': 'Mejor encaje primero', '2027 LPGA schedule': 'Calendario LPGA 2027', 'LET schedule (2026 venues until 2027 is out)': 'Calendario LET (sedes 2026 hasta que salga el de 2027)', 'Jump to a widget': 'Ir a una sección', 'Her status on both tours for 2027. LPGA: pick the events she is likely to play; the tracker simulates the season thousands of times and gives her chance of finishing inside the top 100 on the Race to the CME Globe, which keeps full LPGA membership. LET: she is already exempt, so the question is how high she can climb.': 'Su estatus en ambos circuitos para 2027. LPGA: elige los torneos que probablemente jugará; el simulador repite la temporada miles de veces y calcula su probabilidad de acabar en el top 100 de la Race to the CME Globe, que mantiene la tarjeta completa. LET: ya tiene exención, así que la pregunta es hasta dónde puede subir.', 'LPGA': 'LPGA', 'LET': 'LET', 'Uses the final 2026 table as the yardstick; the 2027 lines will move a little. Points per start is an average over every start, missed cuts included: a win is worth several hundred, a missed cut nothing. Sources:': 'Usa la tabla final de 2026 como referencia; los cortes de 2027 cambiarán algo. Los puntos por torneo son una media de todos los torneos, cortes fallados incluidos: una victoria vale varios cientos y un corte fallado, nada. Fuentes:', 'Find any widget…': 'Buscar cualquier sección…', 'LET starts in 2027': 'Torneos del LET en 2027', 'Points per start': 'Puntos por torneo', '2027 status': 'Estatus 2027', 'Exempt': 'Exenta', 'most of it from the win': 'casi todo de la victoria', 'Projected points': 'Puntos previstos', 'on the 2026 Order of Merit table': 'en la tabla de la Orden de Mérito 2026', 'Top of the list': 'Primera de la lista', 'already there': 'ya lo alcanza', 'outside': 'fuera', 'Top 4 · LPGA card': 'Top 4 · tarjeta del LPGA', 'Top 15 · Q-Series': 'Top 15 · Q-Series', 'Top 50': 'Top 50', 'Top 100': 'Top 100',
+  'Start': 'Inicio', 'Course name': 'Nombre del campo', 'Latitude': 'Latitud', 'Longitude': 'Longitud', 'Hole': 'Hoyo', 'Weather': 'Tiempo', 'Wind km/h': 'Viento km/h', 'Max °C': 'Máx. °C', 'Rain mm': 'Lluvia mm', 'Fetch forecast': 'Obtener previsión', 'Prediction': 'Predicción', 'Every event on the 2027 LPGA schedule and the LET schedule, ranked by how well the model expects the course to suit her. Switch tours with the buttons. Press Predict to open a course she knows in the predictor.': 'Cada torneo del calendario 2027 del LPGA y del calendario del LET, ordenado según lo bien que el modelo espera que le encaje el campo. Cambia de circuito con los botones. Pulsa Predecir para abrir en el predictor un campo que ya conoce.', 'LPGA 2027': 'LPGA 2027', 'Both': 'Ambos', 'Estimate (course card, new to her)': 'Estimación (tarjeta del campo, nuevo para ella)', "Fit is how many strokes a round better (positive) or worse than her average course on that tour the model expects her to score there, using her record at the course, the field's hole difficulty, course length and estimated turf. LET courses use their real pars and yardages from the LET's scorecards. New courses rely on turf, length and tour, so their fit sits near zero. The 80% line under each expected round is where about 8 of 10 of her rounds there should land.": 'El encaje es cuántos golpes por vuelta mejor (positivo) o peor que en su campo medio de ese circuito espera el modelo que juegue allí, usando su historial en el campo, la dificultad de los hoyos para el field, la longitud y la hierba estimada. Los campos del LET usan sus pares y yardas reales de las tarjetas del LET. Los campos nuevos dependen de la hierba, la longitud y el circuito, así que su encaje queda cerca de cero. La línea del 80% bajo cada vuelta esperada marca dónde deberían caer unas 8 de cada 10 de sus vueltas allí.', 'The LET has not announced its 2027 schedule yet, so this is the 2026 LET season (venues, pars and yardages from the LET\'s own results feed). Most events return each year; swap in the 2027 list when it is published.': 'El LET aún no ha publicado su calendario de 2027, así que se usa la temporada 2026 (sedes, pares y yardas del feed de resultados del LET). La mayoría de torneos se repiten cada año; cámbialo por la lista de 2027 cuando se publique.', 'Tour': 'Circuito', 'Jump to': 'Ir a', 'Pick a course (any course, including ones she has never played), the tour, the start date and the weather. The model predicts her score each round, her chance of making the cut, and which holes to attack or treat with care. Every 2027 LPGA and LET course is in the list with its date and tour filled in. For a course she has never played, the prediction comes from its card (par and length of each hole), its turf, the tour and the weather, all learned from her other rounds. Who else is playing comes in through the simulator below.': 'Elige un campo (cualquiera, también los que nunca ha jugado), el circuito, la fecha de inicio y la meteorología. El modelo predice su resultado en cada vuelta, su probabilidad de pasar el corte y qué hoyos atacar o tratar con cuidado. Todos los campos del LPGA y del LET de 2027 están en la lista con su fecha y circuito. En un campo que nunca ha jugado, la predicción sale de su tarjeta (par y longitud de cada hoyo), la hierba, el circuito y la meteorología, aprendidos de sus otras vueltas. Quién más juega entra a través del simulador de abajo.', 'Every event on the 2027 LPGA schedule and the LET schedule, in schedule order or ranked by how well the model expects the course to suit her. Press Predict on any row to open that event in the predictor.': 'Cada torneo del calendario 2027 del LPGA y del calendario del LET, en orden del calendario o según lo bien que el modelo espera que le encaje el campo. Pulsa Predecir en cualquier fila para abrir ese torneo en el predictor.', 'Schedule order': 'Orden del calendario', 'Best fit first': 'Mejor encaje primero', '2027 LPGA schedule': 'Calendario LPGA 2027', 'LET schedule (2026 venues until 2027 is out)': 'Calendario LET (sedes 2026 hasta que salga el de 2027)', 'Jump to a widget': 'Ir a una sección', 'Her status on both tours for 2027. LPGA: pick the events she is likely to play; the tracker simulates the season thousands of times and gives her chance of finishing inside the top 100 on the Race to the CME Globe, which keeps full LPGA membership. LET: she is already exempt, so the question is how high she can climb.': 'Su estatus en ambos circuitos para 2027. LPGA: elige los torneos que probablemente jugará; el simulador repite la temporada miles de veces y calcula su probabilidad de acabar en el top 100 de la Race to the CME Globe, que mantiene la tarjeta completa. LET: ya tiene exención, así que la pregunta es hasta dónde puede subir.', 'LPGA': 'LPGA', 'LET': 'LET', 'Uses the final 2026 table as the yardstick; the 2027 lines will move a little. Points per start is an average over every start, missed cuts included: a win is worth several hundred, a missed cut nothing. Sources:': 'Usa la tabla final de 2026 como referencia; los cortes de 2027 cambiarán algo. Los puntos por torneo son una media de todos los torneos, cortes fallados incluidos: una victoria vale varios cientos y un corte fallado, nada. Fuentes:', 'Find any widget…': 'Buscar cualquier sección…', 'LET starts in 2027': 'Torneos del LET en 2027', 'Points per start': 'Puntos por torneo', '2027 status': 'Estatus 2027', 'Exempt': 'Exenta', 'most of it from the win': 'casi todo de la victoria', 'Projected points': 'Puntos previstos', 'on the 2026 Order of Merit table': 'en la tabla de la Orden de Mérito 2026', 'Top of the list': 'Primera de la lista', 'already there': 'ya lo alcanza', 'outside': 'fuera', 'Top 4 · LPGA card': 'Top 4 · tarjeta del LPGA', 'Top 15 · Q-Series': 'Top 15 · Q-Series', 'Top 50': 'Top 50', 'Top 100': 'Top 100',
   'Exempt for 2027 as a 2026 tournament winner (Hulencourt Women\'s Open).': 'Exenta en 2027 como ganadora de un torneo en 2026 (Hulencourt Women\'s Open).',
   'The top four on the LET points list get LPGA cards (priority category 9, the same as the Epson Tour top 10). A card rolls down to the next player if one of the four already has better LPGA status, but no further than 10th.': 'Las cuatro primeras de la lista de puntos del LET obtienen tarjeta del LPGA (categoría 9, la misma que el top 10 del Epson Tour). Si una de ellas ya tiene mejor estatus, la tarjeta pasa a la siguiente, como mucho hasta la 10.ª.',
   'The top 15 and ties were exempt into LPGA Q-Series (the 2024 rule).': 'Las 15 primeras y empatadas tenían exención para la Q-Series del LPGA (norma de 2024).', 'A strong exemption category for the following LET season.': 'Una buena categoría de exención para la siguiente temporada del LET.',
@@ -1661,6 +1667,20 @@ const ES = {
   'Every event with hole-by-hole cards inside the current filters. LET cards add putts, greens, fairways and strokes gained.': 'Cada torneo con tarjetas hoyo a hoyo dentro de los filtros. Las tarjetas del LET añaden putts, greens, calles y golpes ganados.',
 };
 const ES_RX = [
+  [/^(\d+) of (\d+) players are rated better than her; on average the field is ([\d.]+) strokes a round better than her, after a course fit of (\S+) a round\. Field from (.+)\.$/, "$1 de $2 jugadoras tienen mejor valoración que ella; de media el field es $3 golpes por vuelta mejor que ella, tras un encaje del campo de $4 por vuelta. Field: $5."],
+  [/^(\d+) of (\d+) players are rated better than her; on average the field is ([\d.]+) strokes a round better than her\. Field from (.+)\.$/, "$1 de $2 jugadoras tienen mejor valoración que ella; de media el field es $3 golpes por vuelta mejor que ella. Field: $4."],
+  [/^(\d+) of (\d+) players are rated better than her; on average the field is ([\d.]+) strokes a round worse than her, after a course fit of (\S+) a round\. Field from (.+)\.$/, "$1 de $2 jugadoras tienen mejor valoración que ella; de media el field es $3 golpes por vuelta peor que ella, tras un encaje del campo de $4 por vuelta. Field: $5."],
+  [/^(\d+) of (\d+) players are rated better than her; on average the field is ([\d.]+) strokes a round worse than her\. Field from (.+)\.$/, "$1 de $2 jugadoras tienen mejor valoración que ella; de media el field es $3 golpes por vuelta peor que ella. Field: $4."],
+  [/^top (\d+) and ties after 36 holes$/, "top $1 y empates tras 36 hoyos"],
+  [/^top 10 (\d+%) · win (.+)$/, "top 10 $1 · victoria $2"],
+  [/^80% range (.+)$/, "rango del 80% $1"],
+  [/^averaged over 3,000 runs, missed cuts as 0$/, "media de 3.000 simulaciones, cortes fallados como 0"],
+  [/^strokes a round against the average LPGA field \((\d+) LPGA rounds\)$/, "golpes por vuelta frente al field medio del LPGA ($1 vueltas en el LPGA)"],
+  [/^from ([\d,]+) stored field rounds$/, "de $1 vueltas de field guardadas"],
+  [/^Race to CME Globe (\d+)\w+$/, "Race to CME Globe: $1.ª"],
+  [/^([+−-][\d.]+) strokes a round per 0\.1 stroke stronger field, ± ([\d.]+) \((\d+) rounds\)$/, "$1 golpes por vuelta por cada 0,1 golpes más de nivel del field, ± $2 ($3 vueltas)"],
+  [/^(.+) · (\d+) players · strongest: (.+)$/, "$1 · $2 jugadoras · la mejor: $3"],
+  [/^(\d+) rounds: she was better (\d+), worse (\d+); (.+) a round$/, "$1 vueltas: ella mejor $2, peor $3; $4 por vuelta"],
   [/^Showing (\d+) of (\d+) events$/, 'Mostrando $1 de $2 torneos'], [/^(\d+) titles in (\d+) events, from Spanish junior champion to Ladies European Tour winner$/, '$1 títulos en $2 torneos, de campeona junior de España a ganadora en el Ladies European Tour'],
   [/^Scoreboard · All eras$/, 'Marcador · Todas las etapas'], [/^(\d+) rounds$/, '$1 vueltas'], [/^(\d+) events$/, '$1 torneos'], [/^Par (\d)$/, 'Par $1'], [/^Round (\d)$/, 'Vuelta $1'], [/^Holes (\d+)–(\d+)$/, 'Hoyos $1–$2'],
 ];
@@ -1744,7 +1764,7 @@ Object.assign(ES, {
   'Negative strokes are good. Birdie odds above 1 mean more birdies.': 'Los golpes negativos son buenos. Un multiplicador de birdie mayor que 1 significa más birdies.',
   'Three linked models: strokes to par (ridge regression), and birdie-or-better and bogey-or-worse chances (logistic regression).': 'Tres modelos enlazados: golpes al par (regresión ridge) y probabilidades de birdie o mejor y de bogey o peor (regresión logística).',
   'Courses she has played add a course effect and her hole-by-hole record.': 'Los campos que ya ha jugado añaden un efecto de campo y su historial hoyo a hoyo.',
-  'Not in the model: purse size and field strength (not stored), grass type (only estimated from climate), weather (waits for stored weather; refits each Monday/Tuesday).': 'Fuera del modelo: bolsa de premios y nivel del field (no guardados), tipo de hierba (solo estimado por el clima), meteorología (espera a tener datos guardados; se reajusta cada lunes/martes).',
+  'Not in the model: purse size, grass type (only estimated from climate), weather (waits for stored weather; refits each Monday/Tuesday).': 'Fuera del modelo: bolsa de premios, tipo de hierba (solo estimado por el clima), meteorología (espera a tener datos guardados; se reajusta cada lunes/martes).',
   'IN': 'VUELTA', 'OUT': 'IDA', 'Green': 'Green', 'Putts': 'Putts', 'Fairway': 'Calle', 'SG total': 'Golpes ganados', 'Hole': 'Hoyo', 'Yards': 'Yardas', 'Score': 'Resultado',
   'Fairway and green rows: ● hit, ○ missed. Shot-by-shot tracking (ShotLink-style) is not published for her events; these per-hole stats are the finest level available.': 'Filas de calle y green: ● acertado, ○ fallado. El seguimiento golpe a golpe (tipo ShotLink) no se publica para sus torneos; estas estadísticas por hoyo son el máximo detalle disponible.',
   'Running score to par through the event, hole by hole. Red dots are birdies or better, dark dots bogeys or worse; larger dots are eagles and doubles.': 'Resultado acumulado al par durante el torneo, hoyo a hoyo. Los puntos rojos son birdies o mejor; los oscuros, bogeys o peor; los grandes, eagles y dobles.',
@@ -1994,8 +2014,8 @@ const VIEWS = {
   overview: ['now', 'season', 'status', 'ranking', 'olympics', 'tracker'],
   results: ['map', 'events', 'results', 'rounds', 'calendar', 'matchplay', 'earnings'],
   stats: ['splits', 'profile', 'scoring', 'courses', 'conditions', 'clutch', 'records'],
-  field: ['field', 'vsfield'],
-  predict: ['predict', 'fit'],
+  field: ['field', 'vsfield', 'strength'],
+  predict: ['predict', 'simfield', 'fit'],
   cards: ['scorecards'],
   about: ['team', 'coverage', 'next'],
 };
@@ -2141,5 +2161,155 @@ async function initRivalry() {
   } catch (e) { /* stays read-only */ }
 }
 
-initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initLang();
+
+/* ---------- against the field: player ratings, field strength, tournament simulator ---------- */
+const RT = D.ratings;
+const herLvl = (tour) => (tour === 'LET' ? RT.her.r_let : RT.her.r_lpga) ?? RT.her.r_pro;
+const MAJ_RX = /chevron|u\.?s\.? women's open|kpmg|evian|aig women's open|women's british/i;
+let simSeed = 1;
+const srnd = () => ((simSeed = (simSeed * 16807) % 2147483647) / 2147483647);
+const gauss = () => { let u = 0, v = 0; while (!u) u = srnd(); while (!v) v = srnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const proEvents = () => Object.entries((RT && RT.events) || {}).filter(([, e]) => e.tour === 'LPGA' || e.tour === 'LET').sort((a, b) => (a[1].date < b[1].date ? 1 : -1));
+const words = (s) => (s || '').toLowerCase().replace(/[^a-z ]/g, ' ').split(/\s+/).filter((w) => w.length > 3 && !/championship|classic|open|women|ladies|presented|driven|powered|tour|golf|lpga|international/.test(w));
+// a stored field for a schedule event: the same event last time, else a typical field of that tour and type
+function typicalField(ev, tour) {
+  const pe = proEvents();
+  const w = words(ev.ev || ev.name);
+  const same = pe.find(([, e]) => tour === e.tour && words(e.event).some((x) => w.includes(x)));
+  if (same) return { ratings: same[1].ratings, best: same[1].best, basis: `the ${same[1].date.slice(0, 4)} ${same[1].event} field`, eid: same[0] };
+  const major = MAJ_RX.test(ev.ev || ev.name || '');
+  const pool = pe.filter(([, e]) => e.tour === tour && e.major === major);
+  const use = (pool.length ? pool : pe.filter(([, e]) => e.tour === tour)).slice().sort((a, b) => a[1].str - b[1].str);
+  if (!use.length) return null;
+  const mid = use[Math.floor(use.length / 2)];
+  return { ratings: mid[1].ratings, best: mid[1].best, basis: `a typical ${tour}${major ? ' major' : ''} field (median strength: ${mid[1].event} ${mid[1].date.slice(0, 4)})`, eid: mid[0] };
+}
+function cutRule(name, tour, type) {
+  if (type === 'limited' || type === 'team' || /tour championship|tournament of champions|annika|toto|japan classic|buick|maybank|shanghai|bmw|ladies championship|aramco team/i.test(name || '')) return 0;
+  if (MAJ_RX.test(name || '')) return /kpmg/i.test(name) ? 70 : /aig|british|evian/i.test(name) ? 65 : 60;
+  return tour === 'LET' ? 60 : 65;
+}
+// one tournament, n times: her finishing position each time (0 = missed cut)
+function simEvent(field, herRel, o) {
+  const n = o.n || 2000, sd = o.sd, R = o.rounds || 4, cut = o.cut, m = field.length;
+  const pos = new Int16Array(n), tot = new Float64Array(m);
+  simSeed = o.seed || 12345;
+  for (let s = 0; s < n; s++) {
+    let me = 0;
+    for (let r = 0; r < 2; r++) me += herRel + sd * gauss();
+    for (let i = 0; i < m; i++) tot[i] = 2 * field[i] + sd * Math.SQRT2 * gauss();
+    let alive = null;
+    if (cut && m + 1 > cut) {
+      let better = 0; for (let i = 0; i < m; i++) if (tot[i] < me) better++;
+      if (better >= cut) { pos[s] = 0; continue; }           // top `cut` and ties: fewer than `cut` players ahead of her
+      const all = Float64Array.from(tot).sort();
+      alive = Math.max(me, all[Math.min(cut - 2, m - 1)]);    // the cut-th best total among everyone, her included
+    }
+    for (let r = 2; r < R; r++) me += herRel + sd * gauss();
+    let ahead = 0;
+    for (let i = 0; i < m; i++) {
+      if (alive != null && tot[i] > alive) continue;
+      let t = tot[i]; for (let r = 2; r < R; r++) t += field[i] + sd * gauss();
+      if (t < me) ahead++;
+    }
+    pos[s] = ahead + 1;
+  }
+  return pos;
+}
+function simSummary(pos, pts) {
+  const n = pos.length, made = Array.from(pos).filter((p) => p > 0).sort((a, b) => a - b);
+  const share = (f) => Array.from(pos).filter((p) => p > 0 && f(p)).length / n;
+  const q = (p) => (made.length ? made[Math.min(made.length - 1, Math.floor(p * made.length))] : null);
+  const ep = pts ? Array.from(pos).reduce((a, p) => a + (p > 0 && p <= pts.length ? pts[p - 1] : 0), 0) / n : null;
+  return { cut: made.length / n, top25: share((p) => p <= 25), top10: share((p) => p <= 10), win: share((p) => p === 1), med: q(0.5), lo: q(0.1), hi: q(0.9), pts: ep };
+}
+const cmeTable = (name) => (RT && RT.cme_points ? (MAJ_RX.test(name || '') ? RT.cme_points.major : RT.cme_points.regular) : null);
+const ord = (n) => (n == null ? '–' : n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
+function simChoices() {
+  const out = [];
+  ((RT && RT.upcoming) || []).forEach((u, i) => { if (u.field && u.field.length) out.push({ g: 'Entry list out', v: `up${i}`, t: `${u.name} (${u.start})` }); });
+  ((D.schedule || {}).events || []).forEach((ev, i) => out.push({ g: '2027 LPGA · typical field', v: `L${i}`, t: `${ev.ev.replace(/ pres\. by.*| powered by.*| driven by.*/, '')} (${ev.d})` }));
+  ((D.schedule_let || {}).events || []).forEach((ev, i) => out.push({ g: 'LET · typical field', v: `E${i}`, t: `${ev.ev} (${ev.d})` }));
+  proEvents().slice(0, 30).forEach(([eid, e]) => out.push({ g: 'Replay a past field', v: `P${eid}`, t: `${e.event} ${e.date.slice(0, 4)}` }));
+  return out;
+}
+function simSetup(v) {
+  if (!fitRows.length) renderFit();
+  const fitFor = (ev) => { const r = fitRowsFor([ev])[0]; return r ? r.fit : 0; };
+  if (v.startsWith('up')) {
+    const u = RT.upcoming[+v.slice(2)];
+    const evS = [...((D.schedule || {}).events || []).map((e) => ({ ...e, tour: 'LPGA', tier: 'lpga' })), ...((D.schedule_let || {}).events || []).map((e) => ({ ...e, tour: 'LET', tier: 'let' }))].find((e) => Math.abs(pD(e.d) - pD(u.start)) < 4 * 864e5);
+    return { name: u.name, tour: u.tour, field: u.field.map((p) => p.r), rows: u.field, basis: `the entry list (${u.field_src}, checked ${RT.upcoming_checked})`, fit: evS ? fitFor(evS) : 0, rounds: 4, cut: cutRule(u.name, u.tour, evS && evS.type) };
+  }
+  if (v[0] === 'L' || v[0] === 'E') {
+    const tour = v[0] === 'L' ? 'LPGA' : 'LET';
+    const ev = (v[0] === 'L' ? D.schedule : D.schedule_let).events[+v.slice(1)];
+    const tf = typicalField(ev, tour); if (!tf) return null;
+    return { name: ev.ev, tour, field: tf.ratings, rows: tf.best, basis: tf.basis, fit: fitFor({ ...ev, tier: tour.toLowerCase() }), rounds: ev.rounds || 4, cut: cutRule(ev.ev, tour, ev.type), typical: true };
+  }
+  const e = RT.events[v.slice(1)];
+  return { name: e.event, tour: e.tour, field: e.ratings, rows: e.best, basis: `the ${e.date.slice(0, 4)} field as it was`, fit: 0, rounds: 4, cut: cutRule(e.event, e.tour, '') };
+}
+function initFieldSim() {
+  const box = $('#sim-out'); if (!box) return;
+  if (!RT || !RT.events) { box.innerHTML = '<div class="empty">Ratings are built by the weekly update.</div>'; return; }
+  const ch = simChoices(), groups = [...new Set(ch.map((c) => c.g))];
+  $('#sim-ev').innerHTML = groups.map((g) => `<optgroup label="${esc(g)}">${ch.filter((c) => c.g === g).map((c) => `<option value="${esc(c.v)}">${esc(c.t)}</option>`).join('')}</optgroup>`).join('');
+  ['#sim-ev', '#sim-form'].forEach((s) => $(s).addEventListener('change', runFieldSim));
+  $('#sim-form').addEventListener('input', () => { $('#sim-form-v').textContent = signed(+$('#sim-form').value, 1); });
+  runFieldSim();
+}
+function runFieldSim() {
+  const v = $('#sim-ev').value, S = simSetup(v); if (!S) return;
+  const form = +$('#sim-form').value || 0, sd = RT.sd_pro || RT.sd_round;
+  const herRel = herLvl(S.tour) - S.fit - form;
+  const pos = simEvent(S.field, herRel, { sd, rounds: S.rounds, cut: S.cut, n: 3000, seed: 99 });
+  const pts = S.tour === 'LPGA' ? cmeTable(S.name) : null;
+  const x = simSummary(pos, pts);
+  const better = S.field.filter((r) => r < herRel).length, avg = d3.mean(S.field) - herRel;
+  const hasH2h = (S.rows || []).some((p) => p.h2h !== undefined);
+  const rowsHtml = (S.rows || []).slice(0, 15).map((p) => {
+    const h = p.h2h;
+    return `<tr><td>${esc(p.name)}${p.src === 'ranking' ? ' <span class="sub">(rated from ranking)</span>' : p.src === 'unknown' ? ' <span class="sub">(no data)</span>' : ''}</td><td class="n"><b class="${p.r < herRel ? '' : 'u'}">${signed(p.r - herRel, 1)}</b></td><td class="n">${p.rolex ?? '–'}</td><td class="n">${p.cme ?? '–'}</td>${hasH2h ? `<td class="sub">${h ? `${h[0]} rounds: she was better ${h[1]}, worse ${h[2]}; ${signed(h[3], 1)} a round` : '–'}</td>` : ''}</tr>`;
+  }).join('');
+  $('#sim-out').innerHTML = `<div class="ministats">
+    <div><span class="k">Makes the cut</span><b class="${x.cut >= 0.5 ? 'u' : ''}">${S.cut ? pc(x.cut) : 'no cut'}</b><span class="s">${S.cut ? `top ${S.cut} and ties after 36 holes` : 'everyone plays every round'}</span></div>
+    <div><span class="k">Top 25</span><b>${pc(x.top25)}</b><span class="s">top 10 ${pc(x.top10)} · win ${x.win < 0.005 && x.win > 0 ? '<1%' : pc(x.win)}</span></div>
+    <div><span class="k">Finish if she makes the cut</span><b>${x.med ? ord(x.med) : '–'}</b><span class="s">${x.med ? `80% range ${ord(x.lo)}–${ord(x.hi)}` : ''}</span></div>
+    ${x.pts != null ? `<div><span class="k">Expected CME points</span><b>${x.pts.toFixed(1)}</b><span class="s">averaged over 3,000 runs, missed cuts as 0</span></div>` : ''}</div>
+    <p class="hint"><b>The field:</b> ${better} of ${S.field.length} players are rated better than her; on average the field is ${Math.abs(avg).toFixed(1)} strokes a round ${avg < 0 ? 'better' : 'worse'} than her${S.fit ? `, after a course fit of ${signed(S.fit, 1)} a round` : ''}. Field from ${esc(S.basis)}.</p>
+    ${rowsHtml ? `<h3 class="mt">${S.typical ? 'Strongest players in that field' : 'Strongest players in the field'}</h3><div class="scroll"><table class="mini-t"><thead><tr><th>Player</th><th class="n">vs her a round</th><th class="n">Rolex then</th><th class="n">CME then</th>${hasH2h ? '<th>Head to head with her</th>' : ''}</tr></thead><tbody>${rowsHtml}</tbody></table></div><p class="hint">Negative means the player is expected to score that many strokes a round better than her.</p>` : ''}`;
+}
+function renderStrength() {
+  const box = $('#str-out'); if (!box) return;
+  if (!RT || !RT.events) { box.innerHTML = '<div class="empty">Ratings are built by the weekly update.</div>'; return; }
+  const ev = proEvents(), byId = Object.fromEntries(D.events.map((e) => [e.id, e]));
+  const lp = ev.filter(([, e]) => e.tour === 'LPGA'), base = lp.length ? d3.mean(lp, ([, e]) => e.str) : 0;
+  const E = RT.effect && (RT.effect.pro || RT.effect.all);
+  const clear = E && Math.abs(E.slope) >= 2 * E.se;
+  box.innerHTML = `<div class="ministats"><div><span class="k">Her level on the LPGA</span><b>${signed(herLvl('LPGA') - base, 1)}</b><span class="s">strokes a round against the average LPGA field (${RT.her.n_lpga} LPGA rounds)</span></div>
+    <div><span class="k">Players rated</span><b>${RT.players.toLocaleString()}</b><span class="s">from ${RT.rounds.toLocaleString()} stored field rounds</span></div>
+    ${RT.her.rolex_now ? `<div><span class="k">Rolex Ranking now</span><b>${RT.her.rolex_now}</b><span class="s">${RT.her.cme_now ? `Race to CME Globe ${ord(RT.her.cme_now)}` : ''}</span></div>` : ''}
+    ${E ? `<div><span class="k">Does a stronger field hurt her score?</span><b>${clear ? (E.slope < 0 ? 'Yes, a little' : 'No') : 'No clear sign'}</b><span class="s">${signed(-E.slope / 10, 2)} strokes a round per 0.1 stroke stronger field, ± ${(E.se / 10).toFixed(2)} (${E.rounds} rounds)</span></div>` : ''}</div>
+    <div class="scroll mt"><table class="mini-t"><thead><tr><th>Event</th><th class="n">Field vs average LPGA field</th><th class="n">Rolex top 100 in field</th><th class="n">Her Rolex then</th><th class="n">Her CME then</th><th class="n">Her finish</th></tr></thead><tbody>${ev.map(([id, e]) => `<tr><td><b>${esc(e.event)}</b><div class="sub">${esc(fD(pD(e.date)))} · ${e.n} players · strongest: ${esc((e.best[0] || {}).name || '–')}</div></td><td class="n"><b class="${e.str - base < 0 ? '' : 'u'}">${signed(e.str - base, 2)}</b></td><td class="n">${e.rolex_week ? e.rolex_top100 : '–'}</td><td class="n">${e.her_rolex ?? '–'}</td><td class="n">${e.her_cme ? ord(e.her_cme) : '–'}</td><td class="n">${esc((byId[id] || {}).pos || '–')}</td></tr>`).join('')}</tbody></table></div>
+    <p class="hint">Every player in the stored fields gets a rating: how many strokes a round better or worse than average they score once each round's difficulty is taken out, fitted all at once so a player who only meets strong fields isn't flattered. Recent golf counts more (half-life ${RT.half_life} years), and players with few rounds lean on their Rolex Ranking at the time. Negative field numbers mean a stronger field than the average LPGA event. Rankings at the time come from the Rolex Rankings week of each event and the Race to CME Globe points earned before it. The LET publishes no week-by-week Order of Merit, so LET standings at the time are not shown.</p>
+    ${E ? `<p class="hint">The test: her score each round, after taking out the round's difficulty and her own level, against the field's average rating. Across her ${E.events} pro events the fields differ by only ${E.spread} strokes, so the answer is ${clear ? 'a lean, not proof' : 'not distinguishable from zero. Field strength stays out of her score prediction and only changes where she finishes'}.</p>` : ''}`;
+}
+// status tracker: each picked 2027 start played 800 times against its typical field
+const trackerCache = new Map();
+function trackerSims(pick, better) {
+  if (!RT || !RT.events || !RT.cme_points) return null;
+  const sd = RT.sd_pro || RT.sd_round;
+  return pick.map((ev) => {
+    const tf = typicalField(ev, 'LPGA'); if (!tf) return null;
+    const ck = ev.ev + '|' + better; if (trackerCache.has(ck)) return trackerCache.get(ck);
+    const fr = fitRows.find((f) => f.ev === ev);
+    const pos = simEvent(tf.ratings, herLvl('LPGA') - (fr ? fr.fit : 0) - better, { sd, rounds: ev.rounds || 4, cut: cutRule(ev.ev, 'LPGA', ev.type), n: 500, seed: 7 + ev.ev.length });
+    const pts = cmeTable(ev.ev);
+    const out = { pos, pts: Array.from(pos).map((p) => (p > 0 && p <= pts.length ? pts[p - 1] : 0)), cut: Array.from(pos).filter((p) => p > 0).length / pos.length };
+    trackerCache.set(ck, out); return out;
+  });
+}
+
+initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderStrength(); initLang();
 }

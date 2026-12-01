@@ -15,7 +15,9 @@ Steps
   7. fetch_fields.py every player's scores for events not yet stored (lpga.com, ESPN, GolfBox, Golfstat)
   8. field_stats.py  field averages per round and per hole -> data/field_rounds.csv, data/field_holes.csv
   9. fetch_rankings  her current Rolex ranking -> raw/rankings.json
- 10. model.py        refits the prediction model (data/model.json) with the new rounds and weather
+ 10. fetch_strength  Rolex Rankings at the time of each event, CME points, entry lists of her next starts
+ 11. ratings.py      rates every player in the stored fields; field strength; the rated entry lists
+ 12. model.py        refits the prediction model (data/model.json) with the new rounds and weather
 Nothing needs a key or an account. Uses only the Python standard library (3.9+).
 """
 import argparse, os, subprocess, sys
@@ -59,6 +61,9 @@ def main():
         if r.returncode: print("! field collection failed; carrying on with what is stored", flush=True)
     step("import_clippd.py")
     step("field_stats.py")
+    r = subprocess.run([sys.executable, os.path.join(HERE, "fetch_strength.py")])
+    if r.returncode: print("! rankings/entry lists not refreshed; carrying on with what is stored", flush=True)
+    step("ratings.py")
     step("model.py")
     step("build_site.py")
     print(f"Done: {len(new)} new event(s). Open dist/index.html (or site/index.html).")

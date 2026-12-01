@@ -114,6 +114,14 @@
     <div class="card"><div class="fig" id="fig-rank"></div><div id="rank-out"></div></div>
   </section>
 
+  <section class="sec" id="simfield">
+    <h2>Simulate against the field</h2>
+    <p class="note">Plays an event 3,000 times: her expected level at that course against every player in the field, each with her own rating. Pick one of her next starts once its entry list is out, any 2027 event (using last year's field there, or a typical one), or replay a past field.</p>
+    <div class="card"><div class="scbar sp"><label>Event <select id="sim-ev"></select></label>
+      <label>Her form, strokes a round better <input type="range" id="sim-form" min="-2" max="2" step="0.25" value="0"> <b id="sim-form-v">0.0</b></label></div>
+      <div id="sim-out" class="mt"></div></div>
+  </section>
+
   <section class="sec" id="fit">
     <h2>2027 course fit</h2>
     <p class="note">Every event on the 2027 LPGA schedule and the LET schedule, in schedule order or ranked by how well the model expects the course to suit her. Press Predict on any row to open that event in the predictor.</p>
@@ -159,6 +167,12 @@
       <div class="card"><h3>By type of hole</h3><div id="ht-out"></div></div>
       <div class="card"><h3>Early or late draw</h3><div id="draw-out"></div><h3 class="mt">Bounce-back</h3><div id="bb-out"></div></div>
     </div>
+  </section>
+
+  <section class="sec" id="strength">
+    <h2>Field strength</h2>
+    <p class="note">How strong each of her pro fields was, from a rating of every player in the stored fields, with the world ranking and Race to CME Globe standing at the time.</p>
+    <div class="card" id="str-out"></div>
   </section>
 
   <section class="sec" id="rounds">
@@ -210,7 +224,7 @@
 
   <section class="sec" id="predict">
     <h2>Course predictor</h2>
-    <p class="note">Pick a course (any course, including ones she has never played), the tour, the start date and the weather. The model predicts her score each round, her chance of making the cut, and which holes to attack or treat with care. Every 2027 LPGA and LET course is in the list with its date and tour filled in. For a course she has never played, the prediction comes from its card (par and length of each hole), its turf, the tour, the weather and the strength of the field, all learned from her other rounds.</p>
+    <p class="note">Pick a course (any course, including ones she has never played), the tour, the start date and the weather. The model predicts her score each round, her chance of making the cut, and which holes to attack or treat with care. Every 2027 LPGA and LET course is in the list with its date and tour filled in. For a course she has never played, the prediction comes from its card (par and length of each hole), its turf, the tour and the weather, all learned from her other rounds. Who else is playing comes in through the simulator below.</p>
     <div class="card" id="pred">
       <div class="scbar sp">
         <label>Course <select id="pr-course"></select></label>
