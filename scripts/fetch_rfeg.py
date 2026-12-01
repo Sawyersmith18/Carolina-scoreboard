@@ -17,7 +17,7 @@ from html.parser import HTMLParser
 from common import ROOT, RAW, get_text, load_json, save_json, log
 
 SITE = "https://mitarjeta.golf"
-NAME = re.compile(r"CHACARRA", re.I)
+NAME = re.compile(r"CHACARRA COTO,\s*CAROLINA", re.I)   # her name only (Eugenio López-Chacarra Coto also plays RFEG events)
 
 
 class Tables(HTMLParser):

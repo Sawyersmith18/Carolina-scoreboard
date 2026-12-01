@@ -427,7 +427,7 @@ for m in csv.DictReader(open(os.path.join(RAW, "manual_events.csv"))):
     if eid in MANUAL_CARDS:
         rs = []
         for p in sorted(MANUAL_CARDS[eid], key=lambda x: int(x[2])):
-            r = add_round(eid, int(p[2]), p[3], m["course"], p[4].split(","), p[5].split(","), yards=p[6].split(","), source=p[7], url=p[8])
+            r = add_round(eid, int(p[2]), p[3], m["course"], p[4].split(","), p[5].split(","), yards=[y for y in p[6].split(",") if y] or None, source=p[7], url=p[8])
             rs.append(str(r["score"]))
     else:
         for i, sc in enumerate(rs):

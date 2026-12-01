@@ -90,3 +90,4 @@ X|wagr-258569|Mixed four-balls (w/ P. Ereño)|||M. Herendeen / I. McCauley|USA|3
 X|wagr-258569|Foursomes (w/ A. Revuelta)|||L. Nguyen / M. Pate|USA|6&5|W|palmer 2025
 X|wagr-258569|Mixed foursomes (w/ P. Ereño)|||A. Davis / P. Stout|USA|2&1|W|palmer 2025
 X|wagr-258569|Singles|||M. Ganne|USA|1UP|W|palmer 2025
+X|wagr-66127|Quarterfinal|||L. Malchirand|France|2&1|L|mitarjeta 84 (round inferred from her final place, 5th)
