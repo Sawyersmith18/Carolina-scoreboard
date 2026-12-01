@@ -347,19 +347,19 @@
   "when": "2026-11-30"
  },
  "wagr-256539": {
-  "ok": false,
-  "errors": [
-   "ANWA: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte",
-   "ESPN: event not found on ESPN scoreboard"
-  ],
+  "ok": true,
+  "source": "anwagolf.com past results",
+  "players": 71,
+  "starters": 71,
+  "cards": 0,
   "when": "2026-12-01"
  },
  "wagr-232217": {
-  "ok": false,
-  "errors": [
-   "ANWA: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte",
-   "ESPN: event not found on ESPN scoreboard"
-  ],
+  "ok": true,
+  "source": "anwagolf.com past results",
+  "players": 72,
+  "starters": 72,
+  "cards": 0,
   "when": "2026-12-01"
  },
  "wagr-224772": {
@@ -403,11 +403,11 @@
   "when": "2026-12-01"
  },
  "wagr-222573": {
-  "ok": false,
-  "errors": [
-   "ANWA: no Wayback capture of the 2023 ANWA feed",
-   "ESPN: event not found on ESPN scoreboard"
-  ],
+  "ok": true,
+  "source": "anwagolf.com past results",
+  "players": 72,
+  "starters": 72,
+  "cards": 0,
   "when": "2026-12-01"
  },
  "wagr-222350": {
@@ -507,11 +507,11 @@
   "when": "2026-12-01"
  },
  "wagr-73879": {
-  "ok": false,
-  "errors": [
-   "ANWA: 'utf-8' codec can't decode byte 0x8b in position 1: invalid start byte",
-   "ESPN: event not found on ESPN scoreboard"
-  ],
+  "ok": true,
+  "source": "anwagolf.com past results",
+  "players": 72,
+  "starters": 72,
+  "cards": 0,
   "when": "2026-12-01"
  },
  "wagr-73740": {
@@ -603,11 +603,11 @@
   "when": "2026-11-30"
  },
  "wagr-68359": {
-  "ok": false,
-  "errors": [
-   "ANWA: no Wayback capture of the 2021 ANWA feed",
-   "ESPN: event not found on ESPN scoreboard"
-  ],
+  "ok": true,
+  "source": "anwagolf.com past results",
+  "players": 82,
+  "starters": 82,
+  "cards": 0,
   "when": "2026-12-01"
  },
  "wagr-61615": {
