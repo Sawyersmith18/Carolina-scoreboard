@@ -143,6 +143,9 @@ def main():
         if wk is None and d.year >= 2006:
             wk = weeks[monday(d)] = Rolex(load_week(d))
         got = wk.get(names.get(k, k)) if wk else None
+        if not got:   # no ranking stored for that week yet: use the latest one
+            if "latest" not in weeks: weeks["latest"] = Rolex(load_week(now))
+            got = weeks["latest"].get(names.get(k, k))
         if got and got[0]: prior_x[k] = math.log(float(got[0]))   # world rank (the LET list carries ranks, not points)
 
     # alternating least squares with a prior that is refitted each pass
