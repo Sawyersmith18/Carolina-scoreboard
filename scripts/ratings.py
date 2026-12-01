@@ -95,6 +95,8 @@ def cme_tables():
                 if rk and pts and "tour championship" not in t.get("name", "").lower():
                     (maj if is_major else reg)[int(rk)].append(float(pts))
         current = {k: (i + 1, round(v, 1)) for i, (k, v) in enumerate(sorted(tot.items(), key=lambda kv: -kv[1]))}
+        if js.get("standings"):   # the official table wins where it is stored
+            current = {key(n): (rk, pts) for n, rk, pts in js["standings"]}
     table = lambda d: [round(st.median(d[r]), 1) if d.get(r) else 0 for r in range(1, 81)]
     return {"regular": table(reg), "major": table(maj)} if reg else None, before, current
 

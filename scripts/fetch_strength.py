@@ -143,7 +143,14 @@ def fetch_cme(seasons):
                 t["rows"] = parse_cme_rows(js)
             except Exception as ex:   # noqa: BLE001
                 log(f"  cme {y} {t['name']}: not readable ({ex})"); t["rows"] = []
-        save_if_changed(f"cme/{y}.json", {"season": y, "fetched": date.today().isoformat(), "tournaments": ts}, "fetched")
+        standings = old.get("standings") or []
+        if y >= date.today().year or not standings:   # the official season table (its totals are the ones LPGA.com shows)
+            try:
+                standings = parse_cme_rows(get_json(f"{LPGA}/statstable?year={y}&tableId={CME_TABLE}&tournamentId=", tries=2,
+                                                    referer="https://www.lpga.com/stats-and-rankings/race-to-cme-globe/rankings"))
+            except Exception as ex:   # noqa: BLE001
+                log(f"  cme {y} standings: not readable ({ex})")
+        save_if_changed(f"cme/{y}.json", {"season": y, "fetched": date.today().isoformat(), "standings": standings, "tournaments": ts}, "fetched")
         log(f"cme {y}: {sum(1 for t in ts if t.get('rows'))} of {len(ts)} tournaments with points")
 
 
