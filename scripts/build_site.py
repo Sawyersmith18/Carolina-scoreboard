@@ -127,6 +127,16 @@ payload = {"field": {"rounds": field_rounds, "holes": field_holes, "h2h": h2h, "
            "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "insights": data_json("insights.json", None), "rolex_events": raw_json("rolex_events.json", None), "lpga_stats": lpga_stats(), "rolex_avgs": rolex_avgs(), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {})}
+# "Updated" moves only when the content does, so a run with nothing new rebuilds an identical page (and skips deploying)
+import hashlib
+_stamp_p = os.path.join(ROOT, "data", "build_stamp.json")
+_h = hashlib.sha256(json.dumps({**payload, "built": ""}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+_site_h = hashlib.sha256("".join(open(os.path.join(SITE, f), encoding="utf-8").read() for f in ("index.html", "app.js", "styles.css")).encode()).hexdigest()
+_old = json.load(open(_stamp_p)) if os.path.exists(_stamp_p) else {}
+if _old.get("data") == _h and _old.get("site") == _site_h and _old.get("built"):
+    payload["built"] = _old["built"]
+else:
+    json.dump({"data": _h, "site": _site_h, "built": payload["built"]}, open(_stamp_p, "w"))
 os.makedirs(os.path.join(SITE, "data"), exist_ok=True)
 with open(os.path.join(SITE, "data", "dashboard-data.js"), "w", encoding="utf-8") as f:
     f.write("window.CC_DATA=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")

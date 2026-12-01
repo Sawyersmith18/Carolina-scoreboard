@@ -1,6 +1,6 @@
 id,date,course,format,holes,par,cc,sawyer,winner,tees,result,notes
 2022-11-23-pinehurst2,2022-11-23,"Pinehurst No. 2 (Pinehurst, NC)",team,18,,,,,,Won as partners,Played together as a team
-2022-11-24-cradle,2022-11-24,"The Cradle, Pinehurst (Pinehurst, NC)",team,9,,,,,,Won as partners,
+2022-11-24-cradle,2022-11-24,"The Cradle, Pinehurst (Pinehurst, NC)",stroke,9,,,,cc,,CC beat Sawyer,"Played against each other, not as partners; scores not recorded"
 2022-11-24-pinehurst8,2022-11-24,"Pinehurst No. 8 (Pinehurst, NC)",team,18,,,,,,Won as partners,
 2022-11-25-forestcreek,2022-11-25,"Forest Creek (Pinehurst, NC)",team,18,,,,,,,Result not recorded
 2024-07-13-countryside,2024-07-13,"Countryside Golf Club (Mundelein, IL)",stroke,18,72,70,76,cc,,,From the scorecard
@@ -8,7 +8,7 @@ id,date,course,format,holes,par,cc,sawyer,winner,tees,result,notes
 2024-07-16-western-r2,2024-07-16,"Onwentsia Club (Lake Forest, IL)",caddie,18,,78,,,,"Women's Western Amateur, round 2",Sawyer caddied
 2024-07-21-wynstone,2024-07-21,"Wynstone Golf Club (North Barrington, IL)",stroke,18,72,74,78,cc,,,From the scorecard (date as written on it).
 2025-07-30-wynstone,2025-07-30,"Wynstone Golf Club (North Barrington, IL)",stroke,9,36,34,38,cc,Gold,,Front nine
-2025-11-08-mini,2025-11-08,"Adventure Landing Mini Golf (Winston-Salem, NC)",mini,,,,,cc,,CC & Anne beat Sawyer & Jake Smith,
+2025-11-08-mini,2025-11-08,"Adventure Landing Mini Golf (Winston-Salem, NC)",mini,,,,,cc,,CC & Anne beat Sawyer & Jake Smith,CC & Anne beat Sawyer & Jake Smith (2025)
 2026-06-04-wynstone,2026-06-04,"Wynstone Golf Club (North Barrington, IL)",stroke,18,72,73,78,cc,Silver,,"Played the back nine first, with Dad and Jake"
 2026-06-06-wynstone,2026-06-06,"Wynstone Golf Club (North Barrington, IL)",stroke,18,72,72,79,cc,Silver,,With Dad and Caroline
 2026-09-01-mini,2026-09-01,"Rainbow Run Mini Golf (Redmond, WA)",mini,72,,,,sawyer,,Sawyer won by 1,72-hole match

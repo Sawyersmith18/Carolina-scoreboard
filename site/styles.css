@@ -437,3 +437,4 @@ main.wrap > section.sec > .note{max-width:80ch}
 .wk .k{font:500 12px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 tr.clk{cursor:pointer}
 @media (max-width:700px){.holemap{grid-template-columns:repeat(3,minmax(0,1fr))}.bars.se .bar{grid-template-columns:1fr;gap:2px}}
+th.sortable{cursor:pointer;user-select:none}

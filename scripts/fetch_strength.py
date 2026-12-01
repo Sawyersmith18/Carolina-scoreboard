@@ -45,6 +45,14 @@ def late(what):
     log(f"  {what}: time budget used up; the rest waits for the next run"); return True
 
 
+def save_if_changed(name, obj, stamp):
+    """Write raw/<name> only when something other than its date stamp changed (no commit, no deploy for nothing)."""
+    old = load_json(name, None)
+    if isinstance(old, dict) and {k: v for k, v in old.items() if k != stamp} == {k: v for k, v in obj.items() if k != stamp}:
+        return False
+    save_json(name, obj); return True
+
+
 def monday(d):
     return d - timedelta(days=d.weekday())
 
@@ -135,7 +143,7 @@ def fetch_cme(seasons):
                 t["rows"] = parse_cme_rows(js)
             except Exception as ex:   # noqa: BLE001
                 log(f"  cme {y} {t['name']}: not readable ({ex})"); t["rows"] = []
-        save_json(f"cme/{y}.json", {"season": y, "fetched": date.today().isoformat(), "tournaments": ts})
+        save_if_changed(f"cme/{y}.json", {"season": y, "fetched": date.today().isoformat(), "tournaments": ts}, "fetched")
         log(f"cme {y}: {sum(1 for t in ts if t.get('rows'))} of {len(ts)} tournaments with points")
 
 
@@ -185,7 +193,7 @@ def fetch_upcoming():
                 log(f"  entry list {ev.get('name')}: not readable ({ex})")
             out["events"].append({**ev, "tour": tour, "field": names, "field_src": src})
             log(f"upcoming {ev.get('name')}: {len(names)} entries" if names else f"upcoming {ev.get('name')}: entry list not out yet")
-    save_json("upcoming_fields.json", out)
+    save_if_changed("upcoming_fields.json", out, "checked")
 
 
 # ---------------------------------------------------------------- 4. her Rolex points by event, and what each finish paid
@@ -215,7 +223,7 @@ def fetch_rolex_events(pid=12313):
             log(f"  rolex event {k}: not readable ({ex})")
     her = [{"id": i["id"], "name": i.get("name", ""), "tour": i.get("tour", ""), "year": i.get("year"), "week": i.get("week_num"),
             "pos": i.get("pos", ""), "points": i.get("points") or 0, "rank_after": i.get("rank_after")} for i in items]
-    save_json("rolex_events.json", {"fetched": date.today().isoformat(), "player": det.get("player", {}), "her": her, "events": evs})
+    save_if_changed("rolex_events.json", {"fetched": date.today().isoformat(), "player": det.get("player", {}), "her": her, "events": evs}, "fetched")
     log(f"rolex events: {len(her)} of her events, {sum(1 for e in evs.values() if e.get('points'))} points tables")
 
 
@@ -252,7 +260,7 @@ def fetch_lpga_stats(seasons):
             except Exception as ex:   # noqa: BLE001
                 log(f"  lpga stats {y} {k}: not readable ({ex})")
         if tables:
-            save_json(f"lpga_stats/{y}.json", {"season": y, "fetched": date.today().isoformat(), "tables": tables})
+            save_if_changed(f"lpga_stats/{y}.json", {"season": y, "fetched": date.today().isoformat(), "tables": tables}, "fetched")
             log(f"lpga stats {y}: " + ", ".join(f"{k} {len(v['rows'])}" for k, v in tables.items()))
 
 

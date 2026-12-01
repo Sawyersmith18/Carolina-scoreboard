@@ -2,3 +2,6 @@ __pycache__/
 *.pyc
 raw/*.tmp
 .DS_Store
+# built by scripts/build_site.py on every run; GitHub Pages publishes them from the build, so they are not committed
+dist/
+site/data/dashboard-data.js

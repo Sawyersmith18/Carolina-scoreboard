@@ -1,6 +1,6 @@
 {
  "note": "CC vs Sawyer recreational rounds, kept apart from her career stats. The artifact's database is the live copy; use 'Download rounds' on the CC vs Sawyer tab and save the file here to keep this in step.",
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "rounds": [
   {
    "id": "2022-11-23-pinehurst2",
@@ -17,12 +17,13 @@
    "id": "2022-11-24-cradle",
    "date": "2022-11-24",
    "course": "The Cradle, Pinehurst (Pinehurst, NC)",
-   "format": "team",
+   "format": "stroke",
    "holes": 9,
    "cc": null,
    "sawyer": null,
-   "result": "Won as partners",
-   "notes": ""
+   "result": "CC beat Sawyer",
+   "notes": "Played against each other, not as partners; scores not recorded",
+   "winner": "cc"
   },
   {
    "id": "2022-11-24-pinehurst8",
@@ -232,7 +233,7 @@
    "sawyer": null,
    "winner": "cc",
    "result": "CC & Anne beat Sawyer & Jake Smith",
-   "notes": ""
+   "notes": "CC & Anne beat Sawyer & Jake Smith (2025)"
   },
   {
    "id": "2026-06-04-wynstone",

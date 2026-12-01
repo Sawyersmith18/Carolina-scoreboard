@@ -110,7 +110,7 @@ def main():
         if t["sg"] is None or t["days"] > 60: continue
         tb[bucket(t)].append(t["adj_r1"]); tzb["0–2 time zones" if t["tz"] <= 2 else "3–5 time zones" if t["tz"] <= 5 else "6+ time zones"].append(t["adj_r1"])
     order = ["Under 500 km", "500–3,000 km", "3,000–7,000 km", "Over 7,000 km"]
-    out = {"built": date.today().isoformat(), "era_mean": {k: round(v, 2) for k, v in era_mean.items()}, "pressure": pressure, "rounds": rows, "travel": travel,
+    out = {"era_mean": {k: round(v, 2) for k, v in era_mean.items()}, "pressure": pressure, "rounds": rows, "travel": travel,
            "travel_by_km": [{"k": k, **summarize(tb[k])} for k in order if tb.get(k)],
            "travel_by_tz": [{"k": k, **summarize(tzb[k])} for k in ("0–2 time zones", "3–5 time zones", "6+ time zones") if tzb.get(k)]}
     with open(os.path.join(ROOT, "data", "insights.json"), "w", encoding="utf-8") as f:

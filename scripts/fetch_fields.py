@@ -444,8 +444,12 @@ def run(max_minutes, only=None, force=False, list_only=False):
             if steps: log(f"  {eid:24} {e['event'][:44]:44} -> {', '.join(s for s, _ in steps)}")
             continue
         if not steps: continue
-        totals_only = status.get(eid, {}).get("source") in ("Clippd", "anwagolf.com past results")   # retried in case cards appear
+        st_ = status.get(eid, {})
+        totals_only = st_.get("source") in ("Clippd", "anwagolf.com past results")   # retried in case cards appear
         if os.path.exists(path(eid)) and not force and not totals_only: done += 1; continue
+        # don't hammer sources that had nothing last time: totals-only events are re-tried monthly, failures fortnightly
+        last = st_.get("retried") if totals_only else (st_.get("when") if st_.get("ok") is False else None)
+        if last and not force and (date.today() - date.fromisoformat(last)).days < (28 if totals_only else 14): continue
         if (time.time() - t0) / 60 > max_minutes: log("  time budget used; the next run continues"); break
         got, errs = None, []
         for src, arg in steps:
@@ -464,6 +468,7 @@ def run(max_minutes, only=None, force=False, list_only=False):
             except Exception as ex:   # noqa: BLE001
                 errs.append(f"{src}: {ex}")
         if got and os.path.exists(path(eid)) and totals_only and not any(r.get("holes") for p in got["players"] for r in p["rounds"].values()):
+            status[eid]["retried"] = date.today().isoformat()
             log(f"  = {eid}: still round totals only; keeping what is stored"); continue
         if got:
             got.update(event_id=eid, event=e["event"], date=e["date"], fetched=date.today().isoformat())
@@ -472,6 +477,7 @@ def run(max_minutes, only=None, force=False, list_only=False):
             status[eid] = {"ok": True, "source": got["source"], "players": len(got["players"]), "starters": sum(1 for p in got["players"] if p["rounds"]), "cards": nh, "when": got["fetched"]}
             log(f"  + {eid}: {got['source']}, {len(got['players'])} players, {nh} hole-by-hole rounds")
         elif os.path.exists(path(eid)):
+            if eid in status: status[eid]["retried"] = date.today().isoformat()
             log(f"  = {eid}: no hole-by-hole source yet; keeping the Clippd round scores")
         else:
             status[eid] = {"ok": False, "errors": errs[-3:], "when": date.today().isoformat()}

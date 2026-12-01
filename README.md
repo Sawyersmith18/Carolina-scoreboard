@@ -4,7 +4,7 @@ A results dashboard for every event found since 2013: junior golf in Madrid and 
 
 ## Open it
 
-- **dist/index.html** is one self-contained file. Double-click it, email it, or put it on any web host. It works offline.
+- **dist/index.html** is one self-contained file, built by `python3 scripts/build_site.py` (it is not committed: the weekly run builds it and publishes it to GitHub Pages). Double-click it, email it, or put it on any web host. It works offline.
 - **site/index.html** is the same page split into its parts (styles, script, data, map, photo), for editing.
 
 No server or install is needed to view either one.
@@ -78,7 +78,7 @@ python scripts/update.py --season 2025      # a past season
 python scripts/update.py --no-lpga-com      # if lpga.com is blocking you: ESPN round scores only, re-run later for holes
 ```
 
-Then open `dist/index.html`. If you use GitHub, `git add -A && git commit -m "Update" && git push` publishes it (or let Monday's run do it).
+Then open `dist/index.html`. If you use GitHub, `git add -A && git commit -m "Update" && git push` saves your data changes, and the next run (or Actions -> Run workflow) publishes the page.
 
 When the script asks for something:
 - **"needs an LPGA code"**: open the event's results page on lpga.com, copy the `code=` value from the address bar, add `"event name": "CODE"` to `raw/lpga_codes.json`, run again.

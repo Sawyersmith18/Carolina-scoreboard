@@ -19,6 +19,7 @@ Weather terms join the model on their own once raw/weather.json covers enough
 holes (scripts/weather.py fills it in the scheduled update). Standard library +
 numpy only. Run: python3 scripts/model.py
 """
+from common import data_date
 import csv, json, math, os, re
 from collections import defaultdict
 from datetime import date
@@ -159,7 +160,7 @@ def predict_round(m, hs, feats):
 
 def main():
     ev, holes, fld = load()
-    today = date.today()
+    today = data_date()   # weights count back from her latest round, so reruns are identical
     n_wx = sum(1 for h in holes if h["wx"])
     n_fld = sum(1 for h in holes if h.get("fld") is not None)
     feats = FEATS_BASE + (FEATS_WX if n_wx >= MIN_WEATHER_HOLES else []) + (FEATS_FIELD if n_fld >= MIN_FIELD_HOLES else [])

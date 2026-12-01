@@ -112,3 +112,16 @@ def set_upcoming(tour, items, dry=False):
     up.setdefault("checked", {})[tour] = date.today().isoformat()
     if not dry: save_json("upcoming.json", up)
     for x in up[tour]: log(f"  next: {x['start']} {x['name']} ({tour}{', ' + x['status'] if x.get('status') else ''})")
+
+
+def data_date():
+    """The date of her latest stored round: recency weights count from here, not from the day a script runs,
+    so a rerun with no new golf rebuilds byte-identical files (nothing to commit, nothing to deploy)."""
+    import csv
+    from datetime import date as _d
+    p = os.path.join(ROOT, "data", "rounds.csv")
+    try:
+        ds = [r["date"] for r in csv.DictReader(open(p, encoding="utf-8")) if r.get("date")]
+        return _d.fromisoformat(max(ds)[:10]) if ds else _d.today()
+    except (OSError, ValueError):
+        return _d.today()
