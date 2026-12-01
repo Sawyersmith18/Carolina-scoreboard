@@ -372,28 +372,34 @@
   <section class="sec" id="rolexsave">
     <h2>Update the world rankings by hand</h2>
     <p class="note">The Rolex Rankings site blocks automated requests, so its full list (with average points, which the Olympic projection needs) comes from your browser. Ranks for LET and LPGA players are collected automatically every week; this adds everyone else and the points.</p>
+    <details class="fold"><summary>Show the steps</summary>
     <div class="card"><ol class="steps">
       <li>Drag this button to your browser's bookmarks bar (once): <a class="btn" href="javascript:(async () => { if (!/rolexrankings%5C.com$/.test(location.hostname)) { alert('Open www.rolexrankings.com first, then click this bookmark again.'); return; } const j = async (u) => (await fetch(u)).json(); const L = await j('/core/rankings/list?count=3000'); const rows = L.list.items.filter((i) => i.rank).map((i) => [`${i.name_first} ${i.name_last}`.trim(), i.country_code, i.rank, i.points_average]); const det = await j('/core/player/detail?count=300&id=12313'); const her = det.list.items.map((i) => ({ id: i.id, name: i.name, tour: i.tour, year: i.year, week: i.week_num, pos: i.pos, points: i.points %7C%7C 0, rank_after: i.rank_after })); const events = {}; for (const h of her) { const e = await j(`/core/event/detail?count=300&id=${h.id}`); events[h.id] = { name: e.event.tournament_name, tour: e.event.tour, start: e.event.start_date, end: e.event.end_date, points: e.list.items.map((i) => [i.sort_pos, i.pos, i.points %7C%7C 0]) }; } const snap = { week: L.week.publish_date, source: 'Rolex Rankings (browser)', rows, player: det.player, her, events }; const gz = new Blob([JSON.stringify(snap)]).stream().pipeThrough(new CompressionStream('gzip')); const a = document.createElement('a'); a.href = URL.createObjectURL(await new Response(gz).blob()); a.download = `rolex_snapshot_${snap.week}.json.gz`; document.body.appendChild(a); a.click(); alert(`Saved ${a.download}: ${rows.length} players, her ${her.length} ranked events. Put it in the repo's raw/rolex_inbox folder and push.`); })();">Save Rolex snapshot</a></li>
       <li>Open <a href="https://www.rolexrankings.com/rankings" target="_blank" rel="noopener">rolexrankings.com</a> and click the bookmark. It downloads <code>rolex_snapshot_&lt;date&gt;.json.gz</code> (about 45 KB).</li>
       <li>Move the file into the <code>raw/rolex_inbox</code> folder of the Carolina Scoreboard repo and push with GitHub Desktop. On github.com you can also open that folder, choose <i>Add file → Upload files</i>, and commit.</li>
       <li>The next update (or <i>Actions → Update results → Run workflow</i>) imports it. Once a month is plenty.</li>
     </ol></div>
+    </details>
   </section>
 
   <section class="sec" id="next">
     <h2>Next steps: what's left to pull</h2>
-    <p class="note">In rough order of value. Each one names where the data lives.</p>
-    <ol class="steps">
-      <li><b>Full fields with hole-by-hole</b><span>College fields (19 Wake Forest events, from Clippd) and the 2024 Illinois Women's Open are in as round totals. Pro fields have size and round averages only. Run the GitHub Action once with field minutes = 200 to store every player's cards; that switches on the hole-type, early/late and bounce-back cards.</span><span class="tag">Source: lpga.com, LET OCS feed, Golfstat, ESPN</span></li>
-      <li><b>Weather</b><span>Fills itself: scripts/weather.py runs in the Monday/Tuesday Action and adds 40 events a run from Open-Meteo, so the whole career is covered in about four runs.</span><span class="tag">Source: Open-Meteo archive</span></li>
-      <li><b>LPGA Q-Series Stage II</b><span>Final Qualifying has its four round scores (68-72-71-69). Stage II (Oct 2025) is still finish-only.</span><span class="tag">Source: LPGA qualifying results</span></li>
-      <li><b>USGA and R&amp;A scorecards</b><span>U.S. Women's Open and Women's Amateur cards sit in the USGA's live-scoring app, which keeps no public history. R&amp;A Women's Amateur 2018, 2019, 2022–24 and Girls' Amateur 2017, 2019 are round scores only.</span><span class="tag">Source: USGA and R&amp;A championship scoring</span></li>
-      <li><b>ANWA 2021 and 2023</b><span>Round scores are in; no archived hole-by-hole feed exists. Augusta National's media office is the remaining route.</span><span class="tag">Source: Augusta National</span></li>
-      <li><b>Spanish federation scorecards</b><span>Still missing: 2019 Sub-16 and Sub-18, 2018–19 Spanish Amateur, 2021 Copa de la Reina qualifying. scripts/fetch_rfeg.py sweeps the mitarjeta.golf pages from a home connection.</span><span class="tag">Source: mitarjeta.golf (RFEG)</span></li>
-      <li><b>Junior scores, dates and venues</b><span>The 2013–2017 Spanish junior titles and Madrid championships have finishes only, and 17 events still have no venue (Madrid championships, Interautonómico team events, the 2019 Match Quadrangular).</span><span class="tag">Source: RFEG and FGM annual reports</span></li>
-      <li><b>Season standings feed</b><span>Standings and LPGA season stats are typed in by hand (raw/standings.json). The 2026 LET final Order of Merit is "as last seen" until the LET posts it.</span><span class="tag">Source: LET and LPGA stats pages</span></li>
-      <li><b>LPGA per-hole stats</b><span>Season strokes gained is in; LPGA round cards still lack the per-hole putts, greens and fairways the LET cards carry.</span><span class="tag">Source: LPGA stats feed</span></li>
-    </ol>
+    <details class="fold">
+      <summary>Show the list (10 items)</summary>
+      <p class="note">In rough order of value. Each one names where the data lives.</p>
+      <ol class="steps">
+      <li><b>Rolex snapshot refresh</b><span>Weekly world ranks come in automatically (LET member list and LPGA.com profiles). The points behind them, which only the Olympic projection uses, come from a snapshot saved in the browser; the current one is from Nov 30, 2026. Refresh it every few months with the bookmark below.</span><span class="tag">Source: rolexrankings.com, by hand</span></li>
+      <li><b>2027 LET schedule</b><span>The LET posts its 2027 calendar in mid to late December. Until then the LET course fit, simulator and hole map use the 2026 calendar.</span><span class="tag">Source: ladieseuropeantour.com</span></li>
+      <li><b>Scorecards for new 2027 venues</b><span>Some 2027 LPGA courses have no stored pars and yardages (the Nanea Cup's Nanea Golf Club among them), so the hole map and predictor can't show them yet.</span><span class="tag">Source: course websites, LPGA tournament pages</span></li>
+      <li><b>College fields hole-by-hole</b><span>19 Wake Forest events (from Clippd) have every player's round totals but no hole-by-hole for the field. The collector re-checks them monthly in case Golfstat or Clippd cards appear.</span><span class="tag">Source: Clippd, Golfstat</span></li>
+      <li><b>ANWA 2021 and 2023 hole-by-hole</b><span>Round scores are in; no archived hole-by-hole feed exists for those two years.</span><span class="tag">Source: Augusta National media office</span></li>
+      <li><b>U.S. Women's Open and R&amp;A Women's Amateur cards</b><span>The U.S. Women's Amateur 2024 and 2025 are in hole by hole. Her U.S. Women's Open and R&amp;A Women's Amateur rounds are still round totals.</span><span class="tag">Source: USGA and R&amp;A championship scoring</span></li>
+      <li><b>Spanish federation scorecards</b><span>Still missing: 2019 Sub-16 and Sub-18, 2018–19 Spanish Amateur, 2021 Copa de la Reina qualifying. scripts/fetch_rfeg.py sweeps mitarjeta.golf for them.</span><span class="tag">Source: RFEG (mitarjeta.golf)</span></li>
+      <li><b>Junior scores, dates and venues</b><span>8 team match-play events have no individual match details, 11 junior events have only her finishing place, and 17 events have no venue (so they are missing from the map and the travel numbers).</span><span class="tag">Source: federation archives, club results pages</span></li>
+      <li><b>LET standings and LPGA per-hole stats</b><span>LPGA season stats now update each week; LET season standings are still typed in by hand, and LPGA round cards lack the per-hole putts, greens and fairways the LET cards carry. Her Race to CME Globe standing at the time of each event is approximate.</span><span class="tag">Source: LET OCS feed, LPGA.com</span></li>
+      <li><b>CC vs Sawyer gaps</b><span>The Forest Creek result and the Pinehurst No. 2 and No. 8 scores are not recorded.</span><span class="tag">Source: you</span></li>
+      </ol>
+    </details>
   </section>
 
   <details class="src">
