@@ -238,6 +238,13 @@ COURSES = {"256539": ("Champions Retreat GC / Augusta National GC", "Evans & Aug
            "232217": ("Champions Retreat GC", "Evans, GA"), "73879": ("Champions Retreat GC", "Evans, GA")}
 
 wagr_rows = []
+# Hand-stored cards for WAGR events (raw/manual_cards.txt rows whose id is wagr-<id>, e.g. USGA scoring)
+WAGR_MANUAL = {}
+for _line in open(os.path.join(RAW, "manual_cards.txt"), encoding="utf-8"):
+    _p = _line.rstrip("\n").split("|")
+    if _p[0] == "C" and _p[1].startswith("wagr-"):
+        _wrap = lambda v: ",".join(v.split(",")[:9] + ["-"] + v.split(",")[9:]) if v else ""
+        WAGR_MANUAL.setdefault(_p[1][5:], []).append((["C", _p[1], _p[2], "", _wrap(_p[4]), _wrap(_p[5]), _wrap(_p[6])], _p[7], _p[8]))
 for fn in sorted(f for f in os.listdir(RAW) if f.startswith("wagr_events_")):
     for line in open(os.path.join(RAW, fn)):
         p = line.rstrip("\n").split("|")
@@ -277,6 +284,9 @@ for p in wagr_rows:
     if cid: used_clippd.add(cid)
     card_src, card_url = CARD_SRC.get(wid, ("Clippd Scoreboard", CLIPPD_URL))
     gs = None
+    if not cards_for and wid in WAGR_MANUAL:
+        cards_for = [c for c, _, _ in WAGR_MANUAL[wid]]
+        card_src, card_url = WAGR_MANUAL[wid][0][1], WAGR_MANUAL[wid][0][2]
     if not cards_for and rr_list:   # Golfstat fallback (2021-23 college, ANNIKA 2023, Spirit 2021)
         for tid, ge in gs_events.items():
             if tid in used_gs: continue
@@ -355,7 +365,7 @@ for line in open(os.path.join(RAW, "match_play.txt")):
     if not line.startswith("X|"): continue
     _, ref, rnd, team_res, team_score, opp, opp_team, res, outc, src = line.rstrip("\n").split("|")
     e = ev_by_id[ref]
-    m = re.match(r"(golfstat|Clippd|mitarjeta|fvgolf|ega|palmer) (\w+)", src)
+    m = re.match(r"(golfstat|Clippd|mitarjeta|fvgolf|ega|palmer|usga) (\w+)", src)
     EGA = {"egtc19": "https://ega-golf.ch/sites/ega/files/egtc_19_complete_results_0.pdf",
            "jvt19": "https://ega-golf.ch/sites/ega/files/junior_match_results_2019_1.pdf",
            "eltc20": "https://golf.ee/wp-content/uploads/2024/10/2020_naiskondlik_em.pdf",
@@ -369,7 +379,7 @@ for line in open(os.path.join(RAW, "match_play.txt")):
     PALMER = {"2022": "https://en.wikipedia.org/wiki/2022_Arnold_Palmer_Cup", "2025": "https://arnoldpalmercup.com/2025"}
     FVG = {"2019": "https://www.fvgolf.com/wp-content/uploads/2019/08/1564935977-Cuadro-Final-Copa-Federaci%C3%B3n-2019-1.pdf",
            "palmares": "https://www.fvgolf.com/wp-content/uploads/2021/02/1612461871-Palmares-Copa-FVG.pdf"}
-    url = (FVG[m[2]] if m[1] == "fvgolf" else EGA[m[2]] if m[1] == "ega" else PALMER[m[2]] if m[1] == "palmer" else GS_URL.format(m[2]).replace("pg=player", "pg=match") if m[1] == "golfstat"
+    url = (f"https://championships.usga.org/uswomensamateur/{m[2]}/scoring.html" if m[1] == "usga" else FVG[m[2]] if m[1] == "fvgolf" else EGA[m[2]] if m[1] == "ega" else PALMER[m[2]] if m[1] == "palmer" else GS_URL.format(m[2]).replace("pg=player", "pg=match") if m[1] == "golfstat"
            else f"https://mitarjeta.golf/torneos/clasificacion/{m[2]}" if m[1] == "mitarjeta"
            else f"https://scoreboard.clippd.com/tournaments/{m[2]}/scoring/round")
     ts = team_score
@@ -383,7 +393,7 @@ for line in open(os.path.join(RAW, "match_play.txt")):
     matches.append({"match_id": f"{ref}-{sum(1 for m in matches if m['event_id'] == ref) + 1}", "event_id": ref, "date": e["date"], "event": e["event"], "season": e["season"], "match_round": rnd,
                     "opponent": opp, "opponent_team": opp_team, "result": res, "outcome": outc,
                     "team_result": {"W": "Won", "L": "Lost"}.get(team_res, ""), "team_score": team_score,
-                    "source": {"mitarjeta": "RFEG live scoring", "fvgolf": "Basque Golf Federation", "ega": "EGA results", "palmer": "Arnold Palmer Cup"}.get(m[1], m[1]), "source_url": url})
+                    "source": {"mitarjeta": "RFEG live scoring", "fvgolf": "Basque Golf Federation", "ega": "EGA results", "palmer": "Arnold Palmer Cup", "usga": "USGA championship scoring"}.get(m[1], m[1]), "source_url": url})
 OUT_TXT = {"W": "won", "L": "lost", "H": "halved", "NC": "unfinished"}
 for e in events:
     ms = [m for m in matches if m["event_id"] == e["event_id"]]

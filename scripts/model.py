@@ -194,7 +194,8 @@ def main():
         bt = {"rounds": len(test), "mae_model": round(mae(act, pm), 2), "mae_baseline": round(mae(act, pb), 2),
               "mean_actual": round(float(np.mean(act)), 2), "mean_pred": round(float(np.mean(pm)), 2),
               "corr": round(float(np.corrcoef(act, pm)[0, 1]), 2) if len(test) > 2 else None,
-              "birdie_rate_pred": round(float(pbir.mean()), 3), "birdie_rate_actual": round(float(yb.mean()), 3)}
+              "birdie_rate_pred": round(float(pbir.mean()), 3), "birdie_rate_actual": round(float(yb.mean()), 3),
+              "sd_pred": round(float(np.std(np.array(act) - np.array(pm))), 3)}
 
     # hole history and course library
     hist = defaultdict(lambda: {"n": 0, "s": 0, "b": 0, "bo": 0, "r": 0.0, "par": 0})
@@ -239,7 +240,7 @@ def main():
     out = {"built": today.isoformat(), "half_life_years": HALF_LIFE, "features": feats, "yard_mean": YARD_MEAN,
            "coef": {k: [round(float(x), 5) for x in m[k]] for k in ("tp", "bir", "bog")},
            "course_effect": {k: v for k, v in m["course"].items() if abs(v) > 0.003},
-           "sd_round": round(sd_round, 3), "holes_used": len(holes), "rounds_used": len(by_round),
+           "sd_round": round(sd_round, 3), "sd_pred": max(round(sd_round, 3), (bt or {}).get("sd_pred", 0)), "holes_used": len(holes), "rounds_used": len(by_round),
            "weather_holes": n_wx, "weather_active": "wind" in feats, "min_weather_holes": MIN_WEATHER_HOLES,
            "field_holes": n_fld, "field_active": "fld" in feats, "min_field_holes": MIN_FIELD_HOLES, "field_course": field_course,
            "backtest": bt, "cut": cutm,
