@@ -1,6 +1,918 @@
 {
  "season": 2025,
  "fetched": "2026-12-01",
+ "standings": [
+  [
+   "Jeeno Thitikul",
+   1,
+   4066.95
+  ],
+  [
+   "Miyu Yamashita",
+   2,
+   2790.261
+  ],
+  [
+   "Minjee Lee",
+   3,
+   2694.129
+  ],
+  [
+   "Rio Takeda",
+   4,
+   2053.023
+  ],
+  [
+   "Nelly Korda",
+   5,
+   1957.189
+  ],
+  [
+   "Sei Young Kim",
+   6,
+   1918.195
+  ],
+  [
+   "Hyo Joo Kim",
+   7,
+   1873.459
+  ],
+  [
+   "Hye-Jin Choi",
+   8,
+   1839.765
+  ],
+  [
+   "Nasa Hataoka",
+   9,
+   1818.615
+  ],
+  [
+   "Somi Lee",
+   10,
+   1772.642
+  ],
+  [
+   "A Lim Kim",
+   11,
+   1763.275
+  ],
+  [
+   "Mao Saigo",
+   12,
+   1723.002
+  ],
+  [
+   "Aki Iwai",
+   13,
+   1687.088
+  ],
+  [
+   "Charley Hull",
+   14,
+   1607.274
+  ],
+  [
+   "Chizzy Iwai",
+   15,
+   1583.116
+  ],
+  [
+   "Jin Hee Im",
+   16,
+   1495.043
+  ],
+  [
+   "Angel Yin",
+   17,
+   1445.02
+  ],
+  [
+   "Minami Katsu",
+   18,
+   1443.259
+  ],
+  [
+   "Celine Boutier",
+   19,
+   1396.843
+  ],
+  [
+   "Jennifer Kupcho",
+   20,
+   1366.349
+  ],
+  [
+   "Haeran Ryu",
+   21,
+   1351.736
+  ],
+  [
+   "Linn Grant",
+   22,
+   1338.5
+  ],
+  [
+   "Andrea Lee",
+   23,
+   1268.028
+  ],
+  [
+   "Ayaka Furue",
+   24,
+   1234.662
+  ],
+  [
+   "Yealimi Noh",
+   25,
+   1232.746
+  ],
+  [
+   "Lydia Ko",
+   26,
+   1217.791
+  ],
+  [
+   "Brooke M. Henderson",
+   27,
+   1208.556
+  ],
+  [
+   "Carlota Ciganda",
+   28,
+   1174.63
+  ],
+  [
+   "Gaby Lopez",
+   29,
+   1164.833
+  ],
+  [
+   "Lindy Duncan",
+   30,
+   1157.023
+  ],
+  [
+   "Grace Kim",
+   31,
+   1156.374
+  ],
+  [
+   "Auston Kim",
+   32,
+   1115.969
+  ],
+  [
+   "Lauren Coughlin",
+   33,
+   1102.825
+  ],
+  [
+   "Ruoning Yin",
+   34,
+   1084.105
+  ],
+  [
+   "Ariya Jutanugarn",
+   35,
+   1083.489
+  ],
+  [
+   "Megan Khang",
+   36,
+   1053.4
+  ],
+  [
+   "Miranda Wang",
+   37,
+   1026.863
+  ],
+  [
+   "Maja Stark",
+   38,
+   1001.849
+  ],
+  [
+   "Jin Young Ko",
+   39,
+   997.03
+  ],
+  [
+   "Lottie Woad",
+   40,
+   975.667
+  ],
+  [
+   "Hannah Green",
+   41,
+   975.553
+  ],
+  [
+   "Esther Henseleit",
+   42,
+   967.646
+  ],
+  [
+   "Stephanie Kyriacou",
+   43,
+   866.324
+  ],
+  [
+   "Nanna Koerstz Madsen",
+   44,
+   856.675
+  ],
+  [
+   "Pajaree Anannarukarn",
+   45,
+   838.746
+  ],
+  [
+   "Chanettee Wannasaen",
+   46,
+   828.462
+  ],
+  [
+   "Sarah Schmelzel",
+   47,
+   813.792
+  ],
+  [
+   "Jenny Bae",
+   48,
+   788.893
+  ],
+  [
+   "Madelene Sagstrom",
+   49,
+   732.75
+  ],
+  [
+   "Allisen Corpuz",
+   50,
+   723.707
+  ],
+  [
+   "Ingrid Lindblad",
+   51,
+   706.063
+  ],
+  [
+   "Mi Hyang Lee",
+   52,
+   685.253
+  ],
+  [
+   "Patty Tavatanakit",
+   53,
+   672.88
+  ],
+  [
+   "Lexi Thompson",
+   54,
+   642.729
+  ],
+  [
+   "Manon De Roey",
+   55,
+   596.213
+  ],
+  [
+   "Yan Liu",
+   56,
+   593.795
+  ],
+  [
+   "Nataliya Guseva",
+   57,
+   562.527
+  ],
+  [
+   "Lucy Li",
+   58,
+   552.181
+  ],
+  [
+   "Leona Maguire",
+   59,
+   549.157
+  ],
+  [
+   "Brooke Matthews",
+   60,
+   539.628
+  ],
+  [
+   "Jenny Shin",
+   61,
+   510.792
+  ],
+  [
+   "Wei-Ling Hsu",
+   62,
+   498.942
+  ],
+  [
+   "Ina Yoon",
+   63,
+   495.598
+  ],
+  [
+   "Cassie Porter",
+   64,
+   484.112
+  ],
+  [
+   "Saki Baba",
+   65,
+   473.478
+  ],
+  [
+   "Gurleen Kaur",
+   66,
+   458.051
+  ],
+  [
+   "Robyn Choi",
+   67,
+   456.383
+  ],
+  [
+   "Julia Lopez Ramirez",
+   68,
+   442.2
+  ],
+  [
+   "Kristen Gillman",
+   69,
+   427.428
+  ],
+  [
+   "Gemma Dryburgh",
+   70,
+   418.733
+  ],
+  [
+   "Pauline Roussin-Bouchard",
+   71,
+   407.24
+  ],
+  [
+   "Gabriela Ruffels",
+   72,
+   402.985
+  ],
+  [
+   "Yuri Yoshida",
+   73,
+   402.941
+  ],
+  [
+   "Karis Davidson",
+   74,
+   387.1
+  ],
+  [
+   "Aditi Ashok",
+   75,
+   373.567
+  ],
+  [
+   "Paula Reto",
+   76,
+   373.19
+  ],
+  [
+   "Lilia Vu",
+   77,
+   365.61
+  ],
+  [
+   "Ilhee Lee",
+   78,
+   344.335
+  ],
+  [
+   "Benedetta Moresco",
+   79,
+   344.05
+  ],
+  [
+   "Ashleigh Buhai",
+   80,
+   343.662
+  ],
+  [
+   "Peiyun Chien",
+   81,
+   342.443
+  ],
+  [
+   "Narin An",
+   82,
+   341.973
+  ],
+  [
+   "Mary Liu",
+   83,
+   325.754
+  ],
+  [
+   "Rose Zhang",
+   84,
+   323.09
+  ],
+  [
+   "Arpichaya Yubol",
+   85,
+   319.525
+  ],
+  [
+   "Emily Kristine Pedersen",
+   86,
+   315.027
+  ],
+  [
+   "Weiwei Zhang",
+   87,
+   300.393
+  ],
+  [
+   "Dewi Weber",
+   88,
+   276.4
+  ],
+  [
+   "Jeongeun Lee5",
+   89,
+   274.476
+  ],
+  [
+   "Haeji Kang",
+   90,
+   263.131
+  ],
+  [
+   "Elizabeth Szokol",
+   91,
+   258.85
+  ],
+  [
+   "Celine Borge",
+   92,
+   256.32
+  ],
+  [
+   "Ruixin Liu",
+   93,
+   252.698
+  ],
+  [
+   "Kumkang Park",
+   94,
+   248.55
+  ],
+  [
+   "Albane Valenzuela",
+   95,
+   242.051
+  ],
+  [
+   "Moriya Jutanugarn",
+   96,
+   234.858
+  ],
+  [
+   "Alexa Pano",
+   97,
+   227.298
+  ],
+  [
+   "Amy Yang",
+   98,
+   225.264
+  ],
+  [
+   "In Gee Chun",
+   99,
+   223.562
+  ],
+  [
+   "Aline Krauter",
+   100,
+   215.467
+  ],
+  [
+   "Pornanong Phatlum",
+   101,
+   214.036
+  ],
+  [
+   "Soo Bin Joo",
+   102,
+   197.273
+  ],
+  [
+   "Yahui Zhang",
+   103,
+   195.945
+  ],
+  [
+   "Hinako Shibuno",
+   104,
+   191.717
+  ],
+  [
+   "Azahara Munoz",
+   105,
+   179.5
+  ],
+  [
+   "Brianna Do",
+   106,
+   176.91
+  ],
+  [
+   "Hira Naveed",
+   107,
+   166.428
+  ],
+  [
+   "Jasmine Suwannapura",
+   108,
+   159.325
+  ],
+  [
+   "Jessica Porvasnik",
+   109,
+   158.55
+  ],
+  [
+   "Jiwon Jeon",
+   110,
+   155.618
+  ],
+  [
+   "Caley McGinty",
+   111,
+   147.411
+  ],
+  [
+   "Linnea Strom",
+   112,
+   147.028
+  ],
+  [
+   "Georgia Hall",
+   113,
+   142.2
+  ],
+  [
+   "Anna Nordqvist",
+   114,
+   138.45
+  ],
+  [
+   "Yuna Nishimura",
+   115,
+   137.071
+  ],
+  [
+   "Perrine Delacour",
+   116,
+   135.863
+  ],
+  [
+   "Kate Smith-Stroh",
+   117,
+   131.079
+  ],
+  [
+   "Jeongeun Lee6",
+   118,
+   129.107
+  ],
+  [
+   "Sung Hyun Park",
+   119,
+   128.539
+  ],
+  [
+   "Jing Yan",
+   120,
+   121.595
+  ],
+  [
+   "Bailey Tardy",
+   121,
+   120.59
+  ],
+  [
+   "Morgane Metraux",
+   122,
+   113.85
+  ],
+  [
+   "Olivia Cowan",
+   123,
+   109.747
+  ],
+  [
+   "Caroline Inglis",
+   124,
+   105.05
+  ],
+  [
+   "Bianca Pagdanganan",
+   125,
+   101.847
+  ],
+  [
+   "Bronte Law",
+   126,
+   100.66
+  ],
+  [
+   "Caroline Masson",
+   127,
+   99.49
+  ],
+  [
+   "Yu Liu",
+   128,
+   98.397
+  ],
+  [
+   "Xiaowen Yin",
+   129,
+   97.69
+  ],
+  [
+   "Gigi Stoll",
+   130,
+   97.49
+  ],
+  [
+   "Lauren Tenuta",
+   131,
+   95.446
+  ],
+  [
+   "Yuka Saso",
+   132,
+   93.288
+  ],
+  [
+   "Muni He",
+   133,
+   91.256
+  ],
+  [
+   "Cheyenne Knight",
+   134,
+   90.834
+  ],
+  [
+   "Amanda Doherty",
+   135,
+   88.045
+  ],
+  [
+   "Frida Kinhult",
+   136,
+   85.165
+  ],
+  [
+   "Ryann O'Toole",
+   137,
+   84.765
+  ],
+  [
+   "Jaravee Boonchant",
+   138,
+   77.011
+  ],
+  [
+   "Jodi Ewart Shadoff",
+   139,
+   74.911
+  ],
+  [
+   "Mariel Galdiano",
+   140,
+   70.475
+  ],
+  [
+   "Madison Young",
+   141,
+   66.31
+  ],
+  [
+   "Sofia Garcia",
+   142,
+   65.989
+  ],
+  [
+   "Wichanee Meechai",
+   143,
+   64.45
+  ],
+  [
+   "Savannah Grewal",
+   144,
+   58.09
+  ],
+  [
+   "Juniper Jang",
+   145,
+   54.196
+  ],
+  [
+   "Maude-Aimee Leblanc",
+   146,
+   53.308
+  ],
+  [
+   "Stacy Lewis",
+   147,
+   51.6
+  ],
+  [
+   "Adela Cernousek",
+   148,
+   50.3
+  ],
+  [
+   "Ana Belac",
+   149,
+   46.634
+  ],
+  [
+   "Daniela Darquea",
+   150,
+   41.35
+  ],
+  [
+   "Sophia Popov",
+   151,
+   41.328
+  ],
+  [
+   "Alena Sharp",
+   152,
+   38.583
+  ],
+  [
+   "Brittany Lincicome",
+   153,
+   37.0
+  ],
+  [
+   "Lee-Anne Pace",
+   154,
+   32.4
+  ],
+  [
+   "Kaitlyn Papp Budde",
+   155,
+   27.5
+  ],
+  [
+   "Polly Mack",
+   156,
+   24.986
+  ],
+  [
+   "Mina Kreiter",
+   157,
+   24.95
+  ],
+  [
+   "Pernilla Lindberg",
+   158,
+   21.078
+  ],
+  [
+   "Brittany Altomare",
+   159,
+   17.73
+  ],
+  [
+   "Dani Holmqvist",
+   160,
+   17.378
+  ],
+  [
+   "Sarah Kemp",
+   161,
+   16.025
+  ],
+  [
+   "Maria Fassi",
+   162,
+   16.0
+  ],
+  [
+   "Amelia Lewis",
+   163,
+   15.15
+  ],
+  [
+   "Heather Lin",
+   164,
+   14.228
+  ],
+  [
+   "Dottie Ardina",
+   165,
+   13.5
+  ],
+  [
+   "Liqi Zeng",
+   166,
+   13.333
+  ],
+  [
+   "Alexandra Forsterling",
+   167,
+   13.056
+  ],
+  [
+   "Lauren Morris",
+   168,
+   13.0
+  ],
+  [
+   "Min Lee",
+   169,
+   12.0
+  ],
+  [
+   "Danielle Kang",
+   170,
+   10.375
+  ],
+  [
+   "Fiona Xu",
+   171,
+   8.725
+  ],
+  [
+   "Ssu-Chia Cheng",
+   172,
+   6.9
+  ],
+  [
+   "Yue Ren",
+   173,
+   6.2
+  ],
+  [
+   "Celine Herbin-Marshall",
+   174,
+   4.8
+  ],
+  [
+   "Yani Tseng",
+   175,
+   4.03
+  ],
+  [
+   "Sandra Gal",
+   176,
+   4.0
+  ],
+  [
+   "Stephanie Meadow",
+   177,
+   3.9
+  ],
+  [
+   "Malia Nam",
+   178,
+   2.9
+  ],
+  [
+   "Eun-Hee Ji",
+   179,
+   2.8
+  ],
+  [
+   "Daniela Iacobelli",
+   180,
+   2.7
+  ],
+  [
+   "Jennifer Chang",
+   180,
+   2.7
+  ],
+  [
+   "Mirim Lee",
+   182,
+   1.92
+  ]
+ ],
  "tournaments": [
   {
    "id": "2025078",
