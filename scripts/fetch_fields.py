@@ -363,16 +363,39 @@ def parse_anwa_feed(js):
     return out
 
 
+def parse_anwa_history(js):
+    """anwagolf.com/en_US/json/gen/history/{year}.json -> every player's round totals (no holes)."""
+    out = []
+    for p in ((js.get("history") or {}).get("data") or []):
+        rounds = {str(rn): {"score": int(p[f"round{rn}"])} for rn in (1, 2, 3, 4) if str(p.get(f"round{rn}", "")).isdigit()}
+        if rounds: out.append({"id": "", "name": p.get("name", ""), "pos": p.get("position", ""), "rounds": rounds})
+    return out
+
+
 def fetch_anwa(e):
-    """The ANWA's own scoring feed, from the Wayback Machine's last capture of that year (2022, 2024 and 2025 exist)."""
+    """ANWA fields. Hole-by-hole from the ANWA's live-scoring feed as the Wayback Machine archived it (2022, 2024, 2025);
+    otherwise every player's round totals from the ANWA's own past-results page feed (all years)."""
     yr = e["date"][:4]
     feed = f"anwagolf.com/en_US/scores/feeds/{yr}/scores.json"
-    caps = get_json(f"https://web.archive.org/cdx/search/cdx?url={feed}&output=json&filter=statuscode:200&limit=-1")
-    if not caps or len(caps) < 2: raise RuntimeError(f"no Wayback capture of the {yr} ANWA feed")
-    ts = caps[-1][1]
-    js = get_json(f"https://web.archive.org/web/{ts}id_/https://www.{feed}")
-    players = parse_anwa_feed(js)
-    return {"source": f"anwagolf.com feed (Wayback {ts})", "par": None, "players": players}
+    try:
+        caps = get_json(f"https://web.archive.org/cdx/search/cdx?url={feed}&output=json&filter=statuscode:200&limit=-1")
+        if caps and len(caps) >= 2:
+            ts = caps[-1][1]
+            players = parse_anwa_feed(get_json(f"https://web.archive.org/web/{ts}id_/https://www.{feed}"))
+            if len(players) >= 10:
+                # the archived feed is a snapshot; take finished rounds from it and totals for the rest from the results page
+                try:
+                    hist = {p["name"].lower(): p for p in parse_anwa_history(get_json(f"https://www.anwagolf.com/en_US/json/gen/history/{yr}.json", referer="https://www.anwagolf.com/"))}
+                    for p in players:
+                        h = hist.get(p["name"].lower())
+                        if h:
+                            p["pos"] = h["pos"]
+                            for rn, r in h["rounds"].items(): p["rounds"].setdefault(rn, r)
+                except Exception: pass   # noqa: BLE001
+                return {"source": f"anwagolf.com feed (Wayback {ts})", "par": None, "players": players}
+    except Exception: pass   # noqa: BLE001
+    players = parse_anwa_history(get_json(f"https://www.anwagolf.com/en_US/json/gen/history/{yr}.json", referer="https://www.anwagolf.com/"))
+    return {"source": "anwagolf.com past results", "par": None, "players": players}
 
 
 def plan(e, codes, let_codes):

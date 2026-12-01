@@ -60,6 +60,10 @@ anwa = {"data": {"player": [
     {"id": "2", "full_name": "Carolina Lopez-Chacarra", "pos": "T9", "round1": {"total": 70, "roundStatus": "Finished", "scores": [4] * 16 + [3, 3]}}]}}
 ap = ff.parse_anwa_feed(anwa)
 ok(len(ap) == 2 and ap[0]["rounds"]["1"]["score"] == 68 and "3" not in ap[0]["rounds"] and sum(ap[1]["rounds"]["1"]["holes"]) == 70, "ANWA scoring feed -> finished rounds only, with holes")
+hist = {"history": {"data": [{"position": "1", "name": "Rose Zhang", "round1": "66", "round2": "65", "round3": "76", "round4": ""},
+                             {"position": "MC", "name": "Carolina Lopez-Chacarra", "round1": "76", "round2": "78", "round3": "", "round4": ""}]}}
+hp = ff.parse_anwa_history(hist)
+ok(len(hp) == 2 and hp[0]["rounds"]["3"]["score"] == 76 and set(hp[1]["rounds"]) == {"1", "2"}, "ANWA past-results feed -> round totals, missed cuts keep two rounds")
 let = json.load(open(os.path.join(HERE, "fixtures_let_scores_sample.json")))
 lpar, lp = ff.parse_let_scores(let)
 ok(len(lpar) == 18 and len(lp) == 2 and lp[0]["name"] == "Carolina Chacarra" and lp[0]["rounds"]["2"]["score"] == 65 and sum(lp[0]["rounds"]["2"]["holes"]) == 65 and lp[0]["rounds"]["2"]["tee"] == "T08:18", "LET results feed -> players, holes, tee times (retirements dropped)")
