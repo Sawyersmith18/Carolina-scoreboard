@@ -17,6 +17,8 @@ def fresh_raw(drop_let=(), drop_lpga=()):
     json.dump(let, open(os.path.join(raw, "let_cards.json"), "w"))
     lp = [e for e in json.load(open(os.path.join(raw, "lpga_events.json"))) if e["key"] not in drop_lpga]
     json.dump(lp, open(os.path.join(raw, "lpga_events.json"), "w"))
+    seen = os.path.join(raw, "espn_seen.json")   # the live updater's memory of ESPN events it has handled
+    if os.path.exists(seen): os.remove(seen)
     return raw
 
 

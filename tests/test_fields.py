@@ -43,6 +43,23 @@ html = "<table>" + row("Hole", list(range(1, 10)) + ["Out"] + list(range(10, 19)
        row("Score", [3] + nine[1:] + [35] + nine + [36, 71]) + "</table><table>" + row("Par", nine + [36] + nine + [36, 72]) + row("Score", nine + [36] + nine + [36, 72]) + "</table>"
 par, rounds = ff.parse_golfstat_cards(html)
 ok(len(par) == 18 and rounds["1"]["score"] == 71 and rounds["2"]["score"] == 72, "Golfstat scorecards HTML -> par and two rounds")
+# current Golfstat layout: <div> cells, rounds newest first, tee time in the round header
+cell = lambda v: "".join(f'<div style="display:inline-block">{x}</div>' for x in v)
+drow = lambda lab, v: f'<div><div style="display:inline-block">{lab}</div>{cell(v)}</div>'
+card = lambda rn, tee, sc: (f'<div><div style="display:inline-block">Round: {rn} - Eagle Creek - UCF Challenge - Tee Time: {tee} - Start Hole: 1</div></div>'
+                            + drow("Hole", list(range(1, 10)) + ["OUT"] + list(range(10, 19)) + ["IN", "TOT"])
+                            + drow("Yardage", [400] * 9 + [3600] + [400] * 9 + [3600, 7200])
+                            + drow("Par", nine + [36] + nine + [36, 72]) + drow("Score", sc[:9] + [sum(sc[:9])] + sc[9:] + [sum(sc[9:]), sum(sc)])
+                            + drow("To Par", ["E"] * 21))
+html2 = '<div>Carolina Lopez-Chacarra (Wake Forest - Player 4 ) -</div>' + card(2, "8:45", [3] + nine[1:] + nine) + card(1, "10:18", nine + nine[:8] + [6])
+par2, r2 = ff.parse_golfstat_cards(html2)
+ok(len(par2) == 18 and r2["2"]["score"] == 71 and r2["1"]["score"] == 74 and r2["2"]["tee"] == "T08:45" and r2["1"]["holes"][17] == 6, "Golfstat div-layout cards -> rounds by header number, tee times")
+anwa = {"data": {"player": [
+    {"id": "1", "full_name": "Lottie Woad", "pos": "1", "round1": {"total": 68, "roundStatus": "Finished", "scores": [3, 4, 3, 4, 4, 3, 4, 3, 5, 4, 3, 4, 4, 4, 4, 4, 3, 5]},
+     "round3": {"total": None, "roundStatus": "Playing", "scores": [4, 4, 4] + [None] * 15}},
+    {"id": "2", "full_name": "Carolina Lopez-Chacarra", "pos": "T9", "round1": {"total": 70, "roundStatus": "Finished", "scores": [4] * 16 + [3, 3]}}]}}
+ap = ff.parse_anwa_feed(anwa)
+ok(len(ap) == 2 and ap[0]["rounds"]["1"]["score"] == 68 and "3" not in ap[0]["rounds"] and sum(ap[1]["rounds"]["1"]["holes"]) == 70, "ANWA scoring feed -> finished rounds only, with holes")
 let = json.load(open(os.path.join(HERE, "fixtures_let_scores_sample.json")))
 lpar, lp = ff.parse_let_scores(let)
 ok(len(lpar) == 18 and len(lp) == 2 and lp[0]["name"] == "Carolina Chacarra" and lp[0]["rounds"]["2"]["score"] == 65 and sum(lp[0]["rounds"]["2"]["holes"]) == 65 and lp[0]["rounds"]["2"]["tee"] == "T08:18", "LET results feed -> players, holes, tee times (retirements dropped)")

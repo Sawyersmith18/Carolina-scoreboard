@@ -17,12 +17,13 @@ Sources, tried in this order for each event:
        site.api.espn.com/apis/site/v2/sports/golf/lpga/scoreboard?dates=YYYYMMDD   -> event id
        sports.core.api.espn.com/v2/sports/golf/leagues/lpga/events/ID/competitions/ID/competitors
   3. GolfBox (European Golf Association): one leaderboard JSON holds every player's holes.
-  4. Golfstat (college, 2021-23): the leaderboard lists every player's scorecard id; each card is fetched.
+  4. Golfstat (college, 2021-23): the leaderboard lists every player's scorecard id; each card comes from
+       results.golfstat.com/cfc/javascriptCallsPL.cfc?method=getEmbeddedScorecardsAllRounds&argumentCollection={tid,pcid,...}
   5. LET (OCS): api.euro.ocs-software.com/let/cache/let/{season}/{season}-{code}-scores-P*4ESC04.json, the feed
      the LET site's own leaderboard loads: every player's hole-by-hole, tee times and stats.
 Not covered yet: Clippd (college 2023-25, needs a browser) and WAGR-only events (round scores per field).
 """
-import argparse, csv, difflib, gzip, json, os, re, time
+import argparse, csv, difflib, gzip, json, os, re, time, urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime
 from common import get_json, get_text, load_json, log, ROOT, RAW
@@ -232,18 +233,46 @@ def eighteen(vals):
 
 
 def parse_golfstat_cards(html):
-    """Embedded scorecards HTML -> (par list, {round: holes}). Rows are labelled Par / Score / Rd n."""
-    par, rounds, rn = None, {}, 0
-    for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
-        c = cells(row)
-        if not c: continue
-        lab = c[0].lower()
-        if lab.startswith("par") and not par: par = eighteen(c[1:])
-        elif re.match(r"(score|rd|round|r)\s*\d*$", lab):
-            h = eighteen(c[1:])
+    """Embedded scorecards HTML -> (par list, {round: {score, holes, tee}}).
+
+    Golfstat lays a card out as rows of <div> cells (older pages used <table> rows): a header
+    "Round: 3 - Course - Event - Tee Time: 8:45 - Start Hole: 2", then Hole / Yardage / Par / Score rows.
+    Rounds come newest first, so the round number is read from each header, never counted."""
+    if "<tr" in html and "Round:" not in html:               # old table layout
+        par, rounds, rn = None, {}, 0
+        for row in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+            c = cells(row)
+            if not c: continue
+            lab = c[0].lower()
+            if lab.startswith("par") and not par: par = eighteen(c[1:])
+            elif re.match(r"(score|rd|round|r)\s*\d*$", lab):
+                h = eighteen(c[1:])
+                if h:
+                    m = re.search(r"\d+", lab); rn = int(m[0]) if m else rn + 1
+                    rounds[str(rn)] = {"score": sum(h), "holes": h}
+        return par, rounds
+    text = re.sub(r"</div>|</td>|<br\s*/?>", "|", html)
+    text = re.sub(r"<[^>]+>|&nbsp;", " ", text)
+    toks = [re.sub(r"\s+", " ", t).strip() for t in text.split("|")]
+    toks = [t for t in toks if t]
+    par, rounds, rn, tee, i = None, {}, None, None, 0
+    while i < len(toks):
+        t = toks[i]
+        m = re.match(r"Round:\s*(\d+)", t)
+        if m:
+            rn = m[1]; tm = re.search(r"Tee Time:\s*(\d{1,2}):(\d\d)", t)
+            tee = "T%02d:%s" % (int(tm[1]), tm[2]) if tm else None
+        elif t in ("Par", "Score") and rn:
+            vals = toks[i + 1:i + 22]
+            h = eighteen(vals)
             if h:
-                m = re.search(r"\d+", lab); rn = int(m[0]) if m else rn + 1
-                rounds[str(rn)] = {"score": sum(h), "holes": h}
+                if t == "Par": par = par or h
+                else:
+                    r = {"score": sum(h), "holes": h}
+                    if tee: r["tee"] = tee
+                    rounds[rn] = r
+                i += 21
+        i += 1
     return par, rounds
 
 
@@ -263,16 +292,22 @@ def golfstat_players(html):
 def fetch_golfstat(e, tid):
     html = get_text(f"{GOLFSTAT}/gsnav.cfm?pg=player&tid={tid}")
     ids, names = golfstat_players(html)
+    if not ids: raise RuntimeError(f"Golfstat: no scorecard links on the leaderboard page ({len(html)} bytes)")
 
     def one(pcid):
+        # the page's own call: /cfc/ at the site root, arguments passed as one JSON argumentCollection
+        args = json.dumps({"tid": int(tid), "pcid": int(pcid), "returnJSON": 1, "showImage": 0, "bg": "05643A"})
+        url = ("https://results.golfstat.com/cfc/javascriptCallsPL.cfc?method=getEmbeddedScorecardsAllRounds"
+               "&returnFormat=json&argumentCollection=" + urllib.parse.quote(args))
         try:
-            js = get_json(f"{GOLFSTAT}/cfc/javascriptCallsPL.cfc?method=getEmbeddedScorecardsAllRounds&tid={tid}&pcid={pcid}&returnJSON=1&showImage=0&bg=05643A&returnFormat=json")
+            js = get_json(url, referer=f"{GOLFSTAT}/gsnav.cfm?pg=player&tid={tid}")
             par, rounds = parse_golfstat_cards(js.get("CONTENT") or js.get("content") or "")
             return {"id": pcid, "name": names.get(pcid, ""), "rounds": rounds}, par
         except Exception: return None, None   # noqa: BLE001
     out, par = [], None
     for p, pr in pmap(one, ids):
         if p and p["rounds"]: out.append(p); par = par or pr
+    if not out: raise RuntimeError(f"Golfstat: {len(ids)} scorecard links but no cards came back")
     return {"source": "Golfstat", "tid": tid, "par": par, "players": out}
 
 
@@ -311,13 +346,42 @@ def fetch_let(e, tourn):
 
 
 # ---------------------------------------------------------------- planning
+def parse_anwa_feed(js):
+    """anwagolf.com scores.json -> players with round totals and hole-by-hole (rounds 1-2 Champions Retreat, 3 Augusta National)."""
+    out = []
+    for p in ((js.get("data") or {}).get("player") or []):
+        rounds = {}
+        for rn in (1, 2, 3):
+            r = p.get(f"round{rn}") or {}
+            sc = [x for x in (r.get("scores") or []) if x is not None]
+            if r.get("total") and len(sc) == 18 and sum(sc) == r["total"]:
+                rounds[str(rn)] = {"score": r["total"], "holes": sc}
+            elif r.get("total") and r.get("roundStatus") == "Finished":
+                rounds[str(rn)] = {"score": r["total"]}
+        if rounds:
+            out.append({"id": str(p.get("id", "")), "name": p.get("full_name") or "", "pos": p.get("pos", ""), "rounds": rounds})
+    return out
+
+
+def fetch_anwa(e):
+    """The ANWA's own scoring feed, from the Wayback Machine's last capture of that year (2022, 2024 and 2025 exist)."""
+    yr = e["date"][:4]
+    feed = f"anwagolf.com/en_US/scores/feeds/{yr}/scores.json"
+    caps = get_json(f"https://web.archive.org/cdx/search/cdx?url={feed}&output=json&filter=statuscode:200&limit=-1")
+    if not caps or len(caps) < 2: raise RuntimeError(f"no Wayback capture of the {yr} ANWA feed")
+    ts = caps[-1][1]
+    js = get_json(f"https://web.archive.org/web/{ts}id_/https://www.{feed}")
+    players = parse_anwa_feed(js)
+    return {"source": f"anwagolf.com feed (Wayback {ts})", "par": None, "players": players}
+
+
 def plan(e, codes, let_codes):
     eid, ev, yr = e["event_id"], e["event"], int(e["date"][:4])
     if e["category"] in ("LPGA", "Major") or e["tour"].startswith("LPGA"):
         c = lpga_code(e, codes)
         steps = ([("lpga.com", c)] if c else []) + [("ESPN", None)]
         return steps
-    if "Augusta National" in ev: return [("ESPN", None)]
+    if "Augusta National" in ev: return [("ANWA", None), ("ESPN", None)]
     for (name, y), cid in GOLFBOX_IDS.items():
         if ev.startswith(name) and y == yr: return [("GolfBox", cid)]
     m = re.search(r"pg=player&tid=(\d+)", e["source_url"])
@@ -370,6 +434,7 @@ def run(max_minutes, only=None, force=False, list_only=False):
                 elif src == "GolfBox": got = fetch_golfbox(e, arg)
                 elif src == "Golfstat": got = fetch_golfstat(e, arg)
                 elif src == "LET": got = fetch_let(e, arg)
+                elif src == "ANWA": got = fetch_anwa(e)
                 if got and len(got["players"]) >= 10: break
                 errs.append(f"{src}: only {len(got['players']) if got else 0} players"); got = None
             except Exception as ex:   # noqa: BLE001
