@@ -143,7 +143,7 @@ def main():
         if wk is None and d.year >= 2006:
             wk = weeks[monday(d)] = Rolex(load_week(d))
         got = wk.get(names.get(k, k)) if wk else None
-        if got and got[1] is not None: prior_x[k] = math.log(float(got[1]) + 0.05)
+        if got and got[0]: prior_x[k] = math.log(float(got[0]))   # world rank (the LET list carries ranks, not points)
 
     # alternating least squares with a prior that is refitted each pass
     c = defaultdict(float)
@@ -247,7 +247,7 @@ def main():
             k = k if k in a else by2.get(key2(n), k)
             g = rolex_now.get(n)
             if k in a: r, src = a[k], "data"
-            elif g and g[1] is not None: r, src = pa + pb * math.log(float(g[1]) + 0.05), "ranking"
+            elif g and g[0]: r, src = pa + pb * math.log(float(g[0])), "ranking"
             else: r, src = unr, "unknown"
             hh = h2h.get(h2h_key(n))
             rec = None

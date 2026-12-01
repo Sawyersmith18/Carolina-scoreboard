@@ -56,4 +56,11 @@ ok(e["tour"] == "LPGA" and e["points"][1] == [2, "2T", 15.75], "Rolex event deta
 # travel distance
 import insights
 ok(abs(insights.km((40.4, -3.7), (41.9, -87.6)) - 6730) < 60, "Madrid to Chicago is about 6,730 km")
+# LET member list: world ranks of every ranked member
+mem = {"MEMBERS": {"PLAYER": [{"FORENAME_1": "Carolina", "SURNAME": "Lopez Chacarra", "FULL_NAME": "Carolina Chacarra", "NAT": "ESP", "OWGR": "321"},
+                              {"FORENAME_1": "Carla", "SURNAME": "Tejedo Mulet", "FULL_NAME": "Carla Tejedo Mulet", "NAT": "ESP", "OWGR": "160"},
+                              {"FORENAME_1": "No", "SURNAME": "Rank", "FULL_NAME": "No Rank", "OWGR": ""}]}}
+rows = fs.parse_let_members(mem)
+ok(rows == [["Carla Tejedo Mulet", "ESP", 160, None], ["Carolina Lopez Chacarra", "ESP", 321, None]], "LET member list -> ranked members")
+ok(rt.Rolex({"week": "w", "rows": rows}).get("Carolina López-Chacarra") == (321, None), "her rank found in the LET list")
 print("all strength tests passed")

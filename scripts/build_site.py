@@ -106,6 +106,7 @@ def rolex_avgs():
     if not os.path.isdir(d) or not os.listdir(d): return None
     fn = sorted(os.listdir(d))[-1]
     with _gz.open(os.path.join(d, fn), "rt", encoding="utf-8") as g: wk = json.load(g)
+    if not any(r[3] for r in wk.get("rows", [])): return None   # weeks from the LET member list carry ranks, not points
     return {"week": wk.get("week", fn[:10]), "avg": sorted((r[3] or 0 for r in wk.get("rows", [])), reverse=True)}
 def lpga_stats():
     """LPGA season stat tables, trimmed to the numbers the dashboard uses."""

@@ -264,6 +264,42 @@ def fetch_lpga_stats(seasons):
             log(f"lpga stats {y}: " + ", ".join(f"{k} {len(v['rows'])}" for k, v in tables.items()))
 
 
+# ---------------------------------------------------------------- 6. this week's world ranking from the LET member list
+LET_MEMBERS = "https://api.euro.ocs-software.com/let/cache/let/profiles/index_LET"
+
+
+def parse_let_members(js):
+    """LET member list -> [[name, nationality, world rank, None]] for every ranked member (the list carries OWGR = Rolex rank)."""
+    out = []
+    for p in ((js.get("MEMBERS") or {}).get("PLAYER") or []):
+        try: rk = int(p.get("OWGR") or 0)
+        except ValueError: rk = 0
+        if rk > 0:
+            name = f"{p.get('FORENAME_1', '')} {p.get('SURNAME', '')}".strip() or p.get("FULL_NAME", "")
+            out.append([name, p.get("NAT", ""), rk, None])
+    return sorted(out, key=lambda r: r[2])
+
+
+def fetch_let_ranks():
+    """Stores this week's ranks of every LET member as a Rolex week (the Rolex site itself refuses GitHub's servers).
+    Built up week by week, this also becomes the 'ranking at the time' for future events."""
+    try:
+        rows = parse_let_members(get_json(LET_MEMBERS, tries=2, referer="https://ladieseuropeantour.com/players"))
+    except Exception as ex:   # noqa: BLE001
+        log(f"let ranks: member list not readable ({ex})"); return
+    if not rows: log("let ranks: no ranked members in the list"); return
+    os.makedirs(WEEKS, exist_ok=True)
+    wk = monday(date.today()).isoformat()
+    p = os.path.join(WEEKS, f"{wk}.json.gz")
+    if os.path.exists(p):
+        with gzip.open(p, "rt", encoding="utf-8") as g: old = json.load(g)
+        if old.get("source") != "LET member list" and len(old.get("rows", [])) >= len(rows): return   # a full Rolex list is better
+        if old.get("rows") == rows: return
+    with gzip.open(p, "wt", encoding="utf-8") as g:
+        json.dump({"week": wk, "source": "LET member list", "rows": rows}, g)
+    log(f"let ranks: {len(rows)} ranked LET members for the week of {wk}")
+
+
 def lpga_seasons():
     ys = {int(e["start"][:4]) for e in load_json("lpga_events.json", [])}
     ys.add(date.today().year)
@@ -273,6 +309,7 @@ def lpga_seasons():
 def main():
     only = sys.argv[1] if len(sys.argv) > 1 else ""
     if only in ("", "rolex"): fetch_rolex()
+    if only in ("", "letranks"): fetch_let_ranks()
     if only in ("", "cme"): fetch_cme(lpga_seasons())
     if only in ("", "upcoming"): fetch_upcoming()
     if only in ("", "rolex", "rolexevents"): fetch_rolex_events()
