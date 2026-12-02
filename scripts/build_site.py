@@ -205,6 +205,9 @@ def inline_script(m):
 html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
 html = re.sub(r'<link rel="stylesheet" href="(styles\.css)">',
               lambda m: "<style>\n" + site_file(m.group(1)) + "\n</style>", html)
+extra = CFG.get("site", {}).get("scripts", [])   # opt-in add-ons from player.json, e.g. map-zoom.js
+if extra:
+    html = html.replace("</body>", "".join("<script>\n" + open(os.path.join(SITE, f), encoding="utf-8").read().replace("</script", "<\\/script") + "\n</script>\n" for f in extra) + "</body>", 1)
 photo = CFG.get("photo", "img/carolina.jpg")
 img = base64.b64encode(open(os.path.join(SITE, *photo.split("/")), "rb").read()).decode()
 html = html.replace('src="%s"' % photo, 'src="data:image/jpeg;base64,' + img + '"')
