@@ -6,6 +6,7 @@
   const W = window.WEEK_AHEAD, host = document.getElementById('wk-out');
   if (!W || !host) return;
   // append: keep the dashboard's own week-ahead card and add the course card under it
+  if (W.none) { if (!W.append) host.innerHTML = `<div class="empty">${String(W.none === true ? 'No start announced yet.' : W.none).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>`; return; }
   let box = host;
   if (W.append) { box = document.createElement('div'); box.className = 'card'; box.id = 'wk-course'; box.style.marginTop = '12px'; host.after(box); }
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
