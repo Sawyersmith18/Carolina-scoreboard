@@ -3,8 +3,11 @@
    the usual weather for those dates. Data comes from player.json site.week_ahead (window.WEEK_AHEAD).
    Opt-in per player: list "week-course.js" under site.scripts. */
 (() => {
-  const W = window.WEEK_AHEAD, box = document.getElementById('wk-out');
-  if (!W || !box) return;
+  const W = window.WEEK_AHEAD, host = document.getElementById('wk-out');
+  if (!W || !host) return;
+  // append: keep the dashboard's own week-ahead card and add the course card under it
+  let box = host;
+  if (W.append) { box = document.createElement('div'); box.className = 'card'; box.id = 'wk-course'; box.style.marginTop = '12px'; host.after(box); }
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const css = document.createElement('style');
   css.textContent = '.wc-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;align-items:baseline;margin-bottom:6px}' +
@@ -19,10 +22,13 @@
   const days = Math.ceil((d0 - new Date()) / 864e5);
   const fmt = (d) => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const when = days > 1 ? `in ${days} days` : days === 1 ? 'tomorrow' : days >= -2 ? 'this week' : 'finished';
-  box.innerHTML = `<div class="wc-head"><div><span class="wc-k">Next start · ${esc(W.tour)}</span><br><b>${esc(W.event)}</b></div>
-      <div class="wc-k">${esc(W.place)} · ${fmt(d0)}–${fmt(d1)} · ${when}</div></div>
-    <p class="wc-note">${esc(W.format)}${W.first ? ' ' + esc(W.first) : ''}</p>
-    <div class="wc-wx" id="wc-wx"><div><span class="wc-k">Forecast</span><b>–</b><span class="wc-k">${days > 15 ? 'about two weeks before the start' : 'loading…'}</span></div><div id="wc-norm"><span class="wc-k">Usual for these dates</span><b>–</b><span class="wc-k">loading…</span></div></div>
+  const head = W.append   // under the dashboard's own card: no second title or forecast
+    ? `<div class="wc-head"><div><span class="wc-k">The course · ${esc(W.event)}</span></div></div>`
+    : `<div class="wc-head"><div><span class="wc-k">${esc(W.label || 'Next start')} · ${esc(W.tour)}</span><br><b>${esc(W.event)}</b></div>
+      <div class="wc-k">${esc(W.place)} · ${fmt(d0)}–${fmt(d1)} · ${when}</div></div>`;
+  box.innerHTML = `${head}
+    ${W.format || W.first ? `<p class="wc-note">${esc(W.format || '')}${W.first ? ' ' + esc(W.first) : ''}</p>` : ''}
+    <div class="wc-wx" id="wc-wx"><div${W.append ? ' hidden' : ''}><span class="wc-k">Forecast</span><b>–</b><span class="wc-k">${days > 15 ? 'about two weeks before the start' : 'loading…'}</span></div><div id="wc-norm"><span class="wc-k">Usual for these dates</span><b>–</b><span class="wc-k">loading…</span></div></div>
     <div class="wc-grid">${(W.courses || []).map((c) => `<div class="wc-c"><h4>${esc(c.name)}</h4>
       <div class="wc-meta">${esc([c.designer, c.opened && 'opened ' + c.opened, c.par && 'par ' + c.par, c.length].filter(Boolean).join(' · '))}</div>
       <p>${esc(c.summary)}</p>${(c.events || []).length ? `<div class="wc-k" style="margin-top:6px">Big events here</div><ul>${c.events.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
@@ -31,7 +37,7 @@
     ${(W.sources || []).length ? `<p class="hint">Sources: ${W.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>` : ''}`;
   const F = (t) => Math.round(t * 9 / 5 + 32), mph = (k) => Math.round(k / 1.609);
   const nrounds = Math.round((d1 - d0) / 864e5) + 1;
-  if (days <= 15 && days >= -nrounds) {
+  if (!W.append && days <= 15 && days >= -nrounds) {
     fetch(`https://api.open-meteo.com/v1/forecast?latitude=${W.lat}&longitude=${W.lon}&daily=temperature_2m_max,temperature_2m_min,wind_speed_10m_max,precipitation_sum&timezone=auto&forecast_days=16`)
       .then((r) => r.json()).then((j) => {
         const ix = j.daily.time.map((t, i) => (t >= W.start && t <= W.end ? i : -1)).filter((i) => i >= 0);
