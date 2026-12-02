@@ -75,6 +75,8 @@ def main(ROOT, cfg):
         if len(v) != 18 or any(not str(x).strip() for x in v): return None
         return [int(x) for x in v]
 
+    TEAM_FORMATS = {"four-ball", "fourball", "better-ball", "foursomes", "alternate shot", "scramble"}
+
     def add_round(eid, rnd, rdate, course, pars, scores, yards=None, team=False, source="", url=""):
         tot, par = sum(scores), sum(pars)
         diffs = [s - p for s, p in zip(scores, pars)]
@@ -91,8 +93,8 @@ def main(ROOT, cfg):
                           "putts": "", "fairway": "", "gir": "", "team_score": "Y" if team else ""})
         return tot
 
-    def add_score_only(eid, rnd, rdate, course, score, source, url, par=""):
-        rounds.append({"event_id": eid, "round": rnd, "date": rdate, "course": course, "team_score": "",
+    def add_score_only(eid, rnd, rdate, course, score, source, url, par="", team=False):
+        rounds.append({"event_id": eid, "round": rnd, "date": rdate, "course": course, "team_score": "Y" if team else "",
             "par": par, "score": int(score), "to_par": int(score) - int(par) if par else "", "front": "", "back": "",
             "eagles": "", "birdies": "", "pars": "", "bogeys": "", "doubles_plus": "", "putts": "", "fairways": "",
             "fairways_possible": "", "gir": "", "sg_total": "", "sg_ott": "", "sg_app": "", "sg_arg": "", "sg_putt": "",
@@ -307,11 +309,12 @@ def main(ROOT, cfg):
                 if r["event_id"] == w["event_id"] and not r["course"]: r["course"] = m["course"]
             continue
         got = []
+        team = m["team_type"].lower() in TEAM_FORMATS   # better-ball / alternate-shot scores stay out of her individual stats
         for p in sorted(manual_cards.get(eid, []), key=lambda x: int(x[2])):
             pars, scs = c18(p[4]), c18(p[5])
-            if pars and scs: got.append(add_round(eid, int(p[2]), p[3], m["course"], pars, scs, yards=c18(p[6]) if p[6] else None, source=p[7], url=p[8]))
+            if pars and scs: got.append(add_round(eid, int(p[2]), p[3], m["course"], pars, scs, yards=c18(p[6]) if p[6] else None, team=team, source=p[7], url=p[8]))
         if not got:
-            for i, sc in enumerate(rs): add_score_only(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"])
+            for i, sc in enumerate(rs): add_score_only(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"], team=team)
         cat = m["category"]
         if cat == "Pro": cat = "Q-School" if re.search(r"Q-Series|Q-School", m["tour"]) else "LPGA" if "LPGA" in m["tour"] else "Mini tour"
         event_row(event_id=eid, date=m["date"], end=m["end"], category=cat, tour=m["tour"], status=m["status"], event=m["event"],
