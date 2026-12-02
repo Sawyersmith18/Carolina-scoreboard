@@ -480,6 +480,9 @@ def main(ROOT, cfg):
             mine = [x["score"] for _, x in sorted(me[0]["rounds"].items(), key=lambda t: int(t[0]))]
             listed = [int(e[k]) for k in ("r1", "r2", "r3", "r4") if str(e[k]).strip()]
             if mine and listed and mine != listed[:len(mine)]: print("WARNING: field rounds differ from her results", eid, mine, listed)
+    for e in events:   # player.json event_overrides apply to every source, not only WAGR
+        for k, v in OV.get(e["event_id"], {}).items():
+            if k in e: e[k] = v
     events.sort(key=lambda e: e["date"], reverse=True)
     for e in events:
         if e["data_level"] == "Hole-by-hole":
