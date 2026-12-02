@@ -10,7 +10,7 @@ import csv, glob, gzip, json, os, re, statistics as st, unicodedata
 from collections import defaultdict
 from common import ROOT, RAW, log
 
-HER = {"104972", "5201213", "390386", "396644", "912803"}
+HER = {"104972", "5201213", "390386", "396644", "912803", "self"}   # "self": her row in fields stored by build_data_generic.py
 
 
 def is_her(p):

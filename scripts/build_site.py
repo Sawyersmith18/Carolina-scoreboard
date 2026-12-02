@@ -15,6 +15,48 @@ from datetime import datetime, timezone
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA, SITE, DIST = (os.path.join(ROOT, d) for d in ("data", "site", "dist"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import player as _player
+CFG = _player.load(ROOT)   # {} for Carolina: every overlay below is then a no-op
+
+
+def site_file(name):
+    """A page file with this player's overlays from player.json applied (site.replace / site.hide / site.move / site.css)."""
+    txt = open(os.path.join(SITE, name), encoding="utf-8").read()
+    S = CFG.get("site", {})
+    for f, old, new in S.get("replace", []):
+        if f == name:
+            if old not in txt: print(f"WARNING: player.json replace not found in {name}: {old[:60]!r}")
+            txt = txt.replace(old, new)
+    if name == "index.html":
+        for sec, after in S.get("move", []):
+            txt = _move_section(txt, sec, after)
+    if name == "styles.css":
+        hide = S.get("hide", [])
+        if hide: txt += "\n/* player.json: hidden */\n" + ",".join(h if h[0] in "#.[" else "#" + h for h in hide) + "{display:none!important}\n"
+        if S.get("css"): txt += "\n/* player.json */\n" + S["css"] + "\n"
+    return txt
+
+
+def _section_span(txt, sec):
+    m = re.search(r'<section\b[^>]*\bid="%s"' % re.escape(sec), txt)
+    if not m: return None
+    depth, i = 0, m.start()
+    for t in re.finditer(r"<(/?)section\b", txt[m.start():]):
+        depth += -1 if t.group(1) else 1
+        if depth == 0:
+            end = m.start() + t.end() + txt[m.start() + t.end():].index(">") + 1
+            return m.start(), end
+    return None
+
+
+def _move_section(txt, sec, after):
+    a, b = _section_span(txt, sec) or (None, None)
+    if a is None: print("WARNING: section not found:", sec); return txt
+    block = txt[a:b]; txt = txt[:a] + txt[b:]
+    span = _section_span(txt, after)
+    if not span: print("WARNING: section not found:", after); return txt[:a] + block + txt[a:]
+    return txt[:span[1]] + "\n" + block + txt[span[1]:]
 
 
 def rows(name):
@@ -139,7 +181,7 @@ payload = {"field": {"rounds": field_rounds, "holes": field_holes, "h2h": h2h, "
 import hashlib
 _stamp_p = os.path.join(ROOT, "data", "build_stamp.json")
 _h = hashlib.sha256(json.dumps({**payload, "built": ""}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-_site_h = hashlib.sha256("".join(open(os.path.join(SITE, f), encoding="utf-8").read() for f in ("index.html", "app.js", "styles.css")).encode()).hexdigest()
+_site_h = hashlib.sha256("".join(site_file(f) for f in ("index.html", "app.js", "styles.css")).encode()).hexdigest()
 _old = json.load(open(_stamp_p)) if os.path.exists(_stamp_p) else {}
 if _old.get("data") == _h and _old.get("site") == _site_h and _old.get("built"):
     payload["built"] = _old["built"]
@@ -150,21 +192,22 @@ with open(os.path.join(SITE, "data", "dashboard-data.js"), "w", encoding="utf-8"
     f.write("window.CC_DATA=" + json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + ";\n")
 
 # ---- single-file build: inline local scripts, stylesheet and the portrait ----
-html = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+html = site_file("index.html")
 
 
 def inline_script(m):
     src = m.group(1)
     if src.startswith("http"): return m.group(0)
-    code = open(os.path.join(SITE, src), encoding="utf-8").read().replace("</script", "<\\/script")
+    code = (site_file(src) if src == "app.js" else open(os.path.join(SITE, src), encoding="utf-8").read()).replace("</script", "<\\/script")
     return "<script>\n" + code + "\n</script>"
 
 
 html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
 html = re.sub(r'<link rel="stylesheet" href="(styles\.css)">',
-              lambda m: "<style>\n" + open(os.path.join(SITE, m.group(1)), encoding="utf-8").read() + "\n</style>", html)
-img = base64.b64encode(open(os.path.join(SITE, "img", "carolina.jpg"), "rb").read()).decode()
-html = html.replace('src="img/carolina.jpg"', 'src="data:image/jpeg;base64,' + img + '"')
+              lambda m: "<style>\n" + site_file(m.group(1)) + "\n</style>", html)
+photo = CFG.get("photo", "img/carolina.jpg")
+img = base64.b64encode(open(os.path.join(SITE, *photo.split("/")), "rb").read()).decode()
+html = html.replace('src="%s"' % photo, 'src="data:image/jpeg;base64,' + img + '"')
 os.makedirs(DIST, exist_ok=True)
 with open(os.path.join(DIST, "index.html"), "w", encoding="utf-8") as f:
     f.write(html)
