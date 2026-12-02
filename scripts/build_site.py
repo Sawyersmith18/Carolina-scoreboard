@@ -110,6 +110,12 @@ for r in rows("rounds.csv"):
         if any(h["putts"] for h in hs): item["pu"] = ",".join(h["putts"] for h in hs)
         if any(h["gir"] for h in hs): item["gi"] = "".join(h["gir"] or "-" for h in hs)
         if any(h["fairway"] for h in hs): item["fw"] = "".join(h["fairway"] or "-" for h in hs)
+    elif len(hs) == 9 or (item["sc"] and item["sc"] < 60):   # a 9-hole round: kept out of 18-hole stats (none for Carolina)
+        item["n9"] = 1
+        if len(hs) == 9:
+            item["p9"] = "".join(h["par"] for h in hs)
+            item["s9"] = ",".join(h["score"] for h in hs)
+            if all(h["yards"] for h in hs): item["y9"] = ",".join(h["yards"] for h in hs)
     rounds.append(item)
 
 matches = [{k: m[k] for k in ("match_id", "event_id", "date", "event", "season", "match_round", "opponent", "opponent_team",

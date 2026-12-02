@@ -81,13 +81,13 @@ def main(ROOT, cfg):
         tot, par = sum(scores), sum(pars)
         diffs = [s - p for s, p in zip(scores, pars)]
         rounds.append({"event_id": eid, "round": rnd, "date": rdate, "course": course, "team_score": "Y" if team else "",
-            "par": par, "score": tot, "to_par": tot - par, "front": sum(scores[:9]), "back": sum(scores[9:]),
+            "par": par, "score": tot, "to_par": tot - par, "front": sum(scores[:9]), "back": sum(scores[9:]) if len(scores) == 18 else "",
             "eagles": sum(1 for x in diffs if x <= -2), "birdies": sum(1 for x in diffs if x == -1),
             "pars": sum(1 for x in diffs if x == 0), "bogeys": sum(1 for x in diffs if x == 1),
             "doubles_plus": sum(1 for x in diffs if x >= 2), "putts": "", "fairways": "", "fairways_possible": "", "gir": "",
             "sg_total": "", "sg_ott": "", "sg_app": "", "sg_arg": "", "sg_putt": "",
             "holes_available": "Y", "source": source, "source_url": url})
-        for i in range(18):
+        for i in range(len(scores)):   # 18 holes, or 9 for a 9-hole round
             holes.append({"event_id": eid, "round": rnd, "hole": i + 1, "par": pars[i], "yards": yards[i] if yards else "",
                           "score": scores[i], "to_par": diffs[i], "result": RESULT.get(diffs[i], "Double+" if diffs[i] >= 2 else "Eagle"),
                           "putts": "", "fairway": "", "gir": "", "team_score": "Y" if team else ""})
@@ -238,10 +238,24 @@ def main(ROOT, cfg):
                 return e
         return None
 
+    def c9(v):
+        """A 9-hole card: 9 values, or 10 (9 holes and the total). None otherwise."""
+        v = v.split(",") if isinstance(v, str) else list(v)
+        if len(v) == 10: v = v[:9]
+        if len(v) != 9 or any(not str(x).strip() for x in v): return None
+        return [int(x) for x in v]
+
     def bluegolf_cards(path, start, eid, src_name, src_url, s_rows):
         got = []
         for p in s_rows.get(path, []):
             yards, pars = c18(p[6]), c18(p[7])
+            if pars is None and c9(p[7]):   # 9-hole event
+                yards, pars = c9(p[6]), c9(p[7])
+                for rp in p[8:]:
+                    rn, _, v = rp.partition(":")
+                    sc = c9(v)
+                    if sc: got.append(add_round(eid, int(rn[1:]), start, "", pars, sc, yards=yards, source=src_name, url=src_url))
+                continue
             for rp in p[8:]:
                 rn, _, v = rp.partition(":")
                 sc = c18(v)
