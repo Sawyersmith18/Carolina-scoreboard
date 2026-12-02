@@ -131,6 +131,11 @@ def fetch_lpga(e, code):
     for (p, rn), pars, holes in pmap(card, jobs):
         if holes and all(holes): p["rounds"][rn]["holes"] = holes
         if pars and len(pars) == 18: par = par or pars
+    for p in players:   # lpga.com can return round 1's card for later rounds: keep a card only if it adds up to its own round
+        r1 = p["rounds"].get("1", {}).get("holes")
+        for rn, r in p["rounds"].items():
+            h = r.get("holes")
+            if h and (sum(h) != r.get("score") or (rn != "1" and h == r1)): del r["holes"]
     return {"source": "lpga.com", "par": par, "players": players}
 
 
