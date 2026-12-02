@@ -1,5 +1,4 @@
-/* Free zoom and pan for the "Where she has played" map.
-   Opt-in per player: list "map-zoom.js" under site.scripts in player.json (build_site.py adds it after app.js).
+/* Free zoom and pan for the "Where she has played" map (loaded by index.html after app.js).
    Each time app.js redraws the map (new SVG in #fig-map) this attaches d3.zoom on top of the map's own fit:
    + / − buttons, pinch, or Ctrl/⌘ + scroll zoom in up to 24x; drag pans once zoomed; ⟲ goes back.
    Pins keep their size, so a clump of courses spreads apart as you zoom in.
@@ -65,6 +64,8 @@
         if (e.type === 'touchstart') return e.touches.length > 1 || zoomed();
         return !e.button && zoomed();
       })
+      // a trackpad pinch sends many small steps; one notch of Ctrl + mouse wheel is capped at about 1.4x so it is not jumpy
+      .wheelDelta((e) => Math.max(-0.5, Math.min(0.5, -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey ? 10 : 1))))
       .on('start', () => { if (!base) base = me.base = parse(land); })
       .on('zoom', (e) => apply(e.transform));
     svg.call(zoom).on('dblclick.zoom', null).style('touch-action', 'pan-y');

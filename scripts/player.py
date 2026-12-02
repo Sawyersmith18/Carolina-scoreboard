@@ -10,6 +10,7 @@ before with or without the file.
   site.hide          [section ids]             widgets left out of the page (kept in the HTML, hidden)
   site.move          [[section, after], ...]   put a widget after another one
   site.css           extra CSS appended to styles.css (colours, fonts)
+  site.scripts       [files]                   extra site/ scripts added at the end of the page
   build.*            settings read by build_data.py (see there)
 """
 import json, os
