@@ -459,6 +459,10 @@ def main(ROOT, cfg):
             e["course"] = e["course"] or v.get("course", "")
             e["location"] = v.get("location") or e["location"]
         e["city"], e["state"], e["country"] = place(e["location"])
+        cl = (venues.get("course_location") or {}).get(e["course"])
+        if cl and not (e["city"] or e["state"]):   # a town for a course whose source gave none
+            e["location"] = cl
+            e["city"], e["state"], e["country"] = place(cl)
         if not e["country"] and e["event_id"].startswith(("bg-ijga", "bg-majgt", "man-")): e["country"] = "United States"
         e["iso_n"] = ISO.get(e["country"], "")
         ll = (venues.get("coords") or {}).get(e["course"])
