@@ -373,7 +373,7 @@ def main(ROOT, cfg):
             for i, sc in enumerate(rs): add_score_only(eid, i + 1, start, course.split(" (")[0], sc, "BlueGolf results", url, par=par)
         made = "N" if pos in ("MC", "CUT") else "" if pos in ("WD", "DQ") else "Y"
         event_row(event_id=eid, date=start, end=end, category=cat, tour=tour, status=status, event=name,
-            course=re.sub(r"\s*\(.*?\)", "", course).split(",")[0].strip(), location=", ".join(x.strip() for x in course.split(" (")[0].split(",")[1:]).strip(),
+            course=re.sub(r"\s*\(.*?\)", "", course).split(",")[0].strip(), location=", ".join(x.strip() for x in re.sub(r"\s*\(.*?\)", "", course).split(",")[1:]).strip(),
             position=pos, made_cut=made, field_size=fsize.group(1) if fsize else "", rounds_played=len(rs) or "",
             total=total if rs else "", to_par=(sum(x["to_par"] for x in rounds if x["event_id"] == eid) if got else (total - int(par) * len(rs) if par and rs else "")),
             money_usd=money(mon), data_level="Hole-by-hole" if got else "Round scores" if rs else "Finish only",
