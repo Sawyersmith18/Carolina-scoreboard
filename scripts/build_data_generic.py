@@ -465,7 +465,7 @@ def main(ROOT, cfg):
             e["city"], e["state"], e["country"] = place(cl)
         if not e["country"] and e["event_id"].startswith(("bg-ijga", "bg-majgt", "man-")): e["country"] = "United States"
         e["iso_n"] = ISO.get(e["country"], "")
-        ll = (venues.get("coords") or {}).get(e["course"])
+        ll = (venues.get("coords") or {}).get(e["course"]) or (venues.get("coords") or {}).get(e["location"])   # course pin, else the town
         e["lat"], e["lon"] = (ll[0], ll[1]) if ll else ("", "")
         if not e["era"]:
             e["era"] = ("Pro tours" if e["status"] == "Professional" or e["date"] >= PRO_FROM else
