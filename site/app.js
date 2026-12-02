@@ -120,10 +120,11 @@ const tipHide = (fig) => { const t = fig.querySelector('.tip'); if (t) t.style.o
 function emptyFig(fig, msg) { fig.innerHTML = `<div class="empty">${esc(msg)}</div>`; }
 
 /* ---------------- every event, by finish ---------------- */
+const CROWN = 'M-7.5,5.7L-8,-2.8L-3.8,0.7L0,-5.8L3.8,0.7L8,-2.8L7.5,5.7Z';   // a win is drawn as a small crown (centred on its finish), every other event as a dot
 function drawEvents() {
   const fig = $('#fig-events');
   const ev = cur.ev.filter((e) => e.d);
-  legend($('#lg-events'), '<span><i class="ring"></i>Missed cut (ranked)</span><span><i style="background:var(--ink)"></i>Title (larger dot)</span>');
+  legend($('#lg-events'), '<span><i class="ring"></i>Missed cut (ranked)</span><span><svg viewBox="-9 -7 18 14" width="16" height="12" aria-hidden="true"><path d="' + CROWN + '" style="fill:var(--ink);stroke:var(--ink);stroke-linejoin:round"/></svg>Title</span>');
   if (!ev.length) return emptyFig(fig, 'No events match these filters.');
   const W = fig.clientWidth, H = fig.clientHeight || 400, narrow = W < 520;
   const m = { t: 26, r: 14, b: 26, l: narrow ? 74 : 112 }, band = 24, plotB = H - m.b - band * 2 - 10;
@@ -145,12 +146,16 @@ function drawEvents() {
   });
   svg.append('text').attr('class', 'lab').attr('x', m.l - 8).attr('y', 12).attr('text-anchor', 'end').text('Finish');
   const cy = (p, i) => (p.e.pn ? y(p.e.pn) : bandY[p.kind === 'mc' ? 'mc' : 'oth'] + ((i % 3) - 1) * 5);
-  svg.append('g').selectAll('circle').data(pts.sort((a, b) => (a.e.win ? 1 : 0) - (b.e.win ? 1 : 0))).join('circle')
-    .attr('cx', (p) => x(p.x)).attr('cy', cy).attr('r', (p) => (p.e.win ? 6.5 : 4.6))
+  svg.append('g').selectAll('.evm').data(pts.sort((a, b) => (a.e.win ? 1 : 0) - (b.e.win ? 1 : 0)))
+    .join((en) => en.append((p) => document.createElementNS('http://www.w3.org/2000/svg', p.e.win ? 'path' : 'circle')))
+    .attr('class', (p) => (p.e.win ? 'evm crown' : 'evm'))
+    .attr('cx', (p) => (p.e.win ? null : x(p.x))).attr('cy', (p, i) => (p.e.win ? null : cy(p, i))).attr('r', (p) => (p.e.win ? null : 4.6))
+    .attr('d', (p) => (p.e.win ? CROWN : null)).attr('transform', (p, i) => (p.e.win ? `translate(${x(p.x)},${cy(p, i)})` : null))
+    .style('stroke-linejoin', 'round')
     .style('fill', (p) => (p.kind === 'rmc' ? 'var(--plate)' : col(p.e.era)))
-    .style('fill-opacity', (p) => (p.kind === 'mc' || p.kind === 'oth' ? 0.6 : 0.9))
+    .style('fill-opacity', (p) => (p.e.win ? 1 : p.kind === 'mc' || p.kind === 'oth' ? 0.6 : 0.9))
     .style('stroke', (p) => (p.kind === 'rmc' ? col(p.e.era) : p.e.win ? 'var(--ink)' : 'var(--plate)'))
-    .style('stroke-width', (p) => (p.kind === 'rmc' || p.e.win ? 2 : 1))
+    .style('stroke-width', (p) => (p.kind === 'rmc' ? 2 : p.e.win ? 1.3 : 1))
     .style('cursor', 'pointer')
     .on('pointerenter pointermove', (evt, p) => {
       const e = p.e;
@@ -1738,8 +1743,8 @@ Object.assign(ES, {
   'Amateur, junior and national team: World Amateur Golf Ranking event history; GolfBox (EGA live scoring); RFEG live scoring (mitarjeta.golf); Basque Golf Federation brackets (fvgolf.com); anwagolf.com feeds via the Wayback Machine; ESPN; Madrid and Spanish federation annual reports for non-WAGR junior events.': 'Amateur, junior y selección: historial del World Amateur Golf Ranking; GolfBox (resultados en directo de la EGA); resultados en directo de la RFEG (mitarjeta.golf); cuadros de la Federación Vasca (fvgolf.com); feeds de anwagolf.com vía Wayback Machine; ESPN; memorias anuales de las federaciones madrileña y española para torneos junior fuera del WAGR.',
   'Map: course coordinates in': 'Mapa: coordenadas de los campos en', ', placed by hand at each course;': ', colocadas a mano en cada campo;', 'pins any new course through OpenStreetMap.': 'sitúa cualquier campo nuevo con OpenStreetMap.',
   "(or the \"Update results\" GitHub Action, which runs every Monday and Tuesday). ESPN finds her new LPGA and major starts and lpga.com adds the hole-by-hole; the LET's own feed adds LET starts with putts, greens and strokes gained. Then it rebuilds this page.": '(o la GitHub Action "Update results", que se ejecuta cada lunes y martes). ESPN encuentra sus nuevos torneos del LPGA y majors y lpga.com añade el hoyo a hoyo; el feed del LET añade sus torneos del LET con putts, greens y golpes ganados. Después se reconstruye esta página.',
-  'Each dot is one event, placed by final position on a log scale with 1st at the top. Hollow dots are missed cuts that still received a ranked place; events with no numbered finish sit in the two bands below. Click a dot to open its scorecard or its row in the results.': 'Cada punto es un torneo, situado por su puesto final en escala logarítmica, con el 1.º arriba. Los puntos huecos son cortes fallados con puesto asignado; los torneos sin puesto numérico están en las dos franjas de abajo. Pulsa un punto para abrir su tarjeta o su fila en los resultados.',
-  'Missed cut (ranked)': 'Corte fallado (con puesto)', 'Pro missed cut': 'Corte fallado (pro)', 'Match / team': 'Match play / equipos', 'Win': 'Victoria', 'Top 10 finish': 'Top 10',
+  'Each dot is one event, placed by final position on a log scale with 1st at the top; a crown marks a title. Hollow dots are missed cuts that still received a ranked place; events with no numbered finish sit in the two bands below. Click a dot to open its scorecard or its row in the results.': 'Cada punto es un torneo, situado por su puesto final en escala logarítmica, con el 1.º arriba; una corona marca un título. Los puntos huecos son cortes fallados con puesto asignado; los torneos sin puesto numérico están en las dos franjas de abajo. Pulsa un punto para abrir su tarjeta o su fila en los resultados.',
+  'Missed cut (ranked)': 'Corte fallado (con puesto)', 'Title': 'Título', 'Pro missed cut': 'Corte fallado (pro)', 'Match / team': 'Match play / equipos', 'Win': 'Victoria', 'Top 10 finish': 'Top 10',
   'Each dot is one 18-hole score; the line is her rolling average over the previous 10 rounds. Dow Championship team rounds are left out.': 'Cada punto es una vuelta de 18 hoyos; la línea es su media móvil de las 10 vueltas anteriores. Se excluyen las vueltas por equipos del Dow Championship.',
   '10-round average': 'Media de 10 vueltas',
   'Events per month, darker for busier months; gold edges mark a month with a title. Click a month to filter the whole page to it, and again to clear. Faded cells are junior events plotted at an approximate date.': 'Torneos por mes, más oscuro cuantos más torneos; el borde dorado marca un mes con título. Pulsa un mes para filtrar toda la página y otra vez para quitarlo. Las celdas desvaídas son torneos junior con fecha aproximada.',
