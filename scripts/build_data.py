@@ -23,6 +23,14 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 RAW, OUT = os.path.join(ROOT, "raw"), os.path.join(ROOT, "data")
 os.makedirs(OUT, exist_ok=True)
 
+# Another player's dashboard (player.json with "build": {"data": "generic"}) builds from its own raw formats.
+import player as _player
+_cfg = _player.load(ROOT)
+if _player.get(_cfg, "build.data") == "generic":
+    import build_data_generic
+    build_data_generic.main(ROOT, _cfg)
+    sys.exit(0)
+
 LPGA_URL = "https://www.lpga.com/athletes/carolina-chacarra/104972/results"
 LET_URL = "https://ladieseuropeantour.com/player-profiles/912803/"
 WAGR_URL = "https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688"
