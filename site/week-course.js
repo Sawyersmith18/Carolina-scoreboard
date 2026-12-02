@@ -1,12 +1,15 @@
 /* "The week ahead" as a course card: the next event, each course she may play (designer, year, par,
    length, a short history and the big events it has hosted), the forecast once it is within range and
-   the usual weather for those dates. Data comes from player.json site.week_ahead (window.WEEK_AHEAD).
-   Opt-in per player: list "week-course.js" under site.scripts. */
+   the usual weather for those dates. Data comes from scripts/week_ahead.py (next starts + scripts/course_library.json),
+   embedded by build_site.py as window.WEEK_AHEAD. */
 (() => {
-  const W = window.WEEK_AHEAD, host = document.getElementById('wk-out');
+  // WEEK_AHEAD is one card or the next few (scripts/week_ahead.py); show the first whose 'until' date has not passed
+  const today = new Date().toISOString().slice(0, 10);
+  const W = [].concat(window.WEEK_AHEAD || []).find((w) => !w.until || w.until >= today), host = document.getElementById('wk-out');
   if (!W || !host) return;
   // append: keep the dashboard's own week-ahead card and add the course card under it
   if (W.none) { if (!W.append) host.innerHTML = `<div class="empty">${String(W.none === true ? 'No start announced yet.' : W.none).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]))}</div>`; return; }
+  if (W.append && !(W.courses || []).length) return;   // nothing to add under the dashboard's own card
   let box = host;
   if (W.append) { box = document.createElement('div'); box.className = 'card'; box.id = 'wk-course'; box.style.marginTop = '12px'; host.after(box); }
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

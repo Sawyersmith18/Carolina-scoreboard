@@ -1,0 +1,660 @@
+{
+ "_about": "Course facts for the week-ahead course card (site/week-course.js). Keys are course names; scripts/week_ahead.py matches them loosely (case, punctuation, 'Golf', 'Country Club', 'G&CC' and 'The' are ignored) and through 'aliases'. Compiled 2 December 2026 for the 2027 LPGA schedule, the 2026 LET venues (the 2027 LET schedule is not out yet) and Caroline's December Q-School courses. Add a course here when the weekly check opens a GitHub issue for it.",
+ "aliases": {
+  "Lake Nona G&CC": "Lake Nona Golf & Country Club",
+  "Siam CC": "Siam Country Club (Old Course)",
+  "Sentosa GC": "Sentosa Golf Club",
+  "Clearwater Bay G&CC": "The Clearwater Bay Golf & Country Club",
+  "Whirlwind Golf Club at Wild Horse Pass": "Whirlwind Golf Club (Cattail Course)",
+  "Seaview Hotel and Golf Club (Bay Course)": "Seaview (Bay Course)",
+  "El Camaleón Golf Course at Mayakoba": "El Camaleón (Mayakoba)",
+  "The Plantation Course at Kapalua": "Plantation Course at Kapalua",
+  "Royal Golf Dar Es Salam (Blue Course)": "Royal Golf Dar Es Salam",
+  "Mission Hills China (World Cup Course)": "Mission Hills Shenzhen (World Cup Course)",
+  "Constance Belle Mare Plage (The Legend Course)": "Constance Belle Mare Plage (Legend Course)",
+  "The K Club - Palmer South": "The K Club (Palmer South)",
+  "La Cala Resort (Campo Europa)": "La Cala (Campo Europa)",
+  "Migros Golfpark Holzhäusern": "Golfpark Holzhäusern",
+  "La Sella Golf Resort": "La Sella Golf",
+  "Green Eagle Golf Courses": "Green Eagle"
+ },
+ "events": {
+  "Lalla Aicha Q-School Pre-Qualifier": {
+   "format": "54 holes of stroke play, with the field spread across four Marrakech courses. Last year 90 players went through from pre-qualifying to the Final Qualifier.",
+   "next": "If she advances: the 90-hole Final Qualifier, December 16-20, at Al Maaden Golf Marrakech (Kyle Phillips, 2008) and Royal Golf Marrakech (one of the city's oldest clubs, dating to the 1920s), with the last round at Al Maaden. The top 20 and ties earn LET membership for 2027; 21st to 50th get a lower category.",
+   "sources": [
+    [
+     "LET Q-School 2026 schedule",
+     "https://live-let.ocs-software.com/?p=213595"
+    ],
+    [
+     "Venues (Northern Golfer)",
+     "https://www.northerngolfer.co.uk/schedule-announced-for-ladies-european-tour-qualifying-school/"
+    ]
+   ]
+  },
+  "Nanea Cup": {
+   "format": "A new $4 million LPGA event: 95 tour players and 25 college players from Stanford, UCLA, Arkansas, Texas and Texas A&M, all playing the first two rounds.",
+   "sources": [
+    [
+     "LPGA announces the Nanea Cup (Golf Digest)",
+     "https://www.golfdigest.com/story/lpga-adds-nanea-cup-for-2027-college-teams-stanford-ucla-texas-arkansas"
+    ]
+   ]
+  },
+  "Futu Ladies World Championship": {
+   "format": "A new $3.4 million, 78-player LPGA event, the richest on the tour's Asian swing and its first in Hong Kong since 1976.",
+   "sources": [
+    [
+     "Golf Channel",
+     "https://www.golfchannel.com/lpga/news/lpga-tour-announces-plans-for-an-event-in-hong-kong-beginning-next-year"
+    ]
+   ]
+  }
+ },
+ "courses": {
+  "Samanah Golf by Nicklaus": {
+   "designer": "Nicklaus Design",
+   "opened": "2008",
+   "par": 72,
+   "length": "6,736 m (black tees)",
+   "lat": 31.53,
+   "lon": -8.08,
+   "summary": "Nicklaus Design's first course in Morocco, a desert-style layout south of Marrakech with views of the Atlas Mountains. It won International Golf Development of the Year after opening.",
+   "events": [
+    "LET Qualifying School final stage, 2013 and 2014",
+    "Morocco Champions, PGA Tour Champions, January 2020: the first PGA Tour event played in Africa"
+   ],
+   "src": "https://nicklaus.com/2015/01/22/nicklaus-designs-first-course-in-morocco-hosts-ladies-european-tour-qualifying-school/"
+  },
+  "Noria Golf Club": {
+   "designer": "Steve Forrest (Hills & Forrest)",
+   "opened": "2014",
+   "par": 72,
+   "length": "about 6,500 m",
+   "lat": 31.554,
+   "lon": -8.017,
+   "summary": "Three loops of six holes, each landscaped differently (Garden, Orchard and Dune), with four hectares of lakes, 85 bunkers and a traditional basin running from the clubhouse between the 9th and 18th greens.",
+   "events": [
+    "Lalla Aicha Q-School pre-qualifying venue in 2024 and 2025"
+   ],
+   "src": "https://www.golfcoursearchitecture.net/content/noria-golf-club-near-marrakech-opens-for-play"
+  },
+  "The Montgomerie Marrakech": {
+   "designer": "Colin Montgomerie with European Golf Design",
+   "opened": "2014",
+   "par": 71,
+   "length": "6,230 m (white tees)",
+   "lat": 31.6,
+   "lon": -8.011,
+   "summary": "The centrepiece of Prestigia's Marrakech Golf City, near the airport: raised tees, plenty of water guarding contoured greens, and views of the Atlas and the Koutoubia. New to Q-School in 2026.",
+   "events": [],
+   "src": "https://www.golfpass.com/courses/35031-marrakech-golf-city/scorecard-and-layout"
+  },
+  "Akenza Golf": {
+   "designer": "Kyle Phillips",
+   "opened": "2025",
+   "par": 72,
+   "length": "7,150 yards",
+   "lat": 31.585,
+   "lon": -7.95,
+   "summary": "Marrakech's newest course, on the city's southern edge: a desert course that routes eight holes in a row through natural canyons and dry creeks, with very fast greens. New to Q-School in 2026.",
+   "events": [],
+   "src": "https://www.top100golfcourses.com/golf-course/akenza"
+  },
+  "Lake Nona Golf & Country Club": {
+   "designer": "Tom Fazio",
+   "opened": "1986",
+   "lat": 28.39,
+   "lon": -81.24,
+   "summary": "A private club in southeast Orlando, long a base for touring professionals, with a Fazio course routed around lakes and pines.",
+   "events": [
+    "The first Solheim Cup, 1990",
+    "Hilton Grand Vacations Tournament of Champions, the LPGA's season opener, every year since 2022"
+   ]
+  },
+  "Siam Country Club (Old Course)": {
+   "opened": "1971",
+   "lat": 12.93,
+   "lon": 100.97,
+   "summary": "One of Thailand's oldest and best-known courses, in the hills east of Pattaya, with tree-lined fairways and heat and humidity that make it a stern early-season test.",
+   "events": [
+    "Honda LPGA Thailand, every year since 2010 (except the 2020-21 pandemic years)"
+   ]
+  },
+  "Sentosa Golf Club": {
+   "lat": 1.25,
+   "lon": 103.83,
+   "summary": "Singapore's island club with two championship courses, Serapong and Tanjong, overlooking the Singapore Strait and the city skyline. The women's event plays the Tanjong Course.",
+   "events": [
+    "HSBC Women's World Championship",
+    "Singapore Open (men's) on the Serapong Course"
+   ]
+  },
+  "The Clearwater Bay Golf & Country Club": {
+   "opened": "1982",
+   "lat": 22.27,
+   "lon": 114.298,
+   "summary": "A members-only club on the Clear Water Bay Peninsula in Sai Kung, often called the 'Pebble Beach of Asia' for its coastal holes over the South China Sea.",
+   "events": [
+    "Clearwater Bay Open (PGA Tour China)",
+    "Futu Ladies World Championship, March 2027: the LPGA's first event in Hong Kong since 1976"
+   ],
+   "src": "https://www.wikipedia.org/wiki/Clearwater_Bay_golf_course"
+  },
+  "Nanea Golf Club": {
+   "designer": "David McLay Kidd",
+   "opened": "2003",
+   "lat": 19.69,
+   "lon": -155.95,
+   "summary": "A windswept links course set among native grasses and volcanic rock on the flank of Hualalai, about 3.5 miles above Kailua-Kona and looking out over the Pacific. A private club co-founded by Charles Schwab and George Roberts; Golf Digest ranks it 59th in the world and first in Hawaii.",
+   "events": [
+    "Nanea Invitational, the college event hosted by Stanford, every year since 2013",
+    "Nanea Cup, March 2027: the first professional event played there"
+   ],
+   "src": "https://www.golfdigest.com/story/lpga-adds-nanea-cup-for-2027-college-teams-stanford-ucla-texas-arkansas"
+  },
+  "Plantation Course at Kapalua": {
+   "designer": "Ben Crenshaw and Bill Coore",
+   "opened": "1991",
+   "lat": 21.0,
+   "lon": -156.65,
+   "summary": "A huge, hilly course on Maui's northwest shore with wide fairways, big elevation changes and trade winds, famous for its downhill par-5 18th.",
+   "events": [
+    "The PGA Tour's season-opening Tournament of Champions (The Sentry), 1999-2025",
+    "LOTTE Championship from 2027"
+   ]
+  },
+  "Whirlwind Golf Club (Cattail Course)": {
+   "designer": "Gary Panks",
+   "opened": "2000",
+   "par": 72,
+   "length": "7,334 yards (back tees); about 6,660 for the LPGA",
+   "lat": 33.3,
+   "lon": -111.98,
+   "summary": "One of two Panks courses on the Gila River Indian Community's land south of Phoenix, with gradual elevation changes, multi-tiered greens and broad Sonoran desert views.",
+   "events": [
+    "Ford Championship presented by Wild Horse Pass, since 2025"
+   ],
+   "src": "https://www.golfdom.com/?p=72154"
+  },
+  "Sharon Heights Golf and Country Club": {
+   "designer": "Jack Fleming (renovated 2023-24)",
+   "opened": "1962",
+   "par": 72,
+   "lat": 37.42,
+   "lon": -122.21,
+   "summary": "A private club on Sand Hill Road a mile west of Stanford, among native oaks and redwoods, rebuilt in a $23 million renovation finished in 2024. Fleming was a protégé of Alister MacKenzie.",
+   "events": [
+    "Fortinet Founders Cup, since 2026: the first pro tour event held there"
+   ],
+   "src": "https://www.top100golfcourses.com/golf-course/sharon-heights-golf-and-country-club"
+  },
+  "Wilshire Country Club": {
+   "designer": "Norman Macbeth",
+   "opened": "1919",
+   "lat": 34.08,
+   "lon": -118.33,
+   "summary": "A tight, tree-lined parkland course in the middle of Los Angeles, a short drive from Hollywood, with a barranca crossing several holes.",
+   "events": [
+    "The LPGA's Los Angeles event (now the JM Eagle LA Championship), since 2018"
+   ]
+  },
+  "Memorial Park Golf Course": {
+   "designer": "John Bredemus (1936); Tom Doak with Brooks Koepka (2019 redesign)",
+   "opened": "1936",
+   "lat": 29.76,
+   "lon": -95.43,
+   "summary": "A municipal course in Houston's largest park, rebuilt by Tom Doak to host tour events while staying open to the public.",
+   "events": [
+    "Houston Open (PGA Tour), since 2020",
+    "The Chevron Championship, 2026 and 2027"
+   ]
+  },
+  "El Camaleón (Mayakoba)": {
+   "designer": "Greg Norman",
+   "opened": "2006",
+   "lat": 20.69,
+   "lon": -87.03,
+   "summary": "A Caribbean resort course on the Riviera Maya, winding through mangroves, jungle and limestone canals, with the beach on several holes.",
+   "events": [
+    "The PGA Tour's Mayakoba Golf Classic, 2007-2022 (its first event in Latin America)",
+    "LIV Golf Mayakoba, 2023-2024"
+   ]
+  },
+  "Mountain Ridge Country Club": {
+   "designer": "Donald Ross",
+   "opened": "1929",
+   "lat": 40.84,
+   "lon": -74.29,
+   "summary": "A classic Donald Ross parkland course in northern New Jersey, with steep, fast greens and rolling terrain.",
+   "events": [
+    "The LPGA's Founders Cup, 2021-2023",
+    "Mizuho Americas Open, since 2025"
+   ]
+  },
+  "Corning Country Club": {
+   "lat": 42.13,
+   "lon": -77.07,
+   "summary": "A hilly club course in New York's Southern Tier, the longtime home of one of the LPGA's best-loved small-town events.",
+   "events": [
+    "LPGA Corning Classic, 1979-2009",
+    "The Classic, from 2027: the tour's return to Corning"
+   ]
+  },
+  "Inverness Club": {
+   "designer": "Donald Ross (1919 redesign)",
+   "opened": "1903",
+   "lat": 41.67,
+   "lon": -83.63,
+   "summary": "One of America's great championship venues, a Ross course in Toledo restored to his design, with small, sloping greens.",
+   "events": [
+    "U.S. Open, 1920, 1931, 1957 and 1979",
+    "PGA Championship, 1986 and 1993",
+    "Solheim Cup, 2021",
+    "U.S. Women's Open, 2027"
+   ]
+  },
+  "Seaview (Bay Course)": {
+   "designer": "Donald Ross",
+   "opened": "1914",
+   "lat": 39.46,
+   "lon": -74.46,
+   "summary": "A seaside Ross course on the edge of the bay near Atlantic City, open to the wind off the water.",
+   "events": [
+    "PGA Championship, 1942 (Sam Snead's first major)",
+    "ShopRite LPGA Classic, the event's long-time home"
+   ]
+  },
+  "Blythefield Country Club": {
+   "designer": "William Langford",
+   "opened": "1928",
+   "lat": 43.05,
+   "lon": -85.58,
+   "summary": "A tree-lined parkland course outside Grand Rapids, usually a birdie-fest for the LPGA.",
+   "events": [
+    "Meijer LPGA Classic, every year since 2014"
+   ]
+  },
+  "Congressional Country Club": {
+   "designer": "Devereux Emmet (1924), with later work by Robert Trent Jones, Rees Jones and Andrew Green",
+   "opened": "1924",
+   "lat": 39.0,
+   "lon": -77.16,
+   "summary": "The Washington-area club's Blue Course is one of America's most-used major venues: long, demanding and recently rebuilt by Andrew Green.",
+   "events": [
+    "U.S. Open, 1964, 1997 and 2011",
+    "PGA Championship, 1976",
+    "KPMG Women's PGA Championship, 2022 and 2027"
+   ]
+  },
+  "Evian Resort Golf Club": {
+   "opened": "1904",
+   "lat": 46.39,
+   "lon": 6.57,
+   "summary": "A hillside course above Lake Geneva with sloping lies and Alpine views, remodelled in 2013 when the Evian became a major.",
+   "events": [
+    "The Evian Championship (Evian Masters), every year since 1994; a major since 2013",
+    "Ladies Open de France, 2026"
+   ]
+  },
+  "Royal St George's Golf Club": {
+   "designer": "Laidlaw Purves",
+   "opened": "1887",
+   "lat": 51.27,
+   "lon": 1.37,
+   "summary": "A links in Sandwich, Kent, with huge dunes, blind shots and humps and hollows; the course of Ian Fleming's Goldfinger.",
+   "events": [
+    "The Open Championship 15 times, first in 1894 (the first Open in England), most recently 2021",
+    "AIG Women's Open, 2027: its first women's major"
+   ]
+  },
+  "Royal Ottawa Golf Club": {
+   "opened": "1891",
+   "lat": 45.41,
+   "lon": -75.8,
+   "summary": "One of Canada's oldest clubs, across the Ottawa River from Parliament Hill, on rolling parkland in Gatineau, Quebec.",
+   "events": [
+    "CPKC Women's Open, 2027"
+   ]
+  },
+  "TPC Boston": {
+   "designer": "Arnold Palmer (2002), redesigned by Gil Hanse (2007)",
+   "opened": "2002",
+   "lat": 42.0,
+   "lon": -71.21,
+   "summary": "A PGA Tour playoff course in Norton, south of Boston, with wetlands, fescue and rock outcrops.",
+   "events": [
+    "Deutsche Bank / Dell Technologies Championship (PGA Tour playoffs), 2003-2018",
+    "The Northern Trust, 2020",
+    "FM Championship, since 2025"
+   ]
+  },
+  "Lake Merced Golf Club": {
+   "designer": "Willie Locke (1923); Alister MacKenzie renovation; restored by Gil Hanse",
+   "opened": "1923",
+   "lat": 37.7,
+   "lon": -122.48,
+   "summary": "A cool, often foggy course on San Francisco's southern edge, with tight cypress-lined fairways and MacKenzie-style bunkers restored by Gil Hanse.",
+   "events": [
+    "LPGA's Swinging Skirts Classic and Mediheal Championship, 2014-2021",
+    "Hanwha Lifeplus International Crown, 2027"
+   ],
+   "src": "https://www.nbcsports.com/golf/news/lpgas-international-crown-headed-back-to-bay-area-in-2027"
+  },
+  "Columbia Edgewater Country Club": {
+   "designer": "A.V. Macan",
+   "opened": "1925",
+   "lat": 45.59,
+   "lon": -122.62,
+   "summary": "A tree-lined Macan parkland course beside the Columbia River in northeast Portland.",
+   "events": [
+    "The Standard Portland Classic (the LPGA's longest-running non-major on one city's calendar)"
+   ]
+  },
+  "Pinnacle Country Club": {
+   "lat": 36.33,
+   "lon": -94.18,
+   "summary": "A rolling Ozarks course in Rogers, Arkansas, short by tour standards and known for low scoring.",
+   "events": [
+    "Walmart NW Arkansas Championship, every year since 2007"
+   ]
+  },
+  "Midland Country Club": {
+   "lat": 43.63,
+   "lon": -84.23,
+   "summary": "A tree-lined club course in Midland, Michigan, home of the LPGA's two-player team event.",
+   "events": [
+    "Dow Championship (formerly the Dow Great Lakes Bay Invitational), since 2019"
+   ]
+  },
+  "Kuala Lumpur Golf and Country Club": {
+   "designer": "Nelson & Haworth",
+   "opened": "1991",
+   "lat": 3.17,
+   "lon": 101.63,
+   "summary": "A 36-hole club in Kuala Lumpur's suburbs; its West Course is a tight tropical layout surrounded by city towers.",
+   "events": [
+    "Sime Darby LPGA Malaysia, 2010-2017",
+    "CIMB Classic (PGA Tour), 2013-2019",
+    "Maybank Championship, since 2024"
+   ]
+  },
+  "Taiheiyo Club": {
+   "lat": 36.3,
+   "lon": 140.2,
+   "summary": "One of Japan's premier private golf groups; the Japan Classic plays one of its Ibaraki courses.",
+   "events": [
+    "Japan Classic"
+   ]
+  },
+  "Pelican Golf Club": {
+   "designer": "Tom Fazio (2017 rebuild of a 1925 Donald Ross course)",
+   "opened": "1925",
+   "lat": 27.93,
+   "lon": -82.81,
+   "summary": "A private club in Belleair, near Clearwater, rebuilt by Fazio with wide fairways and large, contoured greens.",
+   "events": [
+    "The Annika (Pelican Women's Championship), since 2020"
+   ]
+  },
+  "Tiburon Golf Club": {
+   "designer": "Greg Norman",
+   "opened": "1998",
+   "lat": 26.24,
+   "lon": -81.78,
+   "summary": "The Gold Course at the Ritz-Carlton in Naples, with coquina waste areas instead of rough and no bunkers lipped with grass.",
+   "events": [
+    "CME Group Tour Championship, the LPGA's season finale, every year since 2013",
+    "The PGA Tour's team event (Shark Shootout / QBE Shootout / Grant Thornton Invitational)"
+   ]
+  },
+  "Royal Lytham & St Annes": {
+   "opened": "1886",
+   "lat": 53.75,
+   "lon": -3.02,
+   "summary": "A links a mile inland on England's Lancashire coast, ringed by houses and a railway, with around 170 bunkers.",
+   "events": [
+    "The Open Championship 11 times",
+    "Women's British Open / AIG Women's Open, 1998, 2003, 2006, 2009, 2018 and 2026"
+   ]
+  },
+  "Dundonald Links": {
+   "designer": "Kyle Phillips",
+   "opened": "2003",
+   "lat": 55.58,
+   "lon": -4.63,
+   "summary": "A modern links on Scotland's Ayrshire coast, next to Western Gailes, with rolling dunes and plenty of wind.",
+   "events": [
+    "Women's Scottish Open, several times since 2017"
+   ]
+  },
+  "Royal Golf Dar Es Salam": {
+   "designer": "Robert Trent Jones Sr.",
+   "opened": "1971",
+   "lat": 33.93,
+   "lon": -6.77,
+   "summary": "A royal club in a cork-oak forest outside Rabat. The women's event plays the Blue Course; the Red Course hosts the men's Trophée Hassan II.",
+   "events": [
+    "Lalla Meryem Cup (LET)",
+    "Trophée Hassan II (men's), on the Red Course"
+   ]
+  },
+  "Shadow Creek": {
+   "designer": "Tom Fazio",
+   "opened": "1990",
+   "lat": 36.25,
+   "lon": -115.11,
+   "summary": "Steve Wynn's private Las Vegas course, a desert site transformed into a pine-lined valley with streams and lakes.",
+   "events": [
+    "The CJ Cup (PGA Tour), 2020-2021",
+    "Aramco Championship (LPGA and LET), 2026"
+   ]
+  },
+  "Mission Hills Shenzhen (World Cup Course)": {
+   "designer": "Jack Nicklaus",
+   "opened": "1994",
+   "lat": 22.68,
+   "lon": 114.06,
+   "summary": "The first course at the giant Mission Hills complex in Shenzhen, long, tree-lined and named for the event it hosted soon after opening.",
+   "events": [
+    "The World Cup of Golf, 1995",
+    "Aramco China Championship (LET), 2026"
+   ]
+  },
+  "Riyadh Golf Club": {
+   "designer": "Duncan Thomson",
+   "opened": "2005",
+   "par": 72,
+   "length": "about 7,000 yards (back tees)",
+   "summary": "The capital's premier course, run by Golf Saudi: lakes, streams and dry wadis criss-cross a desert site in the city. Named Saudi Arabia's best course at the World Golf Awards in 2022, 2024 and 2025.",
+   "events": [
+    "Aramco Team Series Riyadh (LET), the first professional tournament in the capital",
+    "Saudi Ladies International / PIF Saudi Ladies International, since 2024",
+    "PIF Saudi International (men's), since December 2024",
+    "LIV Golf Riyadh, since 2025"
+   ],
+   "src": "https://golfsaudi.com/en/news/67"
+  },
+  "Wollongong Golf Club": {
+   "designer": "Ross Watson (with earlier work by Eric Apperly)",
+   "opened": "1897",
+   "summary": "One of Australia's oldest clubs, a links-style course right beside Wollongong's city centre, between the beach and the Illawarra escarpment, with five beachside holes. It began as nine holes.",
+   "events": [
+    "NSW PGA Championship and Australian Junior Amateur",
+    "Ford Women's NSW Open, 2025 and 2026"
+   ],
+   "src": "https://golf.org.au/how-to-follow-ford-womens-nsw-open"
+  },
+  "Magenta Shores Golf & Country Club": {
+   "designer": "Ross Watson",
+   "opened": "2006",
+   "par": 72,
+   "summary": "A links-style course on a strip of dunes between the Pacific and Tuggerah Lake on the NSW Central Coast, built on a former rubbish tip; ocean views on the front nine, rainforest and national park along the back.",
+   "events": [
+    "Women's NSW Open, 2024",
+    "Australian Women's Classic, 2026"
+   ],
+   "src": "https://www.top100golfcourses.com/golf-course/magenta-shores"
+  },
+  "Kooyonga Golf Club": {
+   "designer": "H.L. 'Cargie' Rymill (1923); later work by Martin Hawtree and Crafter + Mogford",
+   "opened": "1923",
+   "par": 72,
+   "length": "6,308 m (6,908 yards)",
+   "summary": "A sandy, tree-lined championship course in Adelaide's western suburbs, 15 minutes from the city, ranked among Australia's top 20.",
+   "events": [
+    "Five men's Australian Opens, most recently 1972",
+    "Twenty South Australian Opens (Greg Norman won two)",
+    "Women's Australian Open, 2018 (Jin Young Ko) and 2026 (Hannah Green)",
+    "LIV Golf Adelaide, 2027"
+   ],
+   "src": "https://www.golfdigest.com/courses/australia/kooyonga-gc-kooyonga-golf-club"
+  },
+  "Sanctuary Cove Golf and Country Club": {
+   "opened": "1989",
+   "summary": "A 36-hole club on the northern Gold Coast. The tournament is played on The Palms (redesigned by Ross Watson); the members' Pines course is Arnold Palmer's only design in Australia.",
+   "events": [
+    "Australian WPGA Championship, since its first edition in 2025, on The Palms"
+   ],
+   "src": "https://www.sanctuarycovegolf.com.au/cms/?p=85404"
+  },
+  "Randpark Golf Club": {
+   "summary": "A Johannesburg club with two courses, Firethorn and Bushwillow, among the city's best-known tournament venues.",
+   "events": [
+    "Joburg Open (men's, DP World / Sunshine Tour)",
+    "Joburg Ladies Open"
+   ]
+  },
+  "Royal Cape Golf Club": {
+   "opened": "1885",
+   "summary": "South Africa's oldest golf club, a flat, tree-lined course in Cape Town's southern suburbs where the wind off the mountain is the main defence.",
+   "events": [
+    "South African Open (men's), several times",
+    "Investec South African Women's Open"
+   ]
+  },
+  "Constance Belle Mare Plage (Legend Course)": {
+   "summary": "A resort course on Mauritius's east coast, routed through tropical vegetation and lakes behind the beach.",
+   "events": [
+    "MCB Ladies Classic Mauritius"
+   ]
+  },
+  "Green Eagle": {
+   "summary": "A 36-hole complex south of Hamburg; its North Course is one of the longest and toughest in Europe.",
+   "events": [
+    "Porsche European Open (men's DP World Tour), from 2017",
+    "Amundi German Masters"
+   ]
+  },
+  "Goyer Golf & Country Club": {
+   "designer": "Bruno Steensels",
+   "opened": "2001",
+   "par": 72,
+   "summary": "An American-style course in Eemnes, between Amsterdam and Utrecht, with water features, big sand areas and rugged rough.",
+   "events": [
+    "Dutch Ladies Open, since 2025: the club's first international top-tier event"
+   ],
+   "src": "https://live-let.ocs-software.com/?p=204511"
+  },
+  "Royal Beroun Golf Club": {
+   "designer": "Les Furber",
+   "opened": "2009",
+   "par": 72,
+   "length": "6,087 m",
+   "summary": "A parkland course built on a former military base 30 km southwest of Prague, with elevation changes and views over the Brdy hills and the town of Beroun.",
+   "events": [
+    "Czech Open (men's European Tour), 2009-2012",
+    "Czech Ladies Open, since 2020"
+   ],
+   "src": "https://www.golfbreaks.com/beroun-golf-club"
+  },
+  "Hulencourt": {
+   "par": 72,
+   "length": "6,215 m",
+   "summary": "The championship Le Vallon course, 30 minutes south of Brussels on an estate whose history goes back to 930 AD; renovated in 2018-19 by Frank Pont's Infinite Variety Golf Design, with fewer but larger bunkers.",
+   "events": [
+    "Hulencourt Women's Open (the old Belgian Ladies Open), since 2025"
+   ],
+   "src": "https://www.golfcoursearchitecture.net/topics/renovation2/infinite-variety-golf-design-nears-completion-of-hulencourt-renovation"
+  },
+  "Centurion Club": {
+   "opened": "2013",
+   "summary": "A heathland-and-woodland course near St Albans, north of London.",
+   "events": [
+    "The first LIV Golf event, June 2022",
+    "Aramco Team Series London / PIF London Championship (LET)"
+   ]
+  },
+  "Golfpark Holzhäusern": {
+   "opened": "1995",
+   "summary": "Switzerland's first public 18-hole course, one of the Migros golf parks, near Risch-Rotkreuz between Lucerne and Zug, with views of Lake Zug and the Rigi. The tournament plays the Zugersee course.",
+   "events": [
+    "VP Bank Swiss Ladies Open, every year since 2020"
+   ],
+   "src": "https://live-let.ocs-software.com/?p=174368"
+  },
+  "The K Club (Palmer South)": {
+   "designer": "Arnold Palmer",
+   "opened": "2003",
+   "summary": "The second of the K Club's two Palmer courses in County Kildare, west of Dublin, a more open, links-flavoured layout than the North Course.",
+   "events": [
+    "The 2006 Ryder Cup was played on the club's North Course",
+    "KPMG Women's Irish Open, 2026"
+   ]
+  },
+  "La Sella Golf": {
+   "designer": "José María Olazábal (his first design)",
+   "opened": "1991",
+   "par": 72,
+   "summary": "A 27-hole resort course in Dénia, beside Montgó Natural Park on the Costa Blanca; the tournament plays the Llebeig and Gregal nines. Refreshed in 2021.",
+   "events": [
+    "La Sella Open (LET), every year since 2023"
+   ],
+   "src": "https://www.golfshake.com/news/view/22043/Have_You_Played_This_Jose_Maria_Olazabal_Golf_Course.html"
+  },
+  "Golf Club Milano": {
+   "opened": "1928",
+   "summary": "A classic tree-lined course inside Monza Park, north of Milan, next to the Monza motor-racing circuit.",
+   "events": [
+    "Italian Open (men's), many times",
+    "Buccellati Ladies Italian Open"
+   ]
+  },
+  "New Korea Country Club": {
+   "par": 72,
+   "summary": "An exclusive members' club in Goyang, just north of Seoul, below Bukhansan Mountain, with undulating fairways and rolling greens. It opened to the public for the first time in 38 years when the LET arrived in 2024.",
+   "events": [
+    "Aramco Team Series Korea, 2024",
+    "Aramco Korea Championship, since 2025 (72 holes from 2026)"
+   ],
+   "src": "https://www.golfsaudi.com/en-us/news/65"
+  },
+  "DLF Golf and Country Club": {
+   "designer": "Gary Player",
+   "summary": "A dramatic, rocky Gary Player course in Gurugram, outside Delhi, known for big elevation changes and water.",
+   "events": [
+    "Hero Indian Open (men's DP World Tour), since 2017",
+    "Hero Women's Indian Open"
+   ]
+  },
+  "Sunrise Golf and Country Club": {
+   "par": 72,
+   "length": "6,413 yards (Wistron set-up)",
+   "summary": "A club in Yangmei, Taoyuan, one of Taiwan's best-known tournament courses.",
+   "events": [
+    "Taiwan Open (men's) eight times, 1997-2006",
+    "The first LPGA event in Taiwan: the Sunrise LPGA Taiwan Championship, 2011-2013 (Yani Tseng won the first)",
+    "Wistron Ladies Open, since 2020; co-sanctioned by the LET since 2024"
+   ],
+   "src": "https://en.wikipedia.org/wiki/Wistron_Ladies_Open"
+  },
+  "La Cala (Campo Europa)": {
+   "designer": "Cabell Robinson",
+   "summary": "One of three hilly courses at La Cala Resort in the hills above Mijas on the Costa del Sol.",
+   "events": [
+    "Andalucia Costa del Sol Open de España (LET)"
+   ]
+  }
+ }
+}

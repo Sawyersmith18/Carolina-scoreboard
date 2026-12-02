@@ -211,10 +211,20 @@ def inline_script(m):
 html = re.sub(r'<script src="([^"]+)"></script>', inline_script, html)
 html = re.sub(r'<link rel="stylesheet" href="(styles\.css)">',
               lambda m: "<style>\n" + site_file(m.group(1)) + "\n</style>", html)
-extra = CFG.get("site", {}).get("scripts", [])   # opt-in add-ons from player.json, e.g. week-course.js
-wk = CFG.get("site", {}).get("week_ahead")       # the week-ahead course card's data (raw/week_ahead.json)
-if wk and os.path.exists(os.path.join(ROOT, wk)):
-    html = html.replace("</body>", "<script>window.WEEK_AHEAD=" + json.dumps(json.load(open(os.path.join(ROOT, wk), encoding="utf-8")), ensure_ascii=False).replace("</", "<\\/") + ";</script>\n</body>", 1)
+extra = list(CFG.get("site", {}).get("scripts", []))   # opt-in add-ons from player.json
+# the week-ahead course card: the next few starts with course details from scripts/course_library.json
+# (site.week_ahead may still name a hand-made file, e.g. "raw/week_ahead.json"; {"append": false} makes it the whole card)
+wk = CFG.get("site", {}).get("week_ahead")
+if isinstance(wk, str) and os.path.exists(os.path.join(ROOT, wk)):
+    wa = json.load(open(os.path.join(ROOT, wk), encoding="utf-8"))
+else:
+    import week_ahead
+    from datetime import date as _date
+    wa = week_ahead.build(ROOT, _date.fromisoformat(built[:10]), CFG)[0]
+if wa:
+    html = html.replace("</body>", "<script>window.WEEK_AHEAD=" + json.dumps(wa, ensure_ascii=False).replace("</", "<\\/") + ";</script>\n</body>", 1)
+    if "week-course.js" not in extra:
+        extra.append("week-course.js")
 if extra:
     html = html.replace("</body>", "".join("<script>\n" + open(os.path.join(SITE, f), encoding="utf-8").read().replace("</script", "<\\/script") + "\n</script>\n" for f in extra) + "</body>", 1)
 photo = CFG.get("photo", "img/carolina.jpg")
