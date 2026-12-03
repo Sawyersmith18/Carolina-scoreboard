@@ -18,7 +18,6 @@ permissions:
   contents: write
   pages: write
   id-token: write
-  issues: write
 
 concurrency:
   group: update
@@ -40,14 +39,6 @@ jobs:
       - name: Pull new results and rebuild
         run: |
           python scripts/update.py ${{ github.event.inputs.season && format('--season {0}', github.event.inputs.season) || '' }} --field-minutes ${{ github.event.inputs.field_minutes || '25' }}
-      - name: Check for missing week-ahead data (opens a GitHub issue, which GitHub emails)
-        continue-on-error: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GMAIL_USER: ${{ secrets.GMAIL_USER }}
-          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-          NOTIFY_TO: sawyeresmith18@gmail.com
-        run: python scripts/check_data.py .
       - name: Commit if anything changed
         run: |
           if [ -n "$(git status --porcelain)" ]; then

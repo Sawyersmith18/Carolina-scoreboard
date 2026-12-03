@@ -10,9 +10,8 @@ An upcoming.json entry may carry "courses" (a list of names, for events played o
 "first" (a line about why the start matters to her) and "place".
 
 build_site.py embeds the next few cards as window.WEEK_AHEAD; site/week-course.js shows the first one
-whose "until" date has not passed. The check runs in each repo's GitHub Actions workflow and opens an issue
-(GitHub emails it) when the next start, or the one after, is at a course the library does not have.
-Nothing here calls Claude or any paid service.
+whose "until" date has not passed. Run --check by hand to see what is missing (a course not in the library,
+a venue still TBA, no start on file). Nothing here calls Claude or any paid service.
 """
 import datetime
 import json
