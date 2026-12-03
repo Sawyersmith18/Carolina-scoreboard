@@ -167,6 +167,7 @@ def main(ROOT, cfg):
         if p[0] == "C": manual_cards.setdefault(p[1], []).append(p)
 
     used_clippd, used_gs = set(), set()
+    clippd_eid = {}   # clippd tournament id -> event id, for the full-field files
     for line in lines("wagr_events_*.txt"):
         p = line.split("|")
         if p[0] != "W": continue
@@ -184,7 +185,7 @@ def main(ROOT, cfg):
         if cat == "College":
             for k, ce in clippd_events.items():
                 if k not in used_clippd and abs((date.fromisoformat(ce[3]) - date.fromisoformat(s)).days) <= 3:
-                    used_clippd.add(k); cards = [(c[2], c[3], c[4], c[5], c[6] if len(c) > 6 else "") for c in clippd_cards.get(k, [])]
+                    used_clippd.add(k); clippd_eid[k] = eid; cards = [(c[2], c[3], c[4], c[5], c[6] if len(c) > 6 else "") for c in clippd_cards.get(k, [])]
                     card_src, card_url = "Clippd Scoreboard", CLIPPD_URL
                     course, loc = ce[5] or course, ce[6] or loc
                     break
@@ -220,7 +221,7 @@ def main(ROOT, cfg):
     for k, ce in clippd_events.items():
         if k in used_clippd: continue
         _, cid, name, s, e_, course, loc, pos, tp = (ce + [""] * 9)[:9]
-        eid = f"clippd-{cid}"; got = []
+        eid = f"clippd-{cid}"; got = []; clippd_eid[cid] = eid
         for c in sorted(clippd_cards.get(cid, []), key=lambda c: int(c[2])):
             pars, scs = c18(c[4]), c18(c[5])
             if pars and scs: got.append(add_round(eid, int(c[2]), s, c[3] or course, pars, scs, yards=c18(c[6]) if len(c) > 6 and c[6] else None, source="Clippd Scoreboard", url=CLIPPD_URL))
@@ -229,6 +230,27 @@ def main(ROOT, cfg):
             total=sum(got) if got else "", to_par=sum(x["to_par"] for x in rounds if x["event_id"] == eid) if got else "",
             data_level="Hole-by-hole" if got else "Finish only", note="Not counted by WAGR; found on Clippd.",
             source="Clippd Scoreboard", source_url=f"https://scoreboard.clippd.com/tournaments/{cid}", clippd_id=cid, **rr_cols(got))
+
+    # Clippd full fields (raw/field_clippd_*.txt): every player's round scores to par, made into strokes with
+    # the par of her own card for that round.
+    for line in lines("field_clippd_*.txt"):
+        cid, _, body = line.partition("#")
+        eid = clippd_eid.get(cid.strip())
+        if not eid or not body: continue
+        rpar = {}
+        for c in clippd_cards.get(cid.strip(), []):
+            p_ = c[4].split(",")
+            if p_ and p_[-1].isdigit(): rpar[int(c[2])] = int(p_[-1])
+        rows_ = []
+        for r in body.split(";"):
+            f = r.split(",")
+            if len(f) < 3: continue
+            rs = []
+            for i, v in enumerate(f[2:]):
+                v = v.strip(); par = rpar.get(i + 1)
+                rs.append(par + (0 if v == "E" else int(v)) if par and re.fullmatch(r"E|[+-]?\d+", v) else "")
+            rows_.append((f[1], f[0], rs))
+        store_field(eid, "Clippd Scoreboard (full field)", rows_)
 
     by_id = {e["event_id"]: e for e in events}
 
