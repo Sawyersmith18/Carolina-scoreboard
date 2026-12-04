@@ -28,7 +28,7 @@ Standard library + numpy (+ scikit-learn for the gradient-boosting check). Run a
 """
 import csv, glob, gzip, json, math, os, random
 from collections import defaultdict
-from datetime import date
+from datetime import date, datetime, timezone
 import numpy as np
 from common import ROOT, RAW, log, data_date
 import ratings as RTG
@@ -577,6 +577,100 @@ def her_layer(sk, field_adj, before=None):
             "intercept": round(float(b[0]), 3), "course": course, "rounds": len(t), "tau": TAU_PERSONAL, "tau_course": TAU_COURSE, "k_course": round(Kc, 1)}
 
 
+# ---------------------------------------------------------------- playing partners
+def tee_groups(sheet):
+    """{round: [[player names in one group], ...]} from a stored tee sheet (raw/teetimes)."""
+    out = defaultdict(lambda: defaultdict(list))
+    for p in sheet.get("players", []):
+        for rn, r in p.get("rounds", {}).items():
+            if r.get("g") is not None: gk = ("g", r["g"])
+            elif r.get("t"): gk = ("t", r["t"], r.get("s"))
+            else: continue
+            out[rn][gk].append(p["name"])
+    res = {}
+    for rn, gs in out.items():
+        # a tee time without starting tees can hold two groups (split tees): only keep groups of 2-4
+        res[rn] = [g for g in gs.values() if 2 <= len(g) <= 4]
+    return res
+
+
+def partners_analysis(sk, names):
+    """Who she played with, and whether the company moves scores: hers, and every player's in the stored fields."""
+    from zoneinfo import ZoneInfo
+    sheets = {}
+    for f in sorted(glob.glob(os.path.join(RAW, "teetimes", "*.json.gz"))):
+        with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
+        sheets[js["event_id"]] = js
+    if not sheets: return None
+    idx = {(o["k"], o["eid"], o["rn"]): i for i, o in enumerate(sk.obs)}
+    start = {}
+    for i, o in enumerate(sk.obs):
+        kk = (o["k"], o["eid"]); start[kk] = min(start.get(kk, o["day"]), o["day"])
+    lvl = {}
+    def level(k, eid):
+        if (k, eid) not in lvl: lvl[(k, eid)] = sk.state_at(k, start[(k, eid)])[0] if (k, eid) in start else None
+        return lvl[(k, eid)]
+    field_rows, her_rounds = [], []
+    for eid, js in sheets.items():
+        tee_of = {}
+        for p in js.get("players", []):
+            for rn, r in p.get("rounds", {}).items(): tee_of[(RTG.key(p["name"]), rn)] = r
+        for rn, groups in tee_groups(js).items():
+            for g in groups:
+                ks = [RTG.key(n) for n in g]
+                info = []
+                for k in ks:
+                    i = idx.get((k, eid, int(rn)))
+                    L = level(k, eid)
+                    info.append((k, i, L))
+                for j, (k, i, L) in enumerate(info):
+                    others = [x for x in info if x[0] != k and x[2] is not None]
+                    if i is None or L is None or not others: continue
+                    pm = sum(x[2] for x in others) / len(others)
+                    res = sk.y[i] - L
+                    ores = [sk.y[x[1]] - x[2] for x in others if x[1] is not None]
+                    field_rows.append((int(rn), pm - L, res, sum(ores) / len(ores) if ores else None, k == "HER"))
+                    if k == "HER":
+                        r = tee_of.get(("HER", rn)) or {}
+                        loc = r.get("l")
+                        if not loc and r.get("t") and js.get("tz"):
+                            loc = datetime.strptime(r["t"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc).astimezone(ZoneInfo(js["tz"])).strftime("%H:%M")
+                        her_rounds.append({"eid": eid, "rn": int(rn), "date": date.fromordinal(sk.obs[i]["day"]).isoformat(), "tee": loc, "start": r.get("s"),
+                                           "her": sk.obs[i]["s"], "her_y": rnd(sk.y[i]), "her_lvl": rnd(L), "res": rnd(res), "gap": rnd(pm - L),
+                                           "with": [{"name": names.get(x[0], x[0]), "score": sk.obs[x[1]]["s"] if x[1] is not None else None, "lvl": rnd(x[2])} for x in others]})
+    if not her_rounds: return None
+
+    def fit(rows):
+        if len(rows) < 8: return None
+        X = np.array([r[1] for r in rows]); Y = np.array([r[2] for r in rows])
+        b, a = np.polyfit(X, Y, 1)
+        e = Y - (a + b * X); se = math.sqrt(float(np.sum(e ** 2)) / (len(Y) - 2) / float(np.sum((X - X.mean()) ** 2)))
+        return {"slope": rnd(b, 3), "se": rnd(se, 3), "n": len(rows)}
+    def bucket(rows):
+        out = []
+        for lab, f in (("stronger", lambda g: g >= 0.75), ("similar", lambda g: -0.75 < g < 0.75), ("weaker", lambda g: g <= -0.75)):
+            v = [r[2] for r in rows if f(r[1])]
+            if v: out.append({"k": lab, "n": len(v), "res": rnd(np.mean(v)), "se": rnd(np.std(v) / math.sqrt(len(v))) if len(v) > 1 else None})
+        return out
+    early = [r for r in field_rows if r[0] <= 2]          # rounds 1-2: groups are drawn, not set by the leaderboard
+    her = [r for r in field_rows if r[4]]
+    pair = [(r[2], r[3]) for r in field_rows if r[3] is not None]
+    pair_h = [(r[2], r[3]) for r in her if r[3] is not None]
+    corr = lambda ps: rnd(float(np.corrcoef([a_ for a_, _ in ps], [b_ for _, b_ in ps])[0, 1]), 3) if len(ps) > 8 else None
+    # who she has played with most
+    freq = defaultdict(lambda: {"n": 0, "better": 0, "worse": 0, "diff": 0.0})
+    for r in her_rounds:
+        for w in r["with"]:
+            if w["score"] is None: continue
+            f = freq[w["name"]]; f["n"] += 1; f["diff"] += w["score"] - r["her"]
+            f["better"] += r["her"] < w["score"]; f["worse"] += r["her"] > w["score"]
+    top = sorted(freq.items(), key=lambda kv: (-kv[1]["n"], kv[0]))[:15]
+    return {"events": len(sheets), "rounds": sorted(her_rounds, key=lambda r: (r["date"], r["rn"]), reverse=True),
+            "her_fit": fit(her), "her_buckets": bucket(her), "field_fit": fit(early), "field_buckets": bucket(early), "field_rows": len(early),
+            "corr_field": corr(pair), "corr_her": corr(pair_h),
+            "often": [{"name": n, "n": f["n"], "better": f["better"], "worse": f["worse"], "diff": rnd(f["diff"] / f["n"])} for n, f in top]}
+
+
 # ---------------------------------------------------------------- main
 def main():
     ev, obs, names, er_meta = load()
@@ -609,6 +703,9 @@ def main():
 
     hl = her_layer(sk, field_adj)
     out = build_payload(sk, names, ev, dm, hl, cmp, used, coef_raw, bts, evb, tpb, now_o, today)
+    out["partners"] = partners_analysis(sk, names)
+    if out["partners"]:
+        P = out["partners"]; log(f"skill: playing partners: {len(P['rounds'])} of her rounds with a known group in {P['events']} events; her slope {P['her_fit']}, field (rounds 1-2) {P['field_fit']}")
     with open(os.path.join(ROOT, "data", "skill.json"), "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
     h = out["her"]

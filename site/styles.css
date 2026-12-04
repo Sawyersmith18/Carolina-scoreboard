@@ -456,3 +456,9 @@ details.fold{list-style:none}
 #fig-skill .lab0{fill:var(--muted);font-size:11px;letter-spacing:.04em}
 .eng-t>div{min-width:0}
 .eng .scroll{overflow-x:auto}
+
+/* watch guide and playing partners */
+.watch{margin-top:14px;border-top:1px solid var(--rule);padding-top:10px}
+.watch .scbar h3{margin:0 auto 0 0}
+.watch tr.live td{background:color-mix(in srgb,var(--gold) 14%,transparent)}
+.pp-list{max-height:520px;overflow-y:auto}

@@ -2016,7 +2016,17 @@ ES_PH.push(
 );
 ES_PH.unshift([new RegExp(Object.keys(ES_NOTES).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), (m) => ES_NOTES[m]]);
 Object.assign(ES, {
-  'Her level, tracked round by round': 'Su nivel, seguido vuelta a vuelta', 'Compare with': 'Comparar con', 'No comparison': 'Sin comparación', 'Strongest players now': 'Las mejores ahora',
+  'Her level, tracked round by round': 'Su nivel, seguido vuelta a vuelta',
+  'Watch guide': 'Guía para verla', 'Time zone': 'Huso horario', 'Course time': 'Hora del campo', 'Chicago': 'Chicago', 'Madrid': 'Madrid', 'New York': 'Nueva York', 'Los Angeles': 'Los Ángeles', 'London': 'Londres',
+  'Round': 'Vuelta', 'Day': 'Día', 'Tees off': 'Sale', 'Off': 'Desde', 'Playing with': 'Juega con', 'Halfway': 'A mitad', 'Done': 'Acaba', 'On course': 'En el campo', 'not split by tee yet': 'aún sin separar por tee',
+  'Her tee times, playing partners and when to tune in show here once the draw is published, usually two days before the first round.': 'Sus horas de salida, sus compañeras de partido y cuándo verla aparecen aquí cuando se publica el orden de salida, normalmente dos días antes de la primera vuelta.',
+  'On TV in the US:': 'En televisión en EE. UU.:', 'Tee times read live from ESPN just now.': 'Horas de salida leídas en directo de ESPN ahora mismo.', 'Tee times as stored by the last update.': 'Horas de salida guardadas en la última actualización.',
+  'Halfway and done are estimates (about 4 hours 50 minutes for groups of three, 4 hours 25 for twos), so she will be on her closing holes in the last hour. A +1 means the next day in that time zone.': 'A mitad y Acaba son estimaciones (unas 4 horas y 50 minutos para partidos de tres, 4 horas y 25 para parejas), así que estará en sus últimos hoyos en la última hora. Un +1 indica el día siguiente en ese huso horario.',
+  'Playing partners': 'Compañeras de partido', 'Who she has been grouped with in each pro round, and whether the company changes how she scores.': 'Con quién le ha tocado jugar en cada vuelta profesional y si la compañía cambia cómo puntúa.',
+  'Rounds with a known group': 'Vueltas con partido conocido', 'With a stronger group': 'Con un partido más fuerte', 'With a similar group': 'Con un partido parecido', 'With a weaker group': 'Con un partido más flojo', 'Every player, rounds 1 and 2': 'Todas las jugadoras, vueltas 1 y 2',
+  "Her numbers are strokes a round better (plus) or worse than her own tracked level going into that week. Stronger or weaker means her playing partners' average level was at least three quarters of a stroke a round better or worse than hers. The last box asks the same question of every player in the stored fields, using rounds 1 and 2 only, when groups come from the draw rather than the leaderboard. Part of any effect is the draw itself: the tours group players by status, so the company a player is put in also says something about her true level that the ratings miss. Groups share a tee time and so the weather, which makes their scores move together a little anyway.": 'Sus números son golpes por vuelta mejor (más) o peor que su propio nivel al empezar esa semana. Más fuerte o más flojo significa que el nivel medio de sus compañeras era al menos tres cuartos de golpe por vuelta mejor o peor que el suyo. La última casilla hace la misma pregunta con todas las jugadoras de los fields guardados, solo en las vueltas 1 y 2, cuando los partidos salen del sorteo y no de la clasificación. Parte de cualquier efecto es el propio sorteo: los circuitos agrupan a las jugadoras por categoría, así que la compañía que le toca a una jugadora también dice algo de su nivel real que las valoraciones no captan. Los partidos comparten hora de salida y por tanto el tiempo, así que sus resultados se mueven un poco juntos de todos modos.',
+  'Who she has played with most': 'Con quién ha jugado más', 'Rounds': 'Vueltas', 'She was better': 'Ella mejor', 'Worse': 'Peor', 'Her edge a round': 'Su ventaja por vuelta', "Her edge is her playing partner's score minus hers, so plus means she beat her.": 'Su ventaja es el resultado de la compañera menos el suyo, así que más significa que le ganó.',
+  'Every round': 'Todas las vueltas', 'Tee': 'Salida', 'She shot': 'Hizo', 'Tee times are course time. The small number under her score is how far that round was from her own level (plus is better).': 'Las horas de salida son hora del campo. El número pequeño bajo su resultado es cuánto se alejó esa vuelta de su propio nivel (más es mejor).', 'Compare with': 'Comparar con', 'No comparison': 'Sin comparación', 'Strongest players now': 'Las mejores ahora',
   'Level now': 'Nivel actual', 'strokes a round against the average LPGA-field player': 'golpes por vuelta frente a la jugadora media de un field del LPGA', 'Likely range': 'Rango probable', 'where her true level sits, 8 times in 10': 'dónde está su nivel real, 8 de cada 10 veces',
   'Better than': 'Mejor que', 'of the pros seen in her fields in the last two years': 'de las profesionales vistas en sus fields en los dos últimos años', 'Round-to-round spread': 'Variación entre vueltas', 'one standard deviation, in strokes': 'una desviación típica, en golpes', 'Average LPGA-field player': 'Jugadora media de un field del LPGA',
   "Each dot is one round, scored against the average player in an LPGA field once that round's difficulty is taken out (above the line is better). The red line is her tracked level after each round and the band is where it sits 8 times in 10: it widens when she has not played for a while and narrows as rounds come in. College and amateur rounds are on the same scale. The dot on the right is today, with her LPGA season strokes gained and Rolex Ranking counted in.": 'Cada punto es una vuelta, medida frente a la jugadora media de un field del LPGA una vez descontada la dificultad de esa vuelta (por encima de la línea es mejor). La línea roja es su nivel seguido después de cada vuelta y la banda es dónde está 8 de cada 10 veces: se ensancha cuando lleva tiempo sin jugar y se estrecha según llegan vueltas. Las vueltas universitarias y amateur están en la misma escala. El punto de la derecha es hoy, contando sus golpes ganados de la temporada del LPGA y el Rolex Ranking.',
@@ -2041,6 +2051,7 @@ Object.assign(ES, {
   'Back-test: her score to par, typical miss': 'Prueba: su resultado al par, error típico', 'Half of each (used)': 'Mitad de cada uno (el que se usa)',
   'Every number above comes from predictions made with only what was known before each event. Golf rounds are noisy, and most players appear here only in the events she played, so no model picks the better of two players much more than 6 times in 10. The new engine\'s gains over the old ratings are small but go the same way in every season tested, and for her own score the half-and-half mix was the best of the three overall. Its bigger change is honest uncertainty, which is what the cut, top 10 and win chances rest on.': 'Cada número de arriba sale de predicciones hechas solo con lo que se sabía antes de cada torneo. Las vueltas de golf tienen mucho ruido y la mayoría de jugadoras aparecen aquí solo en los torneos que jugó ella, así que ningún modelo acierta la mejor de dos jugadoras mucho más de 6 de cada 10 veces. Las mejoras del motor nuevo sobre las valoraciones antiguas son pequeñas pero van en la misma dirección en cada temporada probada, y para su propio resultado la mezcla a medias fue la mejor de las tres en conjunto. Su cambio mayor es una incertidumbre honesta, que es en lo que se apoyan las probabilidades de corte, top 10 y victoria.',
 });
+ES_RX.push([/^· she was better in (\d+) of their (\d+) rounds in the same field$/, '· mejor ella en $1 de sus $2 vueltas en el mismo field']);
 ES_RX.push([/^Fitted (\d{4}-\d{2}-\d{2}) on ([\d,]+) rounds by ([\d,]+) players in (\d+) events, by scripts\/skill\.py\.$/, 'Ajustado el $1 con $2 vueltas de $3 jugadoras en $4 torneos, con scripts/skill.py.']);
 const ES_ATTR = ['aria-label', 'title', 'placeholder', 'label'];
 
@@ -2173,11 +2184,12 @@ const VIEWS = {
   overview: ['now', 'week', 'season', 'status', 'ranking', 'olympics', 'tracker'],
   results: ['map', 'events', 'results', 'rounds', 'calendar', 'matchplay', 'earnings'],
   stats: ['splits', 'partgame', 'profile', 'scoring', 'courses', 'conditions', 'travel', 'clutch', 'situations', 'records'],
-  field: ['field', 'vsfield', 'strength', 'h2hladder'],
+  field: ['field', 'vsfield', 'strength', 'h2hladder', 'partners'],
   predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],
   cards: ['scorecards'],
   about: ['team', 'coverage', 'rolexsave', 'next'],
 };
+if (!(D.skill && D.skill.partners)) { VIEWS.field = VIEWS.field.filter((x) => x !== 'partners'); const ps = document.getElementById('partners'); if (ps) ps.remove(); }
 const viewOf = (id) => Object.keys(VIEWS).find((k) => VIEWS[k].includes(id)) || 'overview';
 let curView = 'overview';
 function showTab(t, keepScroll) {
@@ -2732,7 +2744,9 @@ async function renderWeek() {
     <div class="ministats">${fr ? `<div><span class="k">Course fit</span><b class="${fr.fit > 0 ? 'u' : ''}">${signed(fr.fit, 1)}</b><span class="s">expected round ${fmtTPx(fr.per[0])}, 80% ${rng80(fr.per[0])}</span></div>` : ''}
     ${x ? `<div><span class="k">Makes the cut</span><b>${cutRule(ev.ev, tour, ev.type) ? pc(x.cut) : 'no cut'}</b><span class="s">top 25 ${pc(x.top25)} · top 10 ${pc(x.top10)}</span></div><div><span class="k">Likely finish if she plays the weekend</span><b>${x.med ? ord(x.med) : '–'}</b><span class="s">${x.med ? `80% ${ord(x.lo)}–${ord(x.hi)}` : ''}</span></div>` : ''}
     <div id="wk-wx"><span class="k">Forecast</span><b>–</b><span class="s">${days > 15 ? 'available about two weeks before the start' : 'loading…'}</span></div></div>
-    <p class="hint">${nx.entered ? 'She is on the entry list.' : 'She has no announced start yet; this is the first full-field event on the 2027 schedule.'} Field: ${esc(S ? S.basis : 'not available')}. Tee times appear when the draw is published.</p></div>`;
+    <div id="wk-watch"></div>
+    <p class="hint">${nx.entered ? 'She is on the entry list.' : 'She has no announced start yet; this is the first full-field event on the 2027 schedule.'} Field: ${esc(S ? S.basis : 'not available')}.</p></div>`;
+  renderWatch(nx);
   if (days <= 15 && days >= -4 && ev.lat != null) {
     try {
       const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${ev.lat}&longitude=${ev.lon}&daily=temperature_2m_max,wind_speed_10m_max,wind_gusts_10m_max,precipitation_sum&timezone=auto&forecast_days=16`);
@@ -2740,6 +2754,102 @@ async function renderWeek() {
       if (di >= 0) { const rng = d3.range(di, Math.min(di + (ev.rounds || 4), j.daily.time.length)); $('#wk-wx').innerHTML = `<span class="k">Forecast</span><b>${Math.round(d3.max(rng, (i) => j.daily.wind_speed_10m_max[i]))} km/h wind</b><span class="s">gusts to ${Math.round(d3.max(rng, (i) => j.daily.wind_gusts_10m_max[i]))} · ${Math.round(d3.mean(rng, (i) => j.daily.temperature_2m_max[i]))} °C · ${d3.sum(rng, (i) => j.daily.precipitation_sum[i]).toFixed(1)} mm rain</span>`; }
     } catch (e) { $('#wk-wx').innerHTML = '<span class="k">Forecast</span><b>–</b><span class="s">not reachable from this page</span>'; }
   }
+}
+
+/* ---------- watch guide (in the week-ahead card): her tee times, group and when to tune in, in the viewer's time zone ---------- */
+const WATCH_TZ = [['America/Chicago', 'Chicago'], ['Europe/Madrid', 'Madrid'], ['America/New_York', 'New York'], ['America/Los_Angeles', 'Los Angeles'], ['Europe/London', 'London'], ['course', 'Course time']];
+const tzDefault = () => (LANG === 'es' ? 'Europe/Madrid' : 'America/Chicago');
+function tzPick() { try { return localStorage.getItem('cc-tz-' + LANG) || tzDefault(); } catch (e) { return tzDefault(); } }
+function tzSave(v) { try { localStorage.setItem('cc-tz-' + LANG, v); } catch (e) { /* storage unavailable */ } }
+const h2hName = (n) => { const t = (n || '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/); return t.length > 1 ? `${t[0][0]} ${t[t.length - 1]}` : ''; };
+function h2hWith(name) {   // stroke-play rounds she has shared with this player: [rounds, she was better, worse]
+  const k = h2hName(name); const row = (FD.h2h || []).find(([n]) => h2hName(n) === k);
+  return row ? [d3.sum(row[1], (e) => e[1]), d3.sum(row[1], (e) => e[4]), d3.sum(row[1], (e) => e[5])] : null;
+}
+let watchLive = null;
+async function espnTeeSheet(ev, espnId) {
+  if (!espnId) {
+    const sb = await (await fetch(`https://site.api.espn.com/apis/site/v2/sports/golf/lpga/scoreboard?dates=${ev.d.replace(/-/g, '')}`, { cache: 'no-store' })).json();
+    const evs = sb.events || []; espnId = (evs.length === 1 ? evs[0] : evs.find((e) => words(e.name).some((w) => words(ev.ev).includes(w))) || {}).id;
+  }
+  if (!espnId) return null;
+  const lb = await (await fetch(`https://site.web.api.espn.com/apis/site/v2/sports/golf/leaderboard?league=lpga&event=${espnId}`, { cache: 'no-store' })).json();
+  const comp = (((lb.events || [])[0] || {}).competitions || [])[0] || {};
+  const all = (comp.competitors || []).map((c) => {
+    const r = {}; (c.linescores || []).forEach((l) => { if (l.teeTime && l.period) r[l.period] = { t: l.teeTime }; });
+    const st = c.status || {}; if (st.teeTime && st.period) r[st.period] = { ...(r[st.period] || {}), t: st.teeTime, s: st.startHole || null };
+    return { id: String(c.id), name: (c.athlete || {}).displayName || '', r };
+  });
+  const me = all.find((p) => p.id === ESPN_ID); if (!me) return { entered: false };
+  const rounds = Object.keys(me.r).map(Number).sort((a, b) => a - b).map((rn) => {
+    const mr = me.r[rn];
+    let grp = all.filter((p) => p !== me && p.r[rn] && p.r[rn].t === mr.t && (mr.s == null || p.r[rn].s == null || p.r[rn].s === mr.s));
+    if (grp.length > 3 && rn === 2 && me.r[1]) { const g1 = all.filter((p) => p !== me && p.r[1] && p.r[1].t === me.r[1].t && (me.r[1].s == null || p.r[1].s == null || p.r[1].s === me.r[1].s)); grp = grp.filter((p) => g1.includes(p)); }   // the LPGA keeps rounds 1-2 groups together
+    return { rn, t: mr.t, start: mr.s, partners: grp.length <= 4 ? grp.map((p) => ({ name: p.name })) : null };
+  });
+  return { entered: true, rounds, tv: (comp.broadcasts || []).map((b) => (b.media || {}).name).filter(Boolean), espn_id: espnId, fetched: new Date().toISOString(), live: true };
+}
+async function renderWatch(nx) {
+  const box = $('#wk-watch'); if (!box) return;
+  if (D.next_tee == null) { box.remove(); return; }   // only pages whose update collects tee times (hers, for now)
+  const ev = nx.ev, NT = D.next_tee || {}, days = (pD(ev.d) - new Date()) / 864e5;
+  const same = NT.event && NT.start && Math.abs(pD(NT.start) - pD(ev.d)) < 4 * 864e5;
+  let W = same && NT.rounds && NT.rounds.length ? { ...NT } : null;
+  const draw = () => {
+    if (!W || !W.rounds || !W.rounds.length) {
+      box.innerHTML = `<div class="watch"><h3>Watch guide</h3><p class="hint">Her tee times, playing partners and when to tune in show here once the draw is published, usually two days before the first round.</p></div>`;
+      if (LANG === 'es') applyLang(box);
+      return;
+    }
+    const tzC = W.tz || null;
+    let tz = tzPick(); if (tz === 'course' && !tzC) tz = tzDefault();
+    const zone = tz === 'course' ? tzC : tz;
+    const loc = LANG === 'es' ? 'es-ES' : 'en-US';
+    const f = (d, z, o) => new Intl.DateTimeFormat(loc, { timeZone: z, ...o }).format(d);
+    const hm = (d, z) => f(d, z, { hour: 'numeric', minute: '2-digit' });
+    const day = (d, z) => f(d, z, { weekday: 'short', day: 'numeric', month: 'short' });
+    const durOf = (r) => { const m = /^(\d+):(\d\d)$/.exec(r.dur || ''); return m ? +m[1] * 60 + +m[2] : r.rn <= 2 ? 290 : 265; };
+    const now = Date.now();
+    const rows = W.rounds.map((r) => {
+      const t0 = new Date(r.t), dur = durOf(r), t1 = new Date(+t0 + dur * 6e4), half = new Date(+t0 + (dur / 2) * 6e4);
+      const nd = (d) => (f(d, zone, { day: 'numeric' }) !== f(t0, zone, { day: 'numeric' }) ? ' <span class="sub">+1</span>' : '');
+      const on = now >= +t0 && now <= +t1;
+      const ps = r.partners == null ? '<span class="sub">not split by tee yet</span>' : r.partners.length ? r.partners.map((p) => { const h = h2hWith(p.name); return `<div>${esc(p.name)}${h ? ` <span class="sub">· she was better in ${h[1]} of their ${h[0]} rounds in the same field</span>` : ''}</div>`; }).join('') : '<span class="sub">–</span>';
+      return `<tr class="${on ? 'live' : ''}"><td><b>R${r.rn}</b>${on ? ' <span class="tag atk">On course</span>' : ''}</td><td>${esc(day(t0, zone))}</td><td class="n"><b>${esc(hm(t0, zone))}</b></td>${tzC && tz !== 'course' ? `<td class="n sub">${esc(hm(t0, tzC))}</td>` : ''}<td class="n">${r.start ? `No. ${r.start}` : '–'}</td><td>${ps}</td><td class="n">${esc(hm(half, zone))}${nd(half)}</td><td class="n">${esc(hm(t1, zone))}${nd(t1)}</td></tr>`;
+    }).join('');
+    const opts = WATCH_TZ.filter(([v]) => v !== 'course' || tzC).map(([v, l]) => `<option value="${v}"${v === tz ? ' selected' : ''}>${esc(l)}</option>`).join('');
+    const when = W.fetched ? new Date(W.fetched) : null;
+    box.innerHTML = `<div class="watch"><div class="scbar sp"><h3>Watch guide</h3><label>Time zone <select id="wk-tz">${opts}</select></label></div>
+      <div class="scroll"><table class="mini-t"><thead><tr><th>Round</th><th>Day</th><th class="n">Tees off</th>${tzC && tz !== 'course' ? '<th class="n">Course time</th>' : ''}<th class="n">Off</th><th>Playing with</th><th class="n">Halfway</th><th class="n">Done</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${W.tv && W.tv.length ? `<p class="hint"><b>On TV in the US:</b> ${esc(W.tv.join(', '))}.</p>` : ''}
+      <p class="hint"><span>Halfway and done are estimates (about 4 hours 50 minutes for groups of three, 4 hours 25 for twos), so she will be on her closing holes in the last hour. A +1 means the next day in that time zone.</span> <span>${W.live ? 'Tee times read live from ESPN just now.' : when ? 'Tee times as stored by the last update.' : ''}</span></p></div>`;
+    $('#wk-tz').addEventListener('change', (e) => { tzSave(e.target.value); draw(); });
+    if (LANG === 'es') applyLang(box);
+  };
+  draw();
+  if ((ev.tour || 'LPGA') === 'LPGA' && days <= 10 && days >= -5) {
+    try {
+      if (!watchLive) watchLive = await espnTeeSheet(ev, same ? NT.espn_id : null);
+      if (watchLive && watchLive.rounds && watchLive.rounds.length) { W = { ...watchLive, tz: same ? NT.tz : null }; draw(); }
+    } catch (e) { /* ESPN not reachable from this copy: the stored sheet stays */ }
+  }
+}
+document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('#lang-en, #lang-es') && $('#wk-watch')) setTimeout(() => { const nx = nextEvent(); if (nx) renderWatch(nx); }, 0); });
+
+/* ---------- playing partners: who she was grouped with, and whether the company moves scores ---------- */
+function renderPartners() {
+  const box = $('#pp-out'); if (!box) return;
+  const P = D.skill && D.skill.partners; if (!P) return;
+  const byId_ = Object.fromEntries(D.events.map((e) => [e.id, e]));
+  const B = Object.fromEntries((P.her_buckets || []).map((b) => [b.k, b])), FB = Object.fromEntries((P.field_buckets || []).map((b) => [b.k, b]));
+  const cell = (b, lab) => (b ? `<div><span class="k">${lab}</span><b class="${b.res > 0 ? 'u' : ''}">${signed(b.res, 2)}</b><span class="s">${b.n} rounds${b.se != null ? ` · ±${b.se.toFixed(2)}` : ''}</span></div>` : '');
+  const F = P.field_fit;
+  box.innerHTML = `<div class="ministats"><div><span class="k">Rounds with a known group</span><b>${P.rounds.length}</b><span class="s">in ${P.events} pro events</span></div>
+      ${cell(B.stronger, 'With a stronger group')}${cell(B.similar, 'With a similar group')}${cell(B.weaker, 'With a weaker group')}
+      ${F ? `<div><span class="k">Every player, rounds 1 and 2</span><b>${signed(F.slope, 2)}</b><span class="s">per stroke stronger company · ±${F.se.toFixed(2)} · ${F.n.toLocaleString()} rounds</span></div>` : ''}</div>
+    <p class="hint">Her numbers are strokes a round better (plus) or worse than her own tracked level going into that week. Stronger or weaker means her playing partners' average level was at least three quarters of a stroke a round better or worse than hers. The last box asks the same question of every player in the stored fields, using rounds 1 and 2 only, when groups come from the draw rather than the leaderboard. Part of any effect is the draw itself: the tours group players by status, so the company a player is put in also says something about her true level that the ratings miss. Groups share a tee time and so the weather, which makes their scores move together a little anyway.</p>
+    <div class="grid2 tight"><div><h3>Who she has played with most</h3><div class="scroll"><table class="mini-t"><thead><tr><th>Player</th><th class="n">Rounds</th><th class="n">She was better</th><th class="n">Worse</th><th class="n">Her edge a round</th></tr></thead><tbody>${(P.often || []).slice(0, 12).map((o) => `<tr><td>${esc(o.name)}</td><td class="n">${o.n}</td><td class="n">${o.better}</td><td class="n">${o.worse}</td><td class="n"><b class="${o.diff > 0 ? 'u' : ''}">${signed(o.diff, 1)}</b></td></tr>`).join('')}</tbody></table></div><p class="hint">Her edge is her playing partner's score minus hers, so plus means she beat her.</p></div>
+    <div><h3>Every round</h3><div class="scroll pp-list"><table class="mini-t"><thead><tr><th>Round</th><th class="n">Tee</th><th class="n">She shot</th><th>Playing with</th></tr></thead><tbody>${P.rounds.map((r) => `<tr><td><b>${esc((byId_[r.eid] || {}).ev || r.eid)}</b><div class="sub">${esc(fD(pD(r.date)))} · R${r.rn}</div></td><td class="n">${esc(r.tee || '–')}${r.start ? `<div class="sub">No. ${r.start}</div>` : ''}</td><td class="n"><b>${r.her}</b><div class="sub ${r.res > 0 ? 'u' : ''}">${signed(r.res, 1)}</div></td><td>${r.with.map((w) => `<div>${esc(w.name)} <span class="sub">${w.score ?? '–'}</span></div>`).join('')}</td></tr>`).join('')}</tbody></table></div><p class="hint">Tee times are course time. The small number under her score is how far that round was from her own level (plus is better).</p></div></div>`;
 }
 
 /* head-to-head ladder, and every opponent (search and sort) */
@@ -2830,5 +2940,5 @@ function renderOlyProj() {
   }, 30);
 }
 
-initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); wrapOlympics(); initLang();
+initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang();
 }
