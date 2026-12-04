@@ -72,10 +72,10 @@
    "d": "2027-03-18",
    "end": "2027-03-21",
    "ev": "LOTTE Championship",
-   "course": "Hoakalei Country Club",
-   "loc": "Ewa Beach, HI",
-   "lat": 21.326,
-   "lon": -158.02,
+   "course": "Plantation Course at Kapalua",
+   "loc": "Kapalua, Maui, HI",
+   "lat": 21.004,
+   "lon": -156.645,
    "turf": "warm",
    "type": "regular",
    "purse": 3000000
@@ -93,8 +93,8 @@
    "purse": 2250000
   },
   {
-   "d": "2027-03-29",
-   "end": "2027-04-01",
+   "d": "2027-04-01",
+   "end": "2027-04-04",
    "ev": "Fortinet Founders Cup",
    "course": "Sharon Heights Golf and Country Club",
    "loc": "Menlo Park, CA",
