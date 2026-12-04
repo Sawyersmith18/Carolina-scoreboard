@@ -18,6 +18,7 @@ Steps
  10. fetch_strength  Rolex Rankings at the time of each event, CME points, entry lists of her next starts
  11. ratings.py      rates every player in the stored fields; field strength; the rated entry lists
  12. model.py        refits the prediction model (data/model.json) with the new rounds and weather
+ 13. skill.py        tracks every player's level with its uncertainty, fits the field engine, back-tests both (data/skill.json)
 Nothing needs a key or an account. Uses only the Python standard library (3.9+).
 """
 import argparse, os, subprocess, sys
@@ -66,6 +67,7 @@ def main():
     step("ratings.py")
     step("insights.py")
     step("model.py")
+    step("skill.py")
     step("build_site.py")
     print(f"Done: {len(new)} new event(s). Open dist/index.html (or site/index.html).")
 

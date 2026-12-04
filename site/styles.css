@@ -445,3 +445,14 @@ details.fold>summary::before{content:"▸";transition:transform .15s}
 details.fold[open]>summary::before{transform:rotate(90deg)}
 details.fold>summary::-webkit-details-marker{display:none}
 details.fold{list-style:none}
+
+/* why this prediction (field engine) */
+.why .bar.sub .lbl{padding-left:16px;color:var(--muted);font-size:12.5px}
+.why .bar.tot{border-top:1px solid var(--rule);padding-top:4px}
+.why .bar.fin .lbl,.why .bar.fin b{font-weight:700}
+#fig-skill{position:relative}
+#fig-skill text{font:12px var(--cond,system-ui);fill:var(--muted)}
+#fig-skill .lab{fill:var(--ink)}
+#fig-skill .lab0{fill:var(--muted);font-size:11px;letter-spacing:.04em}
+.eng-t>div{min-width:0}
+.eng .scroll{overflow-x:auto}
