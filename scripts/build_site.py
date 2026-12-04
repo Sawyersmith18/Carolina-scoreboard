@@ -225,6 +225,12 @@ if wa:
     html = html.replace("</body>", "<script>window.WEEK_AHEAD=" + json.dumps(wa, ensure_ascii=False).replace("</", "<\\/") + ";</script>\n</body>", 1)
     if "week-course.js" not in extra:
         extra.append("week-course.js")
+# win-probability replay, one shot better and margins (scripts/replay.py)
+rp = os.path.join(ROOT, "data", "replay.json")
+if os.path.exists(rp):
+    html = html.replace("</body>", "<script>window.REPLAY=" + open(rp, encoding="utf-8").read().replace("</", "<\\/") + ";</script>\n</body>", 1)
+    if "replay.js" not in extra:
+        extra.append("replay.js")
 if extra:
     html = html.replace("</body>", "".join("<script>\n" + open(os.path.join(SITE, f), encoding="utf-8").read().replace("</script", "<\\/script") + "\n</script>\n" for f in extra) + "</body>", 1)
 photo = CFG.get("photo", "img/carolina.jpg")

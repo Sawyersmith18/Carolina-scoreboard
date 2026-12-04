@@ -127,6 +127,10 @@ def main():
         with open(os.path.join(ROOT, "data", name), "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
     log(f"field stats: {len(files)} events stored, {len(fr)} field rounds, {len(fh)} field holes, {len(h2h)} opponents")
+    try:   # win-probability replay, one shot better and margins (data/replay.json)
+        import replay; replay.main()
+    except Exception as ex:   # noqa: BLE001
+        log(f"replay: skipped ({ex})")
 
 
 if __name__ == "__main__":
