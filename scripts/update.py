@@ -18,6 +18,7 @@ Steps
  10. fetch_strength  Rolex Rankings at the time of each event, CME points, entry lists of her next starts
  11. ratings.py      rates every player in the stored fields; field strength; the rated entry lists
  12. model.py        refits the prediction model (data/model.json) with the new rounds and weather
+ 7b. fetch_teetimes tee times and playing partners (past pro events once; her next start every run)
  13. skill.py        tracks every player's level with its uncertainty, fits the field engine, back-tests both (data/skill.json)
 Nothing needs a key or an account. Uses only the Python standard library (3.9+).
 """
@@ -61,6 +62,7 @@ def main():
         r = subprocess.run([sys.executable, os.path.join(HERE, "fetch_fields.py"), "--max-minutes", str(a.field_minutes)])
         if r.returncode: print("! field collection failed; carrying on with what is stored", flush=True)
     step("import_clippd.py")
+    subprocess.run([sys.executable, os.path.join(HERE, "fetch_teetimes.py")])   # her groups in past events and her next tee times; never fatal
     step("field_stats.py")
     r = subprocess.run([sys.executable, os.path.join(HERE, "fetch_strength.py")])
     if r.returncode: print("! rankings/entry lists not refreshed; carrying on with what is stored", flush=True)
