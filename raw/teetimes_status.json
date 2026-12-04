@@ -1,0 +1,122 @@
+{
+ "2025-let-lasella": {
+  "ok": true,
+  "players": 132,
+  "when": "2026-12-04"
+ },
+ "2025-lpga-mgan": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2025-lpga-port": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2025-lpga-qs2": {
+  "ok": false,
+  "when": "2026-12-04",
+  "why": "not on ESPN"
+ },
+ "2025-lpga-qsf": {
+  "ok": false,
+  "when": "2026-12-04",
+  "why": "not on ESPN"
+ },
+ "2025-lpga-usop": {
+  "ok": true,
+  "players": 156,
+  "when": "2026-12-04"
+ },
+ "2026-let-hulencourt": {
+  "ok": true,
+  "players": 132,
+  "when": "2026-12-04"
+ },
+ "2026-let-pif": {
+  "ok": true,
+  "players": 120,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-atcy": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-boma": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-brit": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-caop": {
+  "ok": true,
+  "players": 156,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-chna": {
+  "ok": true,
+  "players": 108,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-cinc": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-jmla": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-lham": {
+  "ok": true,
+  "players": 156,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-lott": {
+  "ok": true,
+  "players": 120,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-mgan": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-nwrk": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-pcmx": {
+  "ok": true,
+  "players": 125,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-port": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-rrd1": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-scaz": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ },
+ "2026-lpga-scot": {
+  "ok": true,
+  "players": 144,
+  "when": "2026-12-04"
+ }
+}
