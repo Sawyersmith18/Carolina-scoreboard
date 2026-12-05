@@ -1,0 +1,9 @@
+{
+ "note": "Home bases offered in the season planner's 'Season starts from' and 'Then fly to' choices. Coordinates are the city centre; tz is the IANA time zone.",
+ "bases": [
+  {"name": "Madrid, Spain", "lat": 40.4168, "lon": -3.7038, "tz": "Europe/Madrid", "ctry": "Spain"},
+  {"name": "Aiken, SC", "lat": 33.5604, "lon": -81.7196, "tz": "America/New_York", "ctry": "USA"},
+  {"name": "Chicago, IL", "lat": 41.8781, "lon": -87.6298, "tz": "America/Chicago", "ctry": "USA"},
+  {"name": "Tulsa, OK", "lat": 36.154, "lon": -95.9928, "tz": "America/Chicago", "ctry": "USA"}
+ ]
+}

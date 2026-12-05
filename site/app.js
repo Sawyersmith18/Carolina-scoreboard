@@ -2140,9 +2140,16 @@ ES_RX.push([/^Fitted (\d{4}-\d{2}-\d{2}) on ([\d,]+) rounds by ([\d,]+) players 
 const ES_ATTR = ['aria-label', 'title', 'placeholder', 'label'];
 
 let LANG = 'en'; const orig = new WeakMap(); let mo = null;
+// distance units for the travel widgets (planner, flight map): remembered in this browser; English defaults to miles, Spanish to km
+let unitMem = null;
+const unitGet = () => { if (unitMem) return unitMem; try { const v = localStorage.getItem('cc-units'); if (v === 'km' || v === 'mi') return (unitMem = v); } catch (e) { /* storage unavailable */ } return LANG === 'es' ? 'km' : 'mi'; };
+const unitSet = (v) => { if (v !== 'km' && v !== 'mi') return; unitMem = v; try { localStorage.setItem('cc-units', v); } catch (e) { /* storage unavailable */ } document.dispatchEvent(new CustomEvent('cc-units')); };
 Object.assign(ES, {"Season planner": "Planificador", "Sketch possible 2027 calendars from every announced event, add personal travel, and print a plan as a PDF. Getting into each event still depends on status and rankings, so mark the ones that are a stretch. Keep as many plans as you like.": "Esboza posibles calendarios de 2027 con todos los torneos anunciados, añade viajes personales e imprime un plan en PDF. Entrar en cada torneo sigue dependiendo de su categoría y sus rankings, así que marca los que sean difíciles. Guarda tantos planes como quieras.", "The LET has announced its season through early May; the rest is added when it is released.": "El LET ha anunciado su temporada hasta principios de mayo; el resto se añade cuando se publique.", "2027 dates are added when the WAPT releases its schedule.": "Las fechas de 2027 se añaden cuando el WAPT publique su calendario.", "2027 dates are added when the NXXT releases its schedule.": "Las fechas de 2027 se añaden cuando el NXXT publique su calendario.", "Qualifying sites and dates are added when the USGA announces them (it named the 2026 sites in February).": "Las sedes y fechas de clasificación se añaden cuando la USGA las anuncie (las de 2026 las dio a conocer en febrero)."});
 Object.assign(ES, {"she averaged 0.75 fewer strokes than that player (better)": "ella hizo de media 0.75 golpes menos que esa jugadora (mejor)", "that player averaged 0.75 fewer (worse for her)": "esa jugadora hizo de media 0.75 menos (peor para ella)"});
 Object.assign(ES, {"Milestone watch": "Próximos hitos", "Her next career marks, how close she is and roughly how many starts away at her recent rate, plus her firsts on each tour.": "Sus próximas marcas de carrera, lo cerca que está y a cuántos torneos queda más o menos a su ritmo reciente, más sus primeras veces en cada circuito."});
+Object.assign(ES, {"Season in flight": "La temporada en vuelo", "Replay her travel one flight at a time: the latest season, any season before it, her whole career, or a plan from the Season planner.": "Repite sus viajes vuelo a vuelo: la última temporada, cualquiera anterior, toda su carrera o un plan del planificador."});
+ES_RX.push([/^about (\d+) hours in the air · (\d+) drives$/, 'unas $1 horas de vuelo · $2 en coche'], [/^(\d+) flights · about (\d+) hours in the air$/, '$1 vuelos · unas $2 horas de vuelo']);
+Object.assign(ES, {"Flights": "Vuelos", "Under 310 mi": "Menos de 310 mi", "310–1,860 mi": "310–1.860 mi", "1,860–4,350 mi": "1.860–4.350 mi", "Over 4,350 mi": "Más de 4.350 mi", "Miles": "Millas", "Distance units": "Unidades de distancia"});
 function trNode(n) {
   const raw = orig.has(n) ? orig.get(n) : n.nodeValue; const s = raw.trim(); if (!s) return;
   const t = trStr(s);
@@ -2270,7 +2277,7 @@ let rivDb = null, rivRounds = (D.rivalry && D.rivalry.rounds) || [], rivLive = f
 const VIEWS = {
   overview: ['now', 'week', 'season', 'status', 'ranking', 'olympics', 'tracker'],
   results: ['map', 'events', 'results', 'rounds', 'calendar', 'matchplay', 'earnings', 'milestones'],
-  stats: ['splits', 'partgame', 'profile', 'scoring', 'courses', 'conditions', 'travel', 'clutch', 'situations', 'records'],
+  stats: ['splits', 'partgame', 'profile', 'scoring', 'courses', 'conditions', 'travel', 'flights', 'clutch', 'situations', 'records'],
   field: ['field', 'vsfield', 'strength', 'h2hladder', 'partners'],
   predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],
   cards: ['scorecards'],
@@ -2769,16 +2776,21 @@ function renderTravel() {
   const box = $('#trav-out'); if (!box) return;
   if (!IN || !IN.travel) { box.innerHTML = '<div class="empty">Built by the weekly update.</div>'; return; }
   const T = IN.travel, pro = T.filter((t) => t.era === 'Pro tours');
+  const UN = unitGet(), cv = (km) => (UN === 'mi' ? km / 1.609344 : km), ul = UN === 'mi' ? 'mi' : 'km';
+  const KM_MI = { 'Under 500 km': 'Under 310 mi', '500–3,000 km': '310–1,860 mi', '3,000–7,000 km': '1,860–4,350 mi', 'Over 7,000 km': 'Over 4,350 mi' };
   const tot = d3.sum(T, (t) => t.km), proKm = d3.sum(pro, (t) => t.km), proH = d3.sum(pro, (t) => t.flight_h || 0);
-  const rows = (list) => list.map((d) => ({ label: d.k, v: d.sg, se: d.se, n: d.n }));
+  const rows = (list) => list.map((d) => ({ label: UN === 'mi' ? KM_MI[d.k] || d.k : d.k, v: d.sg, se: d.se, n: d.n }));
   const lim = Math.max(1, d3.max([...IN.travel_by_km, ...IN.travel_by_tz], (d) => Math.abs(d.sg) + (d.se || 0))) * 1.05;
   const recent = T.slice(-14).reverse();
-  box.innerHTML = `<div class="ministats"><div><span class="k">Career travel between events</span><b>${Math.round(tot).toLocaleString()} km</b><span class="s">${T.length} trips · ${(tot / 40075).toFixed(1)} times round the world</span></div>
-    <div><span class="k">As a pro</span><b>${Math.round(proKm).toLocaleString()} km</b><span class="s">about ${Math.round(proH)} hours in the air · ${pro.length} trips</span></div>
-    <div><span class="k">Longest hop</span><b>${Math.round(d3.max(T, (t) => t.km)).toLocaleString()} km</b><span class="s">${esc((T.find((t) => t.km === d3.max(T, (x) => x.km)) || {}).ev || '')}</span></div></div>
+  box.innerHTML = `<div class="seg tr-units" role="group" aria-label="Distance units">${[['mi', 'Miles'], ['km', 'Km']].map(([u, l]) => `<button type="button" data-u="${u}" aria-pressed="${UN === u}">${l}</button>`).join('')}</div><div class="ministats"><div><span class="k">Career travel between events</span><b>${Math.round(cv(tot)).toLocaleString()} ${ul}</b><span class="s">${T.length} trips · ${(tot / 40075).toFixed(1)} times round the world</span></div>
+    <div><span class="k">Flights</span><b>${T.filter((t) => t.flight_h).length.toLocaleString()}</b><span class="s">about ${Math.round(d3.sum(T, (t) => t.flight_h || 0))} hours in the air · ${T.filter((t) => !t.flight_h).length} drives</span></div>
+    <div><span class="k">As a pro</span><b>${Math.round(cv(proKm)).toLocaleString()} ${ul}</b><span class="s">${pro.filter((t) => t.flight_h).length} flights · about ${Math.round(proH)} hours in the air</span></div>
+    <div><span class="k">Longest hop</span><b>${Math.round(cv(d3.max(T, (t) => t.km))).toLocaleString()} ${ul}</b><span class="s">${esc((T.find((t) => t.km === d3.max(T, (x) => x.km)) || {}).ev || '')}</span></div></div>
     <div class="grid2 tight"><div><h3>First round against her normal level, by distance travelled</h3>${seBar(rows(IN.travel_by_km), lim)}</div><div><h3>By time zones crossed</h3>${seBar(rows(IN.travel_by_tz), lim)}</div></div>
-    <h3 class="mt">Latest trips</h3><div class="scroll"><table class="mini-t"><thead><tr><th>To</th><th>From</th><th class="n">Distance</th><th class="n">Flight</th><th class="n">Time zones</th><th class="n">Days</th><th class="n">Round 1 vs field</th></tr></thead><tbody>${recent.map((t) => `<tr><td><b>${esc(t.ev)}</b><div class="sub">${esc(fD(pD(t.d)))}</div></td><td class="sub">${esc(t.from)}</td><td class="n">${t.km.toLocaleString()} km</td><td class="n">${t.flight_h ? t.flight_h + ' h' : t.drive_h != null ? `drive ${t.drive_h} h` : '–'}</td><td class="n">${t.tz}</td><td class="n">${t.days}</td><td class="n">${t.sg_r1 == null ? '–' : `<b class="${t.sg_r1 >= 0 ? 'u' : ''}">${signed(t.sg_r1, 1)}</b>`}</td></tr>`).join('')}</tbody></table></div>
+    <h3 class="mt">Latest trips</h3><div class="scroll"><table class="mini-t"><thead><tr><th>To</th><th>From</th><th class="n">Distance</th><th class="n">Flight</th><th class="n">Time zones</th><th class="n">Days</th><th class="n">Round 1 vs field</th></tr></thead><tbody>${recent.map((t) => `<tr><td><b>${esc(t.ev)}</b><div class="sub">${esc(fD(pD(t.d)))}</div></td><td class="sub">${esc(t.from)}</td><td class="n">${Math.round(cv(t.km)).toLocaleString()} ${ul}</td><td class="n">${t.flight_h ? t.flight_h + ' h' : t.drive_h != null ? `drive ${t.drive_h} h` : '–'}</td><td class="n">${t.tz}</td><td class="n">${t.days}</td><td class="n">${t.sg_r1 == null ? '–' : `<b class="${t.sg_r1 >= 0 ? 'u' : ''}">${signed(t.sg_r1, 1)}</b>`}</td></tr>`).join('')}</tbody></table></div>
     <p class="hint">Distance is the straight line between the two venues; flight time assumes about 780 km/h plus 45 minutes, and trips under 400 km count as a drive. Time zones come from the change in longitude, so they are approximate. Round 1 is measured against her normal level in that stage of her career, like the pressure widget. Gaps over 60 days are left out of the comparison.</p>`;
+  box.querySelectorAll('.tr-units [data-u]').forEach((b) => b.addEventListener('click', () => unitSet(b.dataset.u)));
+  if (LANG === 'es') applyLang(box);
 }
 
 /* course finder: the courses she has played that look most like any course */
@@ -3102,5 +3114,6 @@ function renderOlyProj() {
 
 initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang();
 // the few page helpers the add-on scripts (planner.js) use; everything else here stays private to this block
-window.CC_APP = { D, esc, ES, applyLang, saveFile, signed, planSim, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, get LANG() { return LANG; } };
+document.addEventListener('cc-units', () => renderTravel());
+window.CC_APP = { D, esc, ES, applyLang, saveFile, signed, planSim, units: { get: unitGet, set: unitSet }, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, get LANG() { return LANG; } };
 }

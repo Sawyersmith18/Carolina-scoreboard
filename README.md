@@ -153,6 +153,12 @@ Sources: lpga.com (LPGA events: every player's scorecard), ESPN (majors, Augusta
 
 The last widget on the Results tab: her next career marks (pro starts, rounds, cuts, top 10s, wins, rounds in the 60s, birdies, dollar prize money, and wins and rounds at every level) with how far there is to go and roughly how many starts away at her rate over her last 12 pro starts; her firsts as a pro on each tour she has played (plus the LPGA and the majors); and the marks she passed most recently. It always counts her whole career.
 
+## Season in flight (Stats tab)
+
+Replays her travel one flight at a time on a world map: the latest season (the default), any earlier season, her whole career, or any plan saved in the Season planner ("Fly this plan" in the planner opens it here and plays). A plane flies great-circle arcs stop to stop, pins drop coloured by result, and totals climb: events, distance, flights and hours in the air (780 km/h plus 45 minutes; under 400 km counts as a drive), time zones and countries. Play, pause, 1×/2×/4×, and a slider to scrub through the year. Seasons before 2027 fly event to event. From 2027 on, the plan starred as "Our schedule" adds the flights home and trips with a place. Miles or km is one switch shared by this map, the Travel widget and the planner (English defaults to miles, Spanish to km).
+
+Home bases: `raw/home_bases.json` for Carolina (Madrid; Aiken, SC; Chicago; Tulsa) and `home_bases` in Caroline's `player.json` (Inverness, IL; St. Petersburg, FL). In the planner each plan can start from a home base, and every event or trip has a "Then" choice: on to the next stop, or home to one of the bases.
+
 ## Season planner
 
 The "Season planner" tab sketches possible calendars from every announced event. `scripts/build_planner.py` (run by `update.py`) gathers the events into `scripts/planner_2027.json`: LPGA (`raw/schedule_2027.json`), Epson Tour (`raw/schedule_epson.json`), LET (`raw/schedule_let_2027.json`, the provisional early-season list the LET shared on 4 Dec 2026, through early May) and three tours whose 2027 dates aren't out yet: WAPT (`raw/schedule_wapt_2027.json`), NXXT (`raw/schedule_nxxt_2027.json`) and U.S. Women's Open qualifying (`raw/schedule_uswoq_2027.json`). Add those files in the same shape as the Epson one (`{"events": [{"d", "end", "ev", "course", "loc", "lat", "lon", "purse"}]}`) when the schedules are released, then rerun `python scripts/build_planner.py`; until then the tab shows a short note for each. Caroline's build reads the committed `planner_2027.json`.

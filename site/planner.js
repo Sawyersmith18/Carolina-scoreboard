@@ -25,13 +25,20 @@
   const miles = (a, b) => { if (a.lat == null || b.lat == null) return null; const r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) ** 2; return 3958.8 * 2 * Math.asin(Math.sqrt(h)); };
   const money = (v) => (v >= 1e6 ? `$${(v / 1e6).toFixed(v >= 1e7 ? 0 : 1)}M` : v >= 1e4 ? `$${Math.round(v / 1e3)}K` : v >= 1e3 ? `$${(v / 1e3).toFixed(1)}K` : `$${Math.round(v)}`);
   const f1 = (v) => v.toLocaleString(A_.LANG === 'es' ? 'es-ES' : 'en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const U = () => (A_.units ? A_.units.get() : 'mi');
+  const dist = (mi) => (U() === 'km' ? mi * 1.609344 : mi);
+  const distTxt = (mi, short) => `${Math.round(dist(mi)).toLocaleString(loc())} ${U() === 'km' ? 'km' : short ? T('mi', 'mi') : T('miles', 'millas')}`;
   const pct = (v) => (v >= 0.995 ? '>99%' : v < 0.005 ? '<1%' : `${Math.round(v * 100)}%`);
   const weekOf = (s) => { const t = day(s), wd = (new Date(t).getUTCDay() + 6) % 7; return t - wd * 864e5; };   // Monday of that week
   // hours from UTC in a time zone on a date, daylight saving included (for the jet-lag legs)
   const offH = (tz, s) => { if (!tz) return null; try { const v = new Intl.DateTimeFormat('en-US', { timeZone: tz, timeZoneName: 'shortOffset' }).formatToParts(new Date(day(s) + 12 * 36e5)).find((x) => x.type === 'timeZoneName').value; const m = v.match(/GMT(?:([+-])(\d+)(?::(\d+))?)?/); return m ? (m[1] ? (m[1] === '-' ? -1 : 1) * (+m[2] + (+m[3] || 0) / 60) : 0) : null; } catch (e) { return null; } };
-  const ZONES = [['Pacific/Honolulu', 'Honolulu'], ['America/Los_Angeles', 'Los Angeles'], ['America/Phoenix', 'Phoenix'], ['America/Denver', 'Denver'], ['America/Chicago', 'Chicago'], ['America/New_York', 'New York'], ['America/Sao_Paulo', 'São Paulo'], ['Europe/London', 'London'], ['Europe/Madrid', 'Madrid'], ['Africa/Johannesburg', 'Johannesburg'], ['Asia/Dubai', 'Dubai'], ['Asia/Kolkata', 'Delhi'], ['Asia/Bangkok', 'Bangkok'], ['Asia/Singapore', 'Singapore / Hong Kong'], ['Asia/Tokyo', 'Tokyo / Seoul'], ['Australia/Sydney', 'Sydney'], ['Pacific/Auckland', 'Auckland']];
-  const zoneName = (tz) => (ZONES.find((z) => z[0] === tz) || [, tz || ''])[1];
-  const placeOf = (x) => (x.kind === 'travel' ? x.name : String(x.loc || x.ev || '').split(',')[0]);
+  // places a personal trip can go (city, time zone, map pin), and each player's home bases (player.json / raw/home_bases.json)
+  const CITIES = [['Honolulu', 'Pacific/Honolulu', 21.307, -157.858, 'USA'], ['Los Angeles', 'America/Los_Angeles', 34.052, -118.244, 'USA'], ['Phoenix', 'America/Phoenix', 33.448, -112.074, 'USA'], ['Denver', 'America/Denver', 39.739, -104.99, 'USA'], ['Chicago', 'America/Chicago', 41.878, -87.63, 'USA'], ['New York', 'America/New_York', 40.713, -74.006, 'USA'], ['Orlando', 'America/New_York', 28.538, -81.379, 'USA'], ['Mexico City', 'America/Mexico_City', 19.433, -99.133, 'Mexico'], ['São Paulo', 'America/Sao_Paulo', -23.551, -46.633, 'Brazil'], ['London', 'Europe/London', 51.507, -0.128, 'UK'], ['Madrid', 'Europe/Madrid', 40.417, -3.704, 'Spain'], ['Paris', 'Europe/Paris', 48.857, 2.352, 'France'], ['Johannesburg', 'Africa/Johannesburg', -26.204, 28.047, 'South Africa'], ['Dubai', 'Asia/Dubai', 25.205, 55.271, 'UAE'], ['Delhi', 'Asia/Kolkata', 28.614, 77.209, 'India'], ['Bangkok', 'Asia/Bangkok', 13.756, 100.502, 'Thailand'], ['Singapore', 'Asia/Singapore', 1.352, 103.82, 'Singapore'], ['Hong Kong', 'Asia/Hong_Kong', 22.32, 114.169, 'Hong Kong'], ['Shanghai', 'Asia/Shanghai', 31.23, 121.474, 'China'], ['Seoul', 'Asia/Seoul', 37.567, 126.978, 'South Korea'], ['Tokyo', 'Asia/Tokyo', 35.676, 139.65, 'Japan'], ['Sydney', 'Australia/Sydney', -33.869, 151.209, 'Australia'], ['Auckland', 'Pacific/Auckland', -36.848, 174.763, 'New Zealand']].map(([name, tz, lat, lon, ctry]) => ({ name, tz, lat, lon, ctry }));
+  const HOME = (D.home_bases || []).filter((b) => b && b.name && b.lat != null && b.lon != null);
+  const baseOf = (n) => (n ? HOME.find((b) => b.name === n) || null : null);
+  const cityOf = (x) => (x.place ? baseOf(x.place) || CITIES.find((c) => c.name === x.place) : x.tz ? CITIES.find((c) => c.tz === x.tz) || (x.tz === 'Asia/Tokyo' ? CITIES.find((c) => c.name === 'Tokyo') : null) : null) || null;
+  const countryOf = (x) => { if (x.ctry) return x.ctry; const l = String(x.loc || ''), last = l.split(',').pop().trim(); return /^[A-Z]{2}$/.test(last) ? 'USA' : last || null; };
+  const placeOf = (x) => (x.kind === 'home' ? x.name.split(',')[0] : x.kind === 'travel' ? x.name : String(x.loc || x.ev || '').split(',')[0]);
   // what each planned LPGA/LET event is worth, simulated in small steps so the page stays responsive
   const simOK = !!(A_.planReady && A_.planReady()), N_ = A_.PLAN_N || 1;
   const simmed = new Map(), simQ = []; let simBusy = false;
@@ -92,12 +99,12 @@
   if (!plans.length) { const p = newPlan('Plan A'); plans = [p]; curId = p.id; }
   if (!plans.find((p) => p.id === curId)) curId = plans[0].id;
   const cur = () => plans.find((p) => p.id === curId);
-  async function persist(p) {
+  async function persist(p, quiet) {
     p.updated = new Date().toISOString();
     if (mode === 'db' && db) {
       try { await db.collection('plans').doc(p.id).set(JSON.parse(JSON.stringify(p))); msg = ''; } catch (e) { msg = T('Could not save: you may not have permission to change this page.', 'No se pudo guardar: puede que no tengas permiso para cambiar esta página.'); }
     } else if (!saveLocal()) msg = T('This browser is not keeping data, so the plan will be lost when the page closes. Download it as a PDF to keep it.', 'Este navegador no guarda datos, así que el plan se perderá al cerrar la página. Descárgalo en PDF para conservarlo.');
-    render();
+    if (!quiet) render();
   }
   (async () => {
     try {
@@ -118,34 +125,47 @@
   // ---------- plan maths ----------
   const itemsOf = (p) => p.items.map((it) => (it.kind === 'event' ? { ...(byKey[it.key] || it.snap || {}), ...it, tour: (byKey[it.key] || it.snap || {}).tour } : { ...it, tour: 'TRAVEL' })).filter((x) => typeof x.d === 'string').sort((a, b) => a.d.localeCompare(b.d) || (a.kind === 'travel' ? -1 : 1));
   const overlaps = (a, b) => a.d <= (b.end || b.d) && b.d <= (a.end || a.d);
-  function analyse(items) {
+  // a plan's route: where she is, stop by stop, and each flight's miles, time zones and days to adjust
+  function routeOf(p, items) {
+    const pts = [], sb = baseOf(p.start);
+    if (sb && items.length) pts.push({ kind: 'home', start: true, name: sb.name, place: sb.name.split(',')[0], lat: sb.lat, lon: sb.lon, tz: sb.tz, ctry: sb.ctry, d: items[0].d, end: items[0].d });
+    items.forEach((x) => {
+      const c = x.kind === 'travel' ? cityOf(x) : x.lat != null && x.lon != null ? { lat: x.lat, lon: x.lon, tz: x.tz } : null;
+      if (c) pts.push({ kind: x.kind, x, name: x.kind === 'travel' ? x.name : x.ev, place: x.kind === 'travel' ? (c.name || x.name) : placeOf(x), lat: c.lat, lon: c.lon, tz: c.tz || x.tz, ctry: x.kind === 'travel' ? c.ctry : countryOf(x), d: x.d, end: x.end || x.d, tour: x.tour, status: x.status });
+      const hb = baseOf(x.after);
+      if (hb) pts.push({ kind: 'home', after: x, name: hb.name, place: hb.name.split(',')[0], lat: hb.lat, lon: hb.lon, tz: hb.tz, ctry: hb.ctry, d: x.end || x.d, end: x.end || x.d });
+    });
+    pts.forEach((b, i) => {
+      if (!i) return;
+      const a = pts[i - 1], mi = miles(a, b);
+      if (mi == null || mi < 15) return;
+      const oa = offH(a.tz, a.end), ob = offH(b.tz, b.d);
+      let dh = oa != null && ob != null ? ob - oa : ((((b.lon - a.lon + 180) % 360) + 360) % 360 - 180) / 15;
+      dh = ((((dh + 12) % 24) + 24) % 24) - 12;
+      const z = Math.round(Math.abs(dh)), days = a.kind !== 'home' && b.kind !== 'home' ? Math.round((day(b.d) - day(a.end)) / 864e5) : null;
+      b.leg = { a, b, mi, z, east: dh > 0, days, tight: days != null && z >= 3 && days < z };
+    });
+    return { pts };
+  }
+  const legBits = (lg) => (lg ? [`${T('about', U() === 'km' ? 'unos' : 'unas')} ${distTxt(lg.mi)}`, lg.z ? `${lg.z} ${T(lg.z === 1 ? 'time zone' : 'time zones', lg.z === 1 ? 'huso horario' : 'husos horarios')} ${T(lg.east ? 'east' : 'west', lg.east ? 'al este' : 'al oeste')}` : '', lg.z && lg.days != null ? (lg.days >= 0 ? `${lg.days} ${T(lg.days === 1 ? 'day' : 'days', lg.days === 1 ? 'día' : 'días')} ${T('to adjust', 'para adaptarse')}` : T('dates overlap', 'fechas solapadas')) : '', lg.tight ? T('short turnaround', 'poco margen') : ''].filter(Boolean) : []);
+  function analyse(items, p = cur()) {
     const golf = items.filter((x) => x.kind === 'event');
     const weeks = [...new Set(golf.map((x) => weekOf(x.d)))].sort((a, b) => a - b);
     let run = 0, best = 0, runs = [], start = null;
     weeks.forEach((w, i) => { if (i && w - weeks[i - 1] === 7 * 864e5) run++; else { if (start != null) runs.push([start, weeks[i - 1], run]); run = 1; start = w; } best = Math.max(best, run); });
     if (start != null) runs.push([start, weeks[weeks.length - 1], run]);
-    let mi = 0; const gaps = new Map();
-    golf.forEach((x, i) => { if (i) { const m = miles(golf[i - 1], x); if (m != null) { mi += m; gaps.set(x, m); } } });
     const clash = new Map();
     items.forEach((a, i) => items.forEach((b, j) => { if (i < j && overlaps(a, b)) { clash.set(a, [...(clash.get(a) || []), b]); clash.set(b, [...(clash.get(b) || []), a]); } }));
     const byTour = d3.rollups(golf, (v) => v.length, (x) => x.tour);
     // weeks off between her first and last event, and the longest break
     const wk = 7 * 864e5, off = weeks.length ? Math.round((weeks[weeks.length - 1] - weeks[0]) / wk) + 1 - weeks.length : 0;
     let brk = 0; weeks.forEach((w, i) => { if (i) brk = Math.max(brk, Math.round((w - weeks[i - 1]) / wk) - 1); });
-    // jet lag: every move between places with a known time zone (events, and travel with one set)
-    const legs = new Map(); let zones = 0, big = null;
-    const placed = items.filter((x) => x.tz);
-    placed.forEach((x, i) => {
-      if (!i) return;
-      const a = placed[i - 1], oa = offH(a.tz, a.end || a.d), ob = offH(x.tz, x.d);
-      if (oa == null || ob == null) return;
-      const dh = ((((ob - oa + 12) % 24) + 24) % 24) - 12, z = Math.round(Math.abs(dh));
-      if (!z) return;
-      const days = Math.round((day(x.d) - day(a.end || a.d)) / 864e5);
-      const leg = { from: a, to: x, z, east: dh > 0, days, tight: z >= 3 && days < z };
-      legs.set(x, leg); zones += z; if (!big || z > big.z) big = leg;
-    });
-    return { golf, weeks: weeks.length, best, long: runs.filter((r) => r[2] >= 4), mi, gaps, clash, byTour, purse: d3.sum(golf, (x) => x.purse || 0), off, brk, legs, zones, big, tight: [...legs.values()].filter((l) => l.tight).length };
+    // the flights: every stop with a place (events, trips with a city), plus the season's start and any flights home
+    const R_ = routeOf(p, items), legTo = new Map(), homeAfter = new Map();
+    R_.pts.forEach((pt) => { if (pt.kind === 'home' && pt.after) homeAfter.set(pt.after, pt); else if (pt.x && pt.leg) legTo.set(pt.x, pt.leg); });
+    const legs = R_.pts.map((pt) => pt.leg).filter(Boolean), zl = legs.filter((l) => l.z);
+    const big = zl.length ? zl.reduce((a, b) => (b.z > a.z ? b : a)) : null;
+    return { golf, weeks: weeks.length, best, long: runs.filter((r) => r[2] >= 4), mi: d3.sum(legs, (l) => l.mi), flights: legs.filter((l) => l.mi * 1.609344 >= 400).length, hours: d3.sum(legs, (l) => (l.mi * 1.609344 >= 400 ? (l.mi * 1.609344) / 780 + 0.75 : 0)), home: R_.pts.some((x) => x.kind === 'home'), clash, byTour, purse: d3.sum(golf, (x) => x.purse || 0), off, brk, legTo, homeAfter, zones: d3.sum(legs, (l) => l.z), big, tight: legs.filter((l) => l.tight).length, route: R_ };
   }
 
   // ---------- render ----------
@@ -167,29 +187,35 @@
       <div><span class="k">${esc(T('Weeks of golf', 'Semanas de golf'))}</span><b>${A.weeks}</b><span class="s">${esc(T('longest run', 'racha más larga'))}: ${A.best} ${esc(T(A.best === 1 ? 'week' : 'weeks', A.best === 1 ? 'semana' : 'semanas'))}</span></div>
       <div><span class="k">${esc(T('Weeks off', 'Semanas libres'))}</span><b>${A.weeks ? A.off : '–'}</b><span class="s">${esc(T('between her first and last event', 'entre su primer y su último torneo'))}${A.weeks > 1 ? ` · ${esc(T('longest break', 'parón más largo'))}: ${A.brk} ${esc(T(A.brk === 1 ? 'week' : 'weeks', A.brk === 1 ? 'semana' : 'semanas'))}` : ''}</span></div>
       <div><span class="k">${esc(T('Prize money on offer', 'Bolsa en juego'))}</span><b>${A.purse ? money(A.purse) : '–'}</b><span class="s">${esc(T('total purses of the events picked', 'suma de las bolsas de los torneos elegidos'))}</span></div>
-      <div><span class="k">${esc(T('Miles between events', 'Millas entre torneos'))}</span><b>${A.mi ? Math.round(A.mi).toLocaleString(loc()) : '–'}</b><span class="s">${esc(T('straight line, event to event', 'en línea recta, de torneo a torneo'))}</span></div>
-      <div><span class="k">${esc(T('Time zones crossed', 'Husos horarios cruzados'))}</span><b>${A.zones || '–'}</b><span class="s">${A.big ? `${esc(T('biggest jump', 'mayor salto'))}: ${A.big.z} (${esc(placeOf(A.big.from))} → ${esc(placeOf(A.big.to))})` : esc(T('moves between venues and trips', 'cambios entre sedes y viajes'))}${A.tight ? ` · <span class="pl-tight">${A.tight} ${esc(T(A.tight === 1 ? 'short turnaround' : 'short turnarounds', A.tight === 1 ? 'con poco margen' : 'con poco margen'))}</span>` : ''}</span></div></div>
+      <div><span class="k">${esc(U() === 'km' ? T('Kilometres flown', 'Kilómetros de vuelo') : T('Miles flown', 'Millas de vuelo'))}</span><b>${A.mi ? Math.round(dist(A.mi)).toLocaleString(loc()) : '–'}</b><span class="s">${A.flights ? `${A.flights} ${esc(T(A.flights === 1 ? 'flight' : 'flights', A.flights === 1 ? 'vuelo' : 'vuelos'))} · ${esc(T('about', 'unas'))} ${Math.round(A.hours)} ${esc(T('hours in the air', 'horas de vuelo'))}${A.home ? ` · ${esc(T('with flights home', 'con vuelos a casa'))}` : ''}` : esc(T('straight line, stop to stop', 'en línea recta, de parada en parada'))}</span></div>
+      <div><span class="k">${esc(T('Time zones crossed', 'Husos horarios cruzados'))}</span><b>${A.zones || '–'}</b><span class="s">${A.big ? `${esc(T('biggest jump', 'mayor salto'))}: ${A.big.z} (${esc(A.big.a.place)} → ${esc(A.big.b.place)})` : esc(T('moves between venues and trips', 'cambios entre sedes y viajes'))}${A.tight ? ` · <span class="pl-tight">${A.tight} ${esc(T(A.tight === 1 ? 'short turnaround' : 'short turnarounds', A.tight === 1 ? 'con poco margen' : 'con poco margen'))}</span>` : ''}</span></div></div>
       ${simOK ? '<div id="pl-worth"></div>' : ''}`;
     const TB = A_.travelByTz;
     const hist = TB && TB.length && A.zones ? `<p class="hint">${esc(T('Her first rounds after a move so far, against her usual level (+ is better):', 'Sus primeras vueltas tras un viaje hasta ahora, frente a su nivel habitual (+ es mejor):'))} ${TB.map((b) => `${esc(T(b.k, b.k.replace('time zones', 'husos')))} <b>${esc(A_.signed(b.sg, 2))}</b> (${b.n})`).join(' · ')}.${TB.some((b) => b.n < 15 && /3|6/.test(b.k)) ? ' ' + esc(T('Few long trips yet, so the bigger moves are rough.', 'Aún hay pocos viajes largos, así que los saltos grandes son orientativos.')) : ''}</p>` : '';
     const list = items.length ? `<div class="pl-list">${items.map((x) => {
-      const id = x.kind === 'event' ? x.key : x.id, c = A.clash.get(x), g = A.gaps.get(x), lg = A.legs.get(x);
-      const gp = [g ? `${T('about', 'unas')} ${Math.round(g).toLocaleString(loc())} ${T('miles', 'millas')}` : '', lg ? `${lg.z} ${T(lg.z === 1 ? 'time zone' : 'time zones', lg.z === 1 ? 'huso horario' : 'husos horarios')} ${T(lg.east ? 'east' : 'west', lg.east ? 'al este' : 'al oeste')}` : '', lg ? (lg.days >= 0 ? `${lg.days} ${T(lg.days === 1 ? 'day' : 'days', lg.days === 1 ? 'día' : 'días')} ${T('to adjust', 'para adaptarse')}` : T('dates overlap', 'fechas solapadas')) : '', lg && lg.tight ? T('short turnaround', 'poco margen') : ''].filter(Boolean);
-      return `${gp.length ? `<div class="pl-gap${lg && lg.tight ? ' tight' : ''}">↓ ${esc(gp.join(' · '))}</div>` : ''}<div class="pl-item${x.kind === 'travel' ? ' trav' : ''}${c ? ' clash' : ''}"><span class="pl-d">${esc(range(x.d, x.end))}</span>${pill(x.tour)}<span class="pl-n"><b>${esc(x.name || x.ev)}</b>${x.loc ? `<span class="sub">${esc(x.loc)}</span>` : x.kind === 'travel' && x.tz ? `<span class="sub">${esc(zoneName(x.tz))}</span>` : ''}${simOK && simable(x) && byKey[x.key] ? `<span class="pl-model" data-k="${esc(x.key)}"></span>` : ''}${c ? `<span class="pl-warn">${esc(T('Clashes with', 'Coincide con'))} ${esc(c.map((y) => y.name || y.ev).join(', '))}</span>` : ''}</span>${x.kind === 'event' ? `<select class="pl-st" data-id="${esc(id)}" aria-label="${esc(T('Status', 'Estado'))}">${STATUS.map(([k]) => `<option value="${k}"${(x.status || 'planned') === k ? ' selected' : ''}>${esc(stLabel(k))}</option>`).join('')}</select>` : '<span class="pl-sp"></span>'}<button type="button" class="pl-del" data-id="${esc(id)}" title="${esc(T('Remove', 'Quitar'))}" aria-label="${esc(T('Remove', 'Quitar'))}">×</button></div>`;
-    }).join('')}</div>${A.legs.size ? `<p class="hint pl-note">${esc(T('Time zones use each venue\'s local time on those dates. "Short turnaround" marks a move of 3 or more time zones with fewer days than time zones before the next start (a common rule of thumb is about a day to adjust per time zone).', 'Los husos usan la hora local de cada sede en esas fechas. "Poco margen" marca un cambio de 3 o más husos con menos días que husos antes del siguiente torneo (una regla habitual es un día de adaptación por huso).'))}</p>` : ''}${A.long.length ? `<p class="hint pl-note">${esc(T('Long stretches:', 'Rachas largas:'))} ${A.long.map((r) => `${esc(range(iso(r[0]), iso(r[1] + 6 * 864e5)))} (${r[2]} ${esc(T('weeks in a row', 'semanas seguidas'))})`).join('; ')}.</p>` : ''}` : `<p class="hint">${esc(T('Nothing picked yet. Add events from the list, or add personal travel below.', 'Aún no hay nada. Añade torneos de la lista o un viaje personal abajo.'))}</p>`;
-    const travel = `<form class="pl-travel" id="pl-travel"><h4>${esc(T('Add personal travel', 'Añadir un viaje personal'))}</h4><label>${esc(T('What', 'Qué'))} <input name="name" maxlength="60" placeholder="${esc(T('e.g. Japan trip', 'p. ej. viaje a Japón'))}" required></label><label>${esc(T('From', 'Desde'))} <input type="date" name="d" min="${PL.season}-01-01" max="${PL.season + 1}-01-31" required></label><label>${esc(T('To', 'Hasta'))} <input type="date" name="end" min="${PL.season}-01-01" max="${PL.season + 1}-01-31" required></label><label>${esc(T('Time zone (optional)', 'Huso horario (opcional)'))} <select name="tz"><option value="">${esc(T('Not set', 'Sin indicar'))}</option>${ZONES.map(([z, n]) => `<option value="${esc(z)}">${esc(n)}</option>`).join('')}</select></label><button type="submit">${esc(T('Add', 'Añadir'))}</button></form>`;
+      const id = x.kind === 'event' ? x.key : x.id, c = A.clash.get(x), lg = A.legTo.get(x), hm = A.homeAfter.get(x);
+      const gp = legBits(lg), hp = hm && hm.leg ? legBits(hm.leg) : [];
+      const after = HOME.length ? `<label class="pl-after">✈ ${esc(T('Then', 'Después'))} <select data-id="${esc(id)}" aria-label="${esc(T('Where she flies next', 'A dónde vuela después'))}"><option value="">${esc(T('on to the next stop', 'a la siguiente parada'))}</option>${HOME.map((b) => `<option value="${esc(b.name)}"${x.after === b.name ? ' selected' : ''}>${esc(T('home to', 'a casa,'))} ${esc(b.name)}</option>`).join('')}</select></label>` : '';
+      return `${gp.length ? `<div class="pl-gap${lg && lg.tight ? ' tight' : ''}">↓ ${lg && lg.a.kind === 'home' ? esc(T(`from ${lg.a.place}`, `desde ${lg.a.place}`)) + ' · ' : ''}${esc(gp.join(' · '))}</div>` : ''}<div class="pl-item${x.kind === 'travel' ? ' trav' : ''}${c ? ' clash' : ''}"><span class="pl-d">${esc(range(x.d, x.end))}</span>${pill(x.tour)}<span class="pl-n"><b>${esc(x.name || x.ev)}</b>${x.loc ? `<span class="sub">${esc(x.loc)}</span>` : x.kind === 'travel' && cityOf(x) ? `<span class="sub">${esc(cityOf(x).name)}</span>` : ''}${simOK && simable(x) && byKey[x.key] ? `<span class="pl-model" data-k="${esc(x.key)}"></span>` : ''}${c ? `<span class="pl-warn">${esc(T('Clashes with', 'Coincide con'))} ${esc(c.map((y) => y.name || y.ev).join(', '))}</span>` : ''}${after}</span>${x.kind === 'event' ? `<select class="pl-st" data-id="${esc(id)}" aria-label="${esc(T('Status', 'Estado'))}">${STATUS.map(([k]) => `<option value="${k}"${(x.status || 'planned') === k ? ' selected' : ''}>${esc(stLabel(k))}</option>`).join('')}</select>` : '<span class="pl-sp"></span>'}<button type="button" class="pl-del" data-id="${esc(id)}" title="${esc(T('Remove', 'Quitar'))}" aria-label="${esc(T('Remove', 'Quitar'))}">×</button></div>${hm ? `<div class="pl-home">✈ ${esc(T(`Home to ${hm.name}`, `A casa, ${hm.name}`))}${hp.length ? ' · ' + esc(hp.join(' · ')) : ''}</div>` : ''}`;
+    }).join('')}</div>${A.zones ? `<p class="hint pl-note">${esc(T('Time zones use each venue\'s local time on those dates. "Short turnaround" marks a move of 3 or more time zones with fewer days than time zones before the next start (a common rule of thumb is about a day to adjust per time zone).', 'Los husos usan la hora local de cada sede en esas fechas. "Poco margen" marca un cambio de 3 o más husos con menos días que husos antes del siguiente torneo (una regla habitual es un día de adaptación por huso).'))}</p>` : ''}${A.long.length ? `<p class="hint pl-note">${esc(T('Long stretches:', 'Rachas largas:'))} ${A.long.map((r) => `${esc(range(iso(r[0]), iso(r[1] + 6 * 864e5)))} (${r[2]} ${esc(T('weeks in a row', 'semanas seguidas'))})`).join('; ')}.</p>` : ''}` : `<p class="hint">${esc(T('Nothing picked yet. Add events from the list, or add personal travel below.', 'Aún no hay nada. Añade torneos de la lista o un viaje personal abajo.'))}</p>`;
+    const travel = `<form class="pl-travel" id="pl-travel"><h4>${esc(T('Add personal travel', 'Añadir un viaje personal'))}</h4><label>${esc(T('What', 'Qué'))} <input name="name" maxlength="60" placeholder="${esc(T('e.g. Japan trip', 'p. ej. viaje a Japón'))}" required></label><label>${esc(T('From', 'Desde'))} <input type="date" name="d" min="${PL.season}-01-01" max="${PL.season + 1}-01-31" required></label><label>${esc(T('To', 'Hasta'))} <input type="date" name="end" min="${PL.season}-01-01" max="${PL.season + 1}-01-31" required></label><label>${esc(T('Where (optional)', 'Dónde (opcional)'))} <select name="place"><option value="">${esc(T('Not set', 'Sin indicar'))}</option>${HOME.length ? `<optgroup label="${esc(T('Home bases', 'Casas'))}">${HOME.map((b) => `<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('')}</optgroup>` : ''}<optgroup label="${esc(T('Cities', 'Ciudades'))}">${CITIES.map((c_) => `<option value="${esc(c_.name)}">${esc(c_.name)}</option>`).join('')}</optgroup></select></label><button type="submit">${esc(T('Add', 'Añadir'))}</button></form>`;
     const saveTxt = mode === 'db' ? T('Plans save to this page, so they are here on any device that opens it.', 'Los planes se guardan en esta página, así que están en cualquier dispositivo que la abra.') : T('Plans save in this browser on this device.', 'Los planes se guardan en este navegador, en este dispositivo.');
     box.innerHTML = `<div class="pl-bar"><label>${esc(T('Plan', 'Plan'))} <select id="pl-plan">${plans.map((x) => `<option value="${esc(x.id)}"${x.id === curId ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
         <button type="button" id="pl-new">${esc(T('New', 'Nuevo'))}</button><button type="button" id="pl-copy">${esc(T('Copy', 'Copiar'))}</button><button type="button" id="pl-ren">${esc(T('Rename', 'Renombrar'))}</button><button type="button" id="pl-rm">${esc(T('Delete', 'Borrar'))}</button>
-        <button type="button" id="pl-pdf" class="pl-pdf">${esc(T('Download PDF', 'Descargar PDF'))}</button></div>
+        <button type="button" id="pl-fly" class="pl-fly">✈ ${esc(T('Fly this plan', 'Volar este plan'))}</button><button type="button" id="pl-pdf" class="pl-pdf">${esc(T('Download PDF', 'Descargar PDF'))}</button></div>
       <p class="hint" id="pl-msg">${esc(msg || saveTxt)}</p>
       <div class="pl-grid"><div class="pl-left"><h3>${esc(T('Announced 2027 events', 'Torneos anunciados de 2027'))}</h3>${catalog}</div>
-      <div class="pl-right"><h3>${esc(p.name)}</h3>${stats}${hist}<div class="pl-year" id="pl-year"></div>${list}${travel}</div></div>`;
+      <div class="pl-right"><h3>${esc(p.name)}${p.star ? ` <span class="pl-starred">★ ${esc(T('our schedule', 'nuestro calendario'))}</span>` : ''}</h3>
+        <div class="pl-opts">${HOME.length ? `<label>${esc(T('Season starts from', 'La temporada empieza en'))} <select id="pl-start"><option value="">${esc(T('the first stop', 'la primera parada'))}</option>${HOME.map((b) => `<option value="${esc(b.name)}"${p.start === b.name ? ' selected' : ''}>${esc(b.name)}</option>`).join('')}</select></label>` : ''}
+        <div class="seg pl-units" role="group" aria-label="${esc(T('Distance units', 'Unidades de distancia'))}">${[['mi', T('Miles', 'Millas')], ['km', 'Km']].map(([u, l]) => `<button type="button" data-u="${u}" aria-pressed="${U() === u}">${esc(l)}</button>`).join('')}</div>
+        <button type="button" id="pl-star" aria-pressed="${!!p.star}" title="${esc(T('Use this plan\'s flights home for her travel record as the season is played', 'Usar los vuelos a casa de este plan para su registro de viajes según se juega la temporada'))}">${p.star ? '★' : '☆'} ${esc(p.star ? T('Our schedule', 'Nuestro calendario') : T('Mark as our schedule', 'Marcar como nuestro calendario'))}</button></div>
+        ${stats}${hist}<div class="pl-year" id="pl-year"></div>${list}${travel}</div></div>`;
     drawYear(items);
     paintWorth(); queueSims(items);
     wire(p);
     if (A_.LANG === 'es') applyLang(box);
     built = true;
+    document.dispatchEvent(new CustomEvent('cc-plans'));
   }
   function drawYear(items) {
     const fig = document.getElementById('pl-year'); if (!fig) return;
@@ -218,14 +244,27 @@
     }));
     $$('.pl-del').forEach((b) => b.addEventListener('click', () => { p.items = p.items.filter((x) => (x.kind === 'event' ? x.key : x.id) !== b.dataset.id); persist(p); }));
     $$('.pl-st').forEach((s) => s.addEventListener('change', () => { const it = p.items.find((x) => x.key === s.dataset.id); if (it) { it.status = s.value; persist(p); } }));
+    $$('.pl-after select').forEach((s) => s.addEventListener('change', () => { const it = p.items.find((x) => (x.kind === 'event' ? x.key : x.id) === s.dataset.id); if (it) { if (baseOf(s.value)) it.after = s.value; else delete it.after; persist(p); } }));
+    const st_ = document.getElementById('pl-start');
+    if (st_) st_.addEventListener('change', () => { if (baseOf(st_.value)) p.start = st_.value; else delete p.start; persist(p); });
+    const star = document.getElementById('pl-star');
+    if (star) star.addEventListener('click', async () => {
+      const on = !p.star;
+      for (const x of plans) { if (x.id !== p.id && x.star) { x.star = false; await persist(x, true); } }
+      p.star = on; persist(p);
+    });
+    $$('.pl-units [data-u]').forEach((b) => b.addEventListener('click', () => A_.units && A_.units.set(b.dataset.u)));
+    const fly = document.getElementById('pl-fly');
+    if (fly) fly.addEventListener('click', () => document.dispatchEvent(new CustomEvent('cc-fly', { detail: { plan: p.id } })));
     document.getElementById('pl-travel').addEventListener('submit', (ev) => {
       ev.preventDefault();
       const f = new FormData(ev.target), name = String(f.get('name') || '').trim().slice(0, 60);
       let a = String(f.get('d') || ''), b = String(f.get('end') || '');
       if (!name || !/^\d{4}-\d\d-\d\d$/.test(a) || !/^\d{4}-\d\d-\d\d$/.test(b)) return;
       if (b < a) [a, b] = [b, a];
-      const tz = String(f.get('tz') || ''), it = { kind: 'travel', id: `t${Date.now().toString(36)}`, name, d: a, end: b };
-      if (ZONES.some((z) => z[0] === tz)) it.tz = tz;
+      const pl_ = String(f.get('place') || ''), it = { kind: 'travel', id: `t${Date.now().toString(36)}`, name, d: a, end: b };
+      const c_ = baseOf(pl_) || CITIES.find((x) => x.name === pl_);
+      if (c_) { it.place = c_.name; it.tz = c_.tz; }
       p.items.push(it);
       persist(p);
     });
@@ -274,7 +313,8 @@
     const sum = [`${A.golf.length} ${T('tournaments', 'torneos')}${A.byTour.length ? ' (' + A.byTour.map(([t, n]) => `${TSHORT[t]} ${n}`).join(', ') + ')' : ''}`, `${A.weeks} ${T('weeks of golf', 'semanas de golf')}`, `${T('longest run', 'racha más larga')} ${A.best} ${T(A.best === 1 ? 'week' : 'weeks', A.best === 1 ? 'semana' : 'semanas')}`];
     if (A.purse) sum.push(`${money(A.purse)} ${T('prize money on offer', 'en bolsas')}`);
     if (A.weeks > 1) sum.push(`${A.off} ${T(A.off === 1 ? 'week off' : 'weeks off', A.off === 1 ? 'semana libre' : 'semanas libres')}`);
-    if (A.mi) sum.push(`~${Math.round(A.mi).toLocaleString(loc())} ${T('miles between events', 'millas entre torneos')}`);
+    if (A.mi) sum.push(`~${distTxt(A.mi)} ${T('flown', 'de vuelo')}${A.home ? T(' (with flights home)', ' (con vuelos a casa)') : ''}`);
+    if (A.flights) sum.push(`${A.flights} ${T(A.flights === 1 ? 'flight' : 'flights', A.flights === 1 ? 'vuelo' : 'vuelos')}, ~${Math.round(A.hours)} ${T('hours in the air', 'horas de vuelo')}`);
     if (A.zones) sum.push(`${A.zones} ${T('time zones crossed', 'husos cruzados')}${A.tight ? ` (${A.tight} ${T(A.tight === 1 ? 'short turnaround' : 'short turnarounds', 'con poco margen')})` : ''}`);
     const sl = doc.splitTextToSize(ascii(sum.join('  ·  ')), R - L);
     doc.text(sl, L, 90);
@@ -310,9 +350,10 @@
     const fit = (s, w) => { s = ascii(s); if (doc.getTextWidth(s) <= w) return s; while (s.length > 3 && doc.getTextWidth(s + '...') > w) s = s.slice(0, -1); return s.trimEnd() + '...'; };
     head();
     items.forEach((it) => {
-      const c = A.clash.get(it), lg = A.legs.get(it), r_ = it.kind === 'event' ? simmed.get(it.key) : null;
-      const legT = lg ? `${lg.z} ${T(lg.z === 1 ? 'time zone' : 'time zones', lg.z === 1 ? 'huso' : 'husos')} ${T(lg.east ? 'east' : 'west', lg.east ? 'al este' : 'al oeste')}${lg.days >= 0 ? `, ${lg.days} ${T(lg.days === 1 ? 'day' : 'days', lg.days === 1 ? 'día' : 'días')} ${T('to adjust', 'para adaptarse')}` : ''}${lg.tight ? ` (${T('short turnaround', 'poco margen')})` : ''}` : '';
-      const segs = [c ? [`${T('Clashes with', 'Coincide con')} ${c.map((z) => z.name || z.ev).join(', ')}`, [154, 98, 0]] : null, r_ ? [modelTxt(r_), [110, 117, 130]] : null, legT ? [legT, lg.tight ? [154, 98, 0] : [110, 117, 130]] : null].filter(Boolean);
+      const c = A.clash.get(it), lg = A.legTo.get(it), hm = A.homeAfter.get(it), r_ = it.kind === 'event' ? simmed.get(it.key) : null;
+      const legT = lg && lg.z ? `${lg.a.kind === 'home' ? T(`from ${lg.a.place}: `, `desde ${lg.a.place}: `) : ''}${lg.z} ${T(lg.z === 1 ? 'time zone' : 'time zones', lg.z === 1 ? 'huso' : 'husos')} ${T(lg.east ? 'east' : 'west', lg.east ? 'al este' : 'al oeste')}${lg.days != null && lg.days >= 0 ? `, ${lg.days} ${T(lg.days === 1 ? 'day' : 'days', lg.days === 1 ? 'día' : 'días')} ${T('to adjust', 'para adaptarse')}` : ''}${lg.tight ? ` (${T('short turnaround', 'poco margen')})` : ''}` : '';
+      const homeT = hm ? `${T(`then home to ${hm.place}`, `luego a casa, ${hm.place}`)}${hm.leg ? ` (~${distTxt(hm.leg.mi, true)})` : ''}` : '';
+      const segs = [c ? [`${T('Clashes with', 'Coincide con')} ${c.map((z) => z.name || z.ev).join(', ')}`, [154, 98, 0]] : null, r_ ? [modelTxt(r_), [110, 117, 130]] : null, legT ? [legT, lg.tight ? [154, 98, 0] : [110, 117, 130]] : null, homeT ? [homeT, [31, 91, 214]] : null].filter(Boolean);
       const rowH = segs.length ? 24 : 16;
       if (y + rowH > H - 50) { doc.addPage(); y = 50; head(); }
       if (it.kind === 'travel') { doc.setFillColor(232, 239, 253); doc.rect(L - 4, y - 11, R - L + 8, rowH, 'F'); }
@@ -346,6 +387,14 @@
     await saveFile(fn, doc.output('blob'), m_);
   }
 
+  // what the flight map needs: the plans, a plan's route, and the starred plan's flights home for the season as played
+  document.addEventListener('cc-units', () => { if (built) render(); });
+  window.CC_PLANNER = {
+    plans: () => plans.map((x) => ({ id: x.id, name: x.name, star: !!x.star })),
+    route: (id) => { const x = plans.find((y) => y.id === id); return x ? routeOf(x, itemsOf(x)).pts : []; },
+    starred: () => { const x = plans.find((y) => y.star); return x ? { id: x.id, name: x.name, start: baseOf(x.start), items: itemsOf(x) } : null; },
+    baseOf, cityOf, season: PL.season,
+  };
   // first draw when the tab opens; redraw on language change and resize
   const show = () => { if (!document.getElementById('planner') || document.getElementById('planner').hidden) return; render(); };
   document.addEventListener('click', (e) => {
