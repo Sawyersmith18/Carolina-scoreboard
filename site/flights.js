@@ -81,6 +81,7 @@
   // ---------- state ----------
   let src = years.length ? 'y' + years[0] : 'all', TL = timeline(routeFor(src)), t = 0, playing = false, speed = 1, last = 0, raf = 0;
   let W = 0, H = 0, proj = null, gpath = null, legEls = [], pinEls = [], cur = null, plane = null;
+  let zoomB = null, zt = d3.zoomIdentity, zsel = null;   // the reader's own pan and zoom, kept while it plays
 
   function render() {
     const opts = sources(), groups = [['season', T('Seasons', 'Temporadas')], ['plan', T('Plans from the Season planner', 'Planes del planificador')]];
@@ -89,7 +90,8 @@
       <button type="button" class="fl-btn fl-main" id="fl-play"></button><button type="button" class="fl-btn" id="fl-restart" title="${esc(T('Back to the start', 'Volver al principio'))}" aria-label="${esc(T('Back to the start', 'Volver al principio'))}">⟲</button>
       <div class="seg fl-units" role="group" aria-label="${esc(T('Distance units', 'Unidades de distancia'))}">${[['mi', T('Miles', 'Millas')], ['km', 'Km']].map(([u, l]) => `<button type="button" data-u="${u}" aria-pressed="${U() === u}">${esc(l)}</button>`).join('')}</div>
       <div class="seg fl-speed" role="group" aria-label="${esc(T('Speed', 'Velocidad'))}">${[1, 2, 4].map((s_) => `<button type="button" data-s="${s_}" aria-pressed="${speed === s_}">${s_}×</button>`).join('')}</div></div>
-      <div class="fl-stage" id="fl-stage"><svg id="fl-svg" role="img" aria-label="${esc(T('Map of her flights', 'Mapa de sus vuelos'))}"></svg><div class="fl-date" id="fl-date"></div><div class="fl-card" id="fl-card" aria-live="polite"></div><button type="button" class="fl-big" id="fl-big"></button></div>
+      <div class="fl-stage" id="fl-stage"><svg id="fl-svg" role="img" aria-label="${esc(T('Map of her flights', 'Mapa de sus vuelos'))}"></svg><div class="fl-date" id="fl-date"></div><div class="fl-card" id="fl-card" aria-live="polite"></div><button type="button" class="fl-big" id="fl-big"></button>
+        <div class="fl-zctl" id="fl-zctl"><button type="button" data-z="in" title="${esc(T('Zoom in', 'Acercar'))}" aria-label="${esc(T('Zoom in', 'Acercar'))}">+</button><button type="button" data-z="out" title="${esc(T('Zoom out', 'Alejar'))}" aria-label="${esc(T('Zoom out', 'Alejar'))}">−</button><button type="button" data-z="reset" class="fl-reset" hidden>${esc(T('Reset view', 'Vista inicial'))}</button></div></div>
       <div class="fl-scrub"><input type="range" id="fl-scrub" min="0" max="1000" step="1" value="0" aria-label="${esc(T('Move through the season', 'Recorrer la temporada'))}"><div class="fl-ticks" id="fl-ticks"></div></div>
       <div class="pl-stats fl-count" id="fl-count"></div>
       <div class="legend" id="fl-legend"></div>
@@ -127,27 +129,51 @@
     samples.push([lonC - 14, latC], [lonC + 14, latC], [lonC, Math.max(-80, latC - 8)], [lonC, Math.min(80, latC + 8)]);   // never zoom in tighter than a region
     proj = d3.geoEqualEarth().rotate([-c0, 0]).fitExtent([[18, 18], [W - 18, H - 18]], { type: 'MultiPoint', coordinates: samples });
     gpath = d3.geoPath(proj);
-    svg.append('path').attr('class', 'fl-sea').attr('d', gpath({ type: 'Sphere' }));
-    svg.append('path').attr('class', 'fl-land').attr('d', gpath(land));
-    svg.append('path').attr('class', 'fl-borders').attr('d', gpath(borders));
+    const zg = svg.append('g').attr('class', 'fl-z');
+    zg.append('path').attr('class', 'fl-sea').attr('d', gpath({ type: 'Sphere' }));
+    zg.append('path').attr('class', 'fl-land').attr('d', gpath(land));
+    zg.append('path').attr('class', 'fl-borders').attr('d', gpath(borders));
     const line = (l, f = 1) => gpath({ type: 'LineString', coordinates: d3.range(0, 41).map((k) => l.ip((k / 40) * f)) });
-    svg.append('g').attr('class', 'fl-preview').selectAll('path').data(TL.legs).join('path').attr('d', (l) => line(l));
-    legEls = svg.append('g').attr('class', 'fl-trail').selectAll('path').data(TL.legs).join('path').attr('class', (l) => (l.home ? 'home' : '')).attr('d', (l) => line(l)).nodes();
-    cur = svg.append('path').attr('class', 'fl-cur').node();
-    const gp = svg.append('g').attr('class', 'fl-pins');
+    zg.append('g').attr('class', 'fl-preview').selectAll('path').data(TL.legs).join('path').attr('d', (l) => line(l));
+    legEls = zg.append('g').attr('class', 'fl-trail').selectAll('path').data(TL.legs).join('path').attr('class', (l) => (l.home ? 'home' : '')).attr('d', (l) => line(l)).nodes();
+    cur = zg.append('path').attr('class', 'fl-cur').node();
+    const gp = zg.append('g').attr('class', 'fl-pins');
     pinEls = pts.map((p) => {
       const xy = proj([p.lon, p.lat]), g = gp.append('g').attr('transform', `translate(${xy[0]},${xy[1]})`);
+      g.node().__xy = xy;
       if (p.kind === 'home') g.append('path').attr('d', 'M-5,1 L0,-5 L5,1 L3.5,1 L3.5,5 L-3.5,5 L-3.5,1 Z').attr('class', 'fl-home').attr('fill', HOMEC);
       else g.append('circle').attr('r', p.kind === 'travel' ? 4 : 4.5).attr('class', `fl-pin ${p.res || ''}`).attr('style', p.res === 'plan' ? `fill:${TCOL[p.tour] || '#555'}` : null);
       g.append('title').text(`${p.kind === 'home' ? T('Home: ', 'Casa: ') : ''}${p.name} · ${range(p.d, p.end)}`);
       return g.node();
     });
-    plane = svg.append('g').attr('class', 'fl-plane').node();
+    plane = zg.append('g').attr('class', 'fl-plane').node();
     d3.select(plane).append('path').attr('d', 'M10,0 L5,-1.3 L1,-1.3 L-2.5,-8.5 L-4.6,-8.5 L-2.8,-1.3 L-6.5,-1.3 L-8.6,-3.8 L-10,-3.8 L-9,0 L-10,3.8 L-8.6,3.8 L-6.5,1.3 L-2.8,1.3 L-4.6,8.5 L-2.5,8.5 L1,1.3 L5,1.3 Z');
     // ticks on the scrubber, one per stop
     document.getElementById('fl-ticks').innerHTML = TL.at.map((a, i) => `<i class="${pts[i].kind === 'home' ? 'h' : ''}" style="left:${((100 * a) / TL.total).toFixed(2)}%"></i>`).join('');
     legend(); note();
+    // pan and zoom: drag to move (one finger once zoomed in, so the page still scrolls on a phone), pinch or Ctrl/⌘ + scroll
+    // to zoom, + and − buttons; pins and the plane keep their size. Out as far as the whole globe, in to 16x.
+    const sb = gpath.bounds({ type: 'Sphere' }), sw = sb[1][0] - sb[0][0], sh = sb[1][1] - sb[0][1];
+    zsel = svg; zt = d3.zoomIdentity;
+    zoomB = d3.zoom()
+      .scaleExtent([Math.max(0.25, Math.min(1, W / sw, H / sh)), 16])
+      .extent([[0, 0], [W, H]])
+      .translateExtent([[Math.min(0, sb[0][0]), Math.min(0, sb[0][1])], [Math.max(W, sb[1][0]), Math.max(H, sb[1][1])]])
+      .filter((e) => { if (e.type === 'wheel') return e.ctrlKey || e.metaKey; if (e.type === 'touchstart') return e.touches.length > 1 || zt.k !== 1 || !!zt.x || !!zt.y; return !e.button; })
+      .wheelDelta((e) => Math.max(-0.5, Math.min(0.5, -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey ? 10 : 1))))
+      .on('zoom', (e) => applyZoom(e.transform));
+    svg.call(zoomB).on('dblclick.zoom', null).style('touch-action', 'pan-y');
+    applyZoom(zt);
     drawAt(t);
+  }
+  function applyZoom(tr) {
+    zt = tr;
+    const zg = document.querySelector('#fl-svg .fl-z'); if (zg) zg.setAttribute('transform', tr.toString());
+    const k = 1 / tr.k;
+    pinEls.forEach((el) => { if (el.__xy) el.setAttribute('transform', `translate(${el.__xy[0]},${el.__xy[1]}) scale(${k})`); });
+    const rb = box.querySelector('.fl-reset'); if (rb) rb.hidden = tr.k === 1 && !tr.x && !tr.y;
+    const sv = document.getElementById('fl-svg'); if (sv) sv.classList.toggle('moved', !(tr.k === 1 && !tr.x && !tr.y));
+    if (!playing) drawAt(t);
   }
 
   function legend() {
@@ -163,7 +189,7 @@
     const txt = src[0] === 'p' ? T('Flies the plan as it stands in the Season planner, with its starting point and any flights home.', 'Vuela el plan tal como está en el planificador, con su punto de partida y los vuelos a casa.')
       : y != null && P && y >= P.season ? (P.starred() ? T(`Flights home and trips come from "${P.starred().name}", the plan marked as our schedule in the Season planner.`, `Los vuelos a casa y los viajes salen de "${P.starred().name}", el plan marcado como nuestro calendario en el planificador.`) : T('From 2027 on, mark a plan as "Our schedule" in the Season planner to add the flights home and trips.', 'Desde 2027, marca un plan como "Nuestro calendario" en el planificador para añadir los vuelos a casa y los viajes.'))
       : T('Before 2027 it flies straight from event to event, as the Travel widget counts trips. Flight hours assume about 780 km/h plus 45 minutes; trips under 400 km count as drives. Time zones come from the change in longitude.', 'Antes de 2027 vuela directamente de torneo a torneo, como cuenta los viajes el widget de viajes. Las horas de vuelo suponen unos 780 km/h más 45 minutos; los trayectos de menos de 400 km cuentan como coche. Los husos salen del cambio de longitud.');
-    document.getElementById('fl-note').textContent = txt;
+    document.getElementById('fl-note').textContent = `${txt} ${T('Drag the map to move it; pinch, Ctrl/⌘ + scroll or the + and − buttons zoom, even while it plays. "Reset view" goes back to the default.', 'Arrastra el mapa para moverlo; pellizca, Ctrl/⌘ + rueda o los botones + y − hacen zoom, también mientras se reproduce. "Vista inicial" vuelve a la vista por defecto.')}`;
   }
 
   // ---------- one frame ----------
@@ -189,7 +215,7 @@
       const nx = TL.legs[Math.max(0, arrived - 1)];
       if (nx && pos) { const p1 = proj(nx.ip(0.02)); if (p1) ang = (Math.atan2(p1[1] - pos[1], p1[0] - pos[0]) * 180) / Math.PI; }
     }
-    if (pos) plane.setAttribute('transform', `translate(${pos[0].toFixed(1)},${pos[1].toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    if (pos) plane.setAttribute('transform', `translate(${pos[0].toFixed(1)},${pos[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(1 / zt.k).toFixed(3)})`);
     plane.style.display = t === 0 && !playing ? 'none' : '';
     // totals so far
     let mi = 0, h = 0, z = 0, nFl = 0;
@@ -243,6 +269,11 @@
     document.getElementById('fl-restart').addEventListener('click', () => { pause(); t = 0; drawAt(0); });
     box.querySelectorAll('.fl-speed [data-s]').forEach((b) => b.addEventListener('click', () => { speed = +b.dataset.s; box.querySelectorAll('.fl-speed [data-s]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
     box.querySelectorAll('.fl-units [data-u]').forEach((b) => b.addEventListener('click', () => A_.units && A_.units.set(b.dataset.u)));
+    document.getElementById('fl-zctl').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b || !zoomB || !zsel) return;
+      if (b.dataset.z === 'reset') zsel.transition().duration(350).call(zoomB.transform, d3.zoomIdentity);
+      else zsel.transition().duration(250).call(zoomB.scaleBy, b.dataset.z === 'in' ? 2 : 0.5);
+    });
     const sc = document.getElementById('fl-scrub');
     sc.addEventListener('input', () => { const v = +sc.value; if (playing) pause(); drawAt((v / 1000) * TL.total); });
   }

@@ -611,3 +611,11 @@ details.fold{list-style:none}
 .fl-lg.trip{background:transparent;border:2px solid #1f5bd6}.fl-lg.homeic{background:#1f5bd6;border-radius:2px}
 .fl-lg.dash{width:18px;height:0;border-radius:0;border-top:2px dashed #1f5bd6;background:none;vertical-align:3px}
 .tr-units{float:right;margin:0 0 8px 8px}
+/* season in flight: pan and zoom */
+.fl-z path{vector-effect:non-scaling-stroke}
+#fl-svg{cursor:grab}
+#fl-svg:active{cursor:grabbing}
+.fl-zctl{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.fl-zctl button{min-width:34px;min-height:34px;border:1px solid var(--rule);border-radius:6px;background:color-mix(in srgb,var(--plate) 92%,transparent);color:var(--ink);cursor:pointer;font:600 17px/1 var(--sans);box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.fl-zctl .fl-reset{font:500 12px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em;padding:0 10px}
+.fl-zctl button:hover{border-color:var(--ink)}
