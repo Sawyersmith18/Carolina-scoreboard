@@ -48,9 +48,10 @@ def pdate(s):
 
 
 def schedule(root):
-    """The LPGA 2027 schedule plus the LET list (2026 dates moved to 2027 until the 2027 LET schedule is out), as app.js builds it."""
+    """The LPGA 2027 schedule, the 2027 Epson Tour schedule, plus the LET list (2026 dates moved to 2027 until the 2027 LET schedule is out), as app.js builds it."""
     out = [dict(e, tour="LPGA") for e in raw(root, "schedule_2027.json", {}).get("events", []) if e.get("type") != "team"]
     out += [dict(e, tour="LET", d=re.sub(r"^2026", "2027", e["d"]), end=re.sub(r"^2026", "2027", e.get("end", "") or "")) for e in raw(root, "schedule_let.json", {}).get("events", [])]
+    out += [dict(e, tour="Epson") for e in raw(root, "schedule_epson.json", {}).get("events", [])]
     return sorted(out, key=lambda e: e["d"])
 
 

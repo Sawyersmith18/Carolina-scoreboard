@@ -145,11 +145,17 @@ Sources: lpga.com (LPGA events: every player's scorecard), ESPN (majors, Augusta
 
 `scripts/skill.py` (the field engine) runs right after it and writes `data/skill.json`. Following the method Data Golf publishes, it puts every round in the stored fields on one scale by taking out how hard that round played. It then tracks every player's level round by round with a Kalman filter, so each player gets a level, its uncertainty and her own round-to-round spread. LPGA season strokes gained and the Rolex Ranking count as extra readings. It also fits how hard a course plays for the average LPGA-field player, from tour, par and length, turf, weather and round, and adds her own heavily shrunk adjustments on top. A gradient-boosting model and a ridge regression on form, rest, experience, wind and driving distance are tested every run, and each is used only if it beats the tracked level in every test season. The script back-tests itself against the old ratings each run, and the results appear under Predictor → About the model. The Course predictor averages the engine with `model.py` for her score. The simulator, cut chances, course fit, status tracker and Olympic projection use the engine alone. It needs numpy; scikit-learn is optional and only used for the gradient-boosting check. Pages without `data/skill.json` (Caroline's) keep the old behaviour.
 
+## The 2027 schedules
+
+`raw/schedule_2027.json` (LPGA), `raw/schedule_epson.json` (Epson Tour: 20 events, the three Major Series events marked `major`) and `raw/schedule_let.json` (LET, the 2026 calendar standing in until the 2027 one is announced). All three feed the course predictor's course list, the 2027 course fit table (LPGA, LET, Epson or All), the week-ahead card and the next-start logic. Epson events use the LPGA set-up in the models until she has Epson rounds. Epson cut chances wait for stored Epson fields.
+
 ## Tee times, watch guide and playing partners
 
 `scripts/fetch_teetimes.py` runs inside the weekly update. For each pro event she has played since 2024, it stores every player's tee time, starting tee and group once, in `raw/teetimes/`. LPGA events and majors come from ESPN. LET events come from the LET's own scoring feed, which numbers the groups. It also writes `raw/next_tee.json` with her next start's tee sheet once the draw is out. `skill.py` turns the stored groups into the Playing partners widget (Vs the field tab).
 
 The watch guide sits in the week-ahead card. It shows her tee time in each round, her starting hole and playing partners, and estimated halfway and finish times, in a time zone you pick. The default is Chicago in English and Madrid in Spanish, and each language remembers your own choice. On the GitHub Pages copy it reads LPGA tee times live from ESPN when the page opens. The Claude artifact shows the tee sheet as of its last refresh.
+
+The **Tee times** workflow (`.github/workflows/teetimes.yml`) runs only that tee-time and group step, on Wednesday and Friday nights (Chicago time). Wednesday's run catches the draw for rounds 1 and 2; Friday's catches round 3 once the cut is made. It rebuilds and republishes the page only when her tee sheet is new or has changed, and you can also run it by hand from the Actions tab. Epson Tour tee times aren't published anywhere the scripts can read yet, so the watch guide covers LPGA and LET starts.
 
 ## Things that only work outside the Claude viewer
 

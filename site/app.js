@@ -1231,18 +1231,19 @@ function schList() {
   const out = [];
   ((D.schedule || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schL${i}`, tour: 'LPGA', tier: 'lpga' }));
   ((D.schedule_let || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schE${i}`, tour: 'LET', tier: 'let' }));
+  ((D.schedule_epson || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schP${i}`, tour: 'Epson', tier: 'lpga' }));   // Epson set-ups are pro set-ups: the LPGA tier is the nearest the models know
   return out;
 }
 function schOpts() {
   const L = schList(), g = (t, lab) => `<optgroup label="${lab}">${L.filter((x) => x.tour === t).map((x) => `<option value="${x.val}">${esc(fD(pD(x.d)).replace(/, \d{4}$/, ''))} · ${esc(x.ev)} (${esc(x.course)})${M.courses[ckeyJS(x.course)] ? '' : ' · new to her'}</option>`).join('')}</optgroup>`;
-  return g('LPGA', '2027 LPGA schedule') + g('LET', 'LET schedule (2026 venues until 2027 is out)');
+  return g('LPGA', '2027 LPGA schedule') + g('LET', 'LET schedule (2026 venues until 2027 is out)') + (((D.schedule_epson || {}).events || []).length ? g('Epson', '2027 Epson Tour schedule') : '');
 }
 function loadCourse() {
   let k = $('#pr-course').value;
   const sch = k.startsWith('__sch') ? schList().find((x) => x.val === k) : null;
   if (sch) {
     const known = M.courses[ckeyJS(sch.course)];
-    pred = { ev: sch.ev, type: sch.type, key: ckeyJS(sch.course), name: sch.course, lat: sch.lat ?? (known && known.lat), lon: sch.lon ?? (known && known.lon),
+    pred = { ev: sch.ev, type: sch.type, tour: sch.tour, key: ckeyJS(sch.course), name: sch.course, lat: sch.lat ?? (known && known.lat), lon: sch.lon ?? (known && known.lon),
       pars: (sch.pars || (known && known.pars) || [4, 4, 3, 4, 5, 4, 3, 4, 5, 4, 4, 3, 4, 5, 4, 3, 4, 5]).slice(),
       yards: (sch.yards || (known && known.yards) || Array(18).fill('')).slice(), wx: [] };
     $('#pr-date').value = sch.tour === 'LET' && sch.d.startsWith('2026') ? '2027' + sch.d.slice(4) : sch.d; $('#pr-tier').value = sch.tier; if (sch.turf) $('#pr-turf').value = sch.turf;
@@ -1320,7 +1321,9 @@ function runPredict() {
   let total = d3.sum(rt); const sdT = sd * Math.sqrt(n);
   const fmtTP = (v) => (Math.abs(v) < 0.05 ? 'E' : tp(Math.round(v * 10) / 10));
   let cutHtml = '';
-  if (SK && RT && RT.events && (tier === 'lpga' || tier === 'let') && n >= 2) {
+  if (pred.tour === 'Epson') {
+    cutHtml = '<div><span class="k">Chance to make the cut</span><b>–</b><span class="s">needs stored Epson Tour fields</span></div>';
+  } else if (SK && RT && RT.events && (tier === 'lpga' || tier === 'let') && n >= 2) {
     const tour = tier === 'let' ? 'LET' : 'LPGA', evN = { ev: pred.ev || pred.name || '', type: pred.type, rounds: n };
     const pc_ = herCutChance(evN, tour, courseFitRel({ pars: pred.pars, yards: pred.yards, tier, turf, key: pred.key }), 1500);
     cutHtml = pc_ == null ? (cutRule(evN.ev, tour, pred.type) ? '' : '<div><span class="k">Chance to make the cut</span><b>no cut</b><span class="s">everyone plays every round</span></div>') : `<div><span class="k">Chance to make the cut</span><b>${Math.round(100 * pc_)}%</b><span class="s">simulated against a typical field for that event</span></div>`;
@@ -1570,8 +1573,9 @@ let fitRows = [];
 let fitTour = 'lpga', fitSort = 'date';
 function fitEvents(tour) {
   const out = [];
-  if (tour !== 'let') ((D.schedule || {}).events || []).forEach((ev, i) => out.push({ ...ev, tour: 'LPGA', tier: 'lpga', val: `__schL${i}` }));
-  if (tour !== 'lpga') ((D.schedule_let || {}).events || []).forEach((ev, i) => { if (tour === 'both' && /AIG Women's Open|Evian Championship/.test(ev.ev)) return; out.push({ ...ev, tour: 'LET', tier: 'let', val: `__schE${i}` }); });   // majors appear once, under the LPGA
+  if (tour === 'lpga' || tour === 'both') ((D.schedule || {}).events || []).forEach((ev, i) => out.push({ ...ev, tour: 'LPGA', tier: 'lpga', val: `__schL${i}` }));
+  if (tour === 'epson' || tour === 'both') ((D.schedule_epson || {}).events || []).forEach((ev, i) => out.push({ ...ev, tour: 'Epson', tier: 'lpga', val: `__schP${i}` }));
+  if (tour === 'let' || tour === 'both') ((D.schedule_let || {}).events || []).forEach((ev, i) => { if (tour === 'both' && /AIG Women's Open|Evian Championship/.test(ev.ev)) return; out.push({ ...ev, tour: 'LET', tier: 'let', val: `__schE${i}` }); });   // majors appear once, under the LPGA
   return out;
 }
 function fitRowsFor(evs) {
@@ -1597,11 +1601,12 @@ function renderFit() {
   const sorted = rows.slice().sort(fitSort === 'date' ? (a, b) => (a.ev.d < b.ev.d ? -1 : 1) : (a, b) => b.fit - a.fit);
   const SL = D.schedule_let || {}, S = D.schedule;
   const tag = (r) => (r.ev.type !== 'regular' ? ` · <i>${r.ev.type === 'major' ? 'major' : r.ev.type === 'team' ? 'team event' : 'limited field'}</i>` : '');
-  box.innerHTML = `<div class="seg" role="group" aria-label="Tour" id="fit-tour">${[['lpga', 'LPGA 2027'], ['let', 'LET'], ['both', 'Both']].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${fitTour === k}">${l}</button>`).join('')}</div>
+  box.innerHTML = `<div class="seg" role="group" aria-label="Tour" id="fit-tour">${[['lpga', 'LPGA 2027'], ['let', 'LET'], ...(((D.schedule_epson || {}).events || []).length ? [['epson', 'Epson 2027']] : []), ['both', 'All']].map(([k, l]) => `<button type="button" data-t="${k}" aria-pressed="${fitTour === k}">${l}</button>`).join('')}</div>
   <div class="seg" role="group" aria-label="Order" id="fit-sort">${[['date', 'Schedule order'], ['fit', 'Best fit first']].map(([k, l]) => `<button type="button" data-s="${k}" aria-pressed="${fitSort === k}">${l}</button>`).join('')}</div>
   <div class="scroll mt"><table class="mini-t fit"><thead><tr><th>Fit</th><th>Dates</th><th>Event</th>${fitTour === 'both' ? '<th>Tour</th>' : ''}<th class="n">Expected round</th><th class="n">Cut chance</th><th>Basis</th><th>Her history</th><th></th></tr></thead><tbody>${sorted.map((r) => `<tr class="${r.ev.type}"><td class="n"><b class="${r.fit > 0 ? 'u' : ''}">${signed(r.fit)}</b></td><td class="sub">${esc(fD(pD(r.ev.d)))}</td><td><b>${esc(r.ev.ev)}</b><div class="sub">${esc(r.ev.course)} · ${esc(r.ev.loc)}${r.ev.pars ? ` · par ${r.par}${r.ev.yards ? `, ${d3.sum(r.ev.yards).toLocaleString()} yd` : ''}` : ''}${tag(r)}</div></td>${fitTour === 'both' ? `<td class="sub">${r.ev.tour}</td>` : ''}<td class="n">${fmtTPx(r.per[0])}<div class="sub">80%: ${rng80(r.per[0])}</div></td><td class="n">${r.cut == null || r.ev.type === 'limited' || r.ev.type === 'team' ? '–' : pc(r.cut)}</td><td class="sub">${esc(r.basis)}</td><td class="sub">${r.past.map((e) => `${esc(e.pos)} ${e.d.slice(0, 4)}`).join(', ') || '–'}</td><td><button type="button" class="btn sm" data-fit="${esc(r.ev.val)}">Predict</button></td></tr>`).join('')}</tbody></table></div>
   ${SK ? '<p class="hint">Fit is how many strokes a round she should gain (positive) or lose on the field there compared with an ordinary course: her record at the course and how her game has suited its turf and length against everyone else, each pulled hard towards zero until the evidence is strong. How hard the course plays for everyone does not count, because it hits the whole field. Expected round is her score to par: half the field engine, half her hole-by-hole model. Cut chance is simulated against a typical field for the event. LET courses use their real pars and yardages from the LET\'s scorecards. The 80% line under each expected round is where about 8 of 10 of her rounds there should land.</p>' : '<p class="hint">Fit is how many strokes a round better (positive) or worse than her average course on that tour the model expects her to score there, using her record at the course, the field\'s hole difficulty, course length and estimated turf. LET courses use their real pars and yardages from the LET\'s scorecards. New courses rely on turf, length and tour, so their fit sits near zero. The 80% line under each expected round is where about 8 of 10 of her rounds there should land.</p>'}
-  <p class="hint">LPGA: <a href="${esc(S.url)}" target="_blank" rel="noopener">${esc(S.src)}</a>.${SL.events ? ` LET: ${esc(SL.note)} Source: <a href="${esc(SL.url)}" target="_blank" rel="noopener">${esc(SL.src)}</a>.` : ''}</p>`;
+  ${(fitTour === 'epson' || fitTour === 'both') && D.schedule_epson ? '<p class="hint">Epson Tour events use the LPGA set-up in the model, since she has no Epson rounds yet. Cut chances need stored Epson fields, so they show once she has played some Epson events.</p>' : ''}
+  <p class="hint">LPGA: <a href="${esc(S.url)}" target="_blank" rel="noopener">${esc(S.src)}</a>.${SL.events ? ` LET: ${esc(SL.note)} Source: <a href="${esc(SL.url)}" target="_blank" rel="noopener">${esc(SL.src)}</a>.` : ''}${D.schedule_epson && D.schedule_epson.events ? ` Epson Tour: <a href="${esc(D.schedule_epson.url)}" target="_blank" rel="noopener">${esc(D.schedule_epson.src)}</a>.` : ''}</p>`;
   box.querySelectorAll('button[data-fit]').forEach((b) => b.addEventListener('click', () => { $('#pr-course').value = b.dataset.fit; loadCourse(); $('#predict').scrollIntoView({ behavior: 'smooth' }); }));
   box.querySelector('#fit-tour').addEventListener('click', (e) => { const b = e.target.closest('[data-t]'); if (!b) return; fitTour = b.dataset.t; renderFit(); });
   box.querySelector('#fit-sort').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; fitSort = b.dataset.s; renderFit(); });
@@ -2017,7 +2022,10 @@ ES_PH.push(
 ES_PH.unshift([new RegExp(Object.keys(ES_NOTES).map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), (m) => ES_NOTES[m]]);
 Object.assign(ES, {
   'Her level, tracked round by round': 'Su nivel, seguido vuelta a vuelta',
-  'Watch guide': 'Guía para verla', 'Time zone': 'Huso horario', 'Course time': 'Hora del campo', 'Chicago': 'Chicago', 'Madrid': 'Madrid', 'New York': 'Nueva York', 'Los Angeles': 'Los Ángeles', 'London': 'Londres',
+  'Watch guide': 'Guía para verla',
+  'Every event on the 2027 LPGA, LET and Epson Tour schedules, in schedule order or ranked by how well the model expects the course to suit her. Press Predict on any row to open that event in the predictor.': 'Cada torneo de los calendarios 2027 del LPGA, el LET y el Epson Tour, en orden de calendario u ordenados según lo bien que el modelo espera que le encaje el campo. Pulsa Predecir en cualquier fila para abrir ese torneo en el predictor.',
+  'Epson 2027': 'Epson 2027', 'needs stored Epson Tour fields': 'necesita fields del Epson Tour guardados', '2027 Epson Tour schedule': 'Calendario 2027 del Epson Tour',
+  'Epson Tour events use the LPGA set-up in the model, since she has no Epson rounds yet. Cut chances need stored Epson fields, so they show once she has played some Epson events.': 'Los torneos del Epson Tour usan en el modelo la preparación del LPGA, porque aún no tiene vueltas en el Epson. Las probabilidades de corte necesitan fields del Epson guardados, así que aparecerán cuando haya jugado algunos torneos del Epson.', 'Time zone': 'Huso horario', 'Course time': 'Hora del campo', 'Chicago': 'Chicago', 'Madrid': 'Madrid', 'New York': 'Nueva York', 'Los Angeles': 'Los Ángeles', 'London': 'Londres',
   'Round': 'Vuelta', 'Day': 'Día', 'Tees off': 'Sale', 'Off': 'Desde', 'Playing with': 'Juega con', 'Halfway': 'A mitad', 'Done': 'Acaba', 'On course': 'En el campo', 'not split by tee yet': 'aún sin separar por tee',
   'Her tee times, playing partners and when to tune in show here once the draw is published, usually two days before the first round.': 'Sus horas de salida, sus compañeras de partido y cuándo verla aparecen aquí cuando se publica el orden de salida, normalmente dos días antes de la primera vuelta.',
   'On TV in the US:': 'En televisión en EE. UU.:', 'Tee times read live from ESPN just now.': 'Horas de salida leídas en directo de ESPN ahora mismo.', 'Tee times as stored by the last update.': 'Horas de salida guardadas en la última actualización.',
@@ -2688,7 +2696,7 @@ function renderCondField() {
 function nextEvent() {
   const today = new Date().toISOString().slice(0, 10);
   const up = (RT && RT.upcoming || []).find((u) => u.start >= today);
-  const sch = [...((D.schedule || {}).events || []).filter((e) => e.type !== 'team').map((e) => ({ ...e, tour: 'LPGA', tier: 'lpga' })), ...((D.schedule_let || {}).events || []).map((e) => ({ ...e, tour: 'LET', tier: 'let', d: e.d.replace(/^2026/, '2027') }))].filter((e) => e.d >= today).sort((a, b) => (a.d < b.d ? -1 : 1));
+  const sch = [...((D.schedule || {}).events || []).filter((e) => e.type !== 'team').map((e) => ({ ...e, tour: 'LPGA', tier: 'lpga' })), ...((D.schedule_let || {}).events || []).map((e) => ({ ...e, tour: 'LET', tier: 'let', d: e.d.replace(/^2026/, '2027') })), ...((D.schedule_epson || {}).events || []).map((e) => ({ ...e, tour: 'Epson', tier: 'lpga' }))].filter((e) => e.d >= today).sort((a, b) => (a.d < b.d ? -1 : 1));
   if (up) { const m = sch.find((e) => Math.abs(pD(e.d) - pD(up.start)) < 4 * 864e5); return { ev: m || { ev: up.name, d: up.start, tour: up.tour, tier: up.tour.toLowerCase() }, up, entered: true }; }
   const firstLPGA = sch.find((e) => e.tour === 'LPGA' && e.type === 'regular');
   return firstLPGA ? { ev: firstLPGA, up: null, entered: false } : null;
