@@ -2275,14 +2275,14 @@ function renderOlympics() {
 /* ---------- CC vs Sawyer: a separate, living rivalry tab ---------- */
 let rivDb = null, rivRounds = (D.rivalry && D.rivalry.rounds) || [], rivLive = false;
 const VIEWS = {
-  overview: ['now', 'week', 'season', 'status', 'ranking', 'olympics', 'tracker'],
-  results: ['map', 'events', 'results', 'rounds', 'calendar', 'matchplay', 'earnings', 'milestones'],
-  stats: ['splits', 'partgame', 'profile', 'scoring', 'courses', 'conditions', 'travel', 'flights', 'clutch', 'situations', 'records'],
+  overview: ['now', 'week', 'season', 'status', 'tracker', 'ranking', 'olympics'],
+  results: ['map', 'calendar', 'events', 'rounds', 'results', 'matchplay', 'earnings', 'milestones'],
+  stats: ['profile', 'partgame', 'scoring', 'splits', 'clutch', 'situations', 'courses', 'conditions', 'travel', 'flights', 'records'],
   field: ['field', 'vsfield', 'strength', 'h2hladder', 'partners'],
   predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],
   cards: ['scorecards'],
   plan: ['planner'],
-  about: ['team', 'coverage', 'rolexsave', 'next'],
+  about: ['team', 'coverage', 'next', 'rolexsave'],
 };
 if (!(D.planner && D.planner.events)) { delete VIEWS.plan; ['planner'].forEach((id) => { const s_ = document.getElementById(id); if (s_) s_.remove(); }); const b_ = document.querySelector('.viewtabs [data-view="plan"]'); if (b_) b_.remove(); }
 if (!(D.skill && D.skill.partners)) { VIEWS.field = VIEWS.field.filter((x) => x !== 'partners'); const ps = document.getElementById('partners'); if (ps) ps.remove(); }
