@@ -2064,6 +2064,8 @@ ES_RX.push([/^Fitted (\d{4}-\d{2}-\d{2}) on ([\d,]+) rounds by ([\d,]+) players 
 const ES_ATTR = ['aria-label', 'title', 'placeholder', 'label'];
 
 let LANG = 'en'; const orig = new WeakMap(); let mo = null;
+Object.assign(ES, {"Season planner": "Planificador", "Sketch possible 2027 calendars from every announced event, add personal travel, and print a plan as a PDF. Getting into each event still depends on status and rankings, so mark the ones that are a stretch. Keep as many plans as you like.": "Esboza posibles calendarios de 2027 con todos los torneos anunciados, añade viajes personales e imprime un plan en PDF. Entrar en cada torneo sigue dependiendo de su categoría y sus rankings, así que marca los que sean difíciles. Guarda tantos planes como quieras.", "The LET has announced its season through early May; the rest is added when it is released.": "El LET ha anunciado su temporada hasta principios de mayo; el resto se añade cuando se publique.", "2027 dates are added when the WAPT releases its schedule.": "Las fechas de 2027 se añaden cuando el WAPT publique su calendario.", "2027 dates are added when the NXXT releases its schedule.": "Las fechas de 2027 se añaden cuando el NXXT publique su calendario.", "Qualifying sites and dates are added when the USGA announces them (it named the 2026 sites in February).": "Las sedes y fechas de clasificación se añaden cuando la USGA las anuncie (las de 2026 las dio a conocer en febrero)."});
+Object.assign(ES, {"she averaged 0.75 fewer strokes than that player (better)": "ella hizo de media 0.75 golpes menos que esa jugadora (mejor)", "that player averaged 0.75 fewer (worse for her)": "esa jugadora hizo de media 0.75 menos (peor para ella)"});
 function trNode(n) {
   const raw = orig.has(n) ? orig.get(n) : n.nodeValue; const s = raw.trim(); if (!s) return;
   const t = trStr(s);
@@ -2195,8 +2197,10 @@ const VIEWS = {
   field: ['field', 'vsfield', 'strength', 'h2hladder', 'partners'],
   predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],
   cards: ['scorecards'],
+  plan: ['planner'],
   about: ['team', 'coverage', 'rolexsave', 'next'],
 };
+if (!(D.planner && D.planner.events)) { delete VIEWS.plan; ['planner'].forEach((id) => { const s_ = document.getElementById(id); if (s_) s_.remove(); }); const b_ = document.querySelector('.viewtabs [data-view="plan"]'); if (b_) b_.remove(); }
 if (!(D.skill && D.skill.partners)) { VIEWS.field = VIEWS.field.filter((x) => x !== 'partners'); const ps = document.getElementById('partners'); if (ps) ps.remove(); }
 const viewOf = (id) => Object.keys(VIEWS).find((k) => VIEWS[k].includes(id)) || 'overview';
 let curView = 'overview';
@@ -2211,6 +2215,7 @@ function showTab(t, keepScroll) {
     document.querySelectorAll('main > section.sec').forEach((sec) => { sec.hidden = !order.includes(sec.id); sec.style.order = order.indexOf(sec.id); });
   }
   $('#rivalry').hidden = !riv;
+  { const ri = document.querySelector('.rail-in'); if (ri) ri.style.display = t === 'plan' ? 'none' : ''; }   // the era/year filters don't apply to the planner
   document.querySelectorAll('.viewtabs [data-view]').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === t));
   if (riv) renderRivalry(); else renderJump();
   if (!keepScroll) window.scrollTo(0, 0);
@@ -2227,7 +2232,7 @@ function showTab(t, keepScroll) {
 }
 
 /* ---------- jump bar: the widgets in the current view, plus a finder for every widget ---------- */
-const VIEW_LABEL = { overview: 'Overview', results: 'Results', stats: 'Stats', field: 'Vs the field', predict: 'Predictor', cards: 'Scorecards', about: 'About the data' };
+const VIEW_LABEL = { overview: 'Overview', results: 'Results', stats: 'Stats', field: 'Vs the field', predict: 'Predictor', cards: 'Scorecards', plan: 'Season planner', about: 'About the data' };
 function secTitle(id) { const h = document.querySelector(`#${id} > h2`); return h ? h.textContent.trim() : id; }
 function renderJump() {
   const box = $('#jump'); if (!box) return;
@@ -2889,6 +2894,7 @@ function renderH2HLadder() {
   const shown = hlSort === 'all' ? list.slice(0, hlLim) : list;
   const th = (k, l, n) => `<th class="${n ? 'n' : ''}${hlSort === 'all' ? ' sortable' : ''}" data-col="${k}">${l}${hlSort === 'all' && hlCol === k ? (hlDir > 0 ? ' ▲' : ' ▼') : ''}</th>`;
   box.innerHTML = `<div class="seg" role="group" id="h2hl-sort">${modes.map(([k, l]) => `<button type="button" data-k="${k}" aria-pressed="${hlSort === k}">${l}</button>`).join('')}</div>${extra}
+    <div class="h2h-key"><span class="k">Strokes a round</span><span><b class="u">+0.75</b> <span>she averaged 0.75 fewer strokes than that player (better)</span></span><span><b>−0.75</b> <span>that player averaged 0.75 fewer (worse for her)</span></span></div>
     <div class="scroll mt"><table class="mini-t"><thead><tr>${th('name', 'Opponent')}${th('ev', 'Events', 1)}${th('n', 'Rounds', 1)}${th('w', 'She was better', 1)}${th('l', 'Opponent better', 1)}${th('diff', 'Strokes a round', 1)}${hlSort === 'all' ? th('last', 'Last met', 1) : ''}</tr></thead><tbody>${shown.map((h, i) => `<tr class="clk" data-i="${i}"><td><b>${esc(h.name)}</b></td><td class="n">${h.ev}</td><td class="n">${h.n}</td><td class="n">${h.w}</td><td class="n">${h.l}</td><td class="n"><b class="${h.diff >= 0 ? 'u' : ''}">${signed(h.diff, 2)}</b></td>${hlSort === 'all' ? `<td class="n sub">${esc(h.last ? h.last.slice(0, 4) : '')}</td>` : ''}</tr><tr class="det" data-d="${i}" hidden><td colspan="7">${h.evs.slice().sort((a, b) => ((byId.get(a[0]) || {}).d < (byId.get(b[0]) || {}).d ? 1 : -1)).map((e) => { const ev = byId.get(e[0]) || {}; return `<div class="sub">${esc(ev.d || '')} · ${esc(ev.ev || e[0])}: ${e[1]} rounds, her ${e[2]} vs ${e[3]} (${signed((e[3] - e[2]) / e[1], 1)} a round)</div>`; }).join('')}</td></tr>`).join('')}</tbody></table></div>
     ${hlSort === 'all' && list.length > hlLim ? `<button type="button" class="btn mt" id="h2hl-more">Show ${Math.min(100, list.length - hlLim)} more</button>` : ''}
     <p class="hint">Every stroke-play round she shared with each player in the stored fields${hlSort === 'all' ? '' : ' (opponents met at least four rounds)'}. "Strokes a round" is positive when she scored lower on average. ${hlSort === 'all' ? 'Click a column to sort, click a row for the events.' : 'Click a row for the events.'}</p>`;
@@ -2954,4 +2960,6 @@ function renderOlyProj() {
 }
 
 initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang();
+// the few page helpers the add-on scripts (planner.js) use; everything else here stays private to this block
+window.CC_APP = { D, esc, ES, applyLang, saveFile, get LANG() { return LANG; } };
 }

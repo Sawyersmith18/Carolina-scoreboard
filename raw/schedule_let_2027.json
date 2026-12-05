@@ -1,0 +1,73 @@
+{
+ "season": 2027,
+ "tour": "LET",
+ "provisional": true,
+ "src": "LET early-season calendar (\"what the early part of next season currently looks like\"), shared 4 Dec 2026",
+ "note": "Provisional; the LET had not published its full 2027 schedule. Coordinates are approximate.",
+ "events": [
+  {
+   "d": "2027-03-04",
+   "end": "2027-03-07",
+   "ev": "WPGA Championship",
+   "course": "Sanctuary Cove Golf and Country Club",
+   "loc": "Sanctuary Cove, Queensland, Australia",
+   "lat": -27.85,
+   "lon": 153.36
+  },
+  {
+   "d": "2027-03-11",
+   "end": "2027-03-14",
+   "ev": "Women's Australian Open",
+   "course": "The Royal Adelaide Golf Club",
+   "loc": "Adelaide, Australia",
+   "lat": -34.86,
+   "lon": 138.5
+  },
+  {
+   "d": "2027-03-18",
+   "end": "2027-03-21",
+   "ev": "New Zealand Women's Open pres. by Craigs Investment Partners",
+   "course": "Wainui Golf Club",
+   "loc": "Wainui, New Zealand",
+   "lat": -36.58,
+   "lon": 174.62
+  },
+  {
+   "d": "2027-04-01",
+   "end": "2027-04-04",
+   "ev": "Lalla Meryem Cup",
+   "course": "Royal Golf Dar Es Salam",
+   "loc": "Rabat, Morocco",
+   "lat": 33.96,
+   "lon": -6.8,
+   "tbc": true
+  },
+  {
+   "d": "2027-04-15",
+   "end": "2027-04-18",
+   "ev": "Joburg Ladies Open",
+   "course": "Randpark Golf Club",
+   "loc": "Johannesburg, South Africa",
+   "lat": -26.11,
+   "lon": 27.96
+  },
+  {
+   "d": "2027-04-22",
+   "end": "2027-04-25",
+   "ev": "Investec SA Women's Open Championship",
+   "course": "Erinvale Golf Estate",
+   "loc": "Somerset West, South Africa",
+   "lat": -34.08,
+   "lon": 18.88
+  },
+  {
+   "d": "2027-04-30",
+   "end": "2027-05-02",
+   "ev": "MCB Ladies Classic - Mauritius",
+   "course": "The Legend Course at Constance Belle Mare Plage",
+   "loc": "Belle Mare, Mauritius",
+   "lat": -20.19,
+   "lon": 57.77
+  }
+ ]
+}

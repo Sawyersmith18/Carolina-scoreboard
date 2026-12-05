@@ -179,7 +179,7 @@ def lpga_stats():
     return out or None
 payload = {"field": {"rounds": field_rounds, "holes": field_holes, "h2h": h2h, "bounce": data_json("field_summary.json", {}).get("bounce", {}),
                      "status": raw_json("field_status.json", {})},
-           "schedule": raw_json("schedule_2027.json", {}), "schedule_epson": raw_json("schedule_epson.json", None), "olympics": raw_json("olympics.json", {}), "rolex_points": raw_json("rolex_points.json", {}), "rivalry": raw_json("rivalry.json", {"rounds": []}), "let_oom": raw_json("let_oom_2026.json", {}), "schedule_let": raw_json("schedule_let.json", {}),
+           "schedule": raw_json("schedule_2027.json", {}), "schedule_epson": raw_json("schedule_epson.json", None), "planner": json.load(open(os.path.join(ROOT, "scripts", "planner_2027.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "scripts", "planner_2027.json")) else None, "player_name": CFG.get("name") or "Carolina López-Chacarra", "olympics": raw_json("olympics.json", {}), "rolex_points": raw_json("rolex_points.json", {}), "rivalry": raw_json("rivalry.json", {"rounds": []}), "let_oom": raw_json("let_oom_2026.json", {}), "schedule_let": raw_json("schedule_let.json", {}),
            "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "insights": data_json("insights.json", None), "skill": data_json("skill.json", None), "next_tee": raw_json("next_tee.json", None), "rolex_events": raw_json("rolex_events.json", None), "lpga_stats": lpga_stats(), "rolex_avgs": rolex_avgs(), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {})}
@@ -236,6 +236,14 @@ if extra:
 photo = CFG.get("photo", "img/carolina.jpg")
 img = base64.b64encode(open(os.path.join(SITE, *photo.split("/")), "rb").read()).decode()
 html = html.replace('src="%s"' % photo, 'src="data:image/jpeg;base64,' + img + '"')
+# the season planner's PDF maker (jsPDF), kept inert until someone downloads a plan. Added last, before the real
+# closing </body>, because the library's own text contains "</body>" and the inserts above replace the first one.
+jp = os.path.join(SITE, "vendor", "jspdf.umd.min.js")
+if os.path.exists(jp) and os.path.exists(os.path.join(ROOT, "scripts", "planner_2027.json")):
+    code = open(jp, encoding="utf-8").read()
+    if "</script" not in code.lower() and "<!--" not in code:
+        i = html.rfind("</body>")
+        html = html[:i] + '<script type="text/plain" id="jspdf-src">' + code + "</script>\n" + html[i:]
 os.makedirs(DIST, exist_ok=True)
 with open(os.path.join(DIST, "index.html"), "w", encoding="utf-8") as f:
     f.write(html)

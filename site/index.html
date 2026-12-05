@@ -33,6 +33,7 @@
   <button type="button" role="tab" data-view="field" aria-selected="false">Vs the field</button>
   <button type="button" role="tab" data-view="predict" aria-selected="false">Predictor</button>
   <button type="button" role="tab" data-view="cards" aria-selected="false">Scorecards</button>
+  <button type="button" role="tab" data-view="plan" aria-selected="false">Season planner</button>
   <button type="button" role="tab" data-view="about" aria-selected="false">About the data</button>
   <button type="button" role="tab" data-view="riv" id="tab-riv" aria-selected="false">CC vs Sawyer</button>
 </div>
@@ -357,6 +358,12 @@
     <div class="card" id="money"></div>
   </section>
 
+  <section class="sec" id="planner">
+    <h2>Season planner</h2>
+    <p class="note">Sketch possible 2027 calendars from every announced event, add personal travel, and print a plan as a PDF. Getting into each event still depends on status and rankings, so mark the ones that are a stretch. Keep as many plans as you like.</p>
+    <div class="card" id="pl-out"></div>
+  </section>
+
   <section class="sec" id="team">
     <h2>Bag, team and notes</h2>
     <div class="card" id="team-body"></div>
@@ -431,5 +438,6 @@
 <script src="data/dashboard-data.js"></script>
 <script src="app.js"></script>
 <script src="map-zoom.js"></script>
+<script src="planner.js"></script>
 </body>
 </html>

@@ -70,6 +70,7 @@ def main():
     step("insights.py")
     step("model.py")
     step("skill.py")
+    step("build_planner.py")
     step("build_site.py")
     print(f"Done: {len(new)} new event(s). Open dist/index.html (or site/index.html).")
 
