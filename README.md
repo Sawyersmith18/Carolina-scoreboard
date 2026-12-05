@@ -155,7 +155,7 @@ Sources: lpga.com (LPGA events: every player's scorecard), ESPN (majors, Augusta
 
 The watch guide sits in the week-ahead card. It shows her tee time in each round, her starting hole and playing partners, and estimated halfway and finish times, in a time zone you pick. The default is Chicago in English and Madrid in Spanish, and each language remembers your own choice. On the GitHub Pages copy it reads LPGA tee times live from ESPN when the page opens. The Claude artifact shows the tee sheet as of its last refresh.
 
-The **Tee times** workflow (`.github/workflows/teetimes.yml`) runs only that tee-time and group step, on Wednesday and Friday nights (Chicago time). Wednesday's run catches the draw for rounds 1 and 2; Friday's catches round 3 once the cut is made. It rebuilds and republishes the page only when her tee sheet is new or has changed, and you can also run it by hand from the Actions tab. Epson Tour tee times aren't published anywhere the scripts can read yet, so the watch guide covers LPGA and LET starts.
+The **Tee times** workflow (`.github/workflows/teetimes.yml`) runs only that tee-time and group step, on Wednesday, Friday and Saturday nights (Chicago time). Wednesday's run catches the draw for rounds 1 and 2, Friday's the round after the cut, and Saturday's the final round. It rebuilds and republishes the page only when her tee sheet is new or has changed, and you can also run it by hand from the Actions tab. Epson Tour tee times are only on epsontour.com, with no feed the scripts can read yet (its results feed carries no tee times), so for an Epson start the watch guide points there instead.
 
 ## Things that only work outside the Claude viewer
 

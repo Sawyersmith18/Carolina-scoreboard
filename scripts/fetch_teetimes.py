@@ -254,7 +254,7 @@ def next_lpga(c):
 
 def next_let(c):
     if not c.get("code"): return None
-    js = let_feed(c["start"][:4], c["code"], ns=(1, 2, 3, 4))
+    js = let_feed(c["start"][:4], c["code"], ns=(4, 3, 2, 1))   # the latest round's board carries the newest tee times
     if not js: return None
     players = parse_let_tees(js, c.get("tz"))
     me = next((p for p in players if is_her(p["name"])), None)

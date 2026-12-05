@@ -1,9 +1,11 @@
-# Her next tee times and playing partners, on Wednesday and Friday nights (Chicago time).
-# Wednesday catches the draw for rounds 1 and 2; Friday catches round 3 once the cut is made.
-# It only runs the tee-time and group step (scripts/fetch_teetimes.py --next). When the tee sheet is new or has
-# changed, it rebuilds the page and publishes it; otherwise it stops without committing anything.
-# GitHub's schedule is in UTC: 01:13 UTC Thursday is 7:13 pm Wednesday in Chicago in winter (8:13 pm in summer);
-# 03:47 UTC Saturday is 9:47 pm Friday in winter (10:47 pm in summer).
+# Her next tee times and playing partners, on Wednesday, Friday and Saturday nights (Chicago time).
+# Wednesday catches the draw for rounds 1 and 2, Friday the round after the cut, Saturday the final round.
+# It only runs the tee-time and group step (scripts/fetch_teetimes.py --next): LPGA events and majors from ESPN,
+# LET events from the LET's scoring feed. The Epson Tour publishes tee times only on its own site, which has no
+# feed the script can read yet. When the tee sheet is new or has changed, it rebuilds the page and publishes it;
+# otherwise it stops without committing anything.
+# GitHub's schedule is in UTC. In Chicago winter time (summer is one hour later):
+#   01:13 UTC Thursday = 7:13 pm Wednesday; 03:47 UTC Saturday = 9:47 pm Friday; 03:29 UTC Sunday = 9:29 pm Saturday.
 name: Tee times
 
 on:
@@ -11,6 +13,7 @@ on:
   schedule:
     - cron: "13 1 * * 4"
     - cron: "47 3 * * 6"
+    - cron: "29 3 * * 0"
 
 permissions:
   contents: write

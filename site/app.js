@@ -2024,7 +2024,7 @@ Object.assign(ES, {
   'Her level, tracked round by round': 'Su nivel, seguido vuelta a vuelta',
   'Watch guide': 'Guía para verla',
   'Every event on the 2027 LPGA, LET and Epson Tour schedules, in schedule order or ranked by how well the model expects the course to suit her. Press Predict on any row to open that event in the predictor.': 'Cada torneo de los calendarios 2027 del LPGA, el LET y el Epson Tour, en orden de calendario u ordenados según lo bien que el modelo espera que le encaje el campo. Pulsa Predecir en cualquier fila para abrir ese torneo en el predictor.',
-  'Epson 2027': 'Epson 2027', 'needs stored Epson Tour fields': 'necesita fields del Epson Tour guardados', '2027 Epson Tour schedule': 'Calendario 2027 del Epson Tour',
+  'Epson 2027': 'Epson 2027', 'The Epson Tour posts its tee times only on its own website, which the dashboard cannot read automatically yet. They are on': 'El Epson Tour publica sus horas de salida solo en su propia web, que el panel aún no puede leer automáticamente. Están en', 'under the tournament, usually two days before the first round.': 'dentro del torneo, normalmente dos días antes de la primera vuelta.', 'needs stored Epson Tour fields': 'necesita fields del Epson Tour guardados', '2027 Epson Tour schedule': 'Calendario 2027 del Epson Tour',
   'Epson Tour events use the LPGA set-up in the model, since she has no Epson rounds yet. Cut chances need stored Epson fields, so they show once she has played some Epson events.': 'Los torneos del Epson Tour usan en el modelo la preparación del LPGA, porque aún no tiene vueltas en el Epson. Las probabilidades de corte necesitan fields del Epson guardados, así que aparecerán cuando haya jugado algunos torneos del Epson.', 'Time zone': 'Huso horario', 'Course time': 'Hora del campo', 'Chicago': 'Chicago', 'Madrid': 'Madrid', 'New York': 'Nueva York', 'Los Angeles': 'Los Ángeles', 'London': 'Londres',
   'Round': 'Vuelta', 'Day': 'Día', 'Tees off': 'Sale', 'Off': 'Desde', 'Playing with': 'Juega con', 'Halfway': 'A mitad', 'Done': 'Acaba', 'On course': 'En el campo', 'not split by tee yet': 'aún sin separar por tee',
   'Her tee times, playing partners and when to tune in show here once the draw is published, usually two days before the first round.': 'Sus horas de salida, sus compañeras de partido y cuándo verla aparecen aquí cuando se publica el orden de salida, normalmente dos días antes de la primera vuelta.',
@@ -2804,6 +2804,11 @@ async function renderWatch(nx) {
   const same = NT.event && NT.start && Math.abs(pD(NT.start) - pD(ev.d)) < 4 * 864e5;
   let W = same && NT.rounds && NT.rounds.length ? { ...NT } : null;
   const draw = () => {
+    if ((ev.tour || '') === 'Epson' && !(W && W.rounds && W.rounds.length)) {
+      box.innerHTML = `<div class="watch"><h3>Watch guide</h3><p class="hint">The Epson Tour posts its tee times only on its own website, which the dashboard cannot read automatically yet. They are on <a href="https://www.epsontour.com/" target="_blank" rel="noopener">epsontour.com</a> under the tournament, usually two days before the first round.</p></div>`;
+      if (LANG === 'es') applyLang(box);
+      return;
+    }
     if (!W || !W.rounds || !W.rounds.length) {
       box.innerHTML = `<div class="watch"><h3>Watch guide</h3><p class="hint">Her tee times, playing partners and when to tune in show here once the draw is published, usually two days before the first round.</p></div>`;
       if (LANG === 'es') applyLang(box);
