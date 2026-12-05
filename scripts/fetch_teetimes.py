@@ -3,6 +3,7 @@
   python scripts/fetch_teetimes.py                  # her next start, then past pro events not yet stored (5 minutes at most)
   python scripts/fetch_teetimes.py --next           # only her next start (quick; the Tee times workflow runs this every few hours)
   python scripts/fetch_teetimes.py --minutes 20     # a longer backfill of past events
+  python scripts/fetch_teetimes.py --due            # only say whether an event is near (the off-season check)
 
 Writes
   raw/teetimes/<event_id>.json.gz  every player's tee time, starting tee and group in each round (stored once per event)
@@ -298,7 +299,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--next", action="store_true", help="only her next start")
     ap.add_argument("--minutes", type=float, default=5, help="time budget for past events")
+    ap.add_argument("--due", action="store_true", help="only say whether an LPGA or LET event is within ten days or under way (due=true/false); fetches nothing")
     a = ap.parse_args()
+    if a.due:
+        c = candidates(date.today())
+        print(f"due={'true' if c else 'false'}")
+        log("teetimes due: " + (", ".join(f"{x['name']} ({x['start']})" for x in c) if c else "no LPGA or LET event within ten days: nothing to do"))
+        return
     fetch_next()
     if not a.next: backfill(a.minutes)
 

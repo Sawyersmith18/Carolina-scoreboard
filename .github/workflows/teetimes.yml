@@ -4,6 +4,8 @@
 # LET events from the LET's scoring feed. The Epson Tour publishes tee times only on its own site, which has no
 # feed the script can read yet. When the tee sheet is new or has changed, it rebuilds the page and publishes it;
 # otherwise it stops without committing anything.
+# Off-season (and in any week with no LPGA or LET event within ten days) the first step finds nothing near and
+# the run stops there, in a few seconds, before installing anything or contacting any scoring site.
 # GitHub's schedule is in UTC. In Chicago winter time (summer is one hour later):
 #   01:13 UTC Thursday = 7:13 pm Wednesday; 03:47 UTC Saturday = 9:47 pm Friday; 03:29 UTC Sunday = 9:29 pm Saturday.
 name: Tee times
@@ -32,13 +34,19 @@ jobs:
       deploy: ${{ steps.changed.outputs.deploy }}
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-python@v6
+      - name: Is an event near?
+        id: due
+        run: python3 scripts/fetch_teetimes.py --due >> "$GITHUB_OUTPUT"
+      - if: steps.due.outputs.due == 'true'
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt
+      - if: steps.due.outputs.due == 'true'
+        run: pip install -r requirements.txt
       - name: Tee times and groups for her next start
         id: tee
+        if: steps.due.outputs.due == 'true'
         run: |
           python scripts/fetch_teetimes.py --next
           if [ -n "$(git status --porcelain raw/next_tee.json)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
