@@ -2278,7 +2278,7 @@ const VIEWS = {
   overview: ['now', 'week', 'season', 'status', 'tracker', 'ranking', 'olympics'],
   results: ['map', 'calendar', 'events', 'rounds', 'results', 'matchplay', 'earnings', 'milestones'],
   stats: ['profile', 'partgame', 'scoring', 'splits', 'clutch', 'situations', 'courses', 'conditions', 'travel', 'flights', 'records'],
-  field: ['field', 'vsfield', 'strength', 'h2hladder', 'partners'],
+  field: ['field', 'replay', 'margins', 'vsfield', 'strength', 'h2hladder', 'partners'],
   predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],
   cards: ['scorecards'],
   plan: ['planner'],
@@ -3115,5 +3115,5 @@ function renderOlyProj() {
 initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang();
 // the few page helpers the add-on scripts (planner.js) use; everything else here stays private to this block
 document.addEventListener('cc-units', () => renderTravel());
-window.CC_APP = { D, esc, ES, applyLang, saveFile, signed, planSim, units: { get: unitGet, set: unitSet }, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, get LANG() { return LANG; } };
+window.CC_APP = { D, esc, ES, applyLang, saveFile, signed, planSim, tipShow, tipHide, byId, focusEvent, refresh: () => showTab(curView, true), units: { get: unitGet, set: unitSet }, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, get LANG() { return LANG; } };
 }

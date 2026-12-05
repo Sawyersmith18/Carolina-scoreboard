@@ -2,8 +2,11 @@
    Adds two sections after "Finish against the field". Uses d3, tipShow/tipHide, byId and focusEvent from app.js. */
 (() => {
   const R = window.REPLAY; if (!R || !(R.events || []).length) return;
+  // app.js keeps its helpers inside a block, so they come through window.CC_APP
+  const A_ = window.CC_APP || {};
+  const tipShow = A_.tipShow || (() => {}), tipHide = A_.tipHide || (() => {}), byId = A_.byId || new Map(), focusEvent = A_.focusEvent || (() => {});
   const EV = R.events;
-  const es = () => typeof LANG !== 'undefined' && LANG === 'es';
+  const es = () => A_.LANG === 'es';
   const t = (en, sp) => (es() && sp != null ? sp : en);
   const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const sgn = (v) => (v > 0 ? '+' + v : String(v));
@@ -24,6 +27,7 @@
   const s1 = document.createElement('section'); s1.className = 'sec'; s1.id = 'replay';
   const s2 = document.createElement('section'); s2.className = 'sec'; s2.id = 'margins';
   anchor.after(s1); s1.after(s2);
+  if (A_.refresh) setTimeout(A_.refresh, 0);   // put them on the Vs the field tab with the rest
 
   /* ---------------- 1. win-probability replay ---------------- */
   const withRp = EV.filter((e) => (e.rp || []).length);
