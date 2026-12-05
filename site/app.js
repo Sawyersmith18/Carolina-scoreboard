@@ -23,7 +23,7 @@ const hasCard = (e) => e.lvl === 'Hole-by-hole' && (roundsBy.get(e.id) || []).so
 /* ---------------- filters ---------------- */
 const F = { era: 'All', year: 'All', month: 'All', q: '', tq: [] };   // tq: picked tournaments {k: 'ev', v: name} and search words {k: 'text', v}
 const qHay = (e) => `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase();
-const qMatch = (e) => !F.tq.length || F.tq.some((x) => (x.k === 'ev' ? e.ev === x.v : qHay(e).includes(x.v)));
+const qMatch = (e) => !F.tq.length || F.tq.some((x) => (x.k === 'ev' ? e.ev === x.v : x.k === 'course' ? e.course === x.v : qHay(e).includes(x.v)));
 let cur = { ev: [], rs: [], ms: [] };
 const matchesFilter = (e, ignoreEra) =>
   (ignoreEra || F.era === 'All' || e.era === F.era) &&
@@ -56,31 +56,40 @@ const tqNames = (() => {
   D.events.forEach((e) => { const o = m.get(e.ev) || { n: 0, y0: e.d.slice(0, 4), y1: e.d.slice(0, 4), hay: '' }; o.n++; o.y0 = e.d.slice(0, 4) < o.y0 ? e.d.slice(0, 4) : o.y0; o.y1 = e.d.slice(0, 4) > o.y1 ? e.d.slice(0, 4) : o.y1; o.hay += ' ' + qHay(e); m.set(e.ev, o); });
   return [...m.entries()].map(([name, o]) => ({ name, ...o })).sort((a, b) => a.name.localeCompare(b.name));
 })();
+const tqCourses = (() => {
+  const m = new Map();
+  D.events.forEach((e) => { if (!e.course) return; const o = m.get(e.course) || { n: 0, loc: e.loc || '', evs: new Set() }; o.n++; o.evs.add(e.ev); m.set(e.course, o); });
+  return [...m.entries()].map(([name, o]) => ({ name, n: o.n, loc: o.loc, evs: o.evs })).sort((a, b) => a.name.localeCompare(b.name));
+})();
 function tqChips() {
   const box = $('#tq-chips'); if (!box) return;
   const es = LANG === 'es';
-  box.innerHTML = F.tq.map((x, i) => `<button type="button" class="tq-chip" data-i="${i}" title="${esc(es ? 'Quitar' : 'Remove')}" aria-label="${esc((es ? 'Quitar ' : 'Remove ') + x.v)}">${esc(x.k === 'text' ? `“${x.v}”` : x.v)}<span aria-hidden="true">×</span></button>`).join('');
-  const inp = $('#f-q'); if (inp) inp.placeholder = F.tq.length ? (es ? 'Añadir otro…' : 'Add another…') : (es ? 'p. ej. ANNIKA, NCAA, Augusta' : 'e.g. ANNIKA, NCAA, Augusta');
+  box.innerHTML = F.tq.map((x, i) => `<button type="button" class="tq-chip${x.k === 'course' ? ' crs' : ''}" data-i="${i}" title="${esc(es ? 'Quitar' : 'Remove')}" aria-label="${esc((es ? 'Quitar ' : 'Remove ') + x.v)}">${x.k === 'course' ? `<em>${esc(es ? 'Campo' : 'Course')}</em>` : ''}${esc(x.k === 'text' ? `“${x.v}”` : x.v)}<span aria-hidden="true">×</span></button>`).join('');
+  const inp = $('#f-q'); if (inp) inp.placeholder = F.tq.length ? (es ? 'Añadir otro…' : 'Add another…') : (es ? 'Torneo o campo, p. ej. ANNIKA, Pelican' : 'Tournament or course, e.g. ANNIKA, Pelican');
 }
 function tqApply() { tqChips(); mapSel = null; render(); }
 function tqList(open) {
   const ul = $('#tq-list'), inp = $('#f-q'); if (!ul || !inp) return;
   if (!open) { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); tqActive = -1; return; }
   const es = LANG === 'es', q = inp.value.trim().toLowerCase();
-  const picked = new Set(F.tq.filter((x) => x.k === 'ev').map((x) => x.v));
+  const picked = new Set(F.tq.filter((x) => x.k === 'ev').map((x) => x.v)), pickedC = new Set(F.tq.filter((x) => x.k === 'course').map((x) => x.v));
   const hits = tqNames.filter((n) => !q || n.name.toLowerCase().includes(q) || n.hay.includes(q));
+  const crs = q ? tqCourses.filter((c) => c.name.toLowerCase().includes(q) || c.loc.toLowerCase().includes(q)) : [];
+  const viaCourse = (n) => { if (!q || n.name.toLowerCase().includes(q)) return ''; const c = tqCourses.find((c_) => c_.evs.has(n.name) && (c_.name.toLowerCase().includes(q) || c_.loc.toLowerCase().includes(q))); return c ? c.name : ''; };
   const nText = q ? D.events.filter((e) => qHay(e).includes(q)).length : 0;
   const opts = [];
   if (q && !F.tq.some((x) => x.k === 'text' && x.v === q)) opts.push({ k: 'text', v: q, html: `<b>${esc(es ? `Buscar “${q}”` : `Search “${q}”`)}</b><span>${nText} ${esc(es ? (nText === 1 ? 'torneo' : 'torneos') : (nText === 1 ? 'event' : 'events'))}</span>` });
-  hits.forEach((n) => opts.push({ k: 'ev', v: n.name, on: picked.has(n.name), html: `<b>${esc(n.name)}</b><span>${n.n > 1 ? `${n.n} ${es ? 'ediciones' : 'events'} · ${n.y0}–${n.y1}` : n.y0}</span>` }));
-  ul.innerHTML = opts.length ? opts.map((o, i) => `<li role="option" id="tq-o${i}" data-i="${i}" aria-selected="${!!o.on}" class="${o.on ? 'on' : ''}${i === tqActive ? ' act' : ''}">${o.on ? '<i aria-hidden="true">✓</i>' : '<i aria-hidden="true"></i>'}${o.html}</li>`).join('') : `<li class="none">${esc(es ? 'Ningún torneo coincide' : 'No tournament matches')}</li>`;
+  crs.forEach((c) => opts.push({ k: 'course', v: c.name, on: pickedC.has(c.name), g: es ? 'Campos' : 'Courses', html: `<b>${esc(c.name)}</b><span>${esc(c.loc)}${c.loc ? ' · ' : ''}${c.n} ${es ? (c.n === 1 ? 'torneo' : 'torneos') : (c.n === 1 ? 'event' : 'events')}</span>` }));
+  hits.forEach((n) => { const vc = viaCourse(n); opts.push({ k: 'ev', v: n.name, on: picked.has(n.name), g: es ? 'Torneos' : 'Tournaments', html: `<b>${esc(n.name)}</b><span>${n.n > 1 ? `${n.n} ${es ? 'ediciones' : 'events'} · ${n.y0}–${n.y1}` : n.y0}${vc ? ` · ${esc(vc)}` : ''}</span>` }); });
+  let lastG = null;
+  ul.innerHTML = opts.length ? opts.map((o, i) => { const head = q && o.g && o.g !== lastG ? `<li class="grp" role="presentation">${esc(o.g)}</li>` : ''; lastG = o.g || lastG; return `${head}<li role="option" id="tq-o${i}" data-i="${i}" aria-selected="${!!o.on}" class="${o.on ? 'on' : ''}${i === tqActive ? ' act' : ''}">${o.on ? '<i aria-hidden="true">✓</i>' : '<i aria-hidden="true"></i>'}${o.html}</li>`; }).join('') : `<li class="none">${esc(es ? 'Ningún torneo ni campo coincide' : 'No tournament or course matches')}</li>`;
   ul._opts = opts; ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
   inp.setAttribute('aria-activedescendant', tqActive >= 0 ? `tq-o${tqActive}` : '');
   const act = ul.querySelector('.act'); if (act) act.scrollIntoView({ block: 'nearest' });
 }
 function tqPick(o) {
   if (!o) return;
-  if (o.k === 'ev') { const i = F.tq.findIndex((x) => x.k === 'ev' && x.v === o.v); if (i >= 0) F.tq.splice(i, 1); else F.tq.push({ k: 'ev', v: o.v }); }
+  if (o.k === 'ev' || o.k === 'course') { const i = F.tq.findIndex((x) => x.k === o.k && x.v === o.v); if (i >= 0) F.tq.splice(i, 1); else F.tq.push({ k: o.k, v: o.v }); }
   else if (!F.tq.some((x) => x.k === 'text' && x.v === o.v)) F.tq.push({ k: 'text', v: o.v });
   $('#f-q').value = ''; tqActive = -1;
   tqApply(); tqList(true);

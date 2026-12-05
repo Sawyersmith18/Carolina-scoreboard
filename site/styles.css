@@ -635,3 +635,6 @@ details.fold{list-style:none}
 .tq-list li.act,.tq-list li:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
 .tq-list li.none{cursor:default;color:var(--muted);display:block}
 @media (max-width:620px){.field:has(.tq){flex:1 1 100%;min-width:0}.tq{width:auto;flex:1 1 auto;min-width:0}.tq-list{width:100%;max-width:none}}
+.tq-list li.grp{display:block;cursor:default;padding:8px 8px 3px;font:600 11px/1 var(--cond);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);background:none}
+.tq-chip em{font-style:normal;font:600 10px/1 var(--cond);text-transform:uppercase;letter-spacing:.08em;opacity:.75}
+.tq-chip.crs{background:#17655c}
