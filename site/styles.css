@@ -619,3 +619,19 @@ details.fold{list-style:none}
 .fl-zctl button{min-width:34px;min-height:34px;border:1px solid var(--rule);border-radius:6px;background:color-mix(in srgb,var(--plate) 92%,transparent);color:var(--ink);cursor:pointer;font:600 17px/1 var(--sans);box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .fl-zctl .fl-reset{font:500 12px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em;padding:0 10px}
 .fl-zctl button:hover{border-color:var(--ink)}
+/* tournament picker (filters rail) */
+.tq{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:40px;width:clamp(240px,30vw,460px);box-sizing:border-box;border:1px solid var(--rule);border-radius:6px;background:var(--plate);padding:3px 6px;cursor:text}
+.tq:focus-within{border-color:var(--ink);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 55%,transparent)}
+.tq input{flex:1 1 110px;min-width:110px;border:0;outline:0;background:transparent;font:16px var(--sans);color:var(--ink);padding:4px 2px;min-height:30px}
+.tq-chips{display:contents}
+.tq-chip{display:inline-flex;align-items:center;gap:6px;max-width:100%;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font:500 13px/1.25 var(--sans);padding:4px 8px 4px 10px;cursor:pointer;text-align:left}
+.tq-chip span{opacity:.75;font-size:15px;line-height:1}
+.tq-chip:hover span{opacity:1}
+.tq-list{position:absolute;left:-1px;top:calc(100% + 4px);z-index:60;width:max(100%,340px);max-width:min(94vw,480px);max-height:min(360px,60vh);overflow:auto;margin:0;padding:4px;list-style:none;background:var(--plate);border:1px solid var(--rule);border-radius:6px;box-shadow:0 12px 32px rgba(0,0,0,.18);cursor:default}
+.tq-list li{display:grid;grid-template-columns:18px 1fr;column-gap:6px;padding:7px 8px;border-radius:4px;cursor:pointer;font-size:14px;line-height:1.3}
+.tq-list li b{font-weight:600;overflow-wrap:anywhere}
+.tq-list li span{grid-column:2;font-size:12px;color:var(--muted)}
+.tq-list li i{grid-row:span 2;font-style:normal;color:var(--red);font-weight:700}
+.tq-list li.act,.tq-list li:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.tq-list li.none{cursor:default;color:var(--muted);display:block}
+@media (max-width:620px){.field:has(.tq){flex:1 1 100%;min-width:0}.tq{width:auto;flex:1 1 auto;min-width:0}.tq-list{width:100%;max-width:none}}

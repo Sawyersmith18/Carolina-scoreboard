@@ -21,13 +21,15 @@ const indiv = (r) => !r.team;
 const hasCard = (e) => e.lvl === 'Hole-by-hole' && (roundsBy.get(e.id) || []).some((r) => r.s);
 
 /* ---------------- filters ---------------- */
-const F = { era: 'All', year: 'All', month: 'All', q: '' };
+const F = { era: 'All', year: 'All', month: 'All', q: '', tq: [] };   // tq: picked tournaments {k: 'ev', v: name} and search words {k: 'text', v}
+const qHay = (e) => `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase();
+const qMatch = (e) => !F.tq.length || F.tq.some((x) => (x.k === 'ev' ? e.ev === x.v : qHay(e).includes(x.v)));
 let cur = { ev: [], rs: [], ms: [] };
 const matchesFilter = (e, ignoreEra) =>
   (ignoreEra || F.era === 'All' || e.era === F.era) &&
   (F.year === 'All' || e.d.slice(0, 4) === F.year) &&
   (F.month === 'All' || +e.d.slice(5, 7) === +F.month) &&
-  (!F.q || `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase().includes(F.q));
+  qMatch(e);
 
 function initFilters() {
   const chips = $('#era-chips');
@@ -36,17 +38,75 @@ function initFilters() {
   const years = [...new Set(D.events.map((e) => e.d.slice(0, 4)))].sort().reverse();
   $('#f-year').innerHTML = '<option value="All">All</option>' + years.map((y) => `<option>${y}</option>`).join('');
   $('#f-month').innerHTML = '<option value="All">All</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
-  $('#ev-names').innerHTML = [...new Set(D.events.map((e) => e.ev))].sort().map((n) => `<option value="${esc(n)}"></option>`).join('');
   $('#f-year').addEventListener('change', (e) => { F.year = e.target.value; render(); });
   $('#f-month').addEventListener('change', (e) => { F.month = e.target.value; render(); });
-  let t = null;
-  $('#f-q').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { F.q = e.target.value.trim().toLowerCase(); render(); }, 160); });
+  initTQ();
   $('#f-reset').addEventListener('click', () => {
-    Object.assign(F, { era: 'All', year: 'All', month: 'All', q: '' });
-    $('#f-year').value = 'All'; $('#f-month').value = 'All'; $('#f-q').value = '';
+    Object.assign(F, { era: 'All', year: 'All', month: 'All', q: '', tq: [] });
+    $('#f-year').value = 'All'; $('#f-month').value = 'All'; $('#f-q').value = ''; tqChips();
     mapSel = null; render();
   });
 }
+/* ---------- tournament picker: click for every tournament, type to narrow the list, pick as many as you like ----------
+   Picks show as chips; the page filters when a pick is added or removed, not while typing. "Search “…”" adds the typed
+   words as a chip that matches any event, course, place or tour containing them (e.g. NCAA). */
+let tqActive = -1;
+const tqNames = (() => {
+  const m = new Map();
+  D.events.forEach((e) => { const o = m.get(e.ev) || { n: 0, y0: e.d.slice(0, 4), y1: e.d.slice(0, 4), hay: '' }; o.n++; o.y0 = e.d.slice(0, 4) < o.y0 ? e.d.slice(0, 4) : o.y0; o.y1 = e.d.slice(0, 4) > o.y1 ? e.d.slice(0, 4) : o.y1; o.hay += ' ' + qHay(e); m.set(e.ev, o); });
+  return [...m.entries()].map(([name, o]) => ({ name, ...o })).sort((a, b) => a.name.localeCompare(b.name));
+})();
+function tqChips() {
+  const box = $('#tq-chips'); if (!box) return;
+  const es = LANG === 'es';
+  box.innerHTML = F.tq.map((x, i) => `<button type="button" class="tq-chip" data-i="${i}" title="${esc(es ? 'Quitar' : 'Remove')}" aria-label="${esc((es ? 'Quitar ' : 'Remove ') + x.v)}">${esc(x.k === 'text' ? `“${x.v}”` : x.v)}<span aria-hidden="true">×</span></button>`).join('');
+  const inp = $('#f-q'); if (inp) inp.placeholder = F.tq.length ? (es ? 'Añadir otro…' : 'Add another…') : (es ? 'p. ej. ANNIKA, NCAA, Augusta' : 'e.g. ANNIKA, NCAA, Augusta');
+}
+function tqApply() { tqChips(); mapSel = null; render(); }
+function tqList(open) {
+  const ul = $('#tq-list'), inp = $('#f-q'); if (!ul || !inp) return;
+  if (!open) { ul.hidden = true; inp.setAttribute('aria-expanded', 'false'); tqActive = -1; return; }
+  const es = LANG === 'es', q = inp.value.trim().toLowerCase();
+  const picked = new Set(F.tq.filter((x) => x.k === 'ev').map((x) => x.v));
+  const hits = tqNames.filter((n) => !q || n.name.toLowerCase().includes(q) || n.hay.includes(q));
+  const nText = q ? D.events.filter((e) => qHay(e).includes(q)).length : 0;
+  const opts = [];
+  if (q && !F.tq.some((x) => x.k === 'text' && x.v === q)) opts.push({ k: 'text', v: q, html: `<b>${esc(es ? `Buscar “${q}”` : `Search “${q}”`)}</b><span>${nText} ${esc(es ? (nText === 1 ? 'torneo' : 'torneos') : (nText === 1 ? 'event' : 'events'))}</span>` });
+  hits.forEach((n) => opts.push({ k: 'ev', v: n.name, on: picked.has(n.name), html: `<b>${esc(n.name)}</b><span>${n.n > 1 ? `${n.n} ${es ? 'ediciones' : 'events'} · ${n.y0}–${n.y1}` : n.y0}</span>` }));
+  ul.innerHTML = opts.length ? opts.map((o, i) => `<li role="option" id="tq-o${i}" data-i="${i}" aria-selected="${!!o.on}" class="${o.on ? 'on' : ''}${i === tqActive ? ' act' : ''}">${o.on ? '<i aria-hidden="true">✓</i>' : '<i aria-hidden="true"></i>'}${o.html}</li>`).join('') : `<li class="none">${esc(es ? 'Ningún torneo coincide' : 'No tournament matches')}</li>`;
+  ul._opts = opts; ul.hidden = false; inp.setAttribute('aria-expanded', 'true');
+  inp.setAttribute('aria-activedescendant', tqActive >= 0 ? `tq-o${tqActive}` : '');
+  const act = ul.querySelector('.act'); if (act) act.scrollIntoView({ block: 'nearest' });
+}
+function tqPick(o) {
+  if (!o) return;
+  if (o.k === 'ev') { const i = F.tq.findIndex((x) => x.k === 'ev' && x.v === o.v); if (i >= 0) F.tq.splice(i, 1); else F.tq.push({ k: 'ev', v: o.v }); }
+  else if (!F.tq.some((x) => x.k === 'text' && x.v === o.v)) F.tq.push({ k: 'text', v: o.v });
+  $('#f-q').value = ''; tqActive = -1;
+  tqApply(); tqList(true);
+}
+function initTQ() {
+  const inp = $('#f-q'), ul = $('#tq-list'), box = $('#tq'); if (!inp || !ul || !box) return;
+  tqChips();
+  inp.addEventListener('focus', () => tqList(true));
+  inp.addEventListener('click', () => tqList(true));
+  inp.addEventListener('input', () => { tqActive = -1; tqList(true); });
+  inp.addEventListener('keydown', (e) => {
+    const n = (ul._opts || []).length;
+    if (e.key === 'ArrowDown') { e.preventDefault(); if (ul.hidden) tqList(true); tqActive = Math.min(n - 1, tqActive + 1); tqList(true); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); tqActive = Math.max(0, tqActive - 1); tqList(true); }
+    else if (e.key === 'Enter') { e.preventDefault(); const o = (ul._opts || [])[tqActive >= 0 ? tqActive : 0]; if (o && (tqActive >= 0 || inp.value.trim())) tqPick(o); }
+    else if (e.key === 'Escape') { tqList(false); }
+    else if (e.key === 'Backspace' && !inp.value && F.tq.length) { F.tq.pop(); tqApply(); tqList(true); }
+    else if (e.key === 'Tab') tqList(false);
+  });
+  ul.addEventListener('mousedown', (e) => e.preventDefault());   // keep focus in the box while picking
+  ul.addEventListener('click', (e) => { const li = e.target.closest('li[data-i]'); if (li) { tqActive = +li.dataset.i; tqPick((ul._opts || [])[+li.dataset.i]); inp.focus(); } });
+  $('#tq-chips').addEventListener('click', (e) => { const b = e.target.closest('.tq-chip'); if (!b) return; F.tq.splice(+b.dataset.i, 1); tqApply(); inp.focus(); });
+  box.addEventListener('click', (e) => { if (e.target === box) inp.focus(); });
+  document.addEventListener('click', (e) => { if (!box.contains(e.target)) tqList(false); });
+}
+
 function setEra(era) {
   F.era = era;
   document.querySelectorAll('#era-chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.era === era)));
@@ -98,7 +158,7 @@ function renderPlates() {
     { k: 'Match record', v: ms.length ? `${W}-${L}-${H}` : '—', s: ms.length ? 'won-lost-halved' : 'no matches in filter' },
   ];
   $('#plates').innerHTML = plates.map((p) => `<div class="plate"><div class="k">${esc(p.k)}</div><div class="v">${p.raw ? p.v : esc(p.v)}</div><div class="s">${esc(p.s)}</div></div>`).join('');
-  const scope = [F.era === 'All' ? 'All eras' : F.era, F.year === 'All' ? '' : F.year, F.month === 'All' ? '' : MONTHS[+F.month - 1], F.q ? `“${F.q}”` : ''].filter(Boolean).join(' · ');
+  const scope = [F.era === 'All' ? 'All eras' : F.era, F.year === 'All' ? '' : F.year, F.month === 'All' ? '' : MONTHS[+F.month - 1], F.tq.length ? F.tq.map((x) => (x.k === 'text' ? `“${x.v}”` : x.v)).join(', ') : ''].filter(Boolean).join(' · ');
   $('#board-scope').textContent = `Scoreboard · ${scope}`;
 }
 
@@ -579,7 +639,7 @@ function renderNow() {
 /* ---------- season report card ---------- */
 let seasonSel = null;
 function seasonStats(year) {
-  const ev = D.events.filter((e) => e.d.slice(0, 4) === year && (F.era === 'All' || e.era === F.era) && (!F.q || `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase().includes(F.q)));
+  const ev = D.events.filter((e) => e.d.slice(0, 4) === year && (F.era === 'All' || e.era === F.era) && qMatch(e));
   const ids = new Set(ev.map((e) => e.id));
   const rs = D.rounds.filter((r) => ids.has(r.id) && indiv(r));
   const cards = indCards(rs);
@@ -600,7 +660,7 @@ function seasonStats(year) {
   };
 }
 function renderSeason() {
-  const base = D.events.filter((e) => (F.era === 'All' || e.era === F.era) && (!F.q || `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase().includes(F.q)));
+  const base = D.events.filter((e) => (F.era === 'All' || e.era === F.era) && qMatch(e));
   const years = [...new Set(base.map((e) => e.d.slice(0, 4)))].sort().reverse();
   const sel = $('#season-year');
   if (!years.length) { sel.innerHTML = ''; $('#season-card').innerHTML = '<div class="empty">No events in this filter.</div>'; return; }
@@ -638,7 +698,7 @@ function renderSeason() {
 
 /* ---------- calendar heatmap ---------- */
 function renderCalendar() {
-  const base = D.events.filter((e) => (F.era === 'All' || e.era === F.era) && (!F.q || `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase().includes(F.q)));
+  const base = D.events.filter((e) => (F.era === 'All' || e.era === F.era) && qMatch(e));
   const years = [...new Set(base.map((e) => e.d.slice(0, 4)))].sort();
   const cnt = d3.rollup(base, (v) => ({ n: v.length, w: v.filter((e) => e.win).length, ap: v.every((e) => e.dp === 'year') }), (e) => e.d.slice(0, 4), (e) => +e.d.slice(5, 7));
   const max = d3.max([...cnt.values()].flatMap((m) => [...m.values()].map((x) => x.n))) || 1;
@@ -958,7 +1018,7 @@ function bindWidgets() {
   document.addEventListener('click', (ev) => {
     const a = ev.target.closest('a[data-focus]'); if (!a) return;
     ev.preventDefault(); const e = byId.get(a.dataset.focus); if (!e) return;
-    if (!cur.ev.includes(e)) { Object.assign(F, { era: 'All', year: 'All', month: 'All', q: '' }); $('#f-year').value = 'All'; $('#f-month').value = 'All'; $('#f-q').value = ''; setEra('All'); }
+    if (!cur.ev.includes(e)) { Object.assign(F, { era: 'All', year: 'All', month: 'All', q: '', tq: [] }); $('#f-year').value = 'All'; $('#f-month').value = 'All'; $('#f-q').value = ''; tqChips(); setEra('All'); }
     focusEvent(e);
   });
 }

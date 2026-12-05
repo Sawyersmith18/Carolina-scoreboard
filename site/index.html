@@ -73,7 +73,7 @@
     <div class="chips" id="era-chips" role="group" aria-label="Era"></div>
     <div class="field"><label for="f-year">Year</label><select id="f-year"></select></div>
     <div class="field"><label for="f-month">Month</label><select id="f-month"></select></div>
-    <div class="field"><label for="f-q">Tournament</label><input id="f-q" type="search" list="ev-names" placeholder="e.g. ANNIKA, NCAA, Augusta" autocomplete="off"><datalist id="ev-names"></datalist></div>
+    <div class="field"><label for="f-q">Tournament</label><div class="tq" id="tq"><span class="tq-chips" id="tq-chips"></span><input id="f-q" type="text" role="combobox" aria-expanded="false" aria-controls="tq-list" aria-autocomplete="list" aria-haspopup="listbox" placeholder="e.g. ANNIKA, NCAA, Augusta" autocomplete="off" spellcheck="false"><ul class="tq-list" id="tq-list" role="listbox" aria-label="Tournaments" aria-multiselectable="true" hidden></ul></div></div>
     <button class="reset" id="f-reset" type="button">Reset</button>
     <span class="count" id="f-count"></span>
   </div>
