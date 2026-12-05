@@ -2269,7 +2269,7 @@ function renderOlympics() {
 let rivDb = null, rivRounds = (D.rivalry && D.rivalry.rounds) || [], rivLive = false;
 const VIEWS = {
   overview: ['now', 'week', 'season', 'status', 'ranking', 'olympics', 'tracker'],
-  results: ['milestones', 'map', 'events', 'results', 'rounds', 'calendar', 'matchplay', 'earnings'],
+  results: ['map', 'events', 'results', 'rounds', 'calendar', 'matchplay', 'earnings', 'milestones'],
   stats: ['splits', 'partgame', 'profile', 'scoring', 'courses', 'conditions', 'travel', 'clutch', 'situations', 'records'],
   field: ['field', 'vsfield', 'strength', 'h2hladder', 'partners'],
   predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],

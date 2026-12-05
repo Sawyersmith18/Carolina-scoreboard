@@ -151,7 +151,7 @@ Sources: lpga.com (LPGA events: every player's scorecard), ESPN (majors, Augusta
 
 ## Milestone watch
 
-The first widget on the Results tab: her next career marks (pro starts, rounds, cuts, top 10s, wins, rounds in the 60s, birdies, dollar prize money, and wins and rounds at every level) with how far there is to go and roughly how many starts away at her rate over her last 12 pro starts; her firsts as a pro on each tour she has played (plus the LPGA and the majors); and the marks she passed most recently. It always counts her whole career.
+The last widget on the Results tab: her next career marks (pro starts, rounds, cuts, top 10s, wins, rounds in the 60s, birdies, dollar prize money, and wins and rounds at every level) with how far there is to go and roughly how many starts away at her rate over her last 12 pro starts; her firsts as a pro on each tour she has played (plus the LPGA and the majors); and the marks she passed most recently. It always counts her whole career.
 
 ## Season planner
 
