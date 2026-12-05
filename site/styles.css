@@ -575,7 +575,7 @@ details.fold{list-style:none}
 .fl-bar select{font:16px var(--sans);text-transform:none;letter-spacing:0;color:var(--ink)}
 .fl-btn{min-height:40px;padding:6px 14px;border:1px solid var(--rule);border-radius:6px;background:var(--plate);color:var(--ink);cursor:pointer;font:500 13px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em}
 .fl-btn.fl-main{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:110px}
-.fl-units{margin-left:auto}
+.fl-units{margin-left:0}
 .fl-stage{position:relative;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--plate)}
 .fl-stage svg{display:block;width:100%}
 .fl-sea{fill:color-mix(in srgb,#2a6f97 9%,var(--plate));stroke:var(--rule);stroke-width:.8}
@@ -638,3 +638,12 @@ details.fold{list-style:none}
 .tq-list li.grp{display:block;cursor:default;padding:8px 8px 3px;font:600 11px/1 var(--cond);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);background:none}
 .tq-chip em{font-style:normal;font:600 10px/1 var(--cond);text-transform:uppercase;letter-spacing:.08em;opacity:.75}
 .tq-chip.crs{background:#17655c}
+/* season in flight: globe */
+.fl-g0{stop-color:color-mix(in srgb,#2a6f97 5%,var(--plate))}
+.fl-g1{stop-color:color-mix(in srgb,#2a6f97 24%,var(--plate))}
+.fl-orb{stroke:color-mix(in srgb,var(--ink) 25%,transparent);stroke-width:1}
+.fl-grat{fill:none;stroke:color-mix(in srgb,var(--ink) 12%,transparent);stroke-width:.5}
+.fl-globe .fl-land{fill:color-mix(in srgb,var(--ink) 13%,var(--plate))}
+.fl-mode{margin-left:auto}
+.fl-mode+.fl-units{margin-left:0}
+@media (max-width:620px){.fl-mode{margin-left:0}}

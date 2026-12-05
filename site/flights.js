@@ -82,12 +82,17 @@
   let src = years.length ? 'y' + years[0] : 'all', TL = timeline(routeFor(src)), t = 0, playing = false, speed = 1, last = 0, raf = 0;
   let W = 0, H = 0, proj = null, gpath = null, legEls = [], pinEls = [], cur = null, plane = null;
   let zoomB = null, zt = d3.zoomIdentity, zsel = null;   // the reader's own pan and zoom, kept while it plays
+  // flat map or globe (remembered in this browser); on the globe: its rotation, zoom, and whether it follows the plane
+  let VIEWM = (() => { try { return localStorage.getItem('cc-flview') === 'globe' ? 'globe' : 'map'; } catch (e) { return 'map'; } })();
+  let grot = [0, -20], gk = 1, follow = true, R0 = 1, gEls = null, gResetting = false;
+  const grat = d3.geoGraticule10();
 
   function render() {
     const opts = sources(), groups = [['season', T('Seasons', 'Temporadas')], ['plan', T('Plans from the Season planner', 'Planes del planificador')]];
     if (!opts.some((o) => o.v === src)) { src = opts.length ? opts[0].v : 'all'; TL = timeline(routeFor(src)); t = 0; }
     box.innerHTML = `<div class="fl-bar"><label>${esc(T('Show', 'Mostrar'))} <select id="fl-src">${groups.map(([g, l]) => { const o = opts.filter((x) => x.g === g); return o.length ? `<optgroup label="${esc(l)}">${o.map((x) => `<option value="${esc(x.v)}"${x.v === src ? ' selected' : ''}>${esc(x.t)}</option>`).join('')}</optgroup>` : ''; }).join('')}</select></label>
       <button type="button" class="fl-btn fl-main" id="fl-play"></button><button type="button" class="fl-btn" id="fl-restart" title="${esc(T('Back to the start', 'Volver al principio'))}" aria-label="${esc(T('Back to the start', 'Volver al principio'))}">⟲</button>
+      <div class="seg fl-mode" role="group" aria-label="${esc(T('Map or globe', 'Mapa o globo'))}">${[['map', T('Map', 'Mapa')], ['globe', T('Globe', 'Globo')]].map(([m, l]) => `<button type="button" data-m="${m}" aria-pressed="${VIEWM === m}">${esc(l)}</button>`).join('')}</div>
       <div class="seg fl-units" role="group" aria-label="${esc(T('Distance units', 'Unidades de distancia'))}">${[['mi', T('Miles', 'Millas')], ['km', 'Km']].map(([u, l]) => `<button type="button" data-u="${u}" aria-pressed="${U() === u}">${esc(l)}</button>`).join('')}</div>
       <div class="seg fl-speed" role="group" aria-label="${esc(T('Speed', 'Velocidad'))}">${[1, 2, 4].map((s_) => `<button type="button" data-s="${s_}" aria-pressed="${speed === s_}">${s_}×</button>`).join('')}</div></div>
       <div class="fl-stage" id="fl-stage"><svg id="fl-svg" role="img" aria-label="${esc(T('Map of her flights', 'Mapa de sus vuelos'))}"></svg><div class="fl-date" id="fl-date"></div><div class="fl-card" id="fl-card" aria-live="polite"></div><button type="button" class="fl-big" id="fl-big"></button>
@@ -103,7 +108,8 @@
 
   function build() {
     const stage = document.getElementById('fl-stage'), svg = d3.select('#fl-svg');
-    W = Math.max(300, stage.clientWidth || 720); H = Math.round(Math.max(W < 520 ? 210 : 260, Math.min(560, W * 0.52)));
+    W = Math.max(300, stage.clientWidth || 720);
+    H = VIEWM === 'globe' ? Math.round(W < 520 ? W * 0.95 : Math.min(560, Math.max(320, W * 0.56))) : Math.round(Math.max(W < 520 ? 210 : 260, Math.min(560, W * 0.52)));
     svg.attr('viewBox', `0 0 ${W} ${H}`).style('height', H + 'px').selectAll('*').remove();
     const pts = TL.pts;
     document.getElementById('fl-big').hidden = true;
@@ -112,6 +118,7 @@
       ['fl-date', 'fl-card', 'fl-count', 'fl-legend', 'fl-ticks'].forEach((id) => { document.getElementById(id).innerHTML = ''; });
       note(); legEls = []; pinEls = []; cur = null; plane = null; return;
     }
+    if (VIEWM === 'globe') { buildGlobe(svg, pts); return; }
     // centre the map away from the biggest empty stretch of longitude, then fit it to every arc
     const lons = pts.map((p) => ((((p.lon + 180) % 360) + 360) % 360) - 180).sort((a, b) => a - b);
     let gap = -1, mid = 180;
@@ -166,6 +173,85 @@
     applyZoom(zt);
     drawAt(t);
   }
+  // ---------- the globe: an orthographic view that turns to follow the plane; drag spins it, pinch or + − zoom ----------
+  function buildGlobe(svg, pts) {
+    R0 = Math.min(W, H) / 2 - 12; gk = 1; follow = true;
+    const p0 = pts[0]; grot = [-p0.lon, -Math.max(-50, Math.min(50, p0.lat * 0.75))];
+    proj = d3.geoOrthographic().translate([W / 2, H / 2]).scale(R0).clipAngle(90).precision(0.6).rotate([grot[0], grot[1], 0]);
+    gpath = d3.geoPath(proj);
+    const defs = svg.append('defs'), rg = defs.append('radialGradient').attr('id', 'fl-ocean').attr('cx', '38%').attr('cy', '32%').attr('r', '75%');
+    rg.append('stop').attr('offset', '0%').attr('class', 'fl-g0'); rg.append('stop').attr('offset', '100%').attr('class', 'fl-g1');
+    const zg = svg.append('g').attr('class', 'fl-z fl-globe');
+    gEls = {
+      sphere: zg.append('path').attr('class', 'fl-orb').attr('fill', 'url(#fl-ocean)').node(),
+      grat: zg.append('path').attr('class', 'fl-grat').node(),
+      land: zg.append('path').attr('class', 'fl-land').node(),
+      borders: zg.append('path').attr('class', 'fl-borders').node(),
+      prev: zg.append('g').attr('class', 'fl-preview').selectAll('path').data(TL.legs).join('path').nodes(),
+    };
+    legEls = zg.append('g').attr('class', 'fl-trail').selectAll('path').data(TL.legs).join('path').attr('class', (l) => (l.home ? 'home' : '')).nodes();
+    cur = zg.append('path').attr('class', 'fl-cur').node();
+    const gp = zg.append('g').attr('class', 'fl-pins');
+    pinEls = pts.map((p) => {
+      const g = gp.append('g');
+      if (p.kind === 'home') g.append('path').attr('d', 'M-5,1 L0,-5 L5,1 L3.5,1 L3.5,5 L-3.5,5 L-3.5,1 Z').attr('class', 'fl-home').attr('fill', HOMEC);
+      else g.append('circle').attr('r', p.kind === 'travel' ? 4 : 4.5).attr('class', `fl-pin ${p.res || ''}`).attr('style', p.res === 'plan' ? `fill:${TCOL[p.tour] || '#555'}` : null);
+      g.append('title').text(`${p.kind === 'home' ? T('Home: ', 'Casa: ') : ''}${p.name} · ${range(p.d, p.end)}`);
+      return g.node();
+    });
+    plane = zg.append('g').attr('class', 'fl-plane').node();
+    d3.select(plane).append('path').attr('d', 'M10,0 L5,-1.3 L1,-1.3 L-2.5,-8.5 L-4.6,-8.5 L-2.8,-1.3 L-6.5,-1.3 L-8.6,-3.8 L-10,-3.8 L-9,0 L-10,3.8 L-8.6,3.8 L-6.5,1.3 L-2.8,1.3 L-4.6,8.5 L-2.5,8.5 L1,1.3 L5,1.3 Z');
+    document.getElementById('fl-ticks').innerHTML = TL.at.map((a, i) => `<i class="${pts[i].kind === 'home' ? 'h' : ''}" style="left:${((100 * a) / TL.total).toFixed(2)}%"></i>`).join('');
+    legend(); note();
+    // drag spins the globe (and stops it following the plane until "Reset view"); pinch, Ctrl/⌘ + scroll and + − zoom
+    zsel = svg; zt = d3.zoomIdentity;
+    let last = null;
+    zoomB = d3.zoom()
+      .scaleExtent([0.7, 8])
+      .translateExtent([[-Infinity, -Infinity], [Infinity, Infinity]])
+      .filter((e) => { if (e.type === 'wheel') return e.ctrlKey || e.metaKey; if (e.type === 'touchstart') return e.touches.length > 1 || !follow || gk !== 1; return !e.button; })
+      .wheelDelta((e) => Math.max(-0.5, Math.min(0.5, -e.deltaY * (e.deltaMode === 1 ? 0.05 : e.deltaMode ? 1 : 0.002) * (e.ctrlKey ? 10 : 1))))
+      .on('start', (e) => { last = e.transform; })
+      .on('zoom', (e) => {
+        const tr = e.transform;
+        if (gResetting || !last || Math.abs(tr.k - last.k) > 1e-9) gk = tr.k;
+        else { const s_ = 75 / (R0 * gk); grot = [grot[0] + (tr.x - last.x) * s_, Math.max(-85, Math.min(85, grot[1] - (tr.y - last.y) * s_))]; follow = false; }
+        last = tr; zt = tr;
+        const rb = box.querySelector('.fl-reset'); if (rb) rb.hidden = follow && Math.abs(gk - 1) < 1e-6;
+        if (!playing) drawAt(t);
+      })
+      .on('end', () => { if (gResetting) { gResetting = false; follow = true; if (!playing) drawAt(t); } });
+    svg.call(zoomB).on('dblclick.zoom', null).style('touch-action', 'pan-y');
+    const rb = box.querySelector('.fl-reset'); if (rb) rb.hidden = true;
+    drawAt(t);
+  }
+  function globeFrame(cl, fe, arrived) {
+    const pts = TL.pts, here = cl ? cl.ip(fe) : [pts[Math.max(0, arrived - 1)].lon, pts[Math.max(0, arrived - 1)].lat];
+    if (follow) {
+      const tgt = [-here[0], -Math.max(-50, Math.min(50, here[1] * 0.75))], a = playing ? 0.1 : 1, dl = ((((tgt[0] - grot[0] + 180) % 360) + 360) % 360) - 180;
+      grot = [grot[0] + dl * a, grot[1] + (tgt[1] - grot[1]) * a];
+    }
+    proj.rotate([grot[0], grot[1], 0]).scale(R0 * gk);
+    const line = (l, f = 1) => gpath({ type: 'LineString', coordinates: d3.range(0, 41).map((k) => l.ip((k / 40) * f)) }) || '';
+    gEls.sphere.setAttribute('d', gpath({ type: 'Sphere' }));
+    gEls.grat.setAttribute('d', gpath(grat) || '');
+    gEls.land.setAttribute('d', gpath(land) || '');
+    gEls.borders.setAttribute('d', gpath(borders) || '');
+    TL.legs.forEach((l, i) => { gEls.prev[i].setAttribute('d', line(l)); legEls[i].setAttribute('d', t >= l.t1 ? line(l) : ''); });
+    cur.setAttribute('d', cl ? line(cl, fe) : ''); cur.setAttribute('class', `fl-cur${cl && cl.home ? ' home' : ''}`);
+    const c = [-grot[0], -grot[1]], front = (ll) => d3.geoDistance(ll, c) < Math.PI / 2 - 0.03;
+    pinEls.forEach((el, i) => {
+      const p = pts[i], vis = i < arrived && front([p.lon, p.lat]);
+      el.style.display = vis ? '' : 'none';
+      if (vis) { const xy = proj([p.lon, p.lat]); el.setAttribute('transform', `translate(${xy[0].toFixed(1)},${xy[1].toFixed(1)})`); }
+      el.classList.toggle('now', i === arrived - 1 && !cl);
+    });
+    const pos = proj(here); let ang = 0;
+    if (cl) { const a0 = proj(cl.ip(Math.max(0, fe - 0.01))), a1 = proj(cl.ip(Math.min(1, fe + 0.01))); if (a0 && a1) ang = (Math.atan2(a1[1] - a0[1], a1[0] - a0[0]) * 180) / Math.PI; }
+    else { const nx = TL.legs[Math.max(0, arrived - 1)]; if (nx) { const a1 = proj(nx.ip(0.02)); if (a1) ang = (Math.atan2(a1[1] - pos[1], a1[0] - pos[0]) * 180) / Math.PI; } }
+    plane.setAttribute('transform', `translate(${pos[0].toFixed(1)},${pos[1].toFixed(1)}) rotate(${ang.toFixed(1)})`);
+    plane.style.display = (t === 0 && !playing) || !front(here) ? 'none' : '';
+  }
   function applyZoom(tr) {
     zt = tr;
     const zg = document.querySelector('#fl-svg .fl-z'); if (zg) zg.setAttribute('transform', tr.toString());
@@ -189,7 +275,7 @@
     const txt = src[0] === 'p' ? T('Flies the plan as it stands in the Season planner, with its starting point and any flights home.', 'Vuela el plan tal como está en el planificador, con su punto de partida y los vuelos a casa.')
       : y != null && P && y >= P.season ? (P.starred() ? T(`Flights home and trips come from "${P.starred().name}", the plan marked as our schedule in the Season planner.`, `Los vuelos a casa y los viajes salen de "${P.starred().name}", el plan marcado como nuestro calendario en el planificador.`) : T('From 2027 on, mark a plan as "Our schedule" in the Season planner to add the flights home and trips.', 'Desde 2027, marca un plan como "Nuestro calendario" en el planificador para añadir los vuelos a casa y los viajes.'))
       : T('Before 2027 it flies straight from event to event, as the Travel widget counts trips. Flight hours assume about 780 km/h plus 45 minutes; trips under 400 km count as drives. Time zones come from the change in longitude.', 'Antes de 2027 vuela directamente de torneo a torneo, como cuenta los viajes el widget de viajes. Las horas de vuelo suponen unos 780 km/h más 45 minutos; los trayectos de menos de 400 km cuentan como coche. Los husos salen del cambio de longitud.');
-    document.getElementById('fl-note').textContent = `${txt} ${T('Drag the map to move it; pinch, Ctrl/⌘ + scroll or the + and − buttons zoom, even while it plays. "Reset view" goes back to the default.', 'Arrastra el mapa para moverlo; pellizca, Ctrl/⌘ + rueda o los botones + y − hacen zoom, también mientras se reproduce. "Vista inicial" vuelve a la vista por defecto.')}`;
+    document.getElementById('fl-note').textContent = `${txt} ${VIEWM === 'globe' ? T('The globe turns to follow the plane; drag to spin it, pinch, Ctrl/⌘ + scroll or + and − to zoom. "Reset view" goes back to following the plane.', 'El globo gira siguiendo al avión; arrástralo para girarlo, pellizca, Ctrl/⌘ + rueda o + y − para el zoom. "Vista inicial" vuelve a seguir al avión.') : T('Drag the map to move it; pinch, Ctrl/⌘ + scroll or the + and − buttons zoom, even while it plays. "Reset view" goes back to the default.', 'Arrastra el mapa para moverlo; pellizca, Ctrl/⌘ + rueda o los botones + y − hacen zoom, también mientras se reproduce. "Vista inicial" vuelve a la vista por defecto.')}`;
   }
 
   // ---------- one frame ----------
@@ -198,12 +284,15 @@
     t = Math.max(0, Math.min(TL.total, tt));
     const pts = TL.pts, ease = d3.easeCubicInOut;
     let cl = null, fe = 0;
-    TL.legs.forEach((l, i) => { legEls[i].style.display = t >= l.t1 ? '' : 'none'; if (t >= l.t0 && t < l.t1) cl = l; });
+    TL.legs.forEach((l) => { if (t >= l.t0 && t < l.t1) cl = l; });
+    if (cl) fe = ease((t - cl.t0) / (cl.t1 - cl.t0));
     const arrived = TL.at.filter((a) => a <= t).length;
+    if (VIEWM === 'globe' && gEls) globeFrame(cl, fe, arrived);
+    else {
+    TL.legs.forEach((l, i) => { legEls[i].style.display = t >= l.t1 ? '' : 'none'; });
     pinEls.forEach((el, i) => { el.style.display = i < arrived ? '' : 'none'; el.classList.toggle('now', i === arrived - 1 && !cl); });
     let pos, ang = 0;
     if (cl) {
-      fe = ease((t - cl.t0) / (cl.t1 - cl.t0));
       cur.setAttribute('d', gpath({ type: 'LineString', coordinates: d3.range(0, 41).map((k) => cl.ip((k / 40) * fe)) }) || '');
       cur.setAttribute('class', `fl-cur${cl.home ? ' home' : ''}`);
       pos = proj(cl.ip(fe));
@@ -217,6 +306,7 @@
     }
     if (pos) plane.setAttribute('transform', `translate(${pos[0].toFixed(1)},${pos[1].toFixed(1)}) rotate(${ang.toFixed(1)}) scale(${(1 / zt.k).toFixed(3)})`);
     plane.style.display = t === 0 && !playing ? 'none' : '';
+    }
     // totals so far
     let mi = 0, h = 0, z = 0, nFl = 0;
     TL.legs.forEach((l) => { const f = t >= l.t1 ? 1 : l === cl ? fe : 0; mi += l.mi * f; h += l.h * f; if (f === 1) z += l.z; if (l.h && (f === 1 || l === cl)) nFl++; });
@@ -269,9 +359,15 @@
     document.getElementById('fl-restart').addEventListener('click', () => { pause(); t = 0; drawAt(0); });
     box.querySelectorAll('.fl-speed [data-s]').forEach((b) => b.addEventListener('click', () => { speed = +b.dataset.s; box.querySelectorAll('.fl-speed [data-s]').forEach((x) => x.setAttribute('aria-pressed', x === b)); }));
     box.querySelectorAll('.fl-units [data-u]').forEach((b) => b.addEventListener('click', () => A_.units && A_.units.set(b.dataset.u)));
+    box.querySelectorAll('.fl-mode [data-m]').forEach((b) => b.addEventListener('click', () => {
+      if (VIEWM === b.dataset.m) return;
+      VIEWM = b.dataset.m; try { localStorage.setItem('cc-flview', VIEWM); } catch (e) { /* storage unavailable */ }
+      box.querySelectorAll('.fl-mode [data-m]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+      gEls = null; build(); note();
+    }));
     document.getElementById('fl-zctl').addEventListener('click', (e) => {
       const b = e.target.closest('button'); if (!b || !zoomB || !zsel) return;
-      if (b.dataset.z === 'reset') zsel.transition().duration(350).call(zoomB.transform, d3.zoomIdentity);
+      if (b.dataset.z === 'reset') { if (VIEWM === 'globe') { gResetting = true; follow = true; } zsel.transition().duration(350).call(zoomB.transform, d3.zoomIdentity); }
       else zsel.transition().duration(250).call(zoomB.scaleBy, b.dataset.z === 'in' ? 2 : 0.5);
     });
     const sc = document.getElementById('fl-scrub');
