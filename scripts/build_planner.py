@@ -26,6 +26,23 @@ def slug(s):
     return re.sub(r"[^a-z0-9]+", "-", (s or "").lower()).strip("-")[:40]
 
 
+TZ_BY_PLACE = {"England": "Europe/London", "Scotland": "Europe/London", "South Korea": "Asia/Seoul", "Japan": "Asia/Tokyo",
+               "China": "Asia/Shanghai", "Saudi Arabia": "Asia/Riyadh", "Spain": "Europe/Madrid", "France": "Europe/Paris"}
+
+
+def tz_of(lat, lon, loc=None, cache={}):
+    """The IANA time zone at a venue (for the planner's jet-lag legs): from the pin, else from the country; None if unknown."""
+    if lat is None or lon is None:
+        return next((z for k, z in TZ_BY_PLACE.items() if loc and loc.strip().endswith(k)), None)
+    if "tf" not in cache:
+        try:
+            from timezonefinder import TimezoneFinder
+            cache["tf"] = TimezoneFinder()
+        except ImportError:
+            cache["tf"] = None
+    return cache["tf"].timezone_at(lat=lat, lng=lon) if cache["tf"] else None
+
+
 def main():
     tours, events = [], []
     for key, label, fn, later in TOURS:
@@ -35,7 +52,8 @@ def main():
         for e in evs:
             events.append({"key": f"{key}-{e['d']}-{slug(e['ev'])}", "tour": key, "ev": e["ev"], "d": e["d"], "end": e.get("end") or e["d"],
                            "course": e.get("course"), "loc": e.get("loc"), "lat": e.get("lat"), "lon": e.get("lon"),
-                           "purse": e.get("purse"), "type": e.get("type"), "tbc": bool(e.get("tbc"))})
+                           "purse": e.get("purse"), "type": e.get("type"), "tbc": bool(e.get("tbc")), "rounds": e.get("rounds"),
+                           "tz": tz_of(e.get("lat"), e.get("lon"), e.get("loc"))})
         tours.append({"key": key, "label": label, "n": len(evs), "src": js.get("src"), "url": js.get("url"),
                       "note": later if (later and (not evs or js.get("provisional"))) else None, "provisional": bool(js.get("provisional"))})
     events.sort(key=lambda e: (e["d"], e["tour"], e["ev"]))

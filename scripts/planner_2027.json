@@ -69,7 +69,9 @@
    "lon": -81.25,
    "purse": 2250000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   },
   {
    "key": "LPGA-2027-02-18-honda-lpga-thailand",
@@ -83,7 +85,9 @@
    "lon": 100.95,
    "purse": 2000000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Asia/Bangkok"
   },
   {
    "key": "LPGA-2027-02-25-hsbc-women-s-world-championship",
@@ -97,7 +101,9 @@
    "lon": 103.83,
    "purse": 3100000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Asia/Singapore"
   },
   {
    "key": "Epson-2027-03-04-reliance-matrix-atlantic-beach-classic",
@@ -111,7 +117,9 @@
    "lon": -81.4,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
   },
   {
    "key": "LET-2027-03-04-wpga-championship",
@@ -125,7 +133,9 @@
    "lon": 153.36,
    "purse": null,
    "type": null,
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Australia/Brisbane"
   },
   {
    "key": "LPGA-2027-03-04-futu-ladies-world-championship",
@@ -139,7 +149,9 @@
    "lon": 114.3,
    "purse": 3400000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Asia/Hong_Kong"
   },
   {
    "key": "Epson-2027-03-11-the-constellation-classic",
@@ -153,7 +165,9 @@
    "lon": -80.71,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
   },
   {
    "key": "LET-2027-03-11-women-s-australian-open",
@@ -167,7 +181,9 @@
    "lon": 138.5,
    "purse": null,
    "type": null,
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Australia/Adelaide"
   },
   {
    "key": "LPGA-2027-03-11-nanea-cup",
@@ -181,7 +197,9 @@
    "lon": -155.95,
    "purse": 4000000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Pacific/Honolulu"
   },
   {
    "key": "LET-2027-03-18-new-zealand-women-s-open-pres-by-craigs-",
@@ -195,7 +213,9 @@
    "lon": 174.62,
    "purse": null,
    "type": null,
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Pacific/Auckland"
   },
   {
    "key": "LPGA-2027-03-18-lotte-championship",
@@ -209,7 +229,9 @@
    "lon": -156.645,
    "purse": 3000000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Pacific/Honolulu"
   },
   {
    "key": "Epson-2027-03-19-ioa-golf-classic",
@@ -223,7 +245,9 @@
    "lon": -81.34,
    "purse": 200000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
   },
   {
    "key": "Epson-2027-03-25-orlando-health-championship",
@@ -237,7 +261,9 @@
    "lon": -81.95,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
   },
   {
    "key": "LPGA-2027-03-25-ford-championship-pres-by-wild-horse-pas",
@@ -251,7 +277,9 @@
    "lon": -111.96,
    "purse": 2250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Phoenix"
   },
   {
    "key": "LET-2027-04-01-lalla-meryem-cup",
@@ -265,7 +293,9 @@
    "lon": -6.8,
    "purse": null,
    "type": null,
-   "tbc": true
+   "tbc": true,
+   "rounds": null,
+   "tz": "Africa/Casablanca"
   },
   {
    "key": "LPGA-2027-04-01-fortinet-founders-cup",
@@ -279,7 +309,9 @@
    "lon": -122.198,
    "purse": 3000000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Los_Angeles"
   },
   {
    "key": "Epson-2027-04-15-the-carlisle-championship",
@@ -293,7 +325,9 @@
    "lon": -111.93,
    "purse": 400000,
    "type": "major",
-   "tbc": false
+   "tbc": false,
+   "rounds": 4,
+   "tz": "America/Phoenix"
   },
   {
    "key": "LET-2027-04-15-joburg-ladies-open",
@@ -307,7 +341,9 @@
    "lon": 27.96,
    "purse": null,
    "type": null,
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Africa/Johannesburg"
   },
   {
    "key": "LPGA-2027-04-15-jm-eagle-la-championship-pres-by-plastpr",
@@ -321,7 +357,9 @@
    "lon": -118.33,
    "purse": 4750000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Los_Angeles"
   },
   {
    "key": "LET-2027-04-22-investec-sa-women-s-open-championship",
@@ -335,7 +373,9 @@
    "lon": 18.88,
    "purse": null,
    "type": null,
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Africa/Johannesburg"
   },
   {
    "key": "LPGA-2027-04-22-the-chevron-championship",
@@ -349,7 +389,9 @@
    "lon": -95.43,
    "purse": 9000000,
    "type": "major",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Chicago"
   },
   {
    "key": "Epson-2027-04-23-ioa-championship",
@@ -363,7 +405,9 @@
    "lon": -116.98,
    "purse": 200000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Los_Angeles"
   },
   {
    "key": "Epson-2027-04-29-reliance-matrix-championship",
@@ -377,7 +421,9 @@
    "lon": -115.25,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Los_Angeles"
   },
   {
    "key": "LET-2027-04-30-mcb-ladies-classic-mauritius",
@@ -391,7 +437,9 @@
    "lon": 57.77,
    "purse": null,
    "type": null,
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Indian/Mauritius"
   },
   {
    "key": "LPGA-2027-05-06-riviera-maya-open-at-mayakoba",
@@ -405,7 +453,9 @@
    "lon": -87.03,
    "purse": 2500000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Cancun"
   },
   {
    "key": "LPGA-2027-05-13-mizuho-americas-open",
@@ -419,7 +469,9 @@
    "lon": -74.3,
    "purse": 3250000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   },
   {
    "key": "Epson-2027-05-20-evansville-championship",
@@ -433,7 +485,9 @@
    "lon": -87.56,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago"
   },
   {
    "key": "LPGA-2027-05-27-the-classic",
@@ -447,7 +501,9 @@
    "lon": -77.07,
    "purse": 5000000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   },
   {
    "key": "LPGA-2027-06-03-u-s-women-s-open-pres-by-ally",
@@ -461,7 +517,9 @@
    "lon": -83.63,
    "purse": 12500000,
    "type": "major",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   },
   {
    "key": "Epson-2027-06-11-firekeepers-casino-hotel-championship",
@@ -475,7 +533,9 @@
    "lon": -85.18,
    "purse": 200000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Detroit"
   },
   {
    "key": "LPGA-2027-06-11-shoprite-lpga-classic-powered-by-wakefer",
@@ -489,7 +549,9 @@
    "lon": -74.47,
    "purse": 2000000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   },
   {
    "key": "LPGA-2027-06-17-meijer-lpga-classic-for-simply-give",
@@ -503,7 +565,9 @@
    "lon": -85.6,
    "purse": 3250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Detroit"
   },
   {
    "key": "Epson-2027-06-18-grand-traverse-championship-at-the-bear",
@@ -517,7 +581,9 @@
    "lon": -85.5,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Detroit"
   },
   {
    "key": "LPGA-2027-06-24-kpmg-women-s-pga-championship",
@@ -531,7 +597,9 @@
    "lon": -77.17,
    "purse": 13000000,
    "type": "major",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   },
   {
    "key": "Epson-2027-06-25-island-resort-championship",
@@ -545,7 +613,9 @@
    "lon": -87.35,
    "purse": 235000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Menominee"
   },
   {
    "key": "Epson-2027-07-01-zehnders-championship",
@@ -559,7 +629,9 @@
    "lon": -83.74,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Detroit"
   },
   {
    "key": "LPGA-2027-07-08-amundi-evian-championship",
@@ -573,7 +645,9 @@
    "lon": 6.58,
    "purse": 9100000,
    "type": "major",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Europe/Paris"
   },
   {
    "key": "Epson-2027-07-15-hartford-healthcare-women-s-championship",
@@ -587,7 +661,9 @@
    "lon": -72.83,
    "purse": 275000,
    "type": "major",
-   "tbc": false
+   "tbc": false,
+   "rounds": 4,
+   "tz": "America/New_York"
   },
   {
    "key": "LPGA-2027-07-22-the-championship-golf-saudi-venue-tba",
@@ -601,7 +677,9 @@
    "lon": null,
    "purse": 4000000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Europe/London"
   },
   {
    "key": "Epson-2027-07-23-greater-toledo-classic",
@@ -615,7 +693,9 @@
    "lon": -83.71,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
   },
   {
    "key": "LPGA-2027-07-29-aig-women-s-open",
@@ -629,7 +709,9 @@
    "lon": 1.371,
    "purse": 10000000,
    "type": "major",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Europe/London"
   },
   {
    "key": "Epson-2027-07-30-four-winds-invitational",
@@ -643,7 +725,9 @@
    "lon": -86.25,
    "purse": 225000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Indiana/Indianapolis"
   },
   {
    "key": "Epson-2027-08-19-smoky-mountain-championship-pres-by-food",
@@ -657,7 +741,9 @@
    "lon": -83.97,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
   },
   {
    "key": "LPGA-2027-08-19-cpkc-women-s-open",
@@ -671,7 +757,9 @@
    "lon": -75.74,
    "purse": 2750000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Toronto"
   },
   {
    "key": "LPGA-2027-08-26-fm-championship",
@@ -685,7 +773,9 @@
    "lon": -71.17,
    "purse": 4700000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   },
   {
    "key": "Epson-2027-08-27-wildhorse-ladies-golf-classic",
@@ -699,7 +789,9 @@
    "lon": -118.79,
    "purse": 250000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Los_Angeles"
   },
   {
    "key": "Epson-2027-09-09-dream-first-charity-classic",
@@ -713,7 +805,9 @@
    "lon": -100.87,
    "purse": 225000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago"
   },
   {
    "key": "LPGA-2027-09-09-hanwha-lifeplus-international-crown",
@@ -727,7 +821,9 @@
    "lon": -122.48,
    "purse": 2500000,
    "type": "team",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Los_Angeles"
   },
   {
    "key": "LPGA-2027-09-16-the-standard-portland-classic",
@@ -741,7 +837,9 @@
    "lon": -122.617,
    "purse": 2100000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Los_Angeles"
   },
   {
    "key": "Epson-2027-09-17-murphy-usa-el-dorado-shootout",
@@ -755,7 +853,9 @@
    "lon": -92.67,
    "purse": 300000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago"
   },
   {
    "key": "LPGA-2027-09-24-walmart-nw-arkansas-championship-pres-by",
@@ -769,7 +869,9 @@
    "lon": -94.168,
    "purse": 3000000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Chicago"
   },
   {
    "key": "Epson-2027-09-30-epson-tour-championship-at-indian-wells",
@@ -783,7 +885,9 @@
    "lon": -116.34,
    "purse": 300000,
    "type": "major",
-   "tbc": false
+   "tbc": false,
+   "rounds": 4,
+   "tz": "America/Los_Angeles"
   },
   {
    "key": "LPGA-2027-09-30-dow-championship",
@@ -797,7 +901,9 @@
    "lon": -84.27,
    "purse": 3300000,
    "type": "regular",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/Detroit"
   },
   {
    "key": "LPGA-2027-10-14-bmw-ladies-championship",
@@ -811,7 +917,9 @@
    "lon": null,
    "purse": 2400000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Asia/Seoul"
   },
   {
    "key": "LPGA-2027-10-21-buick-lpga-shanghai",
@@ -825,7 +933,9 @@
    "lon": 121.5,
    "purse": 3300000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Asia/Shanghai"
   },
   {
    "key": "LPGA-2027-10-28-maybank-championship",
@@ -839,7 +949,9 @@
    "lon": 101.65,
    "purse": 3000000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Asia/Kuala_Lumpur"
   },
   {
    "key": "LPGA-2027-11-04-japan-classic",
@@ -853,7 +965,9 @@
    "lon": 140.1,
    "purse": 3000000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "Asia/Tokyo"
   },
   {
    "key": "LPGA-2027-11-11-the-annika-driven-by-gainbridge-at-pelic",
@@ -867,7 +981,9 @@
    "lon": -82.82,
    "purse": 3250000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   },
   {
    "key": "LPGA-2027-11-18-cme-group-tour-championship",
@@ -881,7 +997,9 @@
    "lon": -81.75,
    "purse": 11000000,
    "type": "limited",
-   "tbc": false
+   "tbc": false,
+   "rounds": null,
+   "tz": "America/New_York"
   }
  ]
 }
