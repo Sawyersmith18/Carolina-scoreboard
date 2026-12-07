@@ -2,13 +2,6 @@
  "note": "WAGR point from a public ranking PDF; Rolex points are every weekly ranking since her first ranked week (June 2025), read from rolexrankings.com. The weekly update adds new weeks.",
  "points": [
   {
-   "date": "2023-01-01",
-   "system": "WAGR",
-   "rank": 23,
-   "src": "WAGR full ranking, 2022 week 52 (FSGA copy)",
-   "url": "https://cdn.fsga.org/files/cm/WomensChampionships/Womens WAGR Rankings Top200.pdf"
-  },
-  {
    "date": "2025-06-02",
    "system": "Rolex",
    "rank": 641,
@@ -639,6 +632,21 @@
    "avg": 0.38,
    "src": "Rolex Rankings weekly ranking",
    "url": "https://www.rolexrankings.com/players/12313"
+  },
+  {
+   "date": "2026-12-07",
+   "system": "Rolex",
+   "rank": 321,
+   "avg": null,
+   "src": "Rolex Ranking as shown on her LPGA.com profile",
+   "url": "https://www.lpga.com/athletes/carolina-chacarra/104972/overview"
+  },
+  {
+   "date": "2023-01-01",
+   "system": "WAGR",
+   "rank": 23,
+   "src": "WAGR full ranking, 2022 week 52 (FSGA copy)",
+   "url": "https://cdn.fsga.org/files/cm/WomensChampionships/Womens WAGR Rankings Top200.pdf"
   }
  ],
  "peaks": [
