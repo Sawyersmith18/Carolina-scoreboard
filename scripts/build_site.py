@@ -77,7 +77,7 @@ FIELD_SIZES = (json.load(open(os.path.join(ROOT, "raw", "field_sizes.json"), enc
                if os.path.exists(os.path.join(ROOT, "raw", "field_sizes.json")) else {})
 events = []
 for e in rows("events.csv"):
-    rs = [num(e[k]) for k in ("r1", "r2", "r3", "r4") if e[k] != ""]
+    rs = [num(e[k]) for k in ("r1", "r2", "r3", "r4", "r5", "r6") if e.get(k) not in (None, "")]
     events.append({
         "id": e["event_id"], "d": e["date"], "end": e["end"], "dp": e.get("date_precision") or "day",
         "era": e["era"], "cat": e["category"], "tt": e.get("team_type", ""), "tour": e["tour"], "status": e["status"],

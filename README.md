@@ -175,6 +175,21 @@ The watch guide sits in the week-ahead card. It shows her tee time in each round
 
 The **Tee times** workflow (`.github/workflows/teetimes.yml`) runs only that tee-time and group step, on Wednesday, Friday and Saturday nights (Chicago time). Wednesday's run catches the draw for rounds 1 and 2, Friday's the round after the cut, and Saturday's the final round. It rebuilds and republishes the page only when her tee sheet is new or has changed, and you can also run it by hand from the Actions tab. Epson Tour tee times are only on epsontour.com, with no feed the scripts can read yet (its results feed carries no tee times), so for an Epson start the watch guide points there instead.
 
+## LET events for a player on the generic build (Caroline)
+
+`scripts/let_manual.py` fills a player's LET starts from the tour's own scoring feed. It is for players whose results live in `raw/manual_events.csv`. It needs `build.let_member` in her `player.json`, which is her LET member number (Caroline's is 913275). Her build workflow runs it before every build, and every evening from Dec 14 to Dec 21 for Q-School week.
+
+For each event in `manual_events.csv` whose tour starts with "LET" and which has started, it does the following:
+
+- Finds the tournament code in her season feed (`{season}-players-{member}`), matched on the start date. The same feed carries the official result once the tour posts it.
+- Reads the latest round's scores feed (`{season}-{code}-scores-P*{n}ESC0{n}.json`) and writes:
+  - **`raw/field/<event_id>.json.gz`:** every player's completed rounds, with hole scores, tee time, starting tee and group. Her row is marked "self". On two-course events (Q-School's Final Qualifier) each round also carries its course (`"c"`), and the file carries each course's pars (`"pars"`).
+  - **Her row in `manual_events.csv`:** position, rounds, total and to par. While the event is under way, the note starts "Live: after round N …", and that prefix is dropped once the result is final.
+  - **Her cards in `manual_cards.txt`:** a fifth or sixth round goes into the results through its card.
+  - **`raw/next_tee.json`:** her tee times and playing partners for the current or next start. Her week card shows them as the watch guide, with the course under the starting tee.
+
+`field_stats.py` compares her round only with players on the same course that day, using that course's pars. Head-to-head still counts every round, because over the event everyone plays both courses. A typed field in `fields_manual.txt` is skipped once a field from the LET feed is stored. The LET feed host is blocked from the Claude workspace, so this runs in GitHub Actions. `--only <event_id>` re-pulls one event and `--dry-run` writes nothing.
+
 ## Things that only work outside the Claude viewer
 
 The Claude artifact viewer blocks outside requests and downloads. Two features need the GitHub Pages copy or `dist/index.html` opened in a browser:

@@ -57,12 +57,17 @@ def main():
         me_p = next((p for p in js["players"] if is_her(p)), None)
         evb = [0, 0, 0, 0]   # field chances, field bounces, her chances, her bounces
         rounds = sorted({rn for p in js["players"] for rn in p["rounds"]}, key=int)
+        everyone = players
         for rn in rounds:
+            # two-course events (LET Q-School): her round is measured against the players on her course that day
+            my_c = ((me_p or {}).get("rounds", {}).get(rn) or {}).get("c")
+            players = [p for p in everyone if (p["rounds"].get(rn) or {}).get("c") == my_c] if my_c else everyone
+            par18 = (js.get("pars") or {}).get(my_c) if my_c else js.get("par")
             sc = [p["rounds"][rn]["score"] for p in players if rn in p["rounds"] and 50 <= p["rounds"][rn]["score"] <= 110]
             if len(sc) < 10: continue
             me = rnd_rows.get((eid, rn))
             her = int(me["score"]) if me and me["score"] else None
-            par = (sum(js["par"]) if js.get("par") and len(js["par"]) == 18 else (int(me["par"]) if me and me["par"] else None))
+            par = (sum(par18) if par18 and len(par18) == 18 else (int(me["par"]) if me and me["par"] else None))
             mean = st.mean(sc)
             # her draw: morning or afternoon half of the field by tee time, and how much easier her half played
             wave, gain = "", ""
@@ -80,7 +85,7 @@ def main():
                        "her_wave": wave, "wave_gain": gain})
             # stroke-play head-to-head: every other player she shared this round with
             if her is not None:
-                for p in players:
+                for p in everyone:   # over a whole event everyone plays both courses, so head-to-head counts every round
                     if rn not in p["rounds"]: continue
                     k = name_key(p.get("name"))
                     if not k: continue
@@ -93,13 +98,13 @@ def main():
             cards = [p["rounds"][rn]["holes"] for p in players if rn in p["rounds"] and p["rounds"][rn].get("holes")]
             if len(cards) < 10: continue
             mine = holes.get((eid, rn), {})
-            pars18 = js["par"] if js.get("par") and len(js["par"]) == 18 else ([mine[i][0] for i in range(1, 19)] if len(mine) == 18 else None)
+            pars18 = par18 if par18 and len(par18) == 18 else ([mine[i][0] for i in range(1, 19)] if len(mine) == 18 else None)
             if pars18:
                 a, b = bounce([(c, pars18) for c in cards]); evb[0] += a; evb[1] += b
                 if len(mine) == 18:
                     a, b = bounce([([mine[i][1] for i in range(1, 19)], pars18)]); evb[2] += a; evb[3] += b
             for i in range(18):
-                par_i = (js["par"][i] if js.get("par") and len(js["par"]) == 18 else (mine.get(i + 1, (None,))[0]))
+                par_i = (par18[i] if par18 and len(par18) == 18 else (mine.get(i + 1, (None,))[0]))
                 if not par_i: continue
                 v = [c[i] for c in cards if c[i]]
                 fh.append({"event_id": eid, "round": rn, "hole": i + 1, "par": par_i, "players": len(v),

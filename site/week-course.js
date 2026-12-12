@@ -38,7 +38,10 @@
       <p>${esc(c.summary)}</p>${(c.events || []).length ? `<div class="wc-k" style="margin-top:6px">Big events here</div><ul>${c.events.map((e) => `<li>${esc(e)}</li>`).join('')}</ul>` : ''}
       ${c.src ? `<p class="wc-meta" style="margin-top:6px"><a href="${esc(c.src)}" target="_blank" rel="noopener">source</a></p>` : ''}</div>`).join('')}</div>
     ${W.next ? `<p class="wc-note"><b>Then:</b> ${esc(W.next)}</p>` : ''}
+    ${W.append ? '' : '<div id="wk-watch"></div>'}
     ${(W.sources || []).length ? `<p class="hint">Sources: ${W.sources.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(' · ')}</p>` : ''}`;
+  // her tee times and playing partners (raw/next_tee.json, from scripts/let_manual.py) in the dashboard's own watch guide
+  if (!W.append && window.CC_APP && window.CC_APP.watch) window.CC_APP.watch({ d: W.start, tour: W.tour, ev: W.event });
   const F = (t) => Math.round(t * 9 / 5 + 32), mph = (k) => Math.round(k / 1.609);
   const nrounds = Math.round((d1 - d0) / 864e5) + 1;
   if (!W.append && days <= 15 && days >= -nrounds) {

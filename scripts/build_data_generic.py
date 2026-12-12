@@ -103,7 +103,7 @@ def main(ROOT, cfg):
     def event_row(**k):
         base = {"event_id": "", "date": "", "end": "", "season": "", "category": "", "tour": "", "status": "",
                 "event": "", "course": "", "location": "", "position": "", "pos_num": "", "made_cut": "", "win": "",
-                "field_size": "", "rounds_played": "", "r1": "", "r2": "", "r3": "", "r4": "", "total": "", "to_par": "",
+                "field_size": "", "rounds_played": "", "r1": "", "r2": "", "r3": "", "r4": "", "r5": "", "r6": "", "total": "", "to_par": "",
                 "money_usd": "", "money_eur": "", "partner": "", "data_level": "", "note": "", "source": "", "source_url": "",
                 "wagr_event_id": "", "clippd_id": "", "match_record": "", "era": "", "team_type": "",
                 "date_precision": "", "city": "", "state": "", "country": "", "iso_n": ""}
@@ -115,8 +115,8 @@ def main(ROOT, cfg):
         return base
 
     def rr_cols(rs):
-        rs = [str(x) for x in rs] + ["", "", "", ""]
-        return dict(r1=rs[0], r2=rs[1], r3=rs[2], r4=rs[3])
+        rs = [str(x) for x in rs] + ["", "", "", "", "", ""]
+        return dict(r1=rs[0], r2=rs[1], r3=rs[2], r4=rs[3], r5=rs[4], r6=rs[5])
 
     def md_dates(txt, year):
         """'Jun 24 - Jun 25' / 'Jul 6' / 'Oct 31 - Nov 1' -> ISO start, end."""
@@ -351,6 +351,7 @@ def main(ROOT, cfg):
             if pars and scs: got.append(add_round(eid, int(p[2]), p[3], m["course"], pars, scs, yards=c18(p[6]) if p[6] else None, team=team, source=p[7], url=p[8]))
         if not got:
             for i, sc in enumerate(rs): add_score_only(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"], team=team)
+        elif len(got) > len(rs): rs = list(got)   # a fifth or sixth round (Q-School) lives on its card
         cat = m["category"]
         if cat == "Pro": cat = "Q-School" if re.search(r"Q-Series|Q-School", m["tour"]) else "LPGA" if "LPGA" in m["tour"] else "Mini tour"
         event_row(event_id=eid, date=m["date"], end=m["end"], category=cat, tour=m["tour"], status=m["status"], event=m["event"],
@@ -359,9 +360,13 @@ def main(ROOT, cfg):
             data_level=("Hole-by-hole" if got and len(got) == len(rs) else "Round scores") if rs else "Finish only",
             note=m["note"], source=m["source"], source_url=m["source_url"], era="Pro tours" if m["era"] == "Pro" else m["era"],
             team_type=m["team_type"], date_precision=m["date_precision"], **rr_cols(rs))
+    def ocs_stored(eid):   # a field let_manual.py pulled from the LET feed (holes, tee times, courses) beats a typed one
+        fp = os.path.join(RAW, "field", eid + ".json.gz")
+        if not os.path.exists(fp): return False
+        with gzip.open(fp, "rt", encoding="utf-8") as g: return json.load(g).get("source") == "LET (OCS)"
     for line in lines("fields_manual.txt"):
         p = line.split("|", 4)
-        if p[0] != "F": continue
+        if p[0] != "F" or ocs_stored(p[1]): continue
         rows_ = []
         for r in p[4].split(";"):
             f = r.split("^")
@@ -521,7 +526,7 @@ def main(ROOT, cfg):
         if not me and e["position"] not in ("WD", "DQ", "MC", "CUT"): print("WARNING: she is not in the stored field", eid)
         if me and e["data_level"] != "Finish only":
             mine = [x["score"] for _, x in sorted(me[0]["rounds"].items(), key=lambda t: int(t[0]))]
-            listed = [int(e[k]) for k in ("r1", "r2", "r3", "r4") if str(e[k]).strip()]
+            listed = [int(e[k]) for k in ("r1", "r2", "r3", "r4", "r5", "r6") if str(e.get(k, "")).strip()]
             if mine and listed and mine != listed[:len(mine)]: print("WARNING: field rounds differ from her results", eid, mine, listed)
     for e in events:   # player.json event_overrides apply to every source, not only WAGR
         for k, v in OV.get(e["event_id"], {}).items():
@@ -530,7 +535,7 @@ def main(ROOT, cfg):
     for e in events:
         if e["data_level"] == "Hole-by-hole":
             got = [r["score"] for r in rounds if r["event_id"] == e["event_id"]]
-            listed = [int(e[k]) for k in ("r1", "r2", "r3", "r4") if str(e[k]).strip()]
+            listed = [int(e[k]) for k in ("r1", "r2", "r3", "r4", "r5", "r6") if str(e.get(k, "")).strip()]
             assert got == listed or not listed, (e["event_id"], got, listed)
     for r in rounds:
         e = ev.get(r["event_id"])
