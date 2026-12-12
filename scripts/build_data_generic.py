@@ -14,7 +14,7 @@ Sources read from raw/ (each is optional):
   bluegolf_ijga.txt         junior results (IJGA / MAJGT), with *_cards.txt (S rows) and *_fields.txt (L rows)
   wapt_*.txt                P/S/X rows, with wapt_*_fields.txt (F rows)
   jwgc.txt, ilpga_iwo.txt, nxxt_*.txt   P rows, optional C cards, F fields
-  manual_events.csv, manual_cards.txt, fields_manual.txt
+  manual_events.csv, manual_cards.txt, fields_manual.txt, fields_holes_*.txt (hole-by-hole fields typed from results pages)
   match_play.txt            X rows: her individual matches
 """
 import csv, glob, gzip, json, os, re
@@ -372,6 +372,40 @@ def main(ROOT, cfg):
             f = r.split("^")
             rows_.append((f[0], f[1], f[3:-1]))
         store_field(p[1], p[2], rows_)
+
+    # Hole-by-hole fields typed from results pages (raw/fields_holes_*.txt): H header per event round, then
+    # pos|name|holes|score rows (holes as 18 characters, 1-9 and a=10, b=11; score may be to par: E, +3, -5)
+    hf = {}
+    cur = None
+    for line in lines("fields_holes_*.txt"):
+        p = line.split("|")
+        if p[0] == "H":
+            par_ = [int(c) for c in p[3]] if len(p) > 3 and len(p[3]) == 18 and p[3].isdigit() else None
+            cur = (p[1], p[2], par_)
+            hf.setdefault(p[1], {"src": p[4] if len(p) > 4 else "", "par": par_, "order": [], "rows": {}, "rounds": set()})["rounds"].add(p[2])
+            continue
+        if not cur or len(p) < 4: continue
+        eid, rn, par_ = cur
+        pos, name, hs, sc = p[0], p[1].strip(), p[2].strip(), p[3].strip()
+        hv = [int(c, 36) for c in hs] if len(hs) == 18 and hs.isalnum() else None
+        if hv: score = sum(hv)
+        elif re.fullmatch(r"\d+", sc): score = int(sc)
+        elif par_ and re.fullmatch(r"E|[+-]\d+", sc): score = sum(par_) + (0 if sc == "E" else int(sc))
+        else: continue
+        ev_ = hf[eid]
+        if name not in ev_["rows"]: ev_["order"].append(name); ev_["rows"][name] = {"pos": pos, "rounds": {}}
+        r = {"score": score}
+        if hv: r["holes"] = hv
+        ev_["rows"][name]["rounds"][rn] = r
+        ev_["rows"][name]["pos"] = pos
+    for eid, ev_ in hf.items():
+        last = max(ev_["rounds"], key=int)
+        players = []
+        for name in ev_["order"]:
+            row = ev_["rows"][name]
+            players.append({"id": "self" if is_me(name) else "", "name": name, "rounds": row["rounds"],
+                            "pos": row["pos"] if last in row["rounds"] else "MC"})
+        fields[eid] = {"event_id": eid, "source": ev_["src"] or "results page", "par": ev_["par"], "players": players}
 
     # ---------------- BlueGolf pro tours and opens (P rows) ----------------
     def iso_range(txt, year=None):
