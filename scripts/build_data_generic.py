@@ -40,7 +40,7 @@ def main(ROOT, cfg):
     GS_URL = "https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid={}"
     COLLEGE_FROM, PRO_FROM = B.get("college_from", "2100-01-01"), B.get("pro_from", "2100-01-01")
     TEAMS = B.get("college_teams", [])   # [{"team": "Wake Forest", "from": "2021-07-01", "to": "2023-07-31"}, ...]
-    OV = B.get("event_overrides", {})    # event_id -> {field: value}; "drop_rounds": true clears wrong round scores
+    OV = B.get("event_overrides", {})    # event_id -> {field: value}; "drop_rounds": true clears wrong round scores, "rounds": "73-80" replaces them
 
     events, rounds, holes, fields = [], [], [], {}
 
@@ -176,7 +176,8 @@ def main(ROOT, cfg):
         o = OV.get(eid, {})
         cat = o.get("category") or ("College" if typ == "Collegiate" else "Junior" if typ == "Junior" else
                                     "Major" if "Women's Open" in name and "U.S." in name else "Amateur")
-        rr_list = [int(x) for x in rr.split("-") if x] if rr and not o.get("drop_rounds") else []
+        rr_ = o.get("rounds") or ("" if o.get("drop_rounds") else rr)   # "rounds": "73-80" replaces WAGR's round scores
+        rr_list = [int(x) for x in rr_.split("-") if x] if rr_ else []
         sp_i = int(sp or 0)
         made_cut = ("N" if fmt == "Strokeplay" and sp_i and len(rr_list) < sp_i or fin in ("MC", "CUT") else
                     "Y" if rr_list or fin.isdigit() else "")
