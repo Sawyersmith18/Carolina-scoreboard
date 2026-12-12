@@ -30,6 +30,18 @@
   const years = [...new Set(located.map((e) => e.d.slice(0, 4)))].sort().reverse().filter((y) => located.filter((e) => e.d.startsWith(y)).length >= 2);
   const resOf = (e) => (e.win ? 'win' : e.pn != null && e.pn <= 10 ? 'top10' : e.mc === 'N' ? 'mc' : e.pn != null || e.mc === 'Y' ? 'made' : 'other');
   const ptOfEvent = (e) => ({ kind: 'event', name: e.ev, place: e.city || String(e.loc || '').split(',')[0], lat: e.ll[0], lon: e.ll[1], d: e.d, end: e.end || e.d, ctry: e.ctry || null, res: resOf(e), pos: e.pos || '', money: e.usd ? `$${Math.round(e.usd).toLocaleString('en-US')}` : e.eur ? `€${Math.round(e.eur).toLocaleString('en-US')}` : '' });
+  // recorded routes (raw/flights.json): her real stops on the way to an event, connections included
+  const ROUTES = D.routes || {};
+  const near = (a, b) => a && b && Math.abs(a.lat - b.lat) < 0.05 && Math.abs(a.lon - b.lon) < 0.05;
+  function withRoutes(evPts, evList) {
+    const out = [];
+    evPts.forEach((pt, i) => {
+      const rt = evList[i] && ROUTES[evList[i].id];
+      if (rt) rt.forEach((r) => { const q = { kind: r.kind, name: r.name, place: r.kind === 'home' ? r.name.split(',')[0] : r.name, lat: r.lat, lon: r.lon, tz: r.tz, ctry: r.kind === 'home' ? r.ctry : null, d: pt.d, end: pt.d }; if (!near(out[out.length - 1], q)) out.push(q); });
+      out.push(pt);
+    });
+    return out;
+  }
   const homePt = (b, d, start) => ({ kind: 'home', name: b.name, place: b.name.split(',')[0], lat: b.lat, lon: b.lon, tz: b.tz, ctry: b.ctry, d, end: d, start: !!start });
   function sources() {
     const out = years.map((y, i) => ({ v: 'y' + y, t: i === 0 ? `${y} ${T('(latest)', '(la más reciente)')}` : y, g: 'season' }));
@@ -40,9 +52,9 @@
   }
   function routeFor(v) {
     const P = window.CC_PLANNER;
-    if (v === 'all') return located.map(ptOfEvent);
+    if (v === 'all') return withRoutes(located.map(ptOfEvent), located);
     if (v[0] === 'y') {
-      const y = v.slice(1), pts = located.filter((e) => e.d.startsWith(y)).map(ptOfEvent);
+      const y = v.slice(1), evY = located.filter((e) => e.d.startsWith(y)), pts = withRoutes(evY.map(ptOfEvent), evY);
       const sp = P && +y >= P.season ? P.starred() : null;
       if (!sp || !pts.length) return pts;
       // from 2027 on: the starred plan says where she went between events
@@ -51,7 +63,7 @@
       if (sp.start) out.push(homePt(sp.start, all[0].d, true));
       all.forEach((pt) => {
         out.push(pt);
-        const it = pt.kind === 'event' ? sp.items.find((x) => x.kind === 'event' && Math.abs(day(x.d) - day(pt.d)) <= 3 * 864e5) : pt.src;
+        const it = pt.kind === 'event' ? sp.items.find((x) => x.kind === 'event' && Math.abs(day(x.d) - day(pt.d)) <= 3 * 864e5) : pt.kind === 'travel' ? pt.src : null;
         const hb = it && P.baseOf(it.after); if (hb) out.push(homePt(hb, pt.end));
       });
       return out;
@@ -73,7 +85,7 @@
         legs.push({ a, b: p, mi, h: flightH(mi), z: mi < 15 ? 0 : Math.round(Math.abs(dh)), east: dh > 0, t0: t, t1: t + dur, home: a.kind === 'home' || p.kind === 'home', ip: d3.geoInterpolate([a.lon, a.lat], [p.lon, p.lat]) });
         t += dur;
       }
-      at.push(t); t += dwell;
+      at.push(t); t += p.kind === 'via' ? dwell * 0.3 : dwell;
     });
     return { pts, legs, at, total: Math.max(1, t) };
   }
@@ -134,7 +146,7 @@
     const rel = (lon) => ((((lon - c0 + 180) % 360) + 360) % 360) - 180;
     const lonC = c0 + d3.mean(pts, (p) => rel(p.lon)), latC = d3.mean(pts, (p) => p.lat);
     samples.push([lonC - 14, latC], [lonC + 14, latC], [lonC, Math.max(-80, latC - 8)], [lonC, Math.min(80, latC + 8)]);   // never zoom in tighter than a region
-    proj = d3.geoEqualEarth().rotate([-c0, 0]).fitExtent([[18, 18], [W - 18, H - 18]], { type: 'MultiPoint', coordinates: samples });
+    proj = d3.geoEqualEarth().rotate([-c0, 0]).fitExtent([[30, 30], [W - 30, H - 30]], { type: 'MultiPoint', coordinates: samples });
     gpath = d3.geoPath(proj);
     const zg = svg.append('g').attr('class', 'fl-z');
     zg.append('path').attr('class', 'fl-sea').attr('d', gpath({ type: 'Sphere' }));
@@ -149,8 +161,9 @@
       const xy = proj([p.lon, p.lat]), g = gp.append('g').attr('transform', `translate(${xy[0]},${xy[1]})`);
       g.node().__xy = xy;
       if (p.kind === 'home') g.append('path').attr('d', 'M-5,1 L0,-5 L5,1 L3.5,1 L3.5,5 L-3.5,5 L-3.5,1 Z').attr('class', 'fl-home').attr('fill', HOMEC);
+      else if (p.kind === 'via') g.append('circle').attr('r', 2.6).attr('class', 'fl-via');
       else g.append('circle').attr('r', p.kind === 'travel' ? 4 : 4.5).attr('class', `fl-pin ${p.res || ''}`).attr('style', p.res === 'plan' ? `fill:${TCOL[p.tour] || '#555'}` : null);
-      g.append('title').text(`${p.kind === 'home' ? T('Home: ', 'Casa: ') : ''}${p.name} · ${range(p.d, p.end)}`);
+      g.append('title').text(`${p.kind === 'home' ? T('Home: ', 'Casa: ') : p.kind === 'via' ? T('Connection: ', 'Escala: ') : ''}${p.name}${p.kind === 'via' ? '' : ` · ${range(p.d, p.end)}`}`);
       return g.node();
     });
     plane = zg.append('g').attr('class', 'fl-plane').node();
@@ -195,8 +208,9 @@
     pinEls = pts.map((p) => {
       const g = gp.append('g');
       if (p.kind === 'home') g.append('path').attr('d', 'M-5,1 L0,-5 L5,1 L3.5,1 L3.5,5 L-3.5,5 L-3.5,1 Z').attr('class', 'fl-home').attr('fill', HOMEC);
+      else if (p.kind === 'via') g.append('circle').attr('r', 2.6).attr('class', 'fl-via');
       else g.append('circle').attr('r', p.kind === 'travel' ? 4 : 4.5).attr('class', `fl-pin ${p.res || ''}`).attr('style', p.res === 'plan' ? `fill:${TCOL[p.tour] || '#555'}` : null);
-      g.append('title').text(`${p.kind === 'home' ? T('Home: ', 'Casa: ') : ''}${p.name} · ${range(p.d, p.end)}`);
+      g.append('title').text(`${p.kind === 'home' ? T('Home: ', 'Casa: ') : p.kind === 'via' ? T('Connection: ', 'Escala: ') : ''}${p.name}${p.kind === 'via' ? '' : ` · ${range(p.d, p.end)}`}`);
       return g.node();
     });
     plane = zg.append('g').attr('class', 'fl-plane').node();
@@ -267,14 +281,14 @@
     const items = src[0] === 'p'
       ? [...new Set(pts.filter((p) => p.kind === 'event').map((p) => p.tour))].map((tr) => [`background:${TCOL[tr] || '#555'}`, tr === 'USWOQ' ? 'USWO Q' : tr])
       : [['win', T('Win', 'Victoria')], ['top10', 'Top 10'], ['made', T('Made the cut', 'Pasó el corte')], ['mc', T('Missed the cut', 'No pasó el corte')], ['other', T('Other', 'Otros')]].filter(([k]) => has(k)).map(([k, l]) => [k, l]);
-    const extra = [has('travel') ? `<span><i class="fl-lg trip"></i>${esc(T('Trip', 'Viaje'))}</span>` : '', has('home') ? `<span><i class="fl-lg homeic"></i>${esc(T('Home', 'Casa'))}</span><span><i class="fl-lg dash"></i>${esc(T('Flight home', 'Vuelo a casa'))}</span>` : ''].join('');
+    const extra = [has('via') ? `<span><i class="fl-lg via"></i>${esc(T('Connection', 'Escala'))}</span>` : '', has('travel') ? `<span><i class="fl-lg trip"></i>${esc(T('Trip', 'Viaje'))}</span>` : '', has('home') ? `<span><i class="fl-lg homeic"></i>${esc(T('Home', 'Casa'))}</span><span><i class="fl-lg dash"></i>${esc(T('Flight to or from home', 'Vuelo desde o hacia casa'))}</span>` : ''].join('');
     document.getElementById('fl-legend').innerHTML = items.map(([k, l]) => `<span><i class="fl-lg ${k.includes(':') ? '' : k}"${k.includes(':') ? ` style="${k}"` : ''}></i>${esc(l)}</span>`).join('') + extra;
   }
   function note() {
     const P = window.CC_PLANNER, y = src[0] === 'y' ? +src.slice(1) : null;
     const txt = src[0] === 'p' ? T('Flies the plan as it stands in the Season planner, with its starting point and any flights home.', 'Vuela el plan tal como está en el planificador, con su punto de partida y los vuelos a casa.')
       : y != null && P && y >= P.season ? (P.starred() ? T(`Flights home and trips come from "${P.starred().name}", the plan marked as our schedule in the Season planner.`, `Los vuelos a casa y los viajes salen de "${P.starred().name}", el plan marcado como nuestro calendario en el planificador.`) : T('From 2027 on, mark a plan as "Our schedule" in the Season planner to add the flights home and trips.', 'Desde 2027, marca un plan como "Nuestro calendario" en el planificador para añadir los vuelos a casa y los viajes.'))
-      : T('Before 2027 it flies straight from event to event, as the Travel widget counts trips. Flight hours assume about 780 km/h plus 45 minutes; trips under 400 km count as drives. Time zones come from the change in longitude.', 'Antes de 2027 vuela directamente de torneo a torneo, como cuenta los viajes el widget de viajes. Las horas de vuelo suponen unos 780 km/h más 45 minutos; los trayectos de menos de 400 km cuentan como coche. Los husos salen del cambio de longitud.');
+      : (Object.keys(ROUTES).length ? T('Where her actual route is recorded, the map follows it, connections included. ', 'Donde su ruta real está registrada, el mapa la sigue, con escalas incluidas. ') : '') + T('Before 2027 it flies straight from event to event, as the Travel widget counts trips. Flight hours assume about 780 km/h plus 45 minutes; trips under 400 km count as drives. Time zones come from the change in longitude.', 'Antes de 2027 vuela directamente de torneo a torneo, como cuenta los viajes el widget de viajes. Las horas de vuelo suponen unos 780 km/h más 45 minutos; los trayectos de menos de 400 km cuentan como coche. Los husos salen del cambio de longitud.');
     document.getElementById('fl-note').textContent = `${txt} ${VIEWM === 'globe' ? T('The globe turns to follow the plane; drag to spin it, pinch, Ctrl/⌘ + scroll or + and − to zoom. "Reset view" goes back to following the plane.', 'El globo gira siguiendo al avión; arrástralo para girarlo, pellizca, Ctrl/⌘ + rueda o + y − para el zoom. "Vista inicial" vuelve a seguir al avión.') : T('Drag the map to move it; pinch, Ctrl/⌘ + scroll or the + and − buttons zoom, even while it plays. "Reset view" goes back to the default.', 'Arrastra el mapa para moverlo; pellizca, Ctrl/⌘ + rueda o los botones + y − hacen zoom, también mientras se reproduce. "Vista inicial" vuelve a la vista por defecto.')}`;
   }
 
@@ -310,8 +324,8 @@
     // totals so far
     let mi = 0, h = 0, z = 0, nFl = 0;
     TL.legs.forEach((l) => { const f = t >= l.t1 ? 1 : l === cl ? fe : 0; mi += l.mi * f; h += l.h * f; if (f === 1) z += l.z; if (l.h && (f === 1 || l === cl)) nFl++; });
-    const seen = pts.slice(0, arrived), evN = seen.filter((p) => p.kind === 'event').length, ctry = new Set(seen.map((p) => p.ctry).filter(Boolean)).size;
-    const homeN = TL.legs.filter((l) => t >= l.t1 && l.b.kind === 'home' && !l.b.start).length;
+    const seen = pts.slice(0, arrived), evN = seen.filter((p) => p.kind === 'event').length, ctry = new Set(seen.filter((p) => p.kind !== 'via').map((p) => p.ctry).filter(Boolean)).size;
+    const homeN = TL.legs.filter((l) => t >= l.t1 && l.b.kind === 'home' && !l.b.start && l.h).length;   // drives home don't count
     const tile = (k, b, s_) => `<div><span class="k">${esc(k)}</span><b>${b}</b>${s_ ? `<span class="s">${esc(s_)}</span>` : ''}</div>`;
     document.getElementById('fl-count').innerHTML = tile(T('Events', 'Torneos'), evN, `${T('of', 'de')} ${pts.filter((p) => p.kind === 'event').length}`)
       + tile(U() === 'km' ? T('Kilometres flown', 'Kilómetros de vuelo') : T('Miles flown', 'Millas de vuelo'), Math.round(dist(mi)).toLocaleString(loc()), homeN ? `${homeN} ${T(homeN === 1 ? 'flight home' : 'flights home', homeN === 1 ? 'vuelo a casa' : 'vuelos a casa')}` : T('straight line', 'en línea recta'))
@@ -325,7 +339,8 @@
     if (cl) card.innerHTML = `<b>✈ ${esc(cl.a.place)} → ${esc(cl.b.place)}</b><span>${Math.round(dist(cl.mi)).toLocaleString(loc())} ${esc(U() === 'km' ? 'km' : T('miles', 'millas'))}${cl.z ? ` · ${cl.z} ${esc(T(cl.z === 1 ? 'time zone' : 'time zones', cl.z === 1 ? 'huso' : 'husos'))} ${esc(T(cl.east ? 'east' : 'west', cl.east ? 'al este' : 'al oeste'))}` : ''}</span>`;
     else {
       const p = pts[Math.max(0, arrived - 1)];
-      card.innerHTML = p.kind === 'home' ? `<b>${esc(p.start ? T('Season starts at home', 'La temporada empieza en casa') : T('Home', 'En casa'))}</b><span>${esc(p.name)}</span>`
+      card.innerHTML = p.kind === 'via' ? `<b>${esc(T('Connecting', 'Escala'))}</b><span>${esc(p.name)}</span>`
+        : p.kind === 'home' ? `<b>${esc(p.start ? T('Season starts at home', 'La temporada empieza en casa') : T('Home', 'En casa'))}</b><span>${esc(p.name)}</span>`
         : p.kind === 'travel' ? `<b>${esc(p.name)}</b><span>${esc(range(p.d, p.end))} · ${esc(p.place)}</span>`
         : `<b>${esc(p.name)}</b><span>${esc(range(p.d, p.end))} · ${esc(p.place)}</span>${p.res === 'plan' ? `<span>${esc(p.tour === 'USWOQ' ? 'USWO Q' : p.tour || '')}</span>` : p.pos ? `<span class="r ${p.res}">${esc(p.pos)}${p.money ? ` · ${esc(p.money)}` : ''}</span>` : ''}`;
     }

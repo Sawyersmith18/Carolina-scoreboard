@@ -647,3 +647,5 @@ details.fold{list-style:none}
 .fl-mode{margin-left:auto}
 .fl-mode+.fl-units{margin-left:0}
 @media (max-width:620px){.fl-mode{margin-left:0}}
+.fl-via{fill:var(--plate);stroke:var(--muted);stroke-width:1.5}
+.fl-lg.via{width:7px;height:7px;background:var(--plate);border:1.5px solid var(--muted)}

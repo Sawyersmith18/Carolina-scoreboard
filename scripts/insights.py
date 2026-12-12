@@ -90,16 +90,29 @@ def main():
         if r["sg_field"] != "": sg_by[r["event_id"]].append((int(r["round"]), float(r["sg_field"])))
     travel = []
     prev = None
+    import flight_routes
+    routes = flight_routes.load(ROOT, log)   # how she actually got there, where it is recorded (raw/flights.json)
     for r in evs:
         here = (float(r["lat"]), float(r["lon"]))
         if prev:
-            d = km(prev[0], here)
+            rt = routes.get(r["event_id"])
+            if rt:   # previous venue -> each recorded stop -> this venue; every leg of 400 km or more is a flight
+                path = [prev[0]] + [(p["lat"], p["lon"]) for p in rt] + [here]
+                legs = [km(a, b) for a, b in zip(path, path[1:])]
+                d = sum(legs)
+                fh = sum(x / 780 + 0.75 for x in legs if x >= 400)
+                fl, nfl = (round(fh, 1) if fh else None), sum(1 for x in legs if x >= 400)
+                via = [p["name"] for i, p in enumerate(rt) if p["kind"] == "via" and not (i == len(rt) - 1 and km((p["lat"], p["lon"]), here) < 60)]   # the arrival airport isn't a connection
+                frm = prev[2] if rt[0]["kind"] == "via" else rt[0]["name"]
+            else:
+                d = km(prev[0], here)
+                fl = round(d / 780 + 0.75, 1) if d >= 400 else None
+                nfl, via, frm = (1 if fl else 0), None, prev[2]
             gap = (date.fromisoformat(r["date"]) - date.fromisoformat(prev[1])).days
-            fl = round(d / 780 + 0.75, 1) if d >= 400 else None
             tz = round(abs(((here[1] - prev[0][1] + 180) % 360) - 180) / 15)
             sgs = sorted(sg_by.get(r["event_id"], []))
-            travel.append({"e": r["event_id"], "ev": r["event"], "d": r["date"], "from": prev[2], "km": round(d), "flight_h": fl,
-                           "drive_h": round(d / 85, 1) if d < 400 else None, "tz": tz, "days": gap, "era": r["era"],
+            travel.append({"e": r["event_id"], "ev": r["event"], "d": r["date"], "from": frm, "km": round(d), "flight_h": fl, "legs": nfl, "via": via,
+                           "drive_h": round(d / 85, 1) if d < 400 and not fl else None, "tz": tz, "days": gap, "era": r["era"],
                            "sg": round(st.fmean(x for _, x in sgs), 2) if sgs else None, "sg_r1": sgs[0][1] if sgs else None,
                            "adj_r1": round(sgs[0][1] - era_mean.get(r["era"], 0), 2) if sgs else None})
         prev = (here, r.get("end") or r["date"], r["event"])
