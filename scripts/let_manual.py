@@ -44,8 +44,8 @@ def ints(s):
     return [int(x) if x.strip().lstrip("-").isdigit() else None for x in str(s or "").split(",")[:18]]
 
 
-def clean_name(n):
-    am = bool(re.search(r"\(a\)", n or "", re.I))
+def clean_name(n, e=None):
+    am = bool(re.search(r"\(a\)", n or "", re.I)) or str((e or {}).get("amateur_ind") or "").strip().lower() in ("(a)", "a", "y", "am")
     n = re.sub(r"\s*\([A-Za-z]{1,3}\)", "", n or "").strip()
     return n + (" (a)" if am else "")
 
@@ -76,8 +76,9 @@ def scores_feed(season, code, top=6):
 
 
 def entries(js):
+    """Player rows only: the board also carries blank separator rows (the qualifying line)."""
     e = (js.get("scores") or {}).get("scores_entry") or []
-    return e if isinstance(e, list) else [e]
+    return [x for x in (e if isinstance(e, list) else [e]) if str(x.get("name") or "").strip()]
 
 
 def is_her(e):
@@ -148,7 +149,7 @@ def build_field(js, ev, code):
             rounds[str(rn)] = r
         pos = str(e.get("pos") or "")
         if pos.isdigit() and posn.get(pos, 0) > 1: pos = "T" + pos
-        players.append({"id": "self" if is_her(e) else str(e.get("member_no") or ""), "name": clean_name(e.get("name")), "pos": pos, "rounds": rounds})
+        players.append({"id": "self" if is_her(e) else str(e.get("member_no") or ""), "name": clean_name(e.get("name"), e), "pos": pos, "rounds": rounds})
     par = [x for x in ints(js.get("course_par")) if x] if not multi else None
     out = {"event_id": ev["event_id"], "event": ev["event"], "date": ev["date"], "source": "LET (OCS)", "tourn": code,
            "par": par if par and len(par) == 18 else None, "players": players, "fetched": date.today().isoformat()}
@@ -262,7 +263,7 @@ def next_tee(js, ev, code, tzname):
                        "g": int(e[f"match_R{rn}"]) if str(e.get(f"match_R{rn}") or "").isdigit() else None, "dur": e.get(f"pft_dur_R{rn}") or None,
                        "c": e.get(f"course_R{rn}") or None}
         return out
-    mine, everyone = tees(me), [(clean_name(e.get("name")), tees(e)) for e in entries(js) if not is_her(e)]
+    mine, everyone = tees(me), [(clean_name(e.get("name"), e), tees(e)) for e in entries(js) if not is_her(e)]
     cs = courses(js)
     rounds = []
     for rn, r in sorted(mine.items()):
