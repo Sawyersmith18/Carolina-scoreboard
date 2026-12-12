@@ -45,7 +45,7 @@ def ints(s):
 
 
 def clean_name(n, e=None):
-    am = bool(re.search(r"\(a\)", n or "", re.I)) or str((e or {}).get("amateur_ind") or "").strip().lower() in ("(a)", "a", "y", "am")
+    am = bool(re.search(r"\(a\)", n or "", re.I)) or str((e or {}).get("pro_ind") or "").strip().lower() == "am" or str((e or {}).get("amateur_ind") or "").strip() == "+"
     n = re.sub(r"\s*\([A-Za-z]{1,3}\)", "", n or "").strip()
     return n + (" (a)" if am else "")
 
