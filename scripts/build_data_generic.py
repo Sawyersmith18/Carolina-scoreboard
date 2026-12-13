@@ -353,6 +353,10 @@ def main(ROOT, cfg):
         if not got:
             for i, sc in enumerate(rs): add_score_only(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"], team=team)
         elif len(got) > len(rs): rs = list(got)   # a fifth or sixth round (Q-School) lives on its card
+        else:   # cards for some rounds only: keep the other rounds as scores
+            carded = {int(p[2]) for p in manual_cards.get(eid, [])}
+            for i, sc in enumerate(rs):
+                if i + 1 not in carded: add_score_only(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"], team=team)
         cat = m["category"]
         if cat == "Pro": cat = "Q-School" if re.search(r"Q-Series|Q-School", m["tour"]) else "LPGA" if "LPGA" in m["tour"] else "Mini tour"
         event_row(event_id=eid, date=m["date"], end=m["end"], category=cat, tour=m["tour"], status=m["status"], event=m["event"],

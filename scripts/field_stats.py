@@ -13,7 +13,16 @@ from common import ROOT, RAW, log
 HER = {"104972", "5201213", "390386", "396644", "912803", "self"}   # "self": her row in fields stored by build_data_generic.py
 
 
+def _generic():
+    try: return (json.load(open(os.path.join(ROOT, "player.json"), encoding="utf-8")).get("build") or {}).get("data") == "generic"
+    except Exception: return False   # noqa: BLE001
+
+
+GENERIC = _generic()   # another player's dashboard (Caroline): only her own "self" row is her; Carolina is an opponent there
+
+
 def is_her(p):
+    if GENERIC: return str(p.get("id")) == "self"
     return str(p.get("id")) in HER or "chacarra" in (p.get("name") or "").lower()
 
 

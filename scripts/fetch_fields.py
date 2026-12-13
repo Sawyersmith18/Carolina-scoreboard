@@ -423,7 +423,7 @@ def plan(e, codes, let_codes):
 def let_codes_by_event():
     """LET tournament codes come from her season feed (tourn_start dd/mm/yy -> tourn_code)."""
     out = {}
-    evs = [e for e in events() if e["tour"] == "LET"]
+    evs = [e for e in events() if e["tour"].startswith("LET")]   # LET events and LET Q-School
     for season in sorted({e["date"][:4] for e in evs}):
         try: feed = get_json(f"{OCS}/{season}/{season}-players-912803")
         except Exception: continue   # noqa: BLE001
