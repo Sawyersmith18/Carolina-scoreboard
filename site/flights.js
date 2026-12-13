@@ -324,7 +324,7 @@
     // totals so far
     let mi = 0, h = 0, z = 0, nFl = 0;
     TL.legs.forEach((l) => { const f = t >= l.t1 ? 1 : l === cl ? fe : 0; mi += l.mi * f; h += l.h * f; if (f === 1) z += l.z; if (l.h && (f === 1 || l === cl)) nFl++; });
-    const seen = pts.slice(0, arrived), evN = seen.filter((p) => p.kind === 'event').length, ctry = new Set(seen.filter((p) => p.kind !== 'via').map((p) => p.ctry).filter(Boolean)).size;
+    const seen = pts.slice(0, arrived), evN = seen.filter((p) => p.kind === 'event').length, ctry = new Set(seen.filter((p) => p.kind !== 'via').map((p) => (/^(USA?|United States( of America)?)$/i.test(p.ctry || '') ? 'United States' : p.ctry)).filter(Boolean)).size;   // 'USA' (home bases, planner cities) and 'United States' (events) are one country
     const homeN = TL.legs.filter((l) => t >= l.t1 && l.b.kind === 'home' && !l.b.start && l.h).length;   // drives home don't count
     const tile = (k, b, s_) => `<div><span class="k">${esc(k)}</span><b>${b}</b>${s_ ? `<span class="s">${esc(s_)}</span>` : ''}</div>`;
     document.getElementById('fl-count').innerHTML = tile(T('Events', 'Torneos'), evN, `${T('of', 'de')} ${pts.filter((p) => p.kind === 'event').length}`)
