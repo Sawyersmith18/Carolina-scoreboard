@@ -656,5 +656,180 @@
   "players": 119,
   "cards": 0,
   "when": "2026-12-12"
+ },
+ "man-2021-esp-absoluto": {
+  "cards": 0,
+  "ok": true,
+  "players": 120,
+  "source": "RFEG live scoring (mitarjeta.golf/torneos/clasificacion/100), Campeonato de Espa\u00f1a Individual Femenino 2021",
+  "when": "2026-12-12"
+ },
+ "wagr-218848": {
+  "cards": 0,
+  "ok": true,
+  "players": 41,
+  "source": "2022 Torino FISU World University Championship Golf women's result list (adh.de/fileadmin/user_upload/pdf/wettkampf/ergebnisse-international/WUC_UWC/2022/WUC_Golf__2022.pdf)",
+  "when": "2026-12-12"
+ },
+ "wagr-38360": {
+  "cards": 0,
+  "ok": true,
+  "players": 144,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/2580), Girls' British Open Amateur Championship 2017 stroke play qualifying",
+  "when": "2026-12-12"
+ },
+ "wagr-38741": {
+  "cards": 0,
+  "ok": true,
+  "players": 42,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/2628), Grand Prix des Landes (Hossegor) 2017",
+  "when": "2026-12-12"
+ },
+ "wagr-43800": {
+  "cards": 0,
+  "ok": true,
+  "players": 144,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/2702), Ladies British Open Amateur Championship 2018 stroke play qualifying",
+  "when": "2026-12-12"
+ },
+ "wagr-54574": {
+  "cards": 0,
+  "ok": true,
+  "players": 84,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/3085), Copa de Andalucia 2019",
+  "when": "2026-12-12"
+ },
+ "wagr-54605": {
+  "cards": 0,
+  "ok": true,
+  "players": 93,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/4100), Campeonato Abierto de Madrid Individual Femenino 2019",
+  "when": "2026-12-12"
+ },
+ "wagr-54651": {
+  "cards": 0,
+  "ok": true,
+  "players": 131,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/3648), French International Lady Juniors (Esmond) 2019 stroke play qualifying",
+  "when": "2026-12-12"
+ },
+ "wagr-54682": {
+  "cards": 0,
+  "ok": true,
+  "players": 144,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/3751), R&A Girls Amateur Championship 2019 stroke play qualifying (positions are final match-play finishes)",
+  "when": "2026-12-12"
+ },
+ "wagr-54746": {
+  "cards": 0,
+  "ok": true,
+  "players": 88,
+  "source": "RFEG live scoring (mitarjeta.golf/torneos/clasificacion/65), Internacional de Espa\u00f1a Stroke Play Femenino 2019",
+  "when": "2026-12-12"
+ },
+ "wagr-54822": {
+  "cards": 0,
+  "ok": true,
+  "players": 144,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/3674), The Women's Amateur Championship 2019 stroke play qualifying",
+  "when": "2026-12-12"
+ },
+ "wagr-54848": {
+  "cards": 0,
+  "ok": true,
+  "players": 116,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/3665), Spanish Ladies International Strokeplay 2019",
+  "when": "2026-12-12"
+ },
+ "wagr-55176": {
+  "cards": 0,
+  "ok": true,
+  "players": 59,
+  "source": "2019 World Junior Girls Championship individual results (Golf Canada release via insidegolf.ca/read/7793)",
+  "when": "2026-12-12"
+ },
+ "wagr-56362": {
+  "cards": 0,
+  "ok": true,
+  "players": 54,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/4104), Copa Castilla y Leon 2019",
+  "when": "2026-12-12"
+ },
+ "wagr-57294": {
+  "cards": 0,
+  "ok": true,
+  "players": 90,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/4102), Spanish U16 2019",
+  "when": "2026-12-12"
+ },
+ "wagr-57295": {
+  "cards": 0,
+  "ok": true,
+  "players": 119,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/3356), Spanish Girls U18 2019",
+  "when": "2026-12-12"
+ },
+ "wagr-59507": {
+  "cards": 0,
+  "ok": true,
+  "players": 90,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/4522), Portuguese International Ladies Amateur 2020",
+  "when": "2026-12-12"
+ },
+ "wagr-59687": {
+  "cards": 0,
+  "ok": true,
+  "players": 80,
+  "source": "RFEG live scoring (mitarjeta.golf/torneos/strokeplay/69), Copa S.M. La Reina 2020 stroke-play qualifying",
+  "when": "2026-12-12"
+ },
+ "wagr-59830": {
+  "cards": 0,
+  "ok": true,
+  "players": 34,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/5164), Madrid Amateur 2020",
+  "when": "2026-12-12"
+ },
+ "wagr-60850": {
+  "cards": 0,
+  "ok": true,
+  "players": 123,
+  "source": "RFEG live scoring (mitarjeta.golf/torneos/clasificacion/77), Campeonato de Espa\u00f1a Individual Femenino 2020",
+  "when": "2026-12-12"
+ },
+ "wagr-65829": {
+  "cards": 0,
+  "ok": true,
+  "players": 84,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/5178), Copa Andalucia 2021",
+  "when": "2026-12-12"
+ },
+ "wagr-66127": {
+  "cards": 0,
+  "ok": true,
+  "players": 90,
+  "source": "RFEG live scoring (mitarjeta.golf/torneos/strokeplay/84), Copa S.M. La Reina 2021 stroke-play qualifying",
+  "when": "2026-12-12"
+ },
+ "wagr-66689": {
+  "cards": 0,
+  "ok": true,
+  "players": 88,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/5237), Campeonato de Madrid Absoluto Femenino 2021",
+  "when": "2026-12-12"
+ },
+ "wagr-74692": {
+  "cards": 0,
+  "ok": true,
+  "players": 144,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/6688), The Women's Amateur Championship 2022 stroke play qualifying",
+  "when": "2026-12-12"
+ },
+ "wagr-77931": {
+  "cards": 0,
+  "ok": true,
+  "players": 167,
+  "source": "European Golf Rankings (europeangolfrankings.com/events/6982), World Amateur Team Championships 2022",
+  "when": "2026-12-12"
  }
 }

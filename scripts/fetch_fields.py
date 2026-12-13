@@ -33,6 +33,7 @@ LPGA = "https://www.lpga.com/-/tournaments"
 CORE = "https://sports.core.api.espn.com/v2/sports/golf/leagues/lpga"
 SITE = "https://site.api.espn.com/apis/site/v2/sports/golf/lpga"
 GOLFBOX = "https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/{cid}/language/2057/"
+GOLFBOX_CLASS = "https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/{cid}/ClassId/{cls}/RoundNumber/0/language/2057/"
 GOLFSTAT = "https://results.golfstat.com/public/leaderboards"
 OCS = "https://api.euro.ocs-software.com/let/cache/let"
 WORKERS = 6
@@ -42,7 +43,9 @@ GOLFBOX_IDS = {("European Ladies' Amateur", 2021): 3041648, ("European Ladies' A
                ("European Girls' Team", 2019): 2076268, ("European Girls' Team", 2020): 2649015,
                ("European Ladies' Team", 2020): 2631380, ("European Ladies' Team", 2021): 3021783,
                ("European Ladies' Team", 2022): 3552862, ("European Ladies' Team", 2023): 4083475,
-               ("European Ladies' Team", 2025): 5183949}
+               ("European Ladies' Team", 2025): 5183949,
+               # boys and girls in one competition: "competition/girls' class", as the EGA leaderboard asks for it
+               ("European Young Masters", 2018): "1656181/1734976", ("European Young Masters", 2019): "2091279/2134175"}
 
 
 def events():
@@ -221,7 +224,8 @@ def walk_golfbox(js):
 
 
 def fetch_golfbox(e, cid):
-    js = get_json(GOLFBOX.format(cid=cid), referer="https://scores.golfbox.dk/")
+    c, _, cls = str(cid).partition("/")
+    js = get_json(GOLFBOX_CLASS.format(cid=c, cls=cls) if cls else GOLFBOX.format(cid=c), referer="https://scores.golfbox.dk/")
     return {"source": "GolfBox", "competition": cid, "par": None, "players": walk_golfbox(js)}
 
 
