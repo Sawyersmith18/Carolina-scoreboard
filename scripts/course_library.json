@@ -50,6 +50,19 @@
      "https://www.golfchannel.com/lpga/news/lpga-tour-announces-plans-for-an-event-in-hong-kong-beginning-next-year"
     ]
    ]
+  },
+  "Lalla Aicha Q-School Final Qualifier": {
+   "format": "90 holes of stroke play over Al Maaden Golf Marrakech and Royal Golf Marrakech, with a cut after 72 holes.",
+   "sources": [
+    [
+     "LET Q-School 2026 schedule",
+     "https://live-let.ocs-software.com/?p=213595"
+    ],
+    [
+     "Venues (Northern Golfer)",
+     "https://www.northerngolfer.co.uk/schedule-announced-for-ladies-european-tour-qualifying-school/"
+    ]
+   ]
   }
  },
  "courses": {
@@ -655,6 +668,32 @@
    "events": [
     "Andalucia Costa del Sol Open de España (LET)"
    ]
+  },
+  "Al Maaden Golf Marrakech": {
+   "designer": "Kyle Phillips",
+   "opened": "2010",
+   "par": 72,
+   "length": "6,569 m (black tees)",
+   "lat": 31.592,
+   "lon": -7.938,
+   "summary": "A modern course on the open plain south-east of Marrakech by Kyle Phillips, the architect of Kingsbarns, who set out to marry a Moroccan oasis with a Scottish links feel: wide fairways, large contoured greens and a run of water, with the Atlas Mountains behind.",
+   "events": [
+    "Lalla Aicha Q-School Final Qualifier (LET), 2024 and 2025, played alongside Royal Golf Marrakech"
+   ],
+   "src": "https://www.golfpass.com/courses/30665-al-maaden-golf-resort/"
+  },
+  "Royal Golf Marrakech": {
+   "designer": "Arnaud Massy and Gustave Golias (1933 remodel)",
+   "opened": "1927",
+   "par": 72,
+   "length": "5,937 m (Old Course)",
+   "lat": 31.611,
+   "lon": -7.949,
+   "summary": "The city's historic club, commissioned by the Pasha of Marrakech, Thami El Glaoui, in 1927 and laid out in its present form in 1933 by Arnaud Massy, the 1907 Open champion, with Gustave Golias. A tree-lined parkland course of palms and olives, played over the years by Winston Churchill, David Lloyd George and Dwight Eisenhower.",
+   "events": [
+    "Lalla Aicha Q-School Final Qualifier (LET), 2024 and 2025, played alongside Al Maaden"
+   ],
+   "src": "https://www.infostourismemaroc.com/en/golf/royal-golf-course-marrakesh-morocco"
   }
  }
 }
