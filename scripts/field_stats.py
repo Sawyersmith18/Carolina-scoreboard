@@ -43,10 +43,12 @@ def is_her(p):
 
 def name_key(n):
     """'Woad, Lottie' / 'Lottie Woad' / 'L. Woad' -> 'l woad' so the same player matches across sources."""
-    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower().strip()
+    n = re.sub(r"(&hellip;|\u2026)\s*$", "", n or "").rstrip(" -")   # names cut short on results pages
+    n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().lower().replace("'", "").strip()
     n = re.sub(r"\(.*?\)|\b(am|a)\b$", "", n).strip()
     if "," in n: last, first = [x.strip() for x in n.split(",", 1)]; n = f"{first} {last}"
-    t = re.sub(r"[^a-z ]+", " ", n).split()
+    t = re.sub(r"[^a-z0-9 ]+", " ", n).split()   # digits stay: the LPGA tells same-name players apart as 'Lee5' / 'Lee6'
+    t = [x for x in t if not x.isdigit()]
     return f"{t[0][0]} {t[-1]}" if len(t) >= 2 else ""
 
 
@@ -54,11 +56,108 @@ def full_key(n):
     """'Lucrezia Rossettin' -> 'lucrezia rossettin' (first and last word, no initials)."""
     k = name_key(n)
     if not k: return ""
-    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower().strip()
+    n = re.sub(r"(&hellip;|\u2026)\s*$", "", n or "").rstrip(" -")
+    n = unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().lower().replace("'", "").strip()
     n = re.sub(r"\(.*?\)|\b(am|a)\b$", "", n).strip()
     if "," in n: last, first = [x.strip() for x in n.split(",", 1)]; n = f"{first} {last}"
-    t = re.sub(r"[^a-z ]+", " ", n).split()
+    t = [x for x in re.sub(r"[^a-z0-9 ]+", " ", n).split() if not x.isdigit()]
     return f"{t[0]} {t[-1]}"
+
+
+def _norm(n):
+    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
+    return re.sub(r"\s+", " ", re.sub(r"\s*\((a|am)\)\s*", " ", n)).strip()
+
+
+def load_aliases():
+    """scripts/name_aliases.json: other spellings of one player -> the name to use (nicknames, compound names)."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "name_aliases.json")
+    try: raw = json.load(open(p, encoding="utf-8"))
+    except FileNotFoundError: return {}
+    return {_norm(k): v for k, v in raw.items() if not k.startswith("_")}
+
+
+ALIASES = load_aliases()
+
+
+TRUNC = re.compile(r"\s*(&hellip;|\u2026|\.\.\.)\s*$")
+NAME_MAP = {}   # filled by resolve_names(): spelling in a field file -> the spelling this player is keyed by
+
+
+def canon(name):
+    """The name to key and show this player by (aliases, cut-off and double-surname spellings resolved; '(a)' kept)."""
+    am = " (a)" if AM_TAG.search(name or "") else ""
+    a = ALIASES.get(_norm(name))
+    if a: return a + am
+    m, hops = name, 0
+    while _norm(m) in NAME_MAP and hops < 3: m = NAME_MAP[_norm(m)]; hops += 1   # cut-off -> full -> short surname form
+    if m == name: m = re.sub(r"\s*&hellip;\s*$", "\u2026", name)                    # unresolved cut-off: show an ellipsis
+    else: m += am
+    return m
+
+
+def _toks(n):
+    n = unicodedata.normalize("NFKD", re.sub(r"\(.*?\)", " ", n or "")).encode("ascii", "ignore").decode().lower().replace("'", "")
+    return [t for t in re.sub(r"[^a-z0-9 ]+", " ", AM_TAG.sub(" ", n)).split() if not t.isdigit()]
+
+
+def resolve_names(files):
+    """Spellings of one player that the initial+surname key would split:
+    - names cut short on results pages ('M. Villanueva Aperri&hellip;'): the one full name starting the same way
+    - both surnames vs the first ('Carla Tejedo Mulet' / 'Carla Tejedo', 'Annabelle Pancake-Webb' / 'Annabelle Pancake'):
+      merged when the first names match exactly, the two never share an event, and only one long form points at the short one."""
+    seen, evs = {}, defaultdict(set)
+    for f in files:
+        with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
+        if team_board(js): continue
+        for p in js["players"]:
+            if is_her(p): continue
+            n = p.get("name") or ""
+            if ALIASES.get(_norm(n)): n = ALIASES[_norm(n)]
+            seen.setdefault(_norm(n), n); evs[_norm(n)].add(js["event_id"])
+    out = {}
+    full = {k: _toks(v) for k, v in seen.items() if not TRUNC.search(v)}
+    # cut-off names
+    for k, v in seen.items():
+        if not TRUNC.search(v): continue
+        t = _toks(TRUNC.sub("", v).rstrip("-"))
+        if len(t) < 2: continue
+        head, rest = t[0], " ".join(t[1:])
+        cand = {seen[k2] for k2, t2 in full.items() if len(t2) >= 2 and t2[0][0] == head[0] and " ".join(t2[1:]).startswith(rest)}
+        if len(cand) == 1: out[k] = cand.pop()
+    # double surnames
+    short = {(t[0], t[-1]): k for k, t in full.items() if len(t) == 2}
+    longs = defaultdict(list)
+    for k, t in full.items():
+        if len(t) >= 3 and (t[0], t[-2]) in short: longs[(t[0], t[-2])].append(k)
+    for key, ks in longs.items():
+        tgt = short[key]
+        if len({" ".join(full[k]) for k in ks}) == 1 and not any(evs[k] & evs[tgt] for k in ks):
+            for k in ks: out[k] = seen[tgt]
+    return out
+
+
+COUNTRIES = set("""austria belgium denmark england finland france germany iceland ireland italy netherlands norway poland portugal
+scotland slovakia slovenia spain sweden switzerland wales hungary estonia lithuania latvia croatia greece turkey ukraine russia
+luxembourg serbia romania bulgaria israel""".split()) | {"czech republic", "great britain", "northern ireland", "slovak republic"}
+
+
+def team_board(js):
+    """GolfBox team championships give one row per country, not per player: no use for fields or head-to-head."""
+    names = [_norm(p.get("name")) for p in js["players"]]
+    return bool(names) and sum(n in COUNTRIES for n in names) >= 0.6 * len(names)
+
+
+def whole_key(n):
+    """Every word of the name: the last resort for players who share first and last name words."""
+    return " ".join(_toks(re.sub(r"(&hellip;|\u2026)\s*$", "", n or "")))
+
+
+def opp_key(n, amb):
+    k = name_key(n)
+    if k in amb: k = full_key(n)
+    if k in amb: k = whole_key(n)    # still shared inside one event (two different Maria Torres, Yu-Sang / Yu-Chiang Hou)
+    return k
 
 
 def ambiguous_keys(files):
@@ -68,10 +167,23 @@ def ambiguous_keys(files):
     for f in files:
         with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
         seen = defaultdict(set)
+        if team_board(js): continue
         for p in js["players"]:
-            k, fk = name_key(p.get("name")), full_key(p.get("name"))
+            nm = canon(p.get("name")); k, fk = name_key(nm), full_key(nm)
             if k and len(fk.split()[0]) > 1: seen[k].add(fk)
         amb |= {k for k, v in seen.items() if len(v) > 1}
+    # second level: players in one event who still share a first+last key
+    for f in files:
+        with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
+        if team_board(js): continue
+        seen = defaultdict(dict)
+        for p in js["players"]:
+            if is_her(p): continue
+            nm = canon(p.get("name")); k = name_key(nm)
+            if not k: continue
+            seen[full_key(nm) if k in amb else k][whole_key(nm)] = (k, full_key(nm))
+        for k, v in seen.items():
+            if len(v) > 1: amb |= {k} | {x for ks in v.values() for x in ks}
     return amb
 
 
@@ -99,10 +211,15 @@ def main():
     h2h = {}
     summ = {}
     files = sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz")))
+    NAME_MAP.update(resolve_names(files))
     amb = ambiguous_keys(files)
     for f in files:
         with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
         eid = js["event_id"]
+        if team_board(js): continue
+        for p in js["players"]: p["name"] = canon(p.get("name"))
+        # WAPT boards list only the players who made the cut: rounds before the cut are not a whole field
+        pre_cut = {str(r) for r in range(1, int(js.get("cut_after") or 0) + 1)} if js.get("missing_cut") else set()
         players = [p for p in js["players"] if not is_her(p)]
         me_p = next((p for p in js["players"] if is_her(p)), None)
         evb = [0, 0, 0, 0]   # field chances, field bounces, her chances, her bounces
@@ -130,16 +247,15 @@ def main():
                 if early and late:
                     wave = "early" if my_tee <= med else "late"
                     gain = round((st.mean(late) - st.mean(early)) * (1 if wave == "early" else -1), 3)
-            fr.append({"event_id": eid, "round": rn, "players": len(sc), "field_mean": round(mean, 3), "field_sd": round(st.pstdev(sc), 3),
+            if rn not in pre_cut: fr.append({"event_id": eid, "round": rn, "players": len(sc), "field_mean": round(mean, 3), "field_sd": round(st.pstdev(sc), 3),
                        "field_par": par or "", "her_score": her if her is not None else "", "sg_field": round(mean - her, 3) if her is not None else "",
                        "her_wave": wave, "wave_gain": gain})
             # stroke-play head-to-head: every other player she shared this round with
             if her is not None:
                 for p in everyone:   # over a whole event everyone plays both courses, so head-to-head counts every round
                     if rn not in p["rounds"]: continue
-                    k = name_key(p.get("name"))
-                    if not k: continue
-                    if k in amb: k = full_key(p.get("name"))   # two players share this initial+surname somewhere
+                    if not name_key(p.get("name")): continue
+                    k = opp_key(p.get("name"), amb)   # initial+surname; fuller forms only where two players share it
                     o = p["rounds"][rn]["score"]
                     if not 50 <= o <= 110: continue
                     # "(a)" is amateur status at that one event; the label follows her latest meeting with the player

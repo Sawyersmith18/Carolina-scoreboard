@@ -136,14 +136,14 @@ def main(ROOT, cfg):
         rs = [int(x) for x in re.findall(r"\d+", a)]
         return rs, (int(tot) if tot.strip().isdigit() else (sum(rs) if rs else ""))
 
-    def store_field(eid, source, rows_, par=None):
+    def store_field(eid, source, rows_, par=None, extra=None):
         """rows_: list of (pos, name, [round scores]). Kept as raw/field/<eid>.json.gz for field_stats.py."""
         players = []
         for pos, name, rs in rows_:
             rd = {str(i + 1): {"score": int(s)} for i, s in enumerate(rs) if str(s).strip().isdigit() and int(s) > 25}
             players.append({"id": "self" if is_me(name) else "", "name": re.sub(r"\s*\((a|p)\)\s*", " ", name).strip() + (" (a)" if "(a)" in name else ""),
                             "pos": pos, "rounds": rd})
-        fields[eid] = {"event_id": eid, "source": source, "par": par, "players": players}
+        fields[eid] = {"event_id": eid, "source": source, "par": par, "players": players, **(extra or {})}
 
     # ---------------- WAGR + college cards ----------------
     clippd_events, clippd_cards = {}, {}
@@ -487,7 +487,9 @@ def main(ROOT, cfg):
                 elif path.startswith("jwgc"): cols = f[3:-1]   # pos^name^hometown^R1^R2^R3^total
                 else: cols = f[2:-1]                           # pos^name^R1^R2^total
                 rows_.append((f[0], f[1], cols))
-            store_field(eid, "BlueGolf leaderboard", rows_)
+            # WAPT boards: 'cut/wd 77' = players who missed the cut or withdrew are not listed (no round scores on BlueGolf)
+            mc = re.search(r"cut/wd (\d+)", fp[2]) if kind == "wapt" else None
+            store_field(eid, "BlueGolf leaderboard", rows_, extra={"missing_cut": int(mc[1]), "cut_after": 2} if mc and int(mc[1]) else None)
 
     # ---------------- Match play ----------------
     matches = []
