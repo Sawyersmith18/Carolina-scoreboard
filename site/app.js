@@ -28,10 +28,12 @@ let cur = { ev: [], rs: [], ms: [] };
 // the event ids the filters keep, for widgets built from precomputed per-event or per-round lists (null = everything)
 let curIds = null;
 const inCur = (id) => !curIds || curIds.has(id);
+// F.era is 'All' or a list of the eras picked with the chips (several can be on at once)
+const eraIn = (era) => F.era === 'All' || F.era.includes(era);
 const filtOn = () => F.era !== 'All' || F.year !== 'All' || F.month !== 'All' || F.tq.length > 0;
 const summ = (xs) => { const n = xs.length; if (!n) return null; const m = d3.mean(xs); return { n, sg: m, se: n > 1 ? Math.sqrt(d3.mean(xs, (x) => (x - m) ** 2)) / Math.sqrt(n) : null }; };
 const matchesFilter = (e, ignoreEra) =>
-  (ignoreEra || F.era === 'All' || e.era === F.era) &&
+  (ignoreEra || eraIn(e.era)) &&
   (F.year === 'All' || e.d.slice(0, 4) === F.year) &&
   (F.month === 'All' || +e.d.slice(5, 7) === +F.month) &&
   qMatch(e);
@@ -39,7 +41,7 @@ const matchesFilter = (e, ignoreEra) =>
 function initFilters() {
   const chips = $('#era-chips');
   chips.innerHTML = ['All', ...ERAS].map((e) => `<button class="chip" type="button" data-era="${esc(e)}" aria-pressed="${e === 'All'}">${e === 'All' ? '' : `<i style="background:${col(e)}"></i>`}${esc(e === 'All' ? 'All eras' : e)}</button>`).join('');
-  chips.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) setEra(b.dataset.era); });
+  chips.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) toggleEra(b.dataset.era); });
   const years = [...new Set(D.events.map((e) => e.d.slice(0, 4)))].sort().reverse();
   $('#f-year').innerHTML = '<option value="All">All</option>' + years.map((y) => `<option>${y}</option>`).join('');
   $('#f-month').innerHTML = '<option value="All">All</option>' + MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
@@ -121,11 +123,14 @@ function initTQ() {
   document.addEventListener('click', (e) => { if (!box.contains(e.target)) tqList(false); });
 }
 
-function setEra(era) {
-  F.era = era;
-  document.querySelectorAll('#era-chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.era === era)));
-  render();
+// results tabs pick exactly one era; the chips up top add or remove eras one at a time
+function setEra(era) { F.era = era === 'All' ? 'All' : [era]; eraChips(); render(); }
+function toggleEra(era) {
+  if (era === 'All') F.era = 'All';
+  else { const on = F.era === 'All' ? [] : F.era.slice(); const i = on.indexOf(era); if (i >= 0) on.splice(i, 1); else on.push(era); F.era = !on.length || on.length === ERAS.length ? 'All' : ERAS.filter((x) => on.includes(x)); }
+  eraChips(); render();
 }
+function eraChips() { document.querySelectorAll('#era-chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.era === 'All' ? F.era === 'All' : F.era !== 'All' && F.era.includes(b.dataset.era)))); }
 
 /* ---------------- masthead + scoreboard ---------------- */
 function initMasthead() {
@@ -172,7 +177,7 @@ function renderPlates() {
     { k: 'Match record', v: ms.length ? `${W}-${L}-${H}` : '—', s: ms.length ? 'won-lost-halved' : 'no matches in filter' },
   ];
   $('#plates').innerHTML = plates.map((p) => `<div class="plate"><div class="k">${esc(p.k)}</div><div class="v">${p.raw ? p.v : esc(p.v)}</div><div class="s">${esc(p.s)}</div></div>`).join('');
-  const scope = [F.era === 'All' ? 'All eras' : F.era, F.year === 'All' ? '' : F.year, F.month === 'All' ? '' : MONTHS[+F.month - 1], F.tq.length ? F.tq.map((x) => (x.k === 'text' ? `“${x.v}”` : x.v)).join(', ') : ''].filter(Boolean).join(' · ');
+  const scope = [F.era === 'All' ? 'All eras' : F.era.join(' + '), F.year === 'All' ? '' : F.year, F.month === 'All' ? '' : MONTHS[+F.month - 1], F.tq.length ? F.tq.map((x) => (x.k === 'text' ? `“${x.v}”` : x.v)).join(', ') : ''].filter(Boolean).join(' · ');
   $('#board-scope').textContent = `Scoreboard · ${scope}`;
 }
 
@@ -532,7 +537,7 @@ function renderMatches() {
 let sortK = 'd', sortDir = -1;
 function renderTabs() {
   const base = D.events.filter((e) => matchesFilter(e, true));
-  $('#res-tabs').innerHTML = ['All', ...ERAS].map((e) => `<button type="button" role="tab" data-era="${esc(e)}" aria-selected="${F.era === e}">${esc(e === 'All' ? 'All' : e)}<small>${e === 'All' ? base.length : base.filter((x) => x.era === e).length}</small></button>`).join('');
+  $('#res-tabs').innerHTML = ['All', ...ERAS].map((e) => `<button type="button" role="tab" data-era="${esc(e)}" aria-selected="${e === 'All' ? F.era === 'All' : F.era !== 'All' && F.era.length === 1 && F.era[0] === e}">${esc(e === 'All' ? 'All' : e)}<small>${e === 'All' ? base.length : base.filter((x) => x.era === e).length}</small></button>`).join('');
 }
 function renderResults() {
   const ev = cur.ev.slice().sort((a, b) => {
@@ -658,7 +663,7 @@ function renderNow() {
 /* ---------- season report card ---------- */
 let seasonSel = null;
 function seasonStats(year) {
-  const ev = D.events.filter((e) => e.d.slice(0, 4) === year && (F.era === 'All' || e.era === F.era) && qMatch(e));
+  const ev = D.events.filter((e) => e.d.slice(0, 4) === year && eraIn(e.era) && qMatch(e));
   const ids = new Set(ev.map((e) => e.id));
   const rs = D.rounds.filter((r) => ids.has(r.id) && indiv(r));
   const cards = indCards(rs);
@@ -679,7 +684,7 @@ function seasonStats(year) {
   };
 }
 function renderSeason() {
-  const base = D.events.filter((e) => (F.era === 'All' || e.era === F.era) && qMatch(e));
+  const base = D.events.filter((e) => eraIn(e.era) && qMatch(e));
   const years = [...new Set(base.map((e) => e.d.slice(0, 4)))].sort().reverse();
   const sel = $('#season-year');
   if (!years.length) { sel.innerHTML = ''; $('#season-card').innerHTML = '<div class="empty">No events in this filter.</div>'; return; }
@@ -717,7 +722,7 @@ function renderSeason() {
 
 /* ---------- calendar heatmap ---------- */
 function renderCalendar() {
-  const base = D.events.filter((e) => (F.era === 'All' || e.era === F.era) && qMatch(e));
+  const base = D.events.filter((e) => eraIn(e.era) && qMatch(e));
   const years = [...new Set(base.map((e) => e.d.slice(0, 4)))].sort();
   const cnt = d3.rollup(base, (v) => ({ n: v.length, w: v.filter((e) => e.win).length, ap: v.every((e) => e.dp === 'year') }), (e) => e.d.slice(0, 4), (e) => +e.d.slice(5, 7));
   const max = d3.max([...cnt.values()].flatMap((m) => [...m.values()].map((x) => x.n))) || 1;

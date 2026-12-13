@@ -50,6 +50,31 @@ def name_key(n):
     return f"{t[0][0]} {t[-1]}" if len(t) >= 2 else ""
 
 
+def full_key(n):
+    """'Lucrezia Rossettin' -> 'lucrezia rossettin' (first and last word, no initials)."""
+    k = name_key(n)
+    if not k: return ""
+    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower().strip()
+    n = re.sub(r"\(.*?\)|\b(am|a)\b$", "", n).strip()
+    if "," in n: last, first = [x.strip() for x in n.split(",", 1)]; n = f"{first} {last}"
+    t = re.sub(r"[^a-z ]+", " ", n).split()
+    return f"{t[0]} {t[-1]}"
+
+
+def ambiguous_keys(files):
+    """Initial+surname keys shared by two different players in one event (sisters such as Lorena and
+    Lucrezia Rossettin). For these, opponents are told apart by their full first name."""
+    amb = set()
+    for f in files:
+        with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
+        seen = defaultdict(set)
+        for p in js["players"]:
+            k, fk = name_key(p.get("name")), full_key(p.get("name"))
+            if k and len(fk.split()[0]) > 1: seen[k].add(fk)
+        amb |= {k for k, v in seen.items() if len(v) > 1}
+    return amb
+
+
 def tee_minutes(t):
     m = re.search(r"T(\d\d):(\d\d)", t or "")
     return int(m[1]) * 60 + int(m[2]) if m else None
@@ -74,6 +99,7 @@ def main():
     h2h = {}
     summ = {}
     files = sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz")))
+    amb = ambiguous_keys(files)
     for f in files:
         with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
         eid = js["event_id"]
@@ -113,6 +139,7 @@ def main():
                     if rn not in p["rounds"]: continue
                     k = name_key(p.get("name"))
                     if not k: continue
+                    if k in amb: k = full_key(p.get("name"))   # two players share this initial+surname somewhere
                     o = p["rounds"][rn]["score"]
                     if not 50 <= o <= 110: continue
                     # "(a)" is amateur status at that one event; the label follows her latest meeting with the player
