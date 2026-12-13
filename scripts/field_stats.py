@@ -21,6 +21,21 @@ def _generic():
 GENERIC = _generic()   # another player's dashboard (Caroline): only her own "self" row is her; Carolina is an opponent there
 
 
+AM_TAG = re.compile(r"\s*\((a|am)\)\s*", re.I)
+
+
+def load_turned_pro():
+    """scripts/turned_pro.json: players tagged (a) at their last meeting with her who have since turned pro.
+    Keys are name_key() forms ('l woad'); values say when and where they turned pro."""
+    p = os.path.join(os.path.dirname(os.path.abspath(__file__)), "turned_pro.json")
+    try: return {k: v for k, v in json.load(open(p, encoding="utf-8")).items() if not k.startswith("_")}
+    except FileNotFoundError: return {}
+
+
+def turned_pro_since(tp, k, last):
+    return k in tp
+
+
 def is_her(p):
     if GENERIC: return str(p.get("id")) == "self"
     return str(p.get("id")) in HER or "chacarra" in (p.get("name") or "").lower()
@@ -100,8 +115,13 @@ def main():
                     if not k: continue
                     o = p["rounds"][rn]["score"]
                     if not 50 <= o <= 110: continue
-                    rec = h2h.setdefault(k, {"name": p["name"], "ev": {}})
-                    if len(p["name"]) > len(rec["name"]): rec["name"] = p["name"]
+                    # "(a)" is amateur status at that one event; the label follows her latest meeting with the player
+                    am = bool(p.get("amateur")) or bool(AM_TAG.search(p["name"]))
+                    bare = re.sub(r"\s+", " ", AM_TAG.sub(" ", p["name"])).strip()
+                    when = (me or {}).get("date") or ""
+                    rec = h2h.setdefault(k, {"name": bare, "ev": {}, "last": "", "am": False})
+                    if len(bare) > len(rec["name"]): rec["name"] = bare
+                    if when >= rec["last"]: rec["last"], rec["am"] = when, am
                     e = rec["ev"].setdefault(eid, [0, 0, 0, 0, 0])   # rounds, her strokes, opp strokes, her better, opp better
                     e[0] += 1; e[1] += her; e[2] += o; e[3] += her < o; e[4] += o < her
             cards = [p["rounds"][rn]["holes"] for p in players if rn in p["rounds"] and p["rounds"][rn].get("holes")]
@@ -131,7 +151,8 @@ def main():
             fr.append({"event_id": eid, "round": rn, "players": x["players"], "field_mean": x["mean"], "field_sd": x["sd"],
                        "field_par": int(me["par"]) if me and me["par"] else "", "her_score": her if her is not None else "",
                        "sg_field": round(x["mean"] - her, 3) if her is not None else "", "her_wave": "", "wave_gain": ""})
-    out_h2h = {k: {"name": v["name"], "ev": v["ev"]} for k, v in h2h.items()}
+    turned_pro = load_turned_pro()
+    out_h2h = {k: {"name": v["name"] + (" (a)" if v["am"] and not turned_pro_since(turned_pro, k, v["last"]) else ""), "ev": v["ev"]} for k, v in h2h.items()}
     with open(os.path.join(ROOT, "data", "field_h2h.json"), "w", encoding="utf-8") as f:
         json.dump(out_h2h, f, ensure_ascii=False, separators=(",", ":"))
     with open(os.path.join(ROOT, "data", "field_summary.json"), "w", encoding="utf-8") as f:
