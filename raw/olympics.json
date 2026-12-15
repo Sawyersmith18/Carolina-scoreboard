@@ -28,8 +28,8 @@
   "url": "https://www.igfgolf.org/news/2024/06/25/qualifiers-womens-olympic-golf-competition-paris"
  },
  "her": {
-  "rolex": 321,
-  "as_of": "2026-12-07",
+  "rolex": 322,
+  "as_of": "2026-12-14",
   "avg": 0.38,
   "src": "Rolex Rankings, 30 Nov 2026",
   "url": "https://www.rolexrankings.com/players/12313",
@@ -38,38 +38,38 @@
  "rivals": [
   {
    "name": "Carlota Ciganda",
-   "rolex": 57,
-   "as_of": "2026-12-07",
+   "rolex": 58,
+   "as_of": "2026-12-14",
    "url": "https://www.rolexrankings.com/players/2218"
   },
   {
    "name": "Julia López Ramírez",
    "rolex": 79,
-   "as_of": "2026-12-07",
+   "as_of": "2026-12-14",
    "url": "https://www.rolexrankings.com/players/11405"
   },
   {
    "name": "Ana Peláez Triviño",
-   "rolex": 146,
-   "as_of": "2026-12-07",
+   "rolex": 144,
+   "as_of": "2026-12-14",
    "url": "https://www.rolexrankings.com/players/6587"
   },
   {
    "name": "Carla Tejedo Mulet",
-   "rolex": 160,
-   "as_of": "2026-12-07",
+   "rolex": 159,
+   "as_of": "2026-12-14",
    "url": "https://www.rolexrankings.com/players/11946"
   },
   {
    "name": "Luna Sobrón Galmés",
-   "rolex": 286,
-   "as_of": "2026-12-07",
+   "rolex": 285,
+   "as_of": "2026-12-14",
    "url": "https://www.rolexrankings.com/players/5996"
   },
   {
    "name": "Nuria Iturrioz",
-   "rolex": 296,
-   "as_of": "2026-12-07",
+   "rolex": 299,
+   "as_of": "2026-12-14",
    "url": "https://www.rolexrankings.com/players/6039"
   },
   {
@@ -86,14 +86,14 @@
   },
   {
    "name": "Blanca Fernández",
-   "rolex": 402,
-   "as_of": "2026-12-07",
+   "rolex": 403,
+   "as_of": "2026-12-14",
    "url": "https://www.rolexrankings.com/players/11887"
   },
   {
    "name": "Azahara Muñoz",
-   "rolex": 418,
-   "as_of": "2026-12-07",
+   "rolex": 420,
+   "as_of": "2026-12-14",
    "url": "https://www.rolexrankings.com/players/3288"
   }
  ],
