@@ -410,6 +410,11 @@ if __name__ == '__main__':
     OUT, REP = out, rep
     if '--fixes' in sys.argv: FIX.update({k: v for k, v in json.load(open(sys.argv[sys.argv.index('--fixes') + 1])).items() if not k.startswith('_')})
     SKIP = set()
+    # fixes already applied in an earlier run (same fix text as last time) aren't fetched again
+    DONE_FIXES = set()
+    if os.path.exists(os.path.join(os.path.dirname(rep), 'fixes_applied.json')):
+        old_fx = json.load(open(os.path.join(os.path.dirname(rep), 'fixes_applied.json'), encoding='utf-8'))
+        DONE_FIXES = {c for c, v in FIX.items() if old_fx.get(c) == v}
     for i_, a_ in enumerate(sys.argv):   # --skip can be given more than once
         if a_ == '--skip' and i_ + 1 < len(sys.argv) and os.path.exists(sys.argv[i_ + 1]):
             SKIP |= {x['course'] for x in csv.DictReader(open(sys.argv[i_ + 1], encoding='utf-8'))}
@@ -424,7 +429,7 @@ if __name__ == '__main__':
         for x in csv.DictReader(open(out, encoding='utf-8')): keep_rows.setdefault(x['course'], []).append([x[k] for k in ['course', 'hole', 'kind', 'near', 'pts', 'source']])
         for x in csv.DictReader(open(rep, encoding='utf-8')):
             prior[x['course']] = x; SAVE_PRIOR_REP[x['course']] = x
-            if x['course'] in FIX: continue
+            if any(k in FIX.get(x['course'], {}) for k in ('search', 'lat', 'osm', 'routing')) and x['course'] not in DONE_FIXES: continue
             if x['status'] == 'ok' and x.get('card_fit') and float(x['card_fit']) >= 0.85: keep_rep[x['course']] = x
             # a miss is only tried again when it ran out of time; delete its row in report.csv to force a retry
             elif x['status'] in ('none', 'mismatch', 'partial') and not x.get('reason', '').startswith('took over'): keep_rep[x['course']] = x
@@ -436,7 +441,8 @@ if __name__ == '__main__':
         name = r['course']
         if name in keep_rep:
             rows += keep_rows.get(name, []); report.append(keep_rep[name]); continue
-        if name in SKIP:   # being fetched elsewhere (e.g. split with another run); its old rows stay
+        refetch = any(k in FIX.get(name, {}) for k in ('search', 'lat', 'osm', 'routing'))
+        if name in SKIP and not refetch:   # fetched elsewhere (another batch); a new search fix still fetches it here
             rows += keep_rows.get(name, [])
             if name in prior: report.append(prior[name])
             continue
@@ -470,4 +476,5 @@ if __name__ == '__main__':
         report.append(dict(course=name, status=st, reason=reason, **info))
         print(f"{st:7} {name} -> {info['osm_name']} ({info['osm']}, {info['matched_by']}, {info['km_from_given']} km) holes {info['holes']} feats {info['features']} {info['sub_course']} {info['notes']}", flush=True)
     save(rows, report, len(R))
+    json.dump(FIX, open(os.path.join(os.path.dirname(rep), 'fixes_applied.json'), 'w', encoding='utf-8'), indent=1, ensure_ascii=False)
     print(len(rows), 'rows;', sum(1 for x in report if x['status'] == 'ok'), 'ok,', sum(1 for x in report if x['status'] == 'partial'), 'partial,', sum(1 for x in report if x['status'] in ('none', 'skipped')), 'none or skipped')

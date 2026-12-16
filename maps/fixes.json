@@ -86,5 +86,28 @@
   "Al Maaden Golf Marrakech": {
     "use": "Al Maaden GC",
     "why": "CC's 2025 Q-School rounds 2 and 4 name the course Al Maaden Golf Marrakech; the GolfCore layout filed as Al Maaden GC has the same 18-hole pars as her card."
+  },
+  "Pinehurst Resort": {
+    "search": "Pinehurst No. 2",
+    "course": "No. 2",
+    "par": 72,
+    "why": "The North & South Women's match play is all on No. 2, and No. 2 is one of the two stroke-play courses (2024: No. 2 and No. 8; 2025: No. 2 and No. 7). The first fetch took No. 3."
+  },
+  "Medinah Country Club": {
+    "search": "Medinah Country Club Course No. 2",
+    "course": "Course No. 2",
+    "par": 72,
+    "yards": 6166,
+    "why": "Illinois and North Texas previews: the Illini Women's Invitational at Medinah is played on Course No. 2, par 72, 6,166 yds."
+  },
+  "Medinah CC": {
+    "search": "Medinah Country Club",
+    "why": "Shrine junior events (2016-17): course not confirmed; her card picks between Medinah's courses (No. 1 fit only 67%)."
+  },
+  "Sea Island Golf Club": {
+    "search": "Sea Island Seaside Course",
+    "course": "Seaside",
+    "yards": 6110,
+    "why": "amateurgolf.com: the Sea Island Women's Amateur is played on the Seaside Course (about 6,110 yds)."
   }
 }
