@@ -1,0 +1,112 @@
+{
+ "Grayhawk Golf Club": {
+  "search": "Grayhawk Golf Club Raptor Course",
+  "why": "The first run took the Talon course; the NCAA Championships were played on Raptor. Only 39% of holes matched her card."
+ },
+ "The Reserve Golf Club of Pawleys Island": {
+  "search": "The Reserve Golf Club",
+  "location": "Pawleys Island, SC",
+  "why": "The first run matched Founders Club at Pawleys Island, a different club."
+ },
+ "Bryan Park Champions Course": {
+  "why": "The area holds the Players and Champions courses; the first run took the wrong one. The script now picks the routing whose hole lengths match her card."
+ },
+ "Bermuda Run CC (West)": {
+  "why": "Only 41% of holes match her card; the script now also tries the name search and keeps whichever fits her card."
+ },
+ "UNC Finley Golf Course": {
+  "hide": "Her 2021 card has a different hole order from today's course (her 2024 card, listed as UNC Finley GC, matches the map), so the current map would put her scores on the wrong holes.",
+  "skip": "Same club as UNC Finley GC; see that row."
+ },
+ "Contraband Bayou GC": {
+  "swap_nines": true,
+  "why": "Her card's front nine is the map's back nine (18 of 18 holes match once swapped)."
+ },
+ "Trinity Forest Golf Club": {
+  "swap_nines": true,
+  "why": "Her card's front nine is the map's back nine (15 of 18 holes match once swapped)."
+ },
+ "CC of Landfall": {
+  "search": "Country Club of Landfall Pete Dye Course",
+  "course": "Pete Dye Course",
+  "par": 72,
+  "yards": 6194,
+  "why": "The Landfall Tradition is played on the Pete Dye Course (Illinois and Clemson 2023 previews: Dye Course, par 72, 6,194 yds; UNC 2018: 6,166 yds). Not the Nicklaus nines."
+ },
+ "Grandover Resort & Conference Center": {
+  "search": "Grandover Resort East Course",
+  "course": "East Course",
+  "par": 72,
+  "yards": 6155,
+  "why": "Winthrop's 2022 Grandover Fall Classic recap: Grandover East Course, par 72 (36-36), 6,155 yds."
+ },
+ "Desert Mountain Club (Geronimo)": {
+  "search": "Desert Mountain Geronimo Course",
+  "course": "Geronimo",
+  "par": 72,
+  "why": "amateurgolf.com: the 2022 Southwestern Amateur was played on the Geronimo Course."
+ },
+ "Desert Mountain Club (Outlaw)": {
+  "search": "Desert Mountain Outlaw Course",
+  "course": "Outlaw",
+  "par": 72,
+  "why": "amateurgolf.com: the 2025 Southwestern Amateur was played on the Outlaw Course (not Renegade)."
+ },
+ "World Golf Village (Slammer & Squire)": {
+  "search": "World Golf Village Slammer and Squire",
+  "course": "Slammer & Squire",
+  "why": "ajga.org: the ANNIKA Invitational USA was at World Golf Village - Slammer & Squire for 2018-2020; Reunion (Watson) hosted 2009-2017. Her 2019 event was mislabelled Reunion."
+ },
+ "Upsala GK, Sweden": {
+  "search": "Upsala Golfklubb",
+  "course": "Old Course (the championship 18)",
+  "par": 72,
+  "yards": 6100,
+  "why": "EGA: the 2020 European Ladies' Team Championship was on the Old Course, par 72, 5,578 m (about 6,100 yds). Not the short nines."
+ },
+ "La Manga Club": {
+  "search": "La Manga Club South Course",
+  "course": "South (Sur)",
+  "par": 73,
+  "why": "Likely, not confirmed for 2016: the RFEG Infantil championships at La Manga use the South (Sur) course (2022 local rules: Campo Sur); the Alevin events use North."
+ },
+ "Club de Campo Villa de Madrid": {
+  "search": "Club de Campo Villa de Madrid Recorrido Negro",
+  "course": "Negro",
+  "par": 71,
+  "why": "Likely, not confirmed: the Negro course is Club de Campo's championship course and hosts its national championships."
+ },
+ "Grapevine GC - Pecan/Mockingbird": {
+  "course": "Pecan nine (front) then Mockingbird nine (back)",
+  "par": 72,
+  "yards": 6333,
+  "why": "NTPGA 2026 round-one report: Grapevine Golf Course (Pecan/Mockingbird), par 36-36, 6,333 yds. Only Mockingbird/Bluebonnet is mapped online, so at best the back nine can be drawn."
+ },
+ "Al Maaden Golf Marrakech": {
+  "use": "Al Maaden GC",
+  "why": "CC's 2025 Q-School rounds 2 and 4 name the course Al Maaden Golf Marrakech; the GolfCore layout filed as Al Maaden GC has the same 18-hole pars as her card."
+ },
+ "Pinehurst Resort": {
+  "search": "Pinehurst No. 2",
+  "course": "No. 2",
+  "par": 72,
+  "why": "The North & South Women's match play is all on No. 2, and No. 2 is one of the two stroke-play courses (2024: No. 2 and No. 8; 2025: No. 2 and No. 7). The first fetch took No. 3."
+ },
+ "Medinah Country Club": {
+  "search": "Medinah Country Club Course No. 2",
+  "course": "Course No. 2",
+  "par": 72,
+  "yards": 6166,
+  "why": "Illinois and North Texas previews: the Illini Women's Invitational at Medinah is played on Course No. 2, par 72, 6,166 yds."
+ },
+ "Medinah CC": {
+  "search": "Medinah Country Club",
+  "why": "Shrine junior events (2016-17): course not confirmed; her card picks between Medinah's courses (No. 1 fit only 67%)."
+ },
+ "Sea Island Golf Club": {
+  "search": "Sea Island Seaside Course",
+  "course": "Seaside",
+  "yards": 6110,
+  "why": "amateurgolf.com: the Sea Island Women's Amateur is played on the Seaside Course (about 6,110 yds)."
+ }
+}
