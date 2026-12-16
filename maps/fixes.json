@@ -1,11 +1,30 @@
 {
   "_about": "Hand corrections for hole maps. Used by scripts/osm_hole_maps.py when fetching (search, location, lat/lon, routing A-F, skip) and by scripts/hole_maps.py when building the page (use, swap_nines, hide). Each entry says why.",
-  "Omni La Costa (Champions)": {"use": "Omni La Costa (North)", "why": "Her 2024 and 2025 NCAA cards are the same layout, and it matches the routing mapped as North (16 of 18 holes). The 2024 event is labelled Champions in her results."},
-  "Grayhawk Golf Club": {"search": "Grayhawk Golf Club Raptor Course", "why": "The first run took the Talon course; the NCAA Championships were played on Raptor. Only 39% of holes matched her card."},
-  "The Reserve Golf Club of Pawleys Island": {"search": "The Reserve Golf Club", "location": "Pawleys Island, SC", "why": "The first run matched Founders Club at Pawleys Island, a different club."},
-  "Bryan Park Champions Course": {"why": "The area holds the Players and Champions courses; the first run took the wrong one. The script now picks the routing whose hole lengths match her card."},
-  "Bermuda Run CC (West)": {"why": "Only 41% of holes match her card; the script now also tries the name search and keeps whichever fits her card."},
-  "UNC Finley Golf Course": {"hide": "Her 2021 card has a different hole order from today's course (her 2024 card, listed as UNC Finley GC, matches the map), so the current map would put her scores on the wrong holes.", "skip": "Same club as UNC Finley GC; see that row."},
-  "Contraband Bayou GC": {"swap_nines": true, "why": "Her card's front nine is the map's back nine (18 of 18 holes match once swapped)."},
-  "Trinity Forest Golf Club": {"swap_nines": true, "why": "Her card's front nine is the map's back nine (15 of 18 holes match once swapped)."}
+  "Grayhawk Golf Club": {
+    "search": "Grayhawk Golf Club Raptor Course",
+    "why": "The first run took the Talon course; the NCAA Championships were played on Raptor. Only 39% of holes matched her card."
+  },
+  "The Reserve Golf Club of Pawleys Island": {
+    "search": "The Reserve Golf Club",
+    "location": "Pawleys Island, SC",
+    "why": "The first run matched Founders Club at Pawleys Island, a different club."
+  },
+  "Bryan Park Champions Course": {
+    "why": "The area holds the Players and Champions courses; the first run took the wrong one. The script now picks the routing whose hole lengths match her card."
+  },
+  "Bermuda Run CC (West)": {
+    "why": "Only 41% of holes match her card; the script now also tries the name search and keeps whichever fits her card."
+  },
+  "UNC Finley Golf Course": {
+    "hide": "Her 2021 card has a different hole order from today's course (her 2024 card, listed as UNC Finley GC, matches the map), so the current map would put her scores on the wrong holes.",
+    "skip": "Same club as UNC Finley GC; see that row."
+  },
+  "Contraband Bayou GC": {
+    "swap_nines": true,
+    "why": "Her card's front nine is the map's back nine (18 of 18 holes match once swapped)."
+  },
+  "Trinity Forest Golf Club": {
+    "swap_nines": true,
+    "why": "Her card's front nine is the map's back nine (15 of 18 holes match once swapped)."
+  }
 }
