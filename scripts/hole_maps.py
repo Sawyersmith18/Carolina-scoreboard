@@ -159,6 +159,19 @@ def for_page(root, events, holes, rounds=()):
             pm = sum(1 for h, p_ in par[c].items() if 0 < sw_(h) <= len(bgnote) and bgnote[sw_(h) - 1] == str(p_))
             if pm >= len(par[c]) - 1 and (good is None or good < 0.7 * n): good, n, basis = pm, len(par[c]), 'pars match'
         thr = 0.6 if from_research else 0.7   # research already matched these to the course the event used
+        if srcname == 'osm' and good is not None and good < thr * n:
+            # her tees (junior, women's) can scale unevenly; if the shapes follow a layout that did pass her card
+            # (BlueGolf, GolfPass or research), it is the same routing, so keep the richer OpenStreetMap shapes
+            for alt in (bg.get(s, ({},))[0], (gp.get(s) or ({},))[0], rs.get('H', {}), cd.get('H', {})):
+                altl = {k: _len(v) for k, v in (alt or {}).items() if _len(v) > 40}
+                pr = [(lens[h], altl[h]) for h in altl if h in lens]
+                if len(pr) >= 14:
+                    k_ = statistics.median(a / b for a, b in pr)
+                    m_ = sum(abs(a / b / k_ - 1) < 0.12 for a, b in pr)
+                    if m_ >= 0.85 * len(pr):
+                        a2 = _fit(altl, Y, par[c], swap)
+                        if a2[0] is not None and a2[0] >= 0.6 * a2[1] or (bgnote and a2[0] is None):
+                            good, n, basis = m_, len(pr), 'holes match a layout that fits her card'; break
         if good is not None and good < thr * n: continue      # doesn't fit her card: likely the wrong course or routing
         sw = (lambda h: h + 9 if h <= 9 else h - 9) if swap else (lambda h: h)
         inv = {sw(h): h for h in range(1, 19)}                 # map hole -> her hole number
