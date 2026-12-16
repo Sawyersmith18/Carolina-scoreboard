@@ -410,8 +410,9 @@ if __name__ == '__main__':
     OUT, REP = out, rep
     if '--fixes' in sys.argv: FIX.update({k: v for k, v in json.load(open(sys.argv[sys.argv.index('--fixes') + 1])).items() if not k.startswith('_')})
     SKIP = set()
-    if '--skip' in sys.argv and os.path.exists(sys.argv[sys.argv.index('--skip') + 1]):
-        SKIP = {x['course'] for x in csv.DictReader(open(sys.argv[sys.argv.index('--skip') + 1], encoding='utf-8'))}
+    for i_, a_ in enumerate(sys.argv):   # --skip can be given more than once
+        if a_ == '--skip' and i_ + 1 < len(sys.argv) and os.path.exists(sys.argv[i_ + 1]):
+            SKIP |= {x['course'] for x in csv.DictReader(open(sys.argv[i_ + 1], encoding='utf-8'))}
     R = list(csv.DictReader(open(req, encoding='utf-8')))
     SAVE_NAMES.update(r['course'] for r in R)
     for r in R:

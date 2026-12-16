@@ -52,7 +52,7 @@ jobs:
         # and the next run carries on from there.
         run: |
           rm -f /tmp/maps_done
-          timeout 200m python scripts/osm_hole_maps.py maps/requests.csv maps/hole_maps.csv maps/report.csv --keep --fixes maps/fixes.json --skip maps/requests_batch_b.csv || echo "Stopped early; saving what was fetched."
+          timeout 200m python scripts/osm_hole_maps.py maps/requests.csv maps/hole_maps.csv maps/report.csv --keep --fixes maps/fixes.json --skip maps/requests_batch_b.csv --skip maps/requests_batch_c.csv || echo "Stopped early; saving what was fetched."
       - name: Save cached OpenStreetMap answers
         if: always()
         uses: actions/cache/save@v4
