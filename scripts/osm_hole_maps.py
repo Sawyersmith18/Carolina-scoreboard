@@ -196,7 +196,7 @@ def dist_m(a, b): return math.hypot((a[1] - b[1]) * 111320 * math.cos(math.radia
 
 def find_course(name, lat, lon):
     best = None; seen = {}
-    for dl in (0.012, 0.025, 0.045, 0.09):   # given coordinates are often the town centre, a few km off
+    for dl in (0.012, 0.025, 0.045):   # farther than this, the name search finds it (a wider box was far too slow in towns)
         els = get_box(box(lat, lon, dl)); g = Geo(els)
         for e in list(g.W.values()) + list(g.R.values()):
             t = e.get('tags', {})
@@ -420,6 +420,7 @@ if __name__ == '__main__':
     rows, report, done = [], [], {}
     for k_, r in enumerate(R):
         if k_ and k_ % 5 == 0: save(rows, report, len(R)); print(f'-- {k_}/{len(R)} courses, saved', flush=True)
+        if k_ == len(R) - 1: open('/tmp/maps_done', 'w').write('done')
         name = r['course']
         if name in keep_rep and name in keep_rows:
             rows += keep_rows[name]; report.append(keep_rep[name]); print('kept   ', name, flush=True); continue

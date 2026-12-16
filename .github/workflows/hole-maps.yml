@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: hole-maps-${{ github.ref }}
@@ -49,7 +50,9 @@ jobs:
       - name: Fetch and check hole maps
         # Stops itself after 200 minutes so there is time to commit; the files are saved every few courses,
         # and the next run carries on from there.
-        run: timeout 200m python scripts/osm_hole_maps.py maps/requests.csv maps/hole_maps.csv maps/report.csv --keep --fixes maps/fixes.json || echo "Stopped early; saving what was fetched."
+        run: |
+          rm -f /tmp/maps_done
+          timeout 200m python scripts/osm_hole_maps.py maps/requests.csv maps/hole_maps.csv maps/report.csv --keep --fixes maps/fixes.json || echo "Stopped early; saving what was fetched."
       - name: Save cached OpenStreetMap answers
         if: always()
         uses: actions/cache/save@v4
@@ -68,4 +71,14 @@ jobs:
             git push origin "HEAD:${GITHUB_REF_NAME}"
           else
             echo "No map changes."
+          fi
+      - name: Not finished? Start another run to carry on
+        # Only when this run stopped early and saved new maps, so it can't loop without making progress.
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f /tmp/maps_done ] && [ "$(git rev-parse HEAD)" != "${GITHUB_SHA}" ]; then
+            gh workflow run hole-maps.yml --ref "${GITHUB_REF_NAME}"
+            echo "Started another run."
           fi
