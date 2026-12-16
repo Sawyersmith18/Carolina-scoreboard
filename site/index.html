@@ -75,6 +75,7 @@
     <div class="field"><label for="f-month">Month</label><select id="f-month"></select></div>
     <div class="field"><label for="f-q">Tournament</label><div class="tq" id="tq"><span class="tq-chips" id="tq-chips"></span><input id="f-q" type="text" role="combobox" aria-expanded="false" aria-controls="tq-list" aria-autocomplete="list" aria-haspopup="listbox" placeholder="Tournament or course, e.g. ANNIKA, Pelican" autocomplete="off" spellcheck="false"><ul class="tq-list" id="tq-list" role="listbox" aria-label="Tournaments" aria-multiselectable="true" hidden></ul></div></div>
     <button class="reset" id="f-reset" type="button">Reset</button>
+    <button class="reset" id="f-link" type="button" hidden title="Copy a link to the page with these filters on">Copy link</button>
     <span class="count" id="f-count"></span>
   </div>
   <div class="wrap jump" id="jump" aria-label="Jump to a widget"></div>
@@ -101,7 +102,7 @@
   <section class="sec" id="season">
     <h2>Season report card</h2>
     <p class="note">One season at a time, inside the era and tournament filters. Arrows compare it with the season before.</p>
-    <div class="card"><div class="scbar"><label for="season-year" class="visually">Season</label><select id="season-year" aria-label="Season"></select></div><div id="season-card"></div></div>
+    <div class="card"><div class="scbar"><label for="season-year" class="visually">Season</label><select id="season-year" aria-label="Season"></select></div><div id="season-card"></div><div id="season-recap"></div></div>
   </section>
 
   <section class="sec" id="status">
@@ -188,6 +189,9 @@
       <div class="card"><h3>By type of hole</h3><div id="ht-out"></div></div>
       <div class="card"><h3>Early or late draw</h3><div id="draw-out"></div><h3 class="mt">Bounce-back</h3><div id="bb-out"></div></div>
     </div>
+    <div class="card mt2"><h3>Where she gains and loses strokes on the field</h3>
+      <div class="scbar sp"><label>Group by <select id="wf-dim"></select></label></div>
+      <div class="fig" id="fig-wf"></div><p class="hint" id="wf-hint"></p></div>
   </section>
 
   <section class="sec" id="strength">
@@ -247,10 +251,27 @@
     <div class="card"><div class="scbar"><label for="course-sel" class="visually">Course</label><select id="course-sel" aria-label="Course"></select></div><div id="course-card"></div></div>
   </section>
 
+  <section class="sec" id="bestholes">
+    <h2>Best and worst holes</h2>
+    <p class="note">Every hole she has played at least three times, across every course in the current filters, ranked by her average or against the field.</p>
+    <div class="card" id="bh-out"></div>
+  </section>
+
   <section class="sec" id="conditions">
     <h2>Scoring by course and conditions</h2>
     <div class="card" id="cond"></div>
     <div class="card mt2"><h3>Against the field</h3><div id="condf-out"></div></div>
+    <div class="card mt2"><h3>By grass</h3><div id="grass-out"></div></div>
+    <div class="card mt2"><h3>Course length vs her scoring</h3>
+      <div class="scbar sp"><span class="chips" id="ls-y" role="group" aria-label="Measure"><button type="button" class="chip" data-ly="tp" aria-pressed="true">To par</button><button type="button" class="chip" data-ly="sg" aria-pressed="false">Against the field</button></span></div>
+      <div class="fig" id="fig-len"></div>
+      <p class="hint">One dot per course, placed at the length she played it (18-hole total, where the yardage was published) and her average per round; bigger dots are more rounds. Drag a box to zoom, double-click to zoom out, and click a dot to filter the page to that course.</p></div>
+    <div class="card mt2"><h3>Weather against her score</h3>
+      <div class="scbar sp"><label>Across the bottom <select id="wx-x"><option value="t">High temperature</option><option value="w">Peak wind</option><option value="g">Peak gust</option><option value="r">Rain</option></select></label>
+        <span class="chips" id="wx-y" role="group" aria-label="Measure"><button type="button" class="chip" data-wy="tp" aria-pressed="true">To par</button><button type="button" class="chip" data-wy="sg" aria-pressed="false">Against the field</button></span></div>
+      <div class="fig" id="fig-wx"></div>
+      <p class="hint" id="wx-sum"></p>
+      <p class="hint">One dot per round: the day's high and peak wind near the course (Open-Meteo archive) against her score, red where she beat par or the field. Drag a box to zoom; click a dot to open the round. Temperature and wind follow the km/mi switch in Travel.</p></div>
   </section>
 
   <section class="sec" id="splits">
@@ -308,6 +329,10 @@
       <div class="card"><h3>Average to par by hole type</h3><div class="bars" id="partype"></div></div>
       <div class="card"><h3>How her holes add up</h3><div class="bars" id="mix"></div></div>
     </div>
+    <div class="card mt2"><h3>What kind of holes she birdies, pars and bogeys</h3>
+      <div class="scbar sp"><label>Split holes by <select id="mx-dim"></select></label></div>
+      <div id="mx-out"></div></div>
+    <div class="card mt2"><h3>What happens next</h3><div id="nx-out"></div></div>
   </section>
 
   <section class="sec" id="profile">
