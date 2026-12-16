@@ -3723,7 +3723,9 @@ function renderWxMix() {
 }
 
 /* ---------- course map: real hole shapes, her scoring on every hole, and a zoom on one hole ---------- */
-let cmHole = null, cmRound = '', cmColor = 'avg';
+let cmHole = null, cmRound = '', cmColor = 'avg', cmPart = '';
+let cmRCmap = null;
+const cmRC = (h) => { if (!cmRCmap) cmRCmap = new Map(D.rounds.filter((r) => r.course).map((r) => [r.id + '|' + r.rn, r.course])); return cmRCmap.get(h.id + '|' + h.rn) || h.e.course; };
 const CM_FEAT = { water: ['#7fb8e0', 0.75], fairway: ['#8fcf8a', 0.7], tee: ['#8fcf8a', 0.9], green: ['#3f9f4f', 0.95], bunker: ['#e8d9a8', 1] };
 const CM_ORDER = ['water', 'fairway', 'tee', 'bunker', 'green'];
 const cmCache = new Map();
@@ -3763,9 +3765,13 @@ const cmVal = (s) => (!s ? null : cmColor === 'vf' ? (s.vf == null ? null : -s.v
 
 function renderCourseMap() {
   const box = $('#cmap-out'); if (!box) return;
-  const course = courseSel;
   const ids = new Set(cur.ev.map((e) => e.id));
-  let all = course ? buildHoles().filter((h) => ids.has(h.id) && h.e.course === course) : [];
+  let all = courseSel ? buildHoles().filter((h) => ids.has(h.id) && h.e.course === courseSel) : [];
+  // an event played over two courses ("A / B"): each round says which; map one course at a time
+  const parts = courseSel && courseSel.includes(' / ') ? [...new Set(all.map(cmRC))].filter((c) => c !== courseSel) : [];
+  if (parts.length && !parts.includes(cmPart)) cmPart = parts.find((c) => (D.maps || {})[c]) || parts[0];
+  const course = parts.length ? cmPart : courseSel;
+  if (parts.length) all = all.filter((h) => cmRC(h) === course);
   const rounds = d3.groups(all, (h) => h.id + '|' + h.rn).map(([k, v]) => ({ k, e: v[0].e, rn: v[0].rn, tp: d3.sum(v, (h) => h.d) })).sort((a, b) => b.e.d.localeCompare(a.e.d) || b.rn - a.rn);
   if (!rounds.some((r) => r.k === cmRound)) cmRound = '';
   const H = cmRound ? all.filter((h) => h.id + '|' + h.rn === cmRound) : all;
@@ -3777,11 +3783,11 @@ function renderCourseMap() {
   if (!H.length && !geo) { box.innerHTML = `<div class="empty">No hole-by-hole scorecards at ${esc(course || 'this course')} in this filter, and no hole map yet.</div>`; return; }
   const anyF = [...S.values()].some((s) => s.vf != null);
   if (!anyF) cmColor = 'avg';
-  const ctl = `<div class="scbar sp cmctl">
+  const ctl = `<div class="scbar sp cmctl">${parts.length > 1 ? `<span class="chips" role="group" aria-label="Course">${parts.map((c) => `<button type="button" class="chip" data-cmp="${esc(c)}" aria-pressed="${c === course}">${esc(c)}</button>`).join('')}</span>` : ''}
       <label>Round <select id="cm-round"><option value="">Every round (${rounds.length})</option>${rounds.map((r) => `<option value="${esc(r.k)}"${r.k === cmRound ? ' selected' : ''}>${esc(fD(pD(r.e.d)))} · R${r.rn} · ${tp(r.tp)}</option>`).join('')}</select></label>
       <span class="chips" role="group" aria-label="Color holes by"><button type="button" class="chip" data-cmc="avg" aria-pressed="${cmColor === 'avg'}">Her average</button><button type="button" class="chip" data-cmc="vf" aria-pressed="${cmColor === 'vf'}"${anyF ? '' : ' disabled title="Needs rounds with every player\'s hole scores stored"'}>Against the field</button></span>
       <span class="legend cmleg"><span><i style="background:${cmFill(-0.4)}"></i>Under par</span><span><i style="background:${cmFill(0)}"></i>Around par</span><span><i style="background:${cmFill(0.8)}"></i>Over par</span>${cmColor === 'vf' ? '<span class="sub">(against the field)</span>' : ''}</span></div>`;
-  const src = geo ? `${geo.src === 'bluegolf' ? 'Tee and green positions: BlueGolf' : 'Hole shapes: OpenStreetMap contributors (ODbL)'}, checked against her scorecards${geo.fit ? ` (${esc(geo.fit.replace(' yards', ' holes follow her card yardages').replace(' pars', ' par 3s line up'))})` : ''}${geo.note && geo.src !== 'bluegolf' ? '; ' + esc(geo.note) : ''}.` : 'No hole map for this course yet, so holes are drawn straight at the card length.';
+  const src = geo ? `${geo.src === 'bluegolf' ? 'Tee and green positions: BlueGolf' : geo.src === 'golfpass' ? 'Hole lines and greens: GolfPass (GolfNow GPS)' : 'Hole shapes: OpenStreetMap contributors (ODbL)'}, checked against her scorecards${geo.fit ? ` (${esc(geo.fit.replace(' yards', ' holes follow her card yardages').replace(' pars', ' par 3s line up'))})` : ''}${geo.note && geo.src === 'osm' ? '; ' + esc(geo.note) : ''}.` : 'No hole map for this course yet, so holes are drawn straight at the card length.';
   box.innerHTML = ctl + (geo ? '<div class="cmroute fig" id="cm-route"></div>' : '') + '<div class="cmzoom" id="cm-zoom"></div><div class="cmtiles" id="cm-tiles"></div>' +
     `<p class="hint">${geo ? 'The whole layout, then every hole turned so the tee is at the bottom and the green at the top, all at one scale. ' : ''}Each hole is colored by her ${cmColor === 'vf' ? 'scoring against the field on it' : 'average to par on it'}${cmRound ? ' in that round' : ''}; rings mark 100, 150 and 200 yards from the green. Click a hole to zoom in. ${src}</p>`;
   if (geo) cmRoute(geo, S);
@@ -3789,6 +3795,7 @@ function renderCourseMap() {
   cmZoom(geo, course, byHole, S, holes);
   box.querySelector('#cm-round').addEventListener('change', (e) => { cmRound = e.target.value; renderCourseMap(); });
   box.querySelectorAll('[data-cmc]').forEach((b) => b.addEventListener('click', () => { cmColor = b.dataset.cmc; renderCourseMap(); }));
+  box.querySelectorAll('[data-cmp]').forEach((b) => b.addEventListener('click', () => { cmPart = b.dataset.cmp; cmHole = null; cmRound = ''; renderCourseMap(); }));
 }
 
 function cmRoute(geo, S) {
@@ -3901,8 +3908,8 @@ function cmZoom(geo, course, byHole, S, holes) {
     if (rnd.length > 1) side += `<div class="cmstrip"><span class="k">By round of the event</span><div>${rnd.map(([k, v]) => { const a = d3.mean(v, (h) => h.d); return `<span style="border-bottom-color:${cmFill(a)}" title="${v.length} plays, ${signed(a)} average"><b>R${k}</b>${signed(a, 1)} · ${v.length}×</span>`; }).join('')}</div></div>`;
     side += `<div class="scroll cmplays"><table class="mini-t"><thead><tr><th>Date</th><th>Event</th><th class="n">Rd</th><th class="n">Score</th><th class="n">Field</th></tr></thead><tbody>${H.map((h) => { const f = fOf(h); const sc_ = SCORE_CATS.find((k) => k.f(h.d)); return `<tr data-cme="${esc(h.id)}" tabindex="0" title="Open the scorecard"><td>${esc(fD(pD(h.e.d)))}</td><td>${esc(h.e.ev)}</td><td class="n">${h.rn}</td><td class="n"><i class="cmdot" style="background:${sc_.c}"></i><b>${h.par + h.d}</b> <span class="sub">${tp(h.d)}</span></td><td class="n">${f != null ? signed(f) : '–'}</td></tr>`; }).join('')}</tbody></table></div>`;
   }
-  const longer = real && geo.src !== 'bluegolf' && st && st.yd && total > st.yd * 1.08 ? ` The map's line starts at the back tee (${Math.round(total)} yds); she played it at ${st.yd}.` : '';
-  side += `<p class="hint">${real ? (geo.src === 'bluegolf' ? 'Drawn from the real tee, dogleg and green positions (no fairway or bunker shapes for this course yet), turned so the tee is at the bottom.' : 'Drawn from the real hole: fairways, greens, bunkers, tees and water, turned so the tee is at the bottom.') + ' Rings every 50 yards from the flag, measured along the hole.' + longer : 'No map of this hole yet, so it is drawn straight at the card length, with rings every 50 yards from the flag.'} Where her shots finished will show here once shot data is added. Click a play to open its scorecard.</p>`;
+  const longer = real && geo.src === 'osm' && st && st.yd && total > st.yd * 1.08 ? ` The map's line starts at the back tee (${Math.round(total)} yds); she played it at ${st.yd}.` : '';
+  side += `<p class="hint">${real ? (geo.src === 'golfpass' ? 'Drawn from the real hole line and green, with bunkers and water marked where they sit (their full shapes aren\'t mapped yet), turned so the tee is at the bottom.' : geo.src !== 'osm' ? 'Drawn from the real tee, dogleg and green positions (no fairway or bunker shapes for this course yet), turned so the tee is at the bottom.' : 'Drawn from the real hole: fairways, greens, bunkers, tees and water, turned so the tee is at the bottom.') + ' Rings every 50 yards from the flag, measured along the hole.' + longer : 'No map of this hole yet, so it is drawn straight at the card length, with rings every 50 yards from the flag.'} Where her shots finished will show here once shot data is added. Click a play to open its scorecard.</p>`;
   box.innerHTML = head + `<div class="cmzb"><div class="fig cmzfig">${svg}</div><div class="cmside">${side}</div></div>`;
   box.querySelectorAll('[data-cmz]').forEach((b) => b.addEventListener('click', () => {
     const d = +b.dataset.cmz; if (!d) cmHole = null; else { const i = holes.indexOf(n); cmHole = holes[(i + d + holes.length) % holes.length]; }

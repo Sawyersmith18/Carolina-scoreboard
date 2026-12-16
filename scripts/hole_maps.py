@@ -6,7 +6,8 @@ course-wide ratio, since maps run from the back tee and she plays shorter tees) 
 yardages, when the par 3s are the short holes. Nines numbered the other way round from her card are swapped back.
 maps/fixes.json can point one course at another's map ("use"), force a nine swap ("swap_nines") or hide a map ("hide").
 
-Second source: maps/bluegolf.json (BlueGolf's tee, dogleg and green positions for each hole, gathered from its course
+Third source: maps/golfpass.json (GolfPass's GolfNow GPS layouts: each hole's centre line and green outline),
+same rules as BlueGolf. Second source: maps/bluegolf.json (BlueGolf's tee, dogleg and green positions for each hole, gathered from its course
 directory). Used where OpenStreetMap has no map that fits her card: each hole is drawn tee -> dogleg -> green with a
 green of the right depth, but without fairway or bunker shapes. It goes through the same scorecard check.
 
@@ -63,6 +64,31 @@ def _bluegolf(d):
         out[c['course']] = (H, F, pars)
     return out
 
+def _golfpass(d):
+    """GolfPass (GolfNow GPS) layouts as {name: (H, F, pars)}: each hole's centre line and green outline."""
+    p = os.path.join(d, 'golfpass.json')
+    if not os.path.exists(p): return {}
+    out = {}
+    for c in json.load(open(p, encoding='utf-8')):
+        if c.get('status') != 'found': continue
+        pts = [q for h in c['holes'] for q in h['path']]
+        if not pts: continue
+        la0 = sum(q[0] for q in pts) / len(pts); lo0 = sum(q[1] for q in pts) / len(pts)
+        ky, kx = 110574 / 0.9144, 111320 * math.cos(math.radians(la0)) / 0.9144
+        Y = lambda q: ((q[1] - lo0) * kx, (q[0] - la0) * ky)
+        H, F = {}, []
+        for h in c['holes']:
+            if len(h['path']) < 2: continue
+            P = [Y(q) for q in h['path']]
+            H[h['n']] = ' '.join(f'{x:.0f} {y:.0f}' for x, y in P)
+            if h.get('green') and len(h['green']) >= 4: F.append(['green', str(h['n']), ' '.join(f'{x:.0f} {y:.0f}' for x, y in map(Y, h['green']))])
+            T = P[0]; F.append(['tee', str(h['n']), ' '.join(f'{T[0] + dx:.0f} {T[1] + dy:.0f}' for dx, dy in [(-6, -4), (6, -4), (6, 4), (-6, 4)])])
+        for n, k, la, lo in c.get('haz', []):   # GolfPass marks bunkers and water as points: draw each as a small patch
+            X0, Y0 = Y((la, lo)); r = 9 if k == 'b' else 15
+            F.append(['bunker' if k == 'b' else 'water', str(n), ' '.join(f'{X0 + r * math.cos(t * math.pi / 6):.0f} {Y0 + r * 0.75 * math.sin(t * math.pi / 6):.0f}' for t in range(12))])
+        out[c['course']] = (H, F, ''.join(str(h['par']) for h in c['holes']))
+    return out
+
 def for_page(root, events, holes, rounds=()):
     d = _dir(root)
     if not d: return {}
@@ -81,7 +107,7 @@ def for_page(root, events, holes, rounds=()):
     played = {n.strip() for e in events for n in (e.get('course') or '').split(' / ') if n.strip()} | set(rc.values())
     want = {c: (fixes.get(c, {}).get('use') or c) for c in played if not fixes.get(c, {}).get('hide')}
     src = set(want.values())
-    bg = _bluegolf(d)
+    bg = _bluegolf(d); gp = _golfpass(d)
     H, F = defaultdict(dict), defaultdict(list)
     for r in csv.DictReader(open(os.path.join(d, 'hole_maps.csv'), encoding='utf-8')):
         if r['course'] not in src: continue
@@ -89,7 +115,8 @@ def for_page(root, events, holes, rounds=()):
         else: F[r['course']].append([r['kind'], r['near'], r['pts']])
     out = {}
     for c, s in want.items():
-      for srcname, HH, FF, bgnote in (('osm', H.get(s, {}), F.get(s, []), ''), ('bluegolf',) + (bg.get(s) or ({}, [], ''))):
+      for srcname, HH, FF, bgnote in (('osm', H.get(s, {}), F.get(s, []), ''), ('bluegolf',) + (bg.get(s) or ({}, [], '')),
+                                      ('golfpass',) + (gp.get(s) or ({}, [], ''))):
         HH = {n: p for n, p in HH.items() if _len(p) > 40}     # drop holes with no real length (missing positions)
         if len(HH) < 9: continue
         lens = {n: _len(p) for n, p in HH.items()}
@@ -98,7 +125,7 @@ def for_page(root, events, holes, rounds=()):
         swap = bool(fixes.get(c, {}).get('swap_nines')) or (b[0] is not None and a[0] is not None and b[0] >= a[0] + 0.25 * a[1]
                                                             and (b[2] == 'yards' or (b[1] >= 14 and b[0] == b[1])))
         good, n, basis = b if swap else a
-        if srcname == 'bluegolf' and bgnote and len(par[c]) >= 14:
+        if srcname in ('bluegolf', 'golfpass') and bgnote and len(par[c]) >= 14:
             # BlueGolf gives each hole's par: a matching 18-hole par sequence confirms the course even when her tees
             # (junior tees especially) don't follow the back-tee lengths
             sw_ = (lambda h: h + 9 if h <= 9 else h - 9) if swap else (lambda h: h)
@@ -111,6 +138,7 @@ def for_page(root, events, holes, rounds=()):
         feats = [[k, '|'.join(str(inv.get(int(x), x)) for x in near.split('|') if x), p] for k, near, p in FF]
         note = []
         if srcname == 'bluegolf': note.append('tee and green positions from BlueGolf, without fairway or bunker shapes')
+        if srcname == 'golfpass': note.append('hole lines and greens from GolfPass (GolfNow GPS); bunkers and water marked where they are, not their full shapes')
         if s != c: note.append(f'map of {s}')
         if swap: note.append('nines numbered the other way round on the map; matched to her card')
         out[c] = {'H': holes_, 'F': feats, 'fit': f'{good}/{n} {basis}' if good is not None else '', 'note': '; '.join(note), 'src': srcname}
