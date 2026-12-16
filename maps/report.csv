@@ -66,7 +66,6 @@ University Ridge Golf Course,ok,,0.83,18,,way/23810848,University Ridge Golf Cou
 The Saint Andrew's Golf Club,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,way/138176324,The Saint Andrew's Golf Club,name,1.0,2.7,0,0,,
 Otter Creek Golf Course,partial,only holes 10 of 18 are drawn in OpenStreetMap,1.0,10,swapped,way/34094289,Otter Creek Golf Course,name,1.0,10.6,10,102,,"routing chosen by her scorecard; area holds 3 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
 Buffalo Dunes Golf Course,ok,,0.78,18,,way/783368916,Buffalo Dunes,name search,1.0,10.4,18,112,,
-Reunion Resort,ok,,0.67,18,,way/689968635,Reunion Resort Golf Course,name search,1.0,0.9,18,256,,"routing chosen by her scorecard; area holds 3 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
 Forest Lake Country Club,ok,,1.0,18,,relation/14045164,Forest Lake Country Club,name,1.0,4.3,18,153,,
 Chechessee Creek Club,ok,,1.0,18,,way/1270907190,Chechessee Creek Club,name search,1.0,8.6,18,164,,
 The Bluffs on Thompson Creek,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
