@@ -7,7 +7,7 @@ Omni La Costa (North),ok,,0.83,18,,relation/20418680,La Costa Omni Resort Golf C
 Grayhawk Golf Club,ok,,0.94,18,,relation/17359658,Grayhawk Golf Club - Raptor Course,name search,1.0,1.0,18,181,,
 Mistwood GC,ok,,0.89,18,,way/44660498,Mistwood Golf Course,name search,1.0,7.4,18,218,,
 Deerfield GC,ok,,0.94,18,,relation/12256925,Deerfield Golf Club and Learning Center,name,0.5,1.9,18,154,,
-Champions Retreat GC,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,relation/16311883,Champion's Retreat,name,1.0,7.6,0,0,,
+Champions Retreat GC,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,relation/16311883,Champion's Retreat,name search,1.0,7.7,0,0,,
 Albany Golf Club,ok,,0.89,18,,way/222586240,Albany Golf Course,name,1.0,2.2,18,118,,
 Eagle Creek Golf Club,ok,,0.94,18,,way/1568657236,Eagle Creek Golf Club,name,1.0,3.9,18,258,,
 Bryan Park Champions Course,ok,,0.83,18,,way/1573513994,Bryan Park Golf Course,name,0.67,1.9,18,104,,"routing chosen by her scorecard; area holds 2 routings that OpenStreetMap does not name; used routing B (holes chained green to tee), so it may be the wrong course of the resort"
