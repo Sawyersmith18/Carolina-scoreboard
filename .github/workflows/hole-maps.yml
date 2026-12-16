@@ -1,0 +1,62 @@
+# Finds hole maps (fairways, greens, bunkers, tees, water) for every course Carolina or Caroline has played,
+# from OpenStreetMap, and commits them to maps/. Both dashboards draw their course maps from maps/hole_maps.csv.
+#  1. scripts/map_requests.py lists every course from both players' results, with her card pars and yardages.
+#  2. scripts/osm_hole_maps.py looks each course up and checks the holes against her scorecard. Courses already
+#     mapped and matching are kept as they are, so a run only fetches new or unresolved courses.
+#  3. maps/report.csv says, for every course, whether it was mapped and how well it matches her card.
+# Runs when the map scripts or maps/fixes.json change, by hand (Actions -> Hole maps -> Run workflow), and every
+# Wednesday, after the results updates, to pick up new courses. A run with nothing new takes a few minutes.
+name: Hole maps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "preview/**"]
+    paths: ["maps/fixes.json", "scripts/osm_hole_maps.py", "scripts/map_requests.py", ".github/workflows/hole-maps.yml"]
+  schedule:
+    - cron: "23 8 * * 3"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hole-maps-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  maps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v5
+      - name: Get Caroline's results (public repo)
+        uses: actions/checkout@v5
+        with:
+          repository: Sawyersmith18/caroline-scoreboard
+          path: caroline
+          sparse-checkout: data
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Restore cached OpenStreetMap answers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/osm
+          key: osm-${{ github.run_id }}
+          restore-keys: osm-
+      - name: List courses
+        run: python scripts/map_requests.py . caroline > maps/requests.csv
+      - name: Fetch and check hole maps
+        run: python scripts/osm_hole_maps.py maps/requests.csv maps/hole_maps.csv maps/report.csv --keep --fixes maps/fixes.json
+      - name: Commit if anything changed
+        run: |
+          git add maps
+          if ! git diff --cached --quiet; then
+            git config user.name "results-bot"
+            git config user.email "results-bot@users.noreply.github.com"
+            git commit -m "Hole maps $(date -u +%Y-%m-%d)"
+            git pull --rebase -X theirs origin "${GITHUB_REF_NAME}" || git rebase --abort
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          else
+            echo "No map changes."
+          fi
