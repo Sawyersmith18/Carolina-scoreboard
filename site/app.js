@@ -897,7 +897,11 @@ function renderCourses() {
   const g = d3.groups(cur.ev.filter((e) => e.course), (e) => e.course).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const sel = $('#course-sel');
   if (!g.length) { sel.innerHTML = ''; $('#course-card').innerHTML = '<div class="empty">No courses in this filter.</div>'; return; }
-  if (!g.some(([c]) => c === courseSel)) courseSel = g[0][0];
+  if (!g.some(([c]) => c === courseSel)) {
+    // start on the course she has the most hole-by-hole scores at (the most events breaks ties)
+    const ids = new Set(cur.ev.map((e) => e.id)), byC = d3.rollup(buildHoles().filter((h) => ids.has(h.id)), (v) => v.length, (h) => h.e.course);
+    courseSel = g.slice().sort((a, b) => (byC.get(b[0]) || 0) - (byC.get(a[0]) || 0) || b[1].length - a[1].length)[0][0];
+  }
   sel.innerHTML = g.map(([c, es]) => `<option value="${esc(c)}"${c === courseSel ? ' selected' : ''}>${esc(c)} (${es.length})</option>`).join('');
   const es = g.find(([c]) => c === courseSel)[1].slice().sort((a, b) => b.d.localeCompare(a.d));
   const rs = es.flatMap((e) => (roundsBy.get(e.id) || []).filter(indiv));
@@ -3725,6 +3729,7 @@ function renderWxMix() {
 /* ---------- course map: real hole shapes, her scoring on every hole, and a zoom on one hole ---------- */
 let cmHole = null, cmRound = '', cmColor = 'avg', cmPart = '';
 let cmRCmap = null;
+let cmMiss = 'not played';   // what an unscored hole says: 'no hole data' when she played the course but only totals exist
 const cmRC = (h) => { if (!cmRCmap) cmRCmap = new Map(D.rounds.filter((r) => r.course).map((r) => [r.id + '|' + r.rn, r.course])); return cmRCmap.get(h.id + '|' + h.rn) || h.e.course; };
 const CM_FEAT = { water: ['#7fb8e0', 0.75], fairway: ['#8fcf8a', 0.7], tee: ['#8fcf8a', 0.9], green: ['#3f9f4f', 0.95], bunker: ['#e8d9a8', 1] };
 const CM_ORDER = ['water', 'fairway', 'tee', 'bunker', 'green'];
@@ -3775,12 +3780,16 @@ function renderCourseMap() {
   const rounds = d3.groups(all, (h) => h.id + '|' + h.rn).map(([k, v]) => ({ k, e: v[0].e, rn: v[0].rn, tp: d3.sum(v, (h) => h.d) })).sort((a, b) => b.e.d.localeCompare(a.e.d) || b.rn - a.rn);
   if (!rounds.some((r) => r.k === cmRound)) cmRound = '';
   const H = cmRound ? all.filter((h) => h.id + '|' + h.rn === cmRound) : all;
+  const evHere = new Set(cur.ev.filter((e) => e.course === courseSel).map((e) => e.id));
+  const roundsHere = D.rounds.filter((r) => evHere.has(r.id) && (!parts.length || (r.course || courseSel) === course)).length;
+  cmMiss = !all.length && roundsHere ? 'no hole data' : 'not played';
+  const noHoleNote = !all.length && roundsHere ? `She played ${roundsHere} round${roundsHere === 1 ? '' : 's'} here, but only round totals are available, so the holes aren't coloured. ` : '';
   const geo = cmGeo(course);
   const byHole = d3.group(H, (h) => h.hole);
   const S = new Map([...byHole].map(([n, v]) => [n, cmStats(v)]));
   const holes = geo ? [...new Set([...geo.holes.keys(), ...byHole.keys()])].sort((a, b) => a - b) : [...byHole.keys()].sort((a, b) => a - b);
   if (cmHole != null && !holes.includes(cmHole)) cmHole = null;
-  if (!H.length && !geo) { box.innerHTML = `<div class="empty">No hole-by-hole scorecards at ${esc(course || 'this course')} in this filter, and no hole map yet.</div>`; return; }
+  if (!H.length && !geo) { box.innerHTML = `<div class="empty">${noHoleNote ? esc(noHoleNote) + 'There is no hole map for this course yet either.' : `No hole-by-hole scorecards at ${esc(course || 'this course')} in this filter, and no hole map yet.`}</div>`; return; }
   const anyF = [...S.values()].some((s) => s.vf != null);
   if (!anyF) cmColor = 'avg';
   const ctl = `<div class="scbar sp cmctl">${parts.length > 1 ? `<span class="chips" role="group" aria-label="Course">${parts.map((c) => `<button type="button" class="chip" data-cmp="${esc(c)}" aria-pressed="${c === course}">${esc(c)}</button>`).join('')}</span>` : ''}
@@ -3789,7 +3798,7 @@ function renderCourseMap() {
       <span class="legend cmleg"><span><i style="background:${cmFill(-0.4)}"></i>Under par</span><span><i style="background:${cmFill(0)}"></i>Around par</span><span><i style="background:${cmFill(0.8)}"></i>Over par</span>${cmColor === 'vf' ? '<span class="sub">(against the field)</span>' : ''}</span></div>`;
   const src = geo ? `${geo.src === 'bluegolf' ? 'Tee and green positions: BlueGolf' : geo.src === 'golfpass' ? 'Hole lines and greens: GolfPass (GolfNow GPS)' : 'Hole shapes: OpenStreetMap contributors (ODbL)'}, checked against her scorecards${geo.fit ? ` (${esc(geo.fit.replace(' yards', ' holes follow her card yardages').replace(' pars', ' par 3s line up'))})` : ''}${geo.note && geo.src === 'osm' ? '; ' + esc(geo.note) : ''}.` : 'No hole map for this course yet, so holes are drawn straight at the card length.';
   box.innerHTML = ctl + (geo ? '<div class="cmroute fig" id="cm-route"></div>' : '') + '<div class="cmzoom" id="cm-zoom"></div><div class="cmtiles" id="cm-tiles"></div>' +
-    `<p class="hint">${geo ? 'The whole layout, then every hole turned so the tee is at the bottom and the green at the top, all at one scale. ' : ''}Each hole is colored by her ${cmColor === 'vf' ? 'scoring against the field on it' : 'average to par on it'}${cmRound ? ' in that round' : ''}; rings mark 100, 150 and 200 yards from the green. Click a hole to zoom in. ${src}</p>`;
+    `<p class="hint">${noHoleNote}${geo ? 'The whole layout, then every hole turned so the tee is at the bottom and the green at the top, all at one scale. ' : ''}Each hole is colored by her ${cmColor === 'vf' ? 'scoring against the field on it' : 'average to par on it'}${cmRound ? ' in that round' : ''}; rings mark 100, 150 and 200 yards from the green. Click a hole to zoom in. ${src}</p>`;
   if (geo) cmRoute(geo, S);
   cmTiles(geo, holes, S, byHole);
   cmZoom(geo, course, byHole, S, holes);
@@ -3821,7 +3830,7 @@ function cmRoute(geo, S) {
   fig.innerHTML = svg + '</svg>';
   fig.querySelectorAll('.cmh').forEach((g) => {
     const n = +g.dataset.h, st = S.get(n);
-    const tip = () => `<b>Hole ${n}</b>${st ? `<span>par ${st.par}${st.yd ? ' · ' + st.yd + ' yds' : ''}</span><br>${st.n} play${st.n === 1 ? '' : 's'}, ${signed(st.avg)} average${st.vf != null ? ` · ${signed(st.vf)} vs the field` : ''}` : '<br>Not played in this filter'}`;
+    const tip = () => `<b>Hole ${n}</b>${st ? `<span>par ${st.par}${st.yd ? ' · ' + st.yd + ' yds' : ''}</span><br>${st.n} play${st.n === 1 ? '' : 's'}, ${signed(st.avg)} average${st.vf != null ? ` · ${signed(st.vf)} vs the field` : ''}` : '<br>' + (cmMiss === 'no hole data' ? 'No hole-by-hole scores' : 'Not played in this filter')}`;
     g.addEventListener('pointermove', (ev) => tipShow(fig, ev, tip()));
     g.addEventListener('pointerleave', () => tipHide(fig));
     const go = () => { cmHole = cmHole === n ? null : n; renderCourseMap(); if (cmHole) requestAnimationFrame(() => $('#cm-zoom').scrollIntoView({ behavior: 'smooth', block: 'nearest' })); };
@@ -3859,9 +3868,9 @@ function cmTiles(geo, holes, S, byHole) {
       body += `<path d="M${cx},${yTee}L${cx},${yG}" class="cl" style="stroke:${c}"/><circle cx="${cx}" cy="${yG}" r="8" fill="${CM_FEAT.green[0]}"/><line x1="${cx}" x2="${cx}" y1="${yG}" y2="${yG - 11}" class="pole"/><path d="M${cx},${yG - 11} l6,2.2 l-6,2.2 z" class="flag"/>`;
     }
     body += '</svg>';
-    return `<button type="button" class="cmt${cmHole === n ? ' sel' : ''}" data-h="${n}" aria-label="Hole ${n}: ${st ? signed(st.avg) + ' average over ' + st.n + ' plays' : 'not played in this filter'}">
+    return `<button type="button" class="cmt${cmHole === n ? ' sel' : ''}" data-h="${n}" aria-label="Hole ${n}: ${st ? signed(st.avg) + ' average over ' + st.n + ' plays' : cmMiss === 'no hole data' ? 'no hole-by-hole scores' : 'not played in this filter'}">
       <span class="mh"><b>#${n}</b>${st ? `<span>Par ${st.par}${st.yd ? ' · ' + st.yd + 'y' : ''}</span>` : ''}</span>${body}
-      <span class="mf">${st ? `<b class="${v != null && v < 0 ? 'u' : ''}">${cmColor === 'vf' ? (st.vf != null ? signed(st.vf) + ' vs field' : 'no field') : signed(st.avg)}</b><span>${st.n}×</span>` : '<span>not played</span>'}</span></button>`;
+      <span class="mf">${st ? `<b class="${v != null && v < 0 ? 'u' : ''}">${cmColor === 'vf' ? (st.vf != null ? signed(st.vf) + ' vs field' : 'no field') : signed(st.avg)}</b><span>${st.n}×</span>` : `<span>${cmMiss}</span>`}</span></button>`;
   }).join('');
   box.querySelectorAll('.cmt').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.h; cmHole = cmHole === n ? null : n; renderCourseMap(); if (cmHole) requestAnimationFrame(() => $('#cm-zoom').scrollIntoView({ behavior: 'smooth', block: 'nearest' })); }));
 }
@@ -3897,7 +3906,7 @@ function cmZoom(geo, course, byHole, S, holes) {
   const Tp = P([0, 0]); svg += `<rect x="${+Tp[0] - 7}" y="${+Tp[1] - 3}" width="14" height="6" rx="1.5" class="teebox"/></g></svg>`;
   // side panel
   let side = '';
-  if (!H.length) side = '<div class="empty">No plays of this hole in this filter.</div>';
+  if (!H.length) side = `<div class="empty">${cmMiss === 'no hole data' ? 'She played this course, but only her round totals are available, so there are no scores for this hole.' : 'No plays of this hole in this filter.'}</div>`;
   else {
     const stat = (k, v, s) => `<div><span class="k">${k}</span><b>${v}</b>${s ? `<span class="s">${s}</span>` : ''}</div>`;
     side += `<div class="ministats cmstats">${stat('Plays', st.n)}${stat('Average to par', `<span class="${st.avg < 0 ? 'u' : ''}">${signed(st.avg)}</span>`, `${(st.par + st.avg).toFixed(2)} strokes`)}${st.vf != null ? stat('Against the field', `<span class="${st.vf > 0 ? 'u' : ''}">${signed(st.vf)}</span>`, `field ${signed(st.fa)} over ${st.nf} play${st.nf === 1 ? '' : 's'}`) : ''}${stat('Birdie or better', pc(H.filter((h) => h.d < 0).length / H.length))}</div>`;
@@ -3922,7 +3931,7 @@ Object.assign(ES, {
   'By temperature': 'Por temperatura', 'By wind': 'Por viento', 'By rain': 'Por lluvia', 'Rain that day': 'Llovió ese día', 'Dry': 'Seco',
   'Her score mix by the weather': 'Sus resultados según el tiempo', '‹ Prev': '‹ Anterior', 'Next ›': 'Siguiente ›', 'Close': 'Cerrar',
   'Plays': 'Veces jugado', 'Average to par': 'Promedio al par', 'Birdie or better': 'Birdie o mejor', 'By year': 'Por año', 'By round of the event': 'Por vuelta del torneo',
-  'Her scores': 'Sus resultados', 'not played': 'sin jugar', 'Round': 'Vuelta',
+  'Her scores': 'Sus resultados', 'not played': 'sin jugar', 'no hole data': 'sin datos por hoyo', 'Round': 'Vuelta',
 });
 
 initFilters(); readHashFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initDec(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang(); booted = true;
