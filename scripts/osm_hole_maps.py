@@ -239,9 +239,17 @@ def card_fit(name, lens):
     if b[0] is not None and b[0] >= a[0] + 0.25: return b[0], b[1], True
     return a[0], a[1], False
 
+def forced_hit(name, ref, lat, lon):   # from SawyerGolf: a boundary set by hand, e.g. way/123456 or relation/7891011
+    t, i = ref.split('/'); i = int(i)
+    full = fetch(f'{t}/{i}/full.json', f'{t[0]}_{i}'); g = Geo(full['elements']); e = (g.W if t == 'way' else g.R)[i]
+    rings = [r for r in g.rings(e) if len(r) > 3]; pts = [p for r in rings for p in r]
+    c = (sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts))
+    return (1, 1, dist_m(c, (lat, lon)) / 1000, e, rings, c, e.get('tags', {}).get('name', ''), 'set by hand (osm in fixes.json)')
+
 FIX = {}
 def build(name, lat, lon, location=''):
     fx = FIX.get(name, {})
+    if fx.get('osm'): return build_from(name, forced_hit(name, fx['osm'], lat, lon))
     if fx.get('lat'): lat, lon = float(fx['lat']), float(fx['lon'])
     if fx.get('search'): location = fx.get('location', location)
     if name in SPECIAL: return build_from(name, special_hit(name, lat, lon))

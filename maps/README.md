@@ -40,9 +40,11 @@ Look it up in `report.csv`:
   The map can come from somewhere else (for example BlueGolf hole maps), or the holes can be traced in OpenStreetMap.
 - **none, "no golf course area found"**: the search didn't find it. Add exact coordinates or a better name to
   `fixes.json`: `"Course name": {"lat": 36.07, "lon": -79.79, "search": "Name as OpenStreetMap has it", "why": "..."}`.
+- **Wrong course matched, and a better name doesn't fix it**: find the course on openstreetmap.org, click its outline,
+  and copy its id into `fixes.json`: `"Course name": {"osm": "way/123456", "why": "..."}`. That boundary is used as is.
 - **mismatch**: the holes don't follow her card, so it is probably the wrong course of a resort, or a layout that
   has changed. Point it at the right one with `search`, or pick a routing with `"routing": "B"`.
 
-Other entries in `fixes.json`: `"use": "Other course name"` draws another row's map (two names for one layout),
+Other entries in `fixes.json`: `"osm": "way/123"` forces the boundary, `"use": "Other course name"` draws another row's map (two names for one layout),
 `"swap_nines": true` forces the nine swap, `"hide": "why"` keeps a map off the page, and `"skip": "why"` stops the
 workflow looking a course up. Saving `fixes.json` starts the workflow.
