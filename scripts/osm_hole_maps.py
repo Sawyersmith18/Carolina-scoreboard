@@ -409,6 +409,9 @@ if __name__ == '__main__':
     req, out, rep = sys.argv[1:4]
     OUT, REP = out, rep
     if '--fixes' in sys.argv: FIX.update({k: v for k, v in json.load(open(sys.argv[sys.argv.index('--fixes') + 1])).items() if not k.startswith('_')})
+    SKIP = set()
+    if '--skip' in sys.argv and os.path.exists(sys.argv[sys.argv.index('--skip') + 1]):
+        SKIP = {x['course'] for x in csv.DictReader(open(sys.argv[sys.argv.index('--skip') + 1], encoding='utf-8'))}
     R = list(csv.DictReader(open(req, encoding='utf-8')))
     SAVE_NAMES.update(r['course'] for r in R)
     for r in R:
@@ -420,15 +423,22 @@ if __name__ == '__main__':
         for x in csv.DictReader(open(out, encoding='utf-8')): keep_rows.setdefault(x['course'], []).append([x[k] for k in ['course', 'hole', 'kind', 'near', 'pts', 'source']])
         for x in csv.DictReader(open(rep, encoding='utf-8')):
             prior[x['course']] = x; SAVE_PRIOR_REP[x['course']] = x
-            if x['status'] == 'ok' and x.get('card_fit') and float(x['card_fit']) >= 0.85 and x['course'] not in FIX: keep_rep[x['course']] = x
+            if x['course'] in FIX: continue
+            if x['status'] == 'ok' and x.get('card_fit') and float(x['card_fit']) >= 0.85: keep_rep[x['course']] = x
+            # a miss is only tried again when it ran out of time; delete its row in report.csv to force a retry
+            elif x['status'] in ('none', 'mismatch', 'partial') and not x.get('reason', '').startswith('took over'): keep_rep[x['course']] = x
     SAVE_PRIOR_ROWS.update(keep_rows)
     rows, report, done = [], [], {}
     for k_, r in enumerate(R):
         if k_ and k_ % 5 == 0: save(rows, report, len(R)); print(f'-- {k_}/{len(R)} courses, saved', flush=True)
         if k_ == len(R) - 1: open('/tmp/maps_done', 'w').write('done')
         name = r['course']
-        if name in keep_rep and name in keep_rows:
-            rows += keep_rows[name]; report.append(keep_rep[name]); print('kept   ', name, flush=True); continue
+        if name in keep_rep:
+            rows += keep_rows.get(name, []); report.append(keep_rep[name]); continue
+        if name in SKIP:   # being fetched elsewhere (e.g. split with another run); its old rows stay
+            rows += keep_rows.get(name, [])
+            if name in prior: report.append(prior[name])
+            continue
         if FIX.get(name, {}).get('skip'):
             report.append(dict(course=name, status='none', reason=FIX[name]['skip'])); continue
         if ' / ' in name:
