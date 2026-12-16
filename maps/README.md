@@ -36,6 +36,7 @@ To do it straight away, run Actions → Hole maps → Run workflow, then rebuild
 
 Look it up in `report.csv`:
 
+- **none, "took over 5 minutes"**: skipped so one slow course doesn't hold up the rest; every run tries it again.
 - **none, "no holes are drawn in OpenStreetMap"**: the course outline exists but nobody has mapped its holes.
   The map can come from somewhere else (for example BlueGolf hole maps), or the holes can be traced in OpenStreetMap.
 - **none, "no golf course area found"**: the search didn't find it. Add exact coordinates or a better name to
@@ -48,3 +49,11 @@ Look it up in `report.csv`:
 Other entries in `fixes.json`: `"osm": "way/123"` forces the boundary, `"use": "Other course name"` draws another row's map (two names for one layout),
 `"swap_nines": true` forces the nine swap, `"hide": "why"` keeps a map off the page, and `"skip": "why"` stops the
 workflow looking a course up. Saving `fixes.json` starts the workflow.
+
+## What is stored
+
+Only course shapes: `hole_maps.csv` keeps hole lines and golf features (tees, fairways, greens, bunkers, water) as
+points in yards from the course centre, with where each hole came from noted once per hole. The workflow's
+OpenStreetMap downloads of the surrounding area (roads, buildings) are read and deleted straight away; only the
+course boundaries and name lookups stay in the workflow's cache, which GitHub drops after 7 days without a run.
+`requests.csv` holds course names, locations and her card pars and yardages; nothing else about either player.

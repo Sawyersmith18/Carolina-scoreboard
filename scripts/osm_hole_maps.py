@@ -26,6 +26,7 @@ Steps for each requested course:
     Courses with no boundary of their own (see SPECIAL) use the resort's area minus its other named courses.
  3. Write points in yards from the boundary's centre (x east, y north), the same format as SawyerGolf's holeMaps.
 Usage: python3 osm_hole_maps.py maps/requests.csv maps/hole_maps.csv maps/report.csv [--keep] [--fixes maps/fixes.json]"""
+import signal, glob
 import csv, json, math, os, re, subprocess, sys, time
 CACHE = os.environ.get('OSM_CACHE', os.path.expanduser('~/.cache/osm/'))
 os.makedirs(CACHE, exist_ok=True)
@@ -384,6 +385,9 @@ def build_from(name, hit):
                 holes=len(holes), features=nf, sub_course=pick_cn or '', notes='; '.join(note[:4]) + ('…' if len(note) > 4 else ''))
     return rows, info
 
+COURSE_LIMIT = 300
+def _too_long(*_): raise TimeoutError()
+
 def save(rows, report, total):
     """Write both files. Called after every course, so a run that stops early still keeps what it fetched;
     courses not reached yet keep their rows from the last run."""
@@ -392,7 +396,8 @@ def save(rows, report, total):
     old_p = [x for c, x in SAVE_PRIOR_REP.items() if c not in done_ and c in SAVE_NAMES]
     tmp = OUT + '.tmp'
     with open(tmp, 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f, lineterminator='\n'); w.writerow(['course', 'hole', 'kind', 'near', 'pts', 'source']); w.writerows(rows + old_r)
+        w = csv.writer(f, lineterminator='\n'); w.writerow(['course', 'hole', 'kind', 'near', 'pts', 'source'])
+        w.writerows(x if x[2] == 'hole' else x[:5] + [''] for x in rows + old_r)   # where a shape came from: once per hole
     os.replace(tmp, OUT)
     keys = ['course', 'status', 'reason', 'card_fit', 'card_holes', 'nines', 'osm', 'osm_name', 'matched_by', 'name_score', 'km_from_given', 'holes', 'features', 'sub_course', 'notes']
     with open(REP + '.tmp', 'w', newline='', encoding='utf-8') as f:
@@ -429,8 +434,13 @@ if __name__ == '__main__':
         if ' / ' in name:
             report.append(dict(course=name, status='skipped', reason='names two courses; each is mapped under its own row where listed')); continue
         key = (round(float(r['approx_lat']), 3), round(float(r['approx_lon']), 3), re.sub(r'\W', '', name.lower()))
+        signal.signal(signal.SIGALRM, _too_long); signal.alarm(COURSE_LIMIT)   # one slow course mustn't hold up the rest
         try: res, info = build(name, float(r['approx_lat']), float(r['approx_lon']), r.get('location', ''))
+        except TimeoutError: res, info = None, f'took over {COURSE_LIMIT // 60} minutes, skipped for now; tried again next run'
         except Exception as ex: res, info = None, f'error: {ex}'
+        finally:
+            signal.alarm(0)
+            for f in glob.glob(CACHE + 'b_*.json'): os.remove(f)   # raw area downloads (roads, buildings...): not kept
         old = prior.get(name)
         def rank(st_, fit, holes): return (st_ in ('ok', 'partial'), float(fit) if fit not in (None, '') else 0.5, int(holes or 0))
         if old and name in keep_rows and old['status'] in ('ok', 'partial'):   # never replace a working map with a worse fetch
