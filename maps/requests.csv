@@ -1,60 +1,59 @@
 course,location,approx_lat,approx_lon,holes_played,player,card_pars,card_yards
-Long Cove Club,"Hilton Head Island, SC",32.19,-80.722,162,carolina,435445434444345434,"369,162,504,362,317,520,391,158,375,384,367,379,137,374,530,384,176,380"
-Royal Golf Club,"Lake Elmo, MN",44.96,-92.88,162,carolina,454344345443444355,"405,516,320,169,371,405,167,406,504,345,410,160,400,372,296,183,528,451"
+Long Cove Club,"Hilton Head Island, SC",32.19,-80.722,162,Carolina,435445434444345434,"369,162,504,362,317,520,391,158,375,384,367,379,137,374,530,384,176,380"
+Royal Golf Club,"Lake Elmo, MN",44.96,-92.88,162,Carolina,454344345443444355,"405,516,320,169,371,405,167,406,504,345,410,160,400,372,296,183,528,451"
 Hickory Point Golf Club,"Forsyth, IL",39.93,-88.95,144,caroline,454354434454345344,
-Columbia Edgewater Country Club,"Portland, OR",45.584,-122.617,126,carolina & caroline,434454534545344344,
-Grayhawk Golf Club,"Scottsdale, AZ",33.672,-111.891,126,carolina,444534534454344345,"380,360,392,500,182,334,474,158,394,359,539,390,156,374,415,135,331,495"
+Columbia Edgewater Country Club,"Portland, OR",45.584,-122.617,126,Carolina & caroline,434454534545344344,
+Omni La Costa (North),"Carlsbad, CA",33.09,-117.265,126,Carolina,453445434543444345,"357,531,163,351,370,513,430,102,364,521,318,190,396,386,312,140,356,497"
+Grayhawk Golf Club,"Scottsdale, AZ",33.672,-111.891,126,Carolina,444534534454344345,"380,360,392,500,182,334,474,158,394,359,539,390,156,374,415,135,331,495"
 Mistwood GC,Romeoville IL,41.65,-88.09,126,caroline,445444353444435435,"331,316,497,365,326,355,174,494,158,304,371,335,322,168,504,317,140,485"
 Deerfield GC,"Riverwoods, IL",42.17,-87.9,117,caroline,453445434454344345,"281,440,150,276,301,463,318,143,333,320,444,345,125,329,324,140,312,445"
-Champions Retreat GC,"Evans & Augusta, GA",33.62,-82.24,108,carolina,445443435434454435,"385,390,485,410,385,155,325,162,475,385,148,375,400,515,325,390,175,500"
-Albany Golf Club,"New Providence, Bahamas",25.006,-77.482,108,carolina & caroline,435435435453445434,"388,155,490,436,163,537,318,189,533,388,532,180,428,309,515,422,146,415"
-Eagle Creek Golf Club,"Orlando, FL",28.398,-81.248,108,carolina & caroline,444534434434544535,"360,346,375,487,167,370,392,172,406,362,164,377,484,380,383,508,148,483"
-Bryan Park Champions Course,"Browns Summit, NC",36.196,-79.733,108,carolina & caroline,445345344453435444,"377,386,482,137,390,508,150,380,354,353,470,155,410,157,458,382,376,380"
+Champions Retreat GC,"Evans & Augusta, GA",33.62,-82.24,108,Carolina,445443435434454435,"385,390,485,410,385,155,325,162,475,385,148,375,400,515,325,390,175,500"
+Albany Golf Club,"New Providence, Bahamas",25.006,-77.482,108,Carolina & caroline,435435435453445434,"388,155,490,436,163,537,318,189,533,388,532,180,428,309,515,422,146,415"
+Eagle Creek Golf Club,"Orlando, FL",28.398,-81.248,108,Carolina & caroline,444534434434544535,"360,346,375,487,167,370,392,172,406,362,164,377,484,380,383,508,148,483"
+Bryan Park Champions Course,"Browns Summit, NC",36.196,-79.733,108,Carolina & caroline,445345344453435444,"377,386,482,137,390,508,150,380,354,353,470,155,410,157,458,382,376,380"
 Furman University Golf Club,"Greenville, SC",34.92,-82.43,108,caroline,454345434444535344,
 Maple Meadows GC,"Wood Dale, IL",41.96,-87.98,108,caroline,534434453454345344,"450,120,320,346,125,375,360,460,141,355,471,370,150,322,438,135,367,325"
-Hulencourt Golf Club,"Vieux-Genappe, Belgium",50.622,4.39,72,carolina,435434445534544434,"407,165,461,342,147,347,377,392,516,503,193,362,531,409,290,379,137,389"
-Hazeltine National Golf Club,"Chaska, MN",44.812,-93.62,72,carolina,445344534454345434,
-Blythefield Country Club,"Belmont, MI",43.06,-85.6,72,carolina,444534354534353445,
-Midland Country Club,"Midland, MI",43.632,-84.27,72,carolina,445344344454344443,
-Jian Lake Blue Bay Golf Course,"Hainan, China",18.93,110.41,72,carolina,445344354434454345,
-Riyadh Golf Club,"Riyadh, Saudi Arabia",24.86,46.68,72,carolina,454453434445435434,"377,556,403,379,536,144,380,160,401,359,398,507,387,159,548,410,155,381"
-La Sella Golf Resort,"Dénia, Spain",38.815,0.035,72,carolina,454343445445434435,"420,497,315,180,346,134,375,374,494,365,309,470,421,171,334,377,152,441"
-Bandon Dunes Golf Resort (Bandon Dunes),"Bandon, OR",43.188,-124.392,72,carolina & caroline,435443445443543445,"362,160,525,407,378,148,374,360,535,345,344,146,532,313,128,304,370,510"
-Erin Hills,"Erin, WI",43.25,-88.37,72,carolina,544443543444354345,
-Southern Hills Country Club,"Tulsa, OK",36.068,-95.957,72,carolina & caroline,444453434434534544,"454,408,342,324,555,130,378,170,358,364,146,384,529,176,381,521,322,404"
-Omni La Costa (Champions),"Carlsbad, CA",33.09,-117.265,72,carolina,453445434543444345,"357,531,163,351,370,513,430,102,364,521,318,190,396,386,312,140,356,497"
-Escorpión Golf,"Bétera, Valencia, Spain",39.62,-0.48,72,carolina,545354434443435435,
+Hulencourt Golf Club,"Vieux-Genappe, Belgium",50.622,4.39,72,Carolina,435434445534544434,"407,165,461,342,147,347,377,392,516,503,193,362,531,409,290,379,137,389"
+Hazeltine National Golf Club,"Chaska, MN",44.812,-93.62,72,Carolina,445344534454345434,
+Blythefield Country Club,"Belmont, MI",43.06,-85.6,72,Carolina,444534354534353445,
+Midland Country Club,"Midland, MI",43.632,-84.27,72,Carolina,445344344454344443,
+Jian Lake Blue Bay Golf Course,"Hainan, China",18.93,110.41,72,Carolina,445344354434454345,
+Riyadh Golf Club,"Riyadh, Saudi Arabia",24.86,46.68,72,Carolina,454453434445435434,"377,556,403,379,536,144,380,160,401,359,398,507,387,159,548,410,155,381"
+La Sella Golf Resort,"Dénia, Spain",38.815,0.035,72,Carolina,454343445445434435,"420,497,315,180,346,134,375,374,494,365,309,470,421,171,334,377,152,441"
+Bandon Dunes Golf Resort (Bandon Dunes),"Bandon, OR",43.188,-124.392,72,Carolina & caroline,435443445443543445,"362,160,525,407,378,148,374,360,535,345,344,146,532,313,128,304,370,510"
+Erin Hills,"Erin, WI",43.25,-88.37,72,Carolina,544443543444354345,
+Southern Hills Country Club,"Tulsa, OK",36.068,-95.957,72,Carolina & caroline,444453434434534544,"454,408,342,324,555,130,378,170,358,364,146,384,529,176,381,521,322,404"
+Escorpión Golf,"Bétera, Valencia, Spain",39.62,-0.48,72,Carolina,545354434443435435,
 Rolling Hills CC,"Wichita, KS",37.69,-97.34,72,caroline,445354434454453443,
 Todd Creek GC,"Denver, CO",39.96,-104.87,72,caroline,443544354434454435,"425,370,170,484,396,356,165,536,398,408,194,410,410,554,414,360,160,516"
 Texarkana CC,"Texarkana, AR",33.44,-94.04,72,caroline,453443544435344544,"400,481,181,380,397,169,515,352,390,414,161,520,168,356,344,540,291,424"
 Contraband Bayou GC,"Lake Charles, LA",30.23,-93.22,72,caroline,434345444544344435,"371,174,396,161,316,492,409,405,414,542,370,398,152,360,406,399,161,504"
 Medinah CC,"Medinah, IL",41.97,-88.05,72,caroline,544534345444443453,"494,350,317,455,123,323,131,317,475,308,343,326,311,329,123,318,444,135"
 Preserve at Oak Meadows,"Wood Dale, IL",41.96,-87.98,72,caroline,544345443445444344,"352,325,294,122,308,459,300,318,130,294,312,444,269,320,308,87,269,330"
-Omni La Costa (North),"Carlsbad, CA",33.09,-117.265,54,carolina,453445434543444345,"357,531,163,351,370,475,430,102,364,521,318,160,396,386,312,130,385,497"
-Sedgefield CC,"Greensboro, NC",36.03,-79.85,54,carolina,443454344543445345,"368,385,138,371,483,390,157,342,345,438,334,152,363,402,445,135,358,486"
-Colonial CC,"Fort Worth, TX",32.708,-97.383,54,carolina,544344434454344344,"520,360,421,180,391,374,369,157,314,367,495,365,126,380,388,126,366,393"
-Suntree CC (Classic),"Melbourne, FL",28.232,-80.712,54,carolina,453454344544434345,"390,515,165,372,515,350,160,379,383,513,360,355,387,178,383,168,362,515"
-Ridglea CC (North),"Fort Worth, TX",32.708,-97.44,54,carolina,544344345444443435,"535,430,365,160,412,328,177,355,510,385,345,380,415,275,188,370,173,495"
-Oklahoma City G&CC,"Oklahoma City, OK",35.531,-97.552,54,carolina,443453444434543444,"365,367,170,400,498,161,405,292,397,385,175,280,535,383,139,444,399,423"
-UNC Finley GC,"Chapel Hill, NC",35.893,-79.03,54,carolina,343443454445435434,"145,373,120,331,408,165,378,483,400,404,318,518,396,180,536,387,137,402"
-Westmoreland CC,"Wilmette, IL",42.073,-87.74,54,carolina,444434454454345434,"350,410,405,365,150,319,349,481,415,408,505,375,165,384,530,384,141,383"
-Royal GC,"Lake Elmo, MN",44.96,-92.88,54,carolina,454344345443444355,"405,516,320,169,371,409,150,406,504,345,410,163,400,372,296,183,528,448"
-Bermuda Run CC (West),"Bermuda Run, NC",36.005,-80.425,54,carolina,443545434543444354,"348,386,149,492,393,538,321,153,359,523,378,169,371,348,363,176,488,342"
-Porters Neck CC,"Wilmington, NC",34.308,-77.77,54,carolina,444353454434445345,"365,345,333,160,500,150,360,481,362,375,144,370,312,375,505,135,400,470"
-Lonnie Poole Golf Course at NC State,"Raleigh, NC",35.758,-78.702,54,carolina,535443534454435434,"507,181,526,298,385,151,554,138,395,369,553,391,375,159,504,341,118,379"
-Palos Verdes Golf Club,"Palos Verdes Estates, CA",33.78,-118.398,54,carolina,434354534444443544,"360,200,374,205,475,319,505,147,350,344,355,263,404,405,162,453,322,374"
-Trinity Forest Golf Club,"Dallas, TX",32.692,-96.74,54,carolina,453454434534444534,"359,471,148,403,546,387,378,164,390,516,175,385,409,287,373,514,130,431"
-Glen View Club,"Golf, IL",42.064,-87.789,54,carolina,434445354434535444,"415,164,414,380,375,503,149,475,350,426,143,325,503,165,505,388,350,338"
-Belmar Golf Club,"Norman, OK",35.19,-97.5,54,carolina,445443435435344434,"387,320,540,410,392,195,402,169,522,325,139,540,180,377,320,381,177,406"
-Sedgefield Country Club,"Greensboro, NC",36.03,-79.85,54,carolina,443454344543445345,"368,385,138,371,483,390,157,342,345,438,334,152,363,402,445,135,358,486"
-Seminole Golf Club,"Juno Beach, FL",26.852,-80.05,54,carolina,445434435444355434,"370,350,500,420,170,360,365,170,465,380,340,360,140,440,475,365,160,370"
-Cherokee Country Club,"Knoxville, TN",35.94,-83.985,54,carolina,434553434353434554,"388,183,352,496,519,156,349,139,371,150,480,124,355,171,354,497,468,369"
-Vanderbilt Legends Club,"Franklin, TN",35.88,-86.85,54,carolina,443534544443454345,"386,357,156,477,167,389,506,382,409,382,362,160,390,547,373,152,321,503"
-The Reserve Golf Club of Pawleys Island,"Pawleys Island, SC",33.418,-79.14,54,carolina,543544344443544435,"537,320,145,520,340,370,160,335,385,340,335,145,505,390,385,295,135,570"
-University of Georgia Golf Course,"Athens, GA",33.92,-83.37,54,carolina,443444534445344355,"397,376,178,385,395,351,473,157,386,388,319,511,159,363,371,150,470,488"
-Whispering Pines Golf Club,"Trinity, TX",30.92,-95.33,54,carolina,453454434445443354,"371,489,157,407,509,357,397,161,388,402,371,508,360,346,141,183,494,402"
-UNC Finley Golf Course,"Chapel Hill, NC",35.893,-79.03,54,carolina,445435434443534454,"390,343,522,392,145,505,358,161,374,354,388,187,481,134,404,361,518,376"
-Barceló Montecastillo Golf,"Jerez de la Frontera, Spain",36.69,-6.06,54,carolina,435444435435434544,
+Sedgefield CC,"Greensboro, NC",36.03,-79.85,54,Carolina,443454344543445345,"368,385,138,371,483,390,157,342,345,438,334,152,363,402,445,135,358,486"
+Colonial CC,"Fort Worth, TX",32.708,-97.383,54,Carolina,544344434454344344,"520,360,421,180,391,374,369,157,314,367,495,365,126,380,388,126,366,393"
+Suntree CC (Classic),"Melbourne, FL",28.232,-80.712,54,Carolina,453454344544434345,"390,515,165,372,515,350,160,379,383,513,360,355,387,178,383,168,362,515"
+Ridglea CC (North),"Fort Worth, TX",32.708,-97.44,54,Carolina,544344345444443435,"535,430,365,160,412,328,177,355,510,385,345,380,415,275,188,370,173,495"
+Oklahoma City G&CC,"Oklahoma City, OK",35.531,-97.552,54,Carolina,443453444434543444,"365,367,170,400,498,161,405,292,397,385,175,280,535,383,139,444,399,423"
+UNC Finley GC,"Chapel Hill, NC",35.893,-79.03,54,Carolina,343443454445435434,"145,373,120,331,408,165,378,483,400,404,318,518,396,180,536,387,137,402"
+Westmoreland CC,"Wilmette, IL",42.073,-87.74,54,Carolina,444434454454345434,"350,410,405,365,150,319,349,481,415,408,505,375,165,384,530,384,141,383"
+Royal GC,"Lake Elmo, MN",44.96,-92.88,54,Carolina,454344345443444355,"405,516,320,169,371,409,150,406,504,345,410,163,400,372,296,183,528,448"
+Bermuda Run CC (West),"Bermuda Run, NC",36.005,-80.425,54,Carolina,443545434543444354,"348,386,149,492,393,538,321,153,359,523,378,169,371,348,363,176,488,342"
+Porters Neck CC,"Wilmington, NC",34.308,-77.77,54,Carolina,444353454434445345,"365,345,333,160,500,150,360,481,362,375,144,370,312,375,505,135,400,470"
+Lonnie Poole Golf Course at NC State,"Raleigh, NC",35.758,-78.702,54,Carolina,535443534454435434,"507,181,526,298,385,151,554,138,395,369,553,391,375,159,504,341,118,379"
+Palos Verdes Golf Club,"Palos Verdes Estates, CA",33.78,-118.398,54,Carolina,434354534444443544,"360,200,374,205,475,319,505,147,350,344,355,263,404,405,162,453,322,374"
+Trinity Forest Golf Club,"Dallas, TX",32.692,-96.74,54,Carolina,453454434534444534,"359,471,148,403,546,387,378,164,390,516,175,385,409,287,373,514,130,431"
+Glen View Club,"Golf, IL",42.064,-87.789,54,Carolina,434445354434535444,"415,164,414,380,375,503,149,475,350,426,143,325,503,165,505,388,350,338"
+Belmar Golf Club,"Norman, OK",35.19,-97.5,54,Carolina,445443435435344434,"387,320,540,410,392,195,402,169,522,325,139,540,180,377,320,381,177,406"
+Sedgefield Country Club,"Greensboro, NC",36.03,-79.85,54,Carolina,443454344543445345,"368,385,138,371,483,390,157,342,345,438,334,152,363,402,445,135,358,486"
+Seminole Golf Club,"Juno Beach, FL",26.852,-80.05,54,Carolina,445434435444355434,"370,350,500,420,170,360,365,170,465,380,340,360,140,440,475,365,160,370"
+Cherokee Country Club,"Knoxville, TN",35.94,-83.985,54,Carolina,434553434353434554,"388,183,352,496,519,156,349,139,371,150,480,124,355,171,354,497,468,369"
+Vanderbilt Legends Club,"Franklin, TN",35.88,-86.85,54,Carolina,443534544443454345,"386,357,156,477,167,389,506,382,409,382,362,160,390,547,373,152,321,503"
+The Reserve Golf Club of Pawleys Island,"Pawleys Island, SC",33.418,-79.14,54,Carolina,543544344443544435,"537,320,145,520,340,370,160,335,385,340,335,145,505,390,385,295,135,570"
+University of Georgia Golf Course,"Athens, GA",33.92,-83.37,54,Carolina,443444534445344355,"397,376,178,385,395,351,473,157,386,388,319,511,159,363,371,150,470,488"
+Whispering Pines Golf Club,"Trinity, TX",30.92,-95.33,54,Carolina,453454434445443354,"371,489,157,407,509,357,397,161,388,402,371,508,360,346,141,183,494,402"
+UNC Finley Golf Course,"Chapel Hill, NC",35.893,-79.03,54,Carolina,445435434443534454,"390,343,522,392,145,505,358,161,374,354,388,187,481,134,404,361,518,376"
+Barceló Montecastillo Golf,"Jerez de la Frontera, Spain",36.69,-6.06,54,Carolina,435444435435434544,
 Samanah Golf by Nicklaus,"Marrakech, Morocco",31.502,-8.044,54,caroline,443454435445434534,"391,369,159,393,504,357,409,163,456,416,396,525,345,161,414,499,132,382"
 Bobby Jones GC,Sarasota FL,27.34,-82.53,54,caroline,443554434454344344,"380,368,174,485,488,371,325,177,368,323,479,333,160,377,357,162,323,369"
 TPC Houston (Pecan Course),"Sugar Land, TX",29.62,-95.63,54,caroline,454345344454345344,
@@ -74,21 +73,21 @@ The Bluffs on Thompson Creek,"St. Francisville, LA",30.78,-91.38,54,caroline,444
 The Heights Golf Club,"San Diego, CA",33.02,-117.07,54,caroline,453544443443544354,"340,465,124,465,337,300,324,215,130,340,336,146,413,339,366,129,449,334"
 Rancho Bernardo Inn,"San Diego, CA",33.02,-117.07,54,caroline,435344554435344445,"310,107,469,95,356,320,444,471,272,302,126,468,125,315,301,331,319,508"
 Glenview Park Golf Club,"Glenview, IL",42.07,-87.79,54,caroline,444443543344444534,"255,330,300,300,305,145,415,235,135,145,305,320,265,260,300,400,90,255"
-Hoakalei Country Club,"Ewa Beach, HI",21.326,-158.02,36,carolina,544354443453443445,
-Pinnacle Country Club,"Rogers, AR",36.313,-94.168,36,carolina,453443544434453435,
-TPC Boston,"Norton, MA",41.978,-71.17,36,carolina,453444534435444345,
-Royal Mayfair Golf & Country Club,"Edmonton, Canada",53.528,-113.548,36,carolina,434454344445344434,
-Royal Lytham & St Annes Golf Club,"Lytham St Annes, England",53.749,-3.007,36,carolina,344435543453444444,"180,417,445,371,212,490,586,392,144,336,520,156,353,425,428,333,419,394"
-Dundonald Links,"Ayrshire, Scotland",55.574,-4.649,36,carolina,445353444434453445,"411,367,505,182,529,143,395,384,383,370,117,333,371,511,154,409,388,476"
-Seaview Hotel and Golf Club (Bay Course),"Galloway, NJ",39.46,-74.47,36,carolina,445444345434443435,
-Maketewah Country Club,"Cincinnati, OH",39.188,-84.478,36,carolina,434444543443454443,
-El Camaleón Golf Course at Mayakoba,"Playa del Carmen, Mexico",20.686,-87.03,36,carolina,444354534344543445,
-El Caballero Country Club,"Tarzana, CA",34.151,-118.554,36,carolina,544443543454443534,
-Whirlwind Golf Club at Wild Horse Pass,"Chandler, AZ",33.268,-111.96,36,carolina,453443544345443454,
-Sharon Heights Golf and Country Club,"Menlo Park, CA",37.42,-122.198,36,carolina,444354534544344435,
-Royal Golf Marrakech,"Marrakech, Morocco",31.606,-7.97,36,carolina,543444453543444354,"486,349,160,340,364,370,396,518,135,458,330,158,392,346,388,171,496,340"
-Mistwood Golf Club,"Romeoville, IL",41.636,-88.106,36,carolina & caroline,445444353444435435,"331,316,497,365,326,355,174,494,158,304,371,335,322,168,504,317,140,485"
-Forest Hills Golf Club,"Augusta, GA",33.479,-82.034,36,carolina,444345345454344354,"383,355,370,155,395,487,155,344,461,375,535,384,132,360,365,165,533,290"
+Hoakalei Country Club,"Ewa Beach, HI",21.326,-158.02,36,Carolina,544354443453443445,
+Pinnacle Country Club,"Rogers, AR",36.313,-94.168,36,Carolina,453443544434453435,
+TPC Boston,"Norton, MA",41.978,-71.17,36,Carolina,453444534435444345,
+Royal Mayfair Golf & Country Club,"Edmonton, Canada",53.528,-113.548,36,Carolina,434454344445344434,
+Royal Lytham & St Annes Golf Club,"Lytham St Annes, England",53.749,-3.007,36,Carolina,344435543453444444,"180,417,445,371,212,490,586,392,144,336,520,156,353,425,428,333,419,394"
+Dundonald Links,"Ayrshire, Scotland",55.574,-4.649,36,Carolina,445353444434453445,"411,367,505,182,529,143,395,384,383,370,117,333,371,511,154,409,388,476"
+Seaview Hotel and Golf Club (Bay Course),"Galloway, NJ",39.46,-74.47,36,Carolina,445444345434443435,
+Maketewah Country Club,"Cincinnati, OH",39.188,-84.478,36,Carolina,434444543443454443,
+El Camaleón Golf Course at Mayakoba,"Playa del Carmen, Mexico",20.686,-87.03,36,Carolina,444354534344543445,
+El Caballero Country Club,"Tarzana, CA",34.151,-118.554,36,Carolina,544443543454443534,
+Whirlwind Golf Club at Wild Horse Pass,"Chandler, AZ",33.268,-111.96,36,Carolina,453443544345443454,
+Sharon Heights Golf and Country Club,"Menlo Park, CA",37.42,-122.198,36,Carolina,444354534544344435,
+Royal Golf Marrakech,"Marrakech, Morocco",31.606,-7.97,36,Carolina,543444453543444354,"486,349,160,340,364,370,396,518,135,458,330,158,392,346,388,171,496,340"
+Mistwood Golf Club,"Romeoville, IL",41.636,-88.106,36,Carolina & caroline,445444353444435435,"331,316,497,365,326,355,174,494,158,304,371,335,322,168,504,317,140,485"
+Forest Hills Golf Club,"Augusta, GA",33.479,-82.034,36,Carolina,444345345454344354,"383,355,370,155,395,487,155,344,461,375,535,384,132,360,365,165,533,290"
 Lancaster Country Club,"Lancaster, PA",40.04,-76.31,36,caroline,444443534443544434,"414,365,402,350,392,172,510,190,409,430,413,168,506,412,422,346,181,436"
 Briarwood Country Club,"Deerfield, IL",42.17,-87.84,36,caroline,445354434434543444,"395,375,500,185,520,380,400,175,390,370,150,410,490,370,175,400,380,380"
 Bel-Air Country Club,"Los Angeles, CA",34.09,-118.45,36,caroline,543434454344354344,"497,375,151,428,116,382,346,501,320,202,388,344,162,548,425,156,426,384"
@@ -106,9 +105,9 @@ St. Andrews G & CC,"West Chicago, IL",41.88,-88.2,36,caroline,443444354543453444
 Kellogg Golf Course,"Peoria, IL",40.69,-89.59,36,caroline,454354434444344434,
 Ravisloe CC,"Homewood, IL",41.56,-87.67,36,caroline,455343344434543444,"342,512,483,146,305,129,158,373,336,341,178,356,494,350,136,310,293,339"
 Mill Creek Golf Club,"Geneva, IL",41.89,-88.31,36,caroline,434543435454344354,"330,155,350,500,315,133,343,130,452,235,479,340,142,358,326,140,455,346"
-Augusta National GC,"Evans & Augusta, GA",33.62,-82.24,18,carolina,454343454443545344,
-East Lake GC,"Atlanta, GA",33.742,-84.302,18,carolina,454354344445443435,"398,471,407,165,501,370,135,376,372,379,393,495,339,365,145,336,154,475"
-Real Club de Golf de La Coruña,"A Coruña, Spain",43.303,-8.386,18,carolina,354445344434534454,
+Augusta National GC,"Evans & Augusta, GA",33.62,-82.24,18,Carolina,454343454443545344,
+East Lake GC,"Atlanta, GA",33.742,-84.302,18,Carolina,454354344445443435,"398,471,407,165,501,370,135,376,372,379,393,495,339,365,145,336,154,475"
+Real Club de Golf de La Coruña,"A Coruña, Spain",43.303,-8.386,18,Carolina,354445344434534454,
 Buffalo Grove GC,"Buffalo Grove, IL",42.15,-87.96,18,caroline,454354434545434534,"370,432,371,164,468,346,345,129,369,396,313,409,335,143,268,375,120,358"
 The Hawk Country Club,"St. Charles, IL",41.91,-88.31,18,caroline,443554534543534434,"315,291,105,505,459,370,460,141,370,445,370,151,436,129,366,345,124,331"
 Golf Club of Illinois,"Algonquin, IL",42.17,-88.29,18,caroline,454343444543445434,"330,460,332,119,388,114,348,322,350,449,306,140,312,309,531,343,75,368"
@@ -119,62 +118,62 @@ Bloomingdale Golf Club,"Bloomingdale, IL",41.95,-88.08,18,caroline,4544434534343
 Arlington Lakes GC,"Arlington Heights, IL",42.09,-87.98,9,caroline,434334435.........,"250,125,215,125,75,170,205,95,240,,,,,,,,,"
 Nickol Knoll,"Arlington Heights, IL",42.09,-87.98,9,caroline,333333333.........,"119,88,127,90,136,119,96,111,127,,,,,,,,,"
 Zigfield Troy GC,"Woodridge, IL",41.75,-88.05,9,caroline,333333333.........,"100,100,120,105,75,95,100,125,75,,,,,,,,,"
-Al Maaden GC,"Marrakech, Morocco",31.606,-7.97,0,carolina,,
-RTJ Trail at Magnolia Grove (Crossings & Falls),"Mobile, AL",30.742,-88.198,0,carolina,,
-Plantation G&CC (Bobcat & Panther),"Venice, FL",27.057,-82.398,0,carolina,,
-Tanah Merah CC (Tampines Course),Singapore,1.333,103.983,0,carolina,,
-"Golf de Chantilly, France",France,49.18,2.47,0,carolina,,
-Royal Hague Golf & Country Club,"Wassenaar, Netherlands",52.13,4.37,0,carolina,,
-Congaree Golf Club,"Ridgeland, SC",32.47,-80.97,0,carolina,,
-The Rawls Course at Texas Tech,"Lubbock, TX",33.585,-101.888,0,carolina,,
-Old Barnwell GC,"Aiken, SC",33.418,-81.62,0,carolina,,
-Al Hamra Golf Club,"Ras Al Khaimah, United Arab Emirates",25.69,55.78,0,carolina,,
-Onwentsia Club,"Lake Forest, IL",42.25,-87.85,0,carolina & caroline,,
-Portmarnock Golf Club,"Portmarnock, Ireland",53.42,-6.128,0,carolina,,
-"Tegelberga Golfklubb, Sweden",Sweden,55.44,13.53,0,carolina,,
-"Tawast G&CC, Finland",Finland,61.01,24.52,0,carolina,,
-Prince's Golf Club,"Sandwich, England",51.28,1.37,0,carolina,,
-Grayhawk Golf Club (Raptor),"Scottsdale, AZ",33.672,-111.891,0,carolina,,
-CC of Landfall,"Wilmington, NC",34.243,-77.826,0,carolina,,
-Le Golf National,"Guyancourt, France",48.752,2.075,0,carolina,,
-Royal Park I Roveri,"Fiano, Italy",45.22,7.55,0,carolina,,
-"Conwy GC, Wales",Wales,53.29,-3.857,0,carolina,,
-Golf Club de Genève,"Vandœuvres, Switzerland",46.22,6.2,0,carolina,,
-Hunstanton Golf Club,"Hunstanton, England",52.958,0.497,0,carolina,,
-"Royal Park I Roveri, Italy",Italy,45.22,7.55,0,carolina,,
-"Royal County Down GC, Northern Ireland",Ireland,54.22,-5.88,0,carolina,,
-Golf Santander,"Boadilla del Monte, Spain",40.409,-3.882,0,carolina,,
-Real Club Sevilla Golf,"Sevilla, Spain",37.33,-5.93,0,carolina,,
-Atalaya Golf,"Estepona, Spain",36.47,-5.03,0,carolina,,
-"Green Resort Hruba Borsa, Slovakia",Slovakia,48.18,17.47,0,carolina,,
-"Upsala GK, Sweden",Sweden,59.88,17.55,0,carolina,,
-Real Club de Golf de Tenerife,"Tenerife, Spain",28.48,-16.345,0,carolina,,
-Montado Hotel & Golf Resort,"Palmela, Portugal",38.599,-8.832,0,carolina,,
-RCG La Barganiza,"Siero, Asturias, Spain",43.379,-5.786,0,carolina,,
-Angus Glen Golf Club,"Markham, Canada",43.9,-79.32,0,carolina,,
-Panmure Golf Club,"Barry, Scotland",56.5,-2.75,0,carolina,,
-Real Nuevo Club de Golf San Sebastián Basozabal,"San Sebastián, Spain",43.29,-1.96,0,carolina,,
-Golf & Spa Kunětická Hora,"Dříteč, Czechia",50.08,15.81,0,carolina,,
-"Parador de El Saler, Spain",Spain,39.356,-0.318,0,carolina,,
-Royal St George's Golf Club,"Sandwich, England",51.274,1.373,0,carolina,,
-Royal County Down Golf Club,"Newcastle, Northern Ireland",54.22,-5.88,0,carolina,,
-Club de Campo Villa de Madrid,"Madrid, Spain",40.441,-3.749,0,carolina,,
-Golf La Faisanera,"Segovia, Spain",40.966,-4.083,0,carolina,,
-Golf Almerimar,"El Ejido, Almería, Spain",36.704,-2.789,0,carolina,,
-Golf de Saint-Cloud,"Garches, France",48.848,2.18,0,carolina,,
-Font del Llop Golf Resort,"Monforte del Cid, Alicante, Spain",38.395,-0.735,0,carolina,,
-RCG Guadalmina,"Marbella, Spain",36.478,-4.996,0,carolina,,
-Real Golf Club de San Sebastián,"Hondarribia, Spain",43.358,-1.822,0,carolina,,
-Hauger Golf Club,"Slattum, Norway",59.86,10.56,0,carolina,,
-Hillside Golf Club,"Southport, England",53.61,-3.03,0,carolina,,
-El Valle Golf,"Murcia, Spain",37.875,-1.078,0,carolina,,
-Hacienda Riquelme Golf,"Murcia, Spain",37.875,-1.078,0,carolina,,
-Palomarejos Golf,"Talavera de la Reina, Spain",39.97,-4.845,0,carolina,,
-Evian Resort Golf Club,"Évian-les-Bains, France",46.393,6.566,0,carolina,,
-Enville Golf Club,"Enville, England",52.48,-2.26,0,carolina,,
-Golf d'Hossegor,"Hossegor, France",43.66,-1.42,0,carolina,,
-La Manga Club,"Murcia, Spain",37.597,-0.85,0,carolina,,
-Lumine Golf,"Tarragona, Spain",41.078,1.138,0,carolina,,
+Al Maaden GC,"Marrakech, Morocco",31.606,-7.97,0,Carolina,,
+RTJ Trail at Magnolia Grove (Crossings & Falls),"Mobile, AL",30.742,-88.198,0,Carolina,,
+Plantation G&CC (Bobcat & Panther),"Venice, FL",27.057,-82.398,0,Carolina,,
+Tanah Merah CC (Tampines Course),Singapore,1.333,103.983,0,Carolina,,
+"Golf de Chantilly, France",France,49.18,2.47,0,Carolina,,
+Royal Hague Golf & Country Club,"Wassenaar, Netherlands",52.13,4.37,0,Carolina,,
+Congaree Golf Club,"Ridgeland, SC",32.47,-80.97,0,Carolina,,
+The Rawls Course at Texas Tech,"Lubbock, TX",33.585,-101.888,0,Carolina,,
+Old Barnwell GC,"Aiken, SC",33.418,-81.62,0,Carolina,,
+Al Hamra Golf Club,"Ras Al Khaimah, United Arab Emirates",25.69,55.78,0,Carolina,,
+Onwentsia Club,"Lake Forest, IL",42.25,-87.85,0,Carolina & caroline,,
+Portmarnock Golf Club,"Portmarnock, Ireland",53.42,-6.128,0,Carolina,,
+"Tegelberga Golfklubb, Sweden",Sweden,55.44,13.53,0,Carolina,,
+"Tawast G&CC, Finland",Finland,61.01,24.52,0,Carolina,,
+Prince's Golf Club,"Sandwich, England",51.28,1.37,0,Carolina,,
+Grayhawk Golf Club (Raptor),"Scottsdale, AZ",33.672,-111.891,0,Carolina,,
+CC of Landfall,"Wilmington, NC",34.243,-77.826,0,Carolina,,
+Le Golf National,"Guyancourt, France",48.752,2.075,0,Carolina,,
+Royal Park I Roveri,"Fiano, Italy",45.22,7.55,0,Carolina,,
+"Conwy GC, Wales",Wales,53.29,-3.857,0,Carolina,,
+Golf Club de Genève,"Vandœuvres, Switzerland",46.22,6.2,0,Carolina,,
+Hunstanton Golf Club,"Hunstanton, England",52.958,0.497,0,Carolina,,
+"Royal Park I Roveri, Italy",Italy,45.22,7.55,0,Carolina,,
+"Royal County Down GC, Northern Ireland",Ireland,54.22,-5.88,0,Carolina,,
+Golf Santander,"Boadilla del Monte, Spain",40.409,-3.882,0,Carolina,,
+Real Club Sevilla Golf,"Sevilla, Spain",37.33,-5.93,0,Carolina,,
+Atalaya Golf,"Estepona, Spain",36.47,-5.03,0,Carolina,,
+"Green Resort Hruba Borsa, Slovakia",Slovakia,48.18,17.47,0,Carolina,,
+"Upsala GK, Sweden",Sweden,59.88,17.55,0,Carolina,,
+Real Club de Golf de Tenerife,"Tenerife, Spain",28.48,-16.345,0,Carolina,,
+Montado Hotel & Golf Resort,"Palmela, Portugal",38.599,-8.832,0,Carolina,,
+RCG La Barganiza,"Siero, Asturias, Spain",43.379,-5.786,0,Carolina,,
+Angus Glen Golf Club,"Markham, Canada",43.9,-79.32,0,Carolina,,
+Panmure Golf Club,"Barry, Scotland",56.5,-2.75,0,Carolina,,
+Real Nuevo Club de Golf San Sebastián Basozabal,"San Sebastián, Spain",43.29,-1.96,0,Carolina,,
+Golf & Spa Kunětická Hora,"Dříteč, Czechia",50.08,15.81,0,Carolina,,
+"Parador de El Saler, Spain",Spain,39.356,-0.318,0,Carolina,,
+Royal St George's Golf Club,"Sandwich, England",51.274,1.373,0,Carolina,,
+Royal County Down Golf Club,"Newcastle, Northern Ireland",54.22,-5.88,0,Carolina,,
+Club de Campo Villa de Madrid,"Madrid, Spain",40.441,-3.749,0,Carolina,,
+Golf La Faisanera,"Segovia, Spain",40.966,-4.083,0,Carolina,,
+Golf Almerimar,"El Ejido, Almería, Spain",36.704,-2.789,0,Carolina,,
+Golf de Saint-Cloud,"Garches, France",48.848,2.18,0,Carolina,,
+Font del Llop Golf Resort,"Monforte del Cid, Alicante, Spain",38.395,-0.735,0,Carolina,,
+RCG Guadalmina,"Marbella, Spain",36.478,-4.996,0,Carolina,,
+Real Golf Club de San Sebastián,"Hondarribia, Spain",43.358,-1.822,0,Carolina,,
+Hauger Golf Club,"Slattum, Norway",59.86,10.56,0,Carolina,,
+Hillside Golf Club,"Southport, England",53.61,-3.03,0,Carolina,,
+El Valle Golf,"Murcia, Spain",37.875,-1.078,0,Carolina,,
+Hacienda Riquelme Golf,"Murcia, Spain",37.875,-1.078,0,Carolina,,
+Palomarejos Golf,"Talavera de la Reina, Spain",39.97,-4.845,0,Carolina,,
+Evian Resort Golf Club,"Évian-les-Bains, France",46.393,6.566,0,Carolina,,
+Enville Golf Club,"Enville, England",52.48,-2.26,0,Carolina,,
+Golf d'Hossegor,"Hossegor, France",43.66,-1.42,0,Carolina,,
+La Manga Club,"Murcia, Spain",37.597,-0.85,0,Carolina,,
+Lumine Golf,"Tarragona, Spain",41.078,1.138,0,Carolina,,
 Lake Jovita G&CC,Dade City FL,28.36,-82.2,0,caroline,,
 Crystal Mt. - Mt. Ridge,"Thompsonville, MI",44.52,-85.94,0,caroline,,
 Metamora Fields GC,"Metamora, IL",40.79,-89.36,0,caroline,,
