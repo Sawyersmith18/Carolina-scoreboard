@@ -697,3 +697,4 @@ table.bh td:first-child{min-width:160px}
 .grassline .conf.confirmed{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grassline .conf.listed{border-color:var(--ink)}
 .grassline .sub{font-size:12.5px;color:var(--muted)}
+#ob-out,#h2h-out{overflow-x:auto}
