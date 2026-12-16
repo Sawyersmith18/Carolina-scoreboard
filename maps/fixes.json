@@ -1,5 +1,5 @@
 {
-  "_about": "Hand corrections for hole maps. Used by scripts/osm_hole_maps.py when fetching (search, location, lat/lon, routing A-F, skip) and by scripts/hole_maps.py when building the page (use, swap_nines, hide). Each entry says why.",
+  "_about": "Hand corrections for hole maps. Used by scripts/osm_hole_maps.py when fetching (search, location, lat/lon, routing A-F, skip) and by scripts/hole_maps.py when building the page (use, swap_nines, hide, prefer: golfpass to use the GolfPass layout over OpenStreetMap). Each entry says why.",
   "Grayhawk Golf Club": {
     "search": "Grayhawk Golf Club Raptor Course",
     "why": "The first run took the Talon course; the NCAA Championships were played on Raptor. Only 39% of holes matched her card."
@@ -91,14 +91,16 @@
     "search": "Pinehurst No. 2",
     "course": "No. 2",
     "par": 72,
-    "why": "The North & South Women's match play is all on No. 2, and No. 2 is one of the two stroke-play courses (2024: No. 2 and No. 8; 2025: No. 2 and No. 7). The first fetch took No. 3."
+    "why": "The North & South Women's match play is all on No. 2, and No. 2 is one of the two stroke-play courses (2024: No. 2 and No. 8; 2025: No. 2 and No. 7). The first fetch took No. 3. OpenStreetMap still drew No. 3, so GolfPass's No. 2 is used (batch D: No. 2 hosted stroke play both years and all match play).",
+    "prefer": "golfpass"
   },
   "Medinah Country Club": {
     "search": "Medinah Country Club Course No. 2",
     "course": "Course No. 2",
     "par": 72,
     "yards": 6166,
-    "why": "Illinois and North Texas previews: the Illini Women's Invitational at Medinah is played on Course No. 2, par 72, 6,166 yds."
+    "why": "Illinois and North Texas previews: the Illini Women's Invitational at Medinah is played on Course No. 2, par 72, 6,166 yds. OpenStreetMap drew No. 1, so GolfPass's No. 2 is used.",
+    "prefer": "golfpass"
   },
   "Medinah CC": {
     "search": "Medinah Country Club",

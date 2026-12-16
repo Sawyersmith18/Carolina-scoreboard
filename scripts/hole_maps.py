@@ -66,10 +66,11 @@ def _bluegolf(d):
 
 def _golfpass(d):
     """GolfPass (GolfNow GPS) layouts as {name: (H, F, pars)}: each hole's centre line and green outline."""
-    p = os.path.join(d, 'golfpass.json')
-    if not os.path.exists(p): return {}
     out = {}
-    for c in json.load(open(p, encoding='utf-8')):
+    # golfpass.json, then later passes (golfpass_batch_*.json): a later file replaces a course it found again
+    files = [f for f in ['golfpass.json'] + sorted(f for f in os.listdir(d) if f.startswith('golfpass_batch_') and f.endswith('.json'))
+             if os.path.exists(os.path.join(d, f))]
+    for c in (c for f in files for c in json.load(open(os.path.join(d, f), encoding='utf-8'))):
         if c.get('status') != 'found': continue
         pts = [q for h in c['holes'] for q in h['path']]
         if not pts: continue
@@ -139,10 +140,13 @@ def for_page(root, events, holes, rounds=()):
     out = {}
     for c, s in want.items():
       rs, cd = research.get(s) or {}, cands.get(s) or {}
-      for srcname, HH, FF, bgnote in (('osm', H.get(s, {}), F.get(s, []), ''), ('bluegolf',) + (bg.get(s) or ({}, [], '')),
+      # GolfPass (green outlines, bunker and water marks) ahead of BlueGolf/GolfCore centre lines
+      for srcname, HH, FF, bgnote in (('osm', H.get(s, {}), F.get(s, []), ''), ('golfpass',) + (gp.get(s) or ({}, [], '')),
+                                      ('bluegolf',) + (bg.get(s) or ({}, [], '')),
                                       (rs.get('src', 'golfcore'), rs.get('H', {}), [], rs.get('pars', '')),
-                                      ('golfpass',) + (gp.get(s) or ({}, [], '')),
                                       ('golfcore', cd.get('H', {}), [], cd.get('pars', ''))):
+        pref = fixes.get(c, {}).get('prefer')   # e.g. 'golfpass' when OpenStreetMap drew another course at the club
+        if pref and srcname != pref and pref == 'golfpass' and s in gp: continue
         from_research = bool(rs) and HH is rs.get('H')
         HH = {n: p for n, p in HH.items() if _len(p) > 40}     # drop holes with no real length (missing positions)
         if len(HH) < 9: continue
