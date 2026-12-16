@@ -26,5 +26,61 @@
   "Trinity Forest Golf Club": {
     "swap_nines": true,
     "why": "Her card's front nine is the map's back nine (15 of 18 holes match once swapped)."
+  },
+  "CC of Landfall": {
+    "search": "Country Club of Landfall Pete Dye Course",
+    "course": "Pete Dye Course",
+    "par": 72,
+    "yards": 6194,
+    "why": "The Landfall Tradition is played on the Pete Dye Course (Illinois and Clemson 2023 previews: Dye Course, par 72, 6,194 yds; UNC 2018: 6,166 yds). Not the Nicklaus nines."
+  },
+  "Grandover Resort & Conference Center": {
+    "search": "Grandover Resort East Course",
+    "course": "East Course",
+    "par": 72,
+    "yards": 6155,
+    "why": "Winthrop's 2022 Grandover Fall Classic recap: Grandover East Course, par 72 (36-36), 6,155 yds."
+  },
+  "Desert Mountain Club (Geronimo)": {
+    "search": "Desert Mountain Geronimo Course",
+    "course": "Geronimo",
+    "par": 72,
+    "why": "amateurgolf.com: the 2022 Southwestern Amateur was played on the Geronimo Course."
+  },
+  "Desert Mountain Club (Outlaw)": {
+    "search": "Desert Mountain Outlaw Course",
+    "course": "Outlaw",
+    "par": 72,
+    "why": "amateurgolf.com: the 2025 Southwestern Amateur was played on the Outlaw Course (not Renegade)."
+  },
+  "World Golf Village (Slammer & Squire)": {
+    "search": "World Golf Village Slammer and Squire",
+    "course": "Slammer & Squire",
+    "why": "ajga.org: the ANNIKA Invitational USA was at World Golf Village - Slammer & Squire for 2018-2020; Reunion (Watson) hosted 2009-2017. Her 2019 event was mislabelled Reunion."
+  },
+  "Upsala GK, Sweden": {
+    "search": "Upsala Golfklubb",
+    "course": "Old Course (the championship 18)",
+    "par": 72,
+    "yards": 6100,
+    "why": "EGA: the 2020 European Ladies' Team Championship was on the Old Course, par 72, 5,578 m (about 6,100 yds). Not the short nines."
+  },
+  "La Manga Club": {
+    "search": "La Manga Club South Course",
+    "course": "South (Sur)",
+    "par": 73,
+    "why": "Likely, not confirmed for 2016: the RFEG Infantil championships at La Manga use the South (Sur) course (2022 local rules: Campo Sur); the Alevin events use North."
+  },
+  "Club de Campo Villa de Madrid": {
+    "search": "Club de Campo Villa de Madrid Recorrido Negro",
+    "course": "Negro",
+    "par": 71,
+    "why": "Likely, not confirmed: the Negro course is Club de Campo's championship course and hosts its national championships."
+  },
+  "Grapevine GC - Pecan/Mockingbird": {
+    "course": "Pecan nine (front) then Mockingbird nine (back)",
+    "par": 72,
+    "yards": 6333,
+    "why": "NTPGA 2026 round-one report: Grapevine Golf Course (Pecan/Mockingbird), par 36-36, 6,333 yds. Only Mockingbird/Bluebonnet is mapped online, so at best the back nine can be drawn."
   }
 }

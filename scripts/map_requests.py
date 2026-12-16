@@ -3,7 +3,7 @@
 
 Usage: python3 scripts/map_requests.py <player repo dir> [<player repo dir> ...] > maps/requests.csv
 Each repo dir needs data/events.csv and data/holes.csv (Carolina: this repo; Caroline: caroline-scoreboard)."""
-import csv, os, statistics, sys
+import csv, json, os, statistics, sys
 from collections import Counter, defaultdict
 
 courses = {}
@@ -34,7 +34,10 @@ for root in sys.argv[1:]:
         if (h.get('yards') or '').isdigit() and int(h['yards']) > 50: x['yards'][n].append(int(h['yards']))
 
 w = csv.writer(sys.stdout, lineterminator='\n')
-w.writerow(['course', 'location', 'approx_lat', 'approx_lon', 'holes_played', 'player', 'card_pars', 'card_yards'])
+fx = {}
+fp = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'maps', 'fixes.json')
+if os.path.exists(fp): fx = json.load(open(fp, encoding='utf-8'))
+w.writerow(['course', 'location', 'approx_lat', 'approx_lon', 'holes_played', 'player', 'card_pars', 'card_yards', 'which_course', 'course_par', 'course_yards', 'research'])
 for c, x in sorted(courses.items(), key=lambda kv: -kv[1]['holes']):
     if not x['lat']: continue
     par = {}
@@ -42,4 +45,6 @@ for c, x in sorted(courses.items(), key=lambda kv: -kv[1]['holes']):
         par.setdefault(n, p)
     pars = ''.join(par.get(n, '') or '.' for n in range(1, 19)) if par else ''
     yds = ','.join(str(round(statistics.median(x['yards'][n]))) if x['yards'].get(n) else '' for n in range(1, 19)) if x['yards'] else ''
-    w.writerow([c, x['location'], x['lat'], x['lon'], x['holes'], ' & '.join(sorted(x['players'])), pars, yds])
+    h = fx.get(c, {})
+    w.writerow([c, x['location'], x['lat'], x['lon'], x['holes'], ' & '.join(sorted(x['players'])), pars, yds,
+                h.get('course', ''), h.get('par', ''), h.get('yards', ''), h.get('why', '') if h.get('course') else ''])

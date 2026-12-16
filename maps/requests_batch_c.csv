@@ -1,26 +1,33 @@
-course,location,approx_lat,approx_lon,holes_played,player,card_pars,card_yards
-Metamora Fields GC,"Metamora, IL",40.79,-89.36,0,caroline,,
-Grapevine GC - Pecan/Mockingbird,"Grapevine, TX",32.93,-97.08,0,caroline,,
-The Home Course,"DuPont, WA",47.1072,-122.6643,0,caroline,,
-Pinehurst Resort,"Pinehurst, NC",35.1896,-79.4678,0,caroline,,
-Desert Mountain Club,"Scottsdale, AZ",33.8,-111.87,0,caroline,,
-Shadow Wood Preserve,"Fort Myers, FL",26.45,-81.84,0,caroline,,
-Grand Cypress GC New,"Orlando, FL",28.54,-81.38,0,caroline,,
-Orange County National (Panther Lake),"Winter Garden, FL",28.57,-81.59,0,caroline,,
-Sunset Ridge Country Club,"Northfield, IL",42.1,-87.78,0,caroline,,
-Palm Aire Country Club (Cypress),"Pompano Beach, FL",26.24,-80.12,0,caroline,,
-Danville Country Club,"Danville, KY",37.65,-84.77,0,caroline,,
-Niagara Falls Country Club,"Lewiston, NY",43.1598,-79.0321,0,caroline,,
-Crooked Stick Golf Club,"Carmel, IN",39.9485,-86.1938,0,caroline,,
-Buffalo Grove Golf Club,"Buffalo Grove, IL",42.15,-87.96,0,caroline,,
-Keney Park Golf Course,"Hartford, CT",41.8,-72.68,0,caroline,,
-Kearney Hill Golf Links,"Lexington, KY",38.04,-84.5,0,caroline,,
-River Forest Country Club,"Elmhurst, IL",41.9,-87.94,0,caroline,,
-Harder Hall Country Club,"Sebring, FL",27.5,-81.44,0,caroline,,
-Inverness GC,"Inverness, IL",42.12,-88.1,0,caroline,,
-Winnetka GC,"Winnetka, IL",42.11,-87.74,0,caroline,,
-Springbrook GC,"Naperville, IL",41.75,-88.15,0,caroline,,
-Countryside GC,"Mundelein, IL",42.26,-88.0,0,caroline,,
-Foss Park GC,"North Chicago, IL",42.33,-87.84,0,caroline,,
-Crystal Woods,"Woodstock, IL",42.31,-88.45,0,caroline,,
-Twin Lakes,"Palatine, IL",42.11,-88.03,0,caroline,,
+course,location,approx_lat,approx_lon,holes_played,player,card_pars,card_yards,which_course,course_par,course_yards,research
+World Golf Village (Slammer & Squire),"St. Augustine, FL",29.995,-81.468,54,caroline,434544354454343544,,Slammer & Squire,,,ajga.org: the ANNIKA Invitational USA was at World Golf Village - Slammer & Squire for 2018-2020; Reunion (Watson) hosted 2009-2017. Her 2019 event was mislabelled Reunion.
+CC of Landfall,"Wilmington, NC",34.243,-77.826,0,carolina,,,Pete Dye Course,72,6194,"The Landfall Tradition is played on the Pete Dye Course (Illinois and Clemson 2023 previews: Dye Course, par 72, 6,194 yds; UNC 2018: 6,166 yds). Not the Nicklaus nines."
+"Upsala GK, Sweden",Sweden,59.88,17.55,0,carolina,,,Old Course (the championship 18),72,6100,"EGA: the 2020 European Ladies' Team Championship was on the Old Course, par 72, 5,578 m (about 6,100 yds). Not the short nines."
+Club de Campo Villa de Madrid,"Madrid, Spain",40.441,-3.749,0,carolina,,,Negro,71,,"Likely, not confirmed: the Negro course is Club de Campo's championship course and hosts its national championships."
+La Manga Club,"Murcia, Spain",37.597,-0.85,0,carolina,,,South (Sur),73,,"Likely, not confirmed for 2016: the RFEG Infantil championships at La Manga use the South (Sur) course (2022 local rules: Campo Sur); the Alevin events use North."
+Metamora Fields GC,"Metamora, IL",40.79,-89.36,0,caroline,,,,,,
+Grapevine GC - Pecan/Mockingbird,"Grapevine, TX",32.93,-97.08,0,caroline,,,Pecan nine (front) then Mockingbird nine (back),72,6333,"NTPGA 2026 round-one report: Grapevine Golf Course (Pecan/Mockingbird), par 36-36, 6,333 yds. Only Mockingbird/Bluebonnet is mapped online, so at best the back nine can be drawn."
+The Home Course,"DuPont, WA",47.1072,-122.6643,0,caroline,,,,,,
+Pinehurst Resort,"Pinehurst, NC",35.1896,-79.4678,0,caroline,,,,,,
+Desert Mountain Club (Outlaw),"Scottsdale, AZ",33.8,-111.87,0,caroline,,,Outlaw,72,,amateurgolf.com: the 2025 Southwestern Amateur was played on the Outlaw Course (not Renegade).
+Shadow Wood Preserve,"Fort Myers, FL",26.45,-81.84,0,caroline,,,,,,
+Grand Cypress GC New,"Orlando, FL",28.54,-81.38,0,caroline,,,,,,
+Orange County National (Panther Lake),"Winter Garden, FL",28.57,-81.59,0,caroline,,,,,,
+Grandover Resort & Conference Center,"Greensboro, NC",36.07,-79.79,0,caroline,,,East Course,72,6155,"Winthrop's 2022 Grandover Fall Classic recap: Grandover East Course, par 72 (36-36), 6,155 yds."
+Sunset Ridge Country Club,"Northfield, IL",42.1,-87.78,0,caroline,,,,,,
+Desert Mountain Club (Geronimo),"Scottsdale, AZ",33.8,-111.87,0,caroline,,,Geronimo,72,,amateurgolf.com: the 2022 Southwestern Amateur was played on the Geronimo Course.
+Palm Aire Country Club (Cypress),"Pompano Beach, FL",26.24,-80.12,0,caroline,,,,,,
+Danville Country Club,"Danville, KY",37.65,-84.77,0,caroline,,,,,,
+Niagara Falls Country Club,"Lewiston, NY",43.1598,-79.0321,0,caroline,,,,,,
+Crooked Stick Golf Club,"Carmel, IN",39.9485,-86.1938,0,caroline,,,,,,
+Buffalo Grove Golf Club,"Buffalo Grove, IL",42.15,-87.96,0,caroline,,,,,,
+Keney Park Golf Course,"Hartford, CT",41.8,-72.68,0,caroline,,,,,,
+Kearney Hill Golf Links,"Lexington, KY",38.04,-84.5,0,caroline,,,,,,
+River Forest Country Club,"Elmhurst, IL",41.9,-87.94,0,caroline,,,,,,
+Harder Hall Country Club,"Sebring, FL",27.5,-81.44,0,caroline,,,,,,
+Inverness GC,"Inverness, IL",42.12,-88.1,0,caroline,,,,,,
+Winnetka GC,"Winnetka, IL",42.11,-87.74,0,caroline,,,,,,
+Springbrook GC,"Naperville, IL",41.75,-88.15,0,caroline,,,,,,
+Countryside GC,"Mundelein, IL",42.26,-88.0,0,caroline,,,,,,
+Foss Park GC,"North Chicago, IL",42.33,-87.84,0,caroline,,,,,,
+Crystal Woods,"Woodstock, IL",42.31,-88.45,0,caroline,,,,,,
+Twin Lakes,"Palatine, IL",42.11,-88.03,0,caroline,,,,,,
