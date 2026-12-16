@@ -1,0 +1,33 @@
+course,result,reason,golfcore
+Golf Club of Illinois,kept (front nine),BlueGolf golfclubofillinois: holes 1-9 pars match the card; back nine pars differ (BlueGolf 454345434 vs card 543445434) so holes 10-18 left out,golfcore agrees with BlueGolf (back nine still differs from the card)
+Preserve at Oak Meadows,not found,BlueGolf oakmeadowsgc is the post-2020 layout (pars 453454434...) and does not match the card; no pre-redesign hole positions found,golfcore also has only the post-2020 layout (453454434...)
+Reunion Resort,not found,No BlueGolf positions under any Reunion handle; no other source with hole positions,"golfcore has 3 layouts (main, Palmer, Watson); none match the card pars"
+Hoakalei Country Club,not found,BlueGolf hoakaleicc has placeholder data (all holes 100 yds par 4 at 0,0),golfcore layout 453443455443544435 does not match the card
+El Caballero Country Club,not found,BlueGolf elcaballero pars (544443534 345444344) don't match the card (544443543 454443534),"golfcore matches BlueGolf, not the card"
+East Lake GC,not found,BlueGolf eastlakegc is the current routing; pars and par-3 positions (2 9 11 15) don't match the card (4 7 15 17); Charlie Yates has placeholder data,golfcore (534445443434453445) does not match the card
+Grandover Resort & Conference Center,not kept,BlueGolf grandoverresort has full tee and green points (72 par) but there's no card to check it against and Grandover has two courses,golfcore has East and West layouts; no card to pick one
+Desert Mountain Club,not kept,BlueGolf desertmountainseven is the par-3 Seven course; no card to check other Desert Mountain courses (batch C OSM picked Renegade),golfcore has all six courses; no card to pick one
+Harder Hall Country Club,not kept,BlueGolf harderhallcc has tee points but no green points; no card to check,not on golfcore
+Old Barnwell GC,not found,BlueGolf oldbarnwell has hole lengths but no positions,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+Al Hamra Golf Club,not found,BlueGolf alhamra has placeholder data,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+Twin Lakes,not found,BlueGolf twinlakes (IL) has placeholder data; twinlakesgc is a California course,golfcore has a 9-hole Twin Lakes only
+Al Maaden GC,not found,No positions on BlueGolf or OpenStreetMap,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+Royal Hague Golf & Country Club,not found,No BlueGolf listing found,not on golfcore
+The Rawls Course at Texas Tech,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+CC of Landfall,not found,No BlueGolf handle with positions found (Dye or Nicklaus),golfcore has Nicklaus combos; no card to pick one
+Royal Park I Roveri,not found,No BlueGolf listing found,golfcore has I Roveri but 5 holes have no distance; not usable without a card
+"Royal Park I Roveri, Italy",not found,No BlueGolf listing found,golfcore has I Roveri but 5 holes have no distance; not usable without a card
+Golf Club de Genève,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+"Upsala GK, Sweden",not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+Real Club de Golf de Tenerife,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+Montado Hotel & Golf Resort,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+RCG La Barganiza,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+"Parador de El Saler, Spain",not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+Club de Campo Villa de Madrid,not found,No BlueGolf handle with positions found,golfcore has Negro and Amarillo; no card to pick one
+Golf La Faisanera,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+Golf Almerimar,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+El Valle Golf,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+Hacienda Riquelme Golf,not found,No BlueGolf listing found,full 18-hole layout in golfcore_candidates.csv; needs card pars to confirm
+La Manga Club,not found,BlueGolf La Manga listing has no positions,"golfcore has South, West and North; no card to pick one"
+Lumine Golf,not found,No BlueGolf listing found,not on golfcore
+Grapevine GC - Pecan/Mockingbird,not found,No BlueGolf listing found; batch C OSM found no course area,golfcore has only partial Pecan/Mockingbird holes (16)

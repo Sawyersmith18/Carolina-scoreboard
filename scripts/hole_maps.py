@@ -13,7 +13,7 @@ green of the right depth, but without fairway or bunker shapes. It goes through 
 
 Returns {course: {"H": {hole: "x y x y ..."}, "F": [[kind, "near|holes", "x y ..."]], "fit": "15/18", "note": "..."}}
 with points in yards from the course centre (x east, y north)."""
-import csv, json, math, os, statistics
+import csv, json, math, os, re, statistics
 from collections import defaultdict
 
 def _dir(root):
@@ -118,6 +118,17 @@ def for_page(root, events, holes, rounds=()):
             seen.add(r['course'])
             if r['kind'] == 'hole': H[r['course']][int(r['hole'])] = r['pts']
             else: F[r['course']].append([r['kind'], r['near'], r['pts']])
+    # Layouts found by research (research_hole_maps_*.csv: matched to the course each event used) and unchecked GolfCore
+    # candidates (golfcore_candidates_*.csv: lowest priority; a card, where she has one, still has to match)
+    research, cands = {}, {}
+    for pre, dest in (('research_hole_maps', research), ('golfcore_candidates', cands)):
+        for fn in sorted(f for f in os.listdir(d) if f.startswith(pre) and f.endswith('.csv')):
+            for r in csv.DictReader(open(os.path.join(d, fn), encoding='utf-8')):
+                if r['kind'] != 'hole': continue
+                x = dest.setdefault(r['course'], {'H': {}, 'src': 'bluegolf' if r['source'].startswith('BlueGolf') else 'golfcore', 'pars': ''})
+                x['H'][int(r['hole'])] = r['pts']
+                m = re.search(r'pars (\d{18})', r['source'])
+                if m: x['pars'] = m.group(1)
     # BlueGolf layouts saved as hole rows by the golf stats project (bluegolf_hole_maps_*.csv): used where bluegolf.json has none
     for fn in sorted(f for f in os.listdir(d) if f.startswith('bluegolf_hole_maps') and f.endswith('.csv')):
         extra = defaultdict(dict)
@@ -127,8 +138,12 @@ def for_page(root, events, holes, rounds=()):
             if c not in bg or sum(1 for p in bg[c][0].values() if _len(p) > 40) < 9: bg[c] = (hh, [], '')
     out = {}
     for c, s in want.items():
+      rs, cd = research.get(s) or {}, cands.get(s) or {}
       for srcname, HH, FF, bgnote in (('osm', H.get(s, {}), F.get(s, []), ''), ('bluegolf',) + (bg.get(s) or ({}, [], '')),
-                                      ('golfpass',) + (gp.get(s) or ({}, [], ''))):
+                                      (rs.get('src', 'golfcore'), rs.get('H', {}), [], rs.get('pars', '')),
+                                      ('golfpass',) + (gp.get(s) or ({}, [], '')),
+                                      ('golfcore', cd.get('H', {}), [], cd.get('pars', ''))):
+        from_research = bool(rs) and HH is rs.get('H')
         HH = {n: p for n, p in HH.items() if _len(p) > 40}     # drop holes with no real length (missing positions)
         if len(HH) < 9: continue
         lens = {n: _len(p) for n, p in HH.items()}
@@ -137,19 +152,21 @@ def for_page(root, events, holes, rounds=()):
         swap = bool(fixes.get(c, {}).get('swap_nines')) or (b[0] is not None and a[0] is not None and b[0] >= a[0] + 0.25 * a[1]
                                                             and (b[2] == 'yards' or (b[1] >= 14 and b[0] == b[1])))
         good, n, basis = b if swap else a
-        if srcname in ('bluegolf', 'golfpass') and bgnote and len(par[c]) >= 14:
+        if srcname in ('bluegolf', 'golfpass', 'golfcore') and bgnote and len(par[c]) >= 14:
             # BlueGolf gives each hole's par: a matching 18-hole par sequence confirms the course even when her tees
             # (junior tees especially) don't follow the back-tee lengths
             sw_ = (lambda h: h + 9 if h <= 9 else h - 9) if swap else (lambda h: h)
             pm = sum(1 for h, p_ in par[c].items() if 0 < sw_(h) <= len(bgnote) and bgnote[sw_(h) - 1] == str(p_))
             if pm >= len(par[c]) - 1 and (good is None or good < 0.7 * n): good, n, basis = pm, len(par[c]), 'pars match'
-        if good is not None and good < 0.7 * n: continue      # doesn't fit her card: likely the wrong course or routing
+        thr = 0.6 if from_research else 0.7   # research already matched these to the course the event used
+        if good is not None and good < thr * n: continue      # doesn't fit her card: likely the wrong course or routing
         sw = (lambda h: h + 9 if h <= 9 else h - 9) if swap else (lambda h: h)
         inv = {sw(h): h for h in range(1, 19)}                 # map hole -> her hole number
         holes_ = {inv.get(m, m): p for m, p in HH.items()}
         feats = [[k, '|'.join(str(inv.get(int(x), x)) for x in near.split('|') if x), p] for k, near, p in FF]
         note = []
         if srcname == 'bluegolf': note.append('tee and green positions from BlueGolf, without fairway or bunker shapes')
+        if srcname == 'golfcore': note.append('tee and green positions from GolfCore, without fairway or bunker shapes')
         if srcname == 'golfpass': note.append('hole lines and greens from GolfPass (GolfNow GPS); bunkers and water marked where they are, not their full shapes')
         if s != c: note.append(f'map of {s}')
         if swap: note.append('nines numbered the other way round on the map; matched to her card')

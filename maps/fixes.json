@@ -82,5 +82,9 @@
     "par": 72,
     "yards": 6333,
     "why": "NTPGA 2026 round-one report: Grapevine Golf Course (Pecan/Mockingbird), par 36-36, 6,333 yds. Only Mockingbird/Bluebonnet is mapped online, so at best the back nine can be drawn."
+  },
+  "Al Maaden Golf Marrakech": {
+    "use": "Al Maaden GC",
+    "why": "CC's 2025 Q-School rounds 2 and 4 name the course Al Maaden Golf Marrakech; the GolfCore layout filed as Al Maaden GC has the same 18-hole pars as her card."
   }
 }
