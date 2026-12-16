@@ -39,7 +39,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Restore cached OpenStreetMap answers
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: ~/.cache/osm
           key: osm-${{ github.run_id }}
@@ -47,8 +47,17 @@ jobs:
       - name: List courses
         run: python scripts/map_requests.py . caroline > maps/requests.csv
       - name: Fetch and check hole maps
-        run: python scripts/osm_hole_maps.py maps/requests.csv maps/hole_maps.csv maps/report.csv --keep --fixes maps/fixes.json
+        # Stops itself after 200 minutes so there is time to commit; the files are saved every few courses,
+        # and the next run carries on from there.
+        run: timeout 200m python scripts/osm_hole_maps.py maps/requests.csv maps/hole_maps.csv maps/report.csv --keep --fixes maps/fixes.json || echo "Stopped early; saving what was fetched."
+      - name: Save cached OpenStreetMap answers
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.cache/osm
+          key: osm-${{ github.run_id }}
       - name: Commit if anything changed
+        if: always()
         run: |
           git add maps
           if ! git diff --cached --quiet; then

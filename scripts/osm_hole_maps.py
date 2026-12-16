@@ -384,10 +384,28 @@ def build_from(name, hit):
                 holes=len(holes), features=nf, sub_course=pick_cn or '', notes='; '.join(note[:4]) + ('…' if len(note) > 4 else ''))
     return rows, info
 
+def save(rows, report, total):
+    """Write both files. Called after every course, so a run that stops early still keeps what it fetched;
+    courses not reached yet keep their rows from the last run."""
+    done_ = {x['course'] for x in report}
+    old_r = [x for c, xs in SAVE_PRIOR_ROWS.items() if c not in done_ and c in SAVE_NAMES for x in xs]
+    old_p = [x for c, x in SAVE_PRIOR_REP.items() if c not in done_ and c in SAVE_NAMES]
+    tmp = OUT + '.tmp'
+    with open(tmp, 'w', newline='', encoding='utf-8') as f:
+        w = csv.writer(f, lineterminator='\n'); w.writerow(['course', 'hole', 'kind', 'near', 'pts', 'source']); w.writerows(rows + old_r)
+    os.replace(tmp, OUT)
+    keys = ['course', 'status', 'reason', 'card_fit', 'card_holes', 'nines', 'osm', 'osm_name', 'matched_by', 'name_score', 'km_from_given', 'holes', 'features', 'sub_course', 'notes']
+    with open(REP + '.tmp', 'w', newline='', encoding='utf-8') as f:
+        w = csv.DictWriter(f, fieldnames=keys, lineterminator='\n', extrasaction='ignore'); w.writeheader(); w.writerows(report + old_p)
+    os.replace(REP + '.tmp', REP)
+SAVE_PRIOR_ROWS, SAVE_PRIOR_REP, OUT, REP, SAVE_NAMES = {}, {}, '', '', set()
+
 if __name__ == '__main__':
     req, out, rep = sys.argv[1:4]
+    OUT, REP = out, rep
     if '--fixes' in sys.argv: FIX.update({k: v for k, v in json.load(open(sys.argv[sys.argv.index('--fixes') + 1])).items() if not k.startswith('_')})
     R = list(csv.DictReader(open(req, encoding='utf-8')))
+    SAVE_NAMES.update(r['course'] for r in R)
     for r in R:
         yd = {i + 1: int(y) for i, y in enumerate((r.get('card_yards') or '').split(',')) if y.strip().isdigit()}
         par = {i + 1: int(p) for i, p in enumerate(r.get('card_pars') or '') if p.isdigit()}
@@ -396,10 +414,12 @@ if __name__ == '__main__':
     if '--keep' in sys.argv and os.path.exists(out) and os.path.exists(rep):
         for x in csv.DictReader(open(out, encoding='utf-8')): keep_rows.setdefault(x['course'], []).append([x[k] for k in ['course', 'hole', 'kind', 'near', 'pts', 'source']])
         for x in csv.DictReader(open(rep, encoding='utf-8')):
-            prior[x['course']] = x
+            prior[x['course']] = x; SAVE_PRIOR_REP[x['course']] = x
             if x['status'] == 'ok' and x.get('card_fit') and float(x['card_fit']) >= 0.85 and x['course'] not in FIX: keep_rep[x['course']] = x
+    SAVE_PRIOR_ROWS.update(keep_rows)
     rows, report, done = [], [], {}
-    for r in R:
+    for k_, r in enumerate(R):
+        if k_ and k_ % 5 == 0: save(rows, report, len(R)); print(f'-- {k_}/{len(R)} courses, saved', flush=True)
         name = r['course']
         if name in keep_rep and name in keep_rows:
             rows += keep_rows[name]; report.append(keep_rep[name]); print('kept   ', name, flush=True); continue
@@ -427,9 +447,5 @@ if __name__ == '__main__':
         if info['card_fit'] is not None: info['card_fit'] = round(info['card_fit'], 2)
         report.append(dict(course=name, status=st, reason=reason, **info))
         print(f"{st:7} {name} -> {info['osm_name']} ({info['osm']}, {info['matched_by']}, {info['km_from_given']} km) holes {info['holes']} feats {info['features']} {info['sub_course']} {info['notes']}", flush=True)
-    with open(out, 'w', newline='', encoding='utf-8') as f:
-        w = csv.writer(f, lineterminator='\n'); w.writerow(['course', 'hole', 'kind', 'near', 'pts', 'source']); w.writerows(rows)
-    keys = ['course', 'status', 'reason', 'card_fit', 'card_holes', 'nines', 'osm', 'osm_name', 'matched_by', 'name_score', 'km_from_given', 'holes', 'features', 'sub_course', 'notes']
-    with open(rep, 'w', newline='', encoding='utf-8') as f:
-        w = csv.DictWriter(f, fieldnames=keys, lineterminator='\n', extrasaction='ignore'); w.writeheader(); w.writerows(report)
+    save(rows, report, len(R))
     print(len(rows), 'rows;', sum(1 for x in report if x['status'] == 'ok'), 'ok,', sum(1 for x in report if x['status'] == 'partial'), 'partial,', sum(1 for x in report if x['status'] in ('none', 'skipped')), 'none or skipped')
