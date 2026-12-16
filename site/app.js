@@ -255,9 +255,11 @@ function drawRounds() {
   const m = { t: 12, r: 14, b: 26, l: 40 };
   let [x0, x1] = d3.extent(rs, (p) => p.x);
   if (+x0 === +x1) { x0 = d3.utcDay.offset(x0, -20); x1 = d3.utcDay.offset(x1, 20); }
-  const x = d3.scaleUtc().domain([x0, x1]).nice().range([m.l, W - m.r]);
-  const y = d3.scaleLinear().domain([d3.min(rs, (p) => p.r.sc) - 1, d3.max(rs, (p) => p.r.sc) + 1]).nice().range([H - m.b, m.t]);
+  const zz = fig._zoom;   // set by dragging a box on the chart (zoomBrush)
+  const x = d3.scaleUtc().domain(zz ? zz.x : [x0, x1]).range([m.l, W - m.r]); if (!zz) x.nice();
+  const y = d3.scaleLinear().domain(zz ? zz.y : [d3.min(rs, (p) => p.r.sc) - 1, d3.max(rs, (p) => p.r.sc) + 1]).range([H - m.b, m.t]); if (!zz) y.nice();
   const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`);
+  svg.append('defs').append('clipPath').attr('id', 'rounds-clip').append('rect').attr('x', m.l).attr('y', m.t).attr('width', Math.max(0, W - m.l - m.r)).attr('height', Math.max(0, H - m.t - m.b));
   svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r)).tickFormat(''));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(6).tickSizeOuter(0));
   svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(narrow ? 4 : Math.min(12, Math.floor(W / 90))).tickSizeOuter(0));
@@ -265,7 +267,7 @@ function drawRounds() {
     svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(72)).attr('y2', y(72)).style('stroke', 'var(--under)').style('stroke-dasharray', '4 4').style('opacity', 0.7);
     svg.append('text').attr('class', 'lab').attr('x', m.l + 6).attr('y', y(72) - 5).style('fill', 'var(--under)').text('Par 72');
   }
-  svg.append('g').selectAll('circle').data(rs).join('circle')
+  svg.append('g').attr('clip-path', 'url(#rounds-clip)').selectAll('circle').data(rs).join('circle')
     .attr('cx', (p) => x(p.x)).attr('cy', (p) => y(p.r.sc)).attr('r', narrow ? 2.6 : 3.4)
     .style('fill', (p) => col(p.e.era)).style('fill-opacity', 0.72).style('cursor', 'pointer')
     .on('pointerenter pointermove', (evt, p) => tipShow(fig, evt, `<b>${esc(p.e.ev)}</b><span>${esc(fD(pD(p.e.d)))} · round ${p.r.rn}</span><br>${p.r.sc}${p.r.tp != null ? ' (' + tp(p.r.tp) + ')' : ''} · finish ${esc(p.e.pos || '—')}`))
@@ -273,10 +275,11 @@ function drawRounds() {
     .on('click', (evt, p) => focusEvent(p.e));
   if (rs.length >= 10) {
     const avg = rs.map((p, i) => ({ x: p.x, v: d3.mean(rs.slice(Math.max(0, i - 9), i + 1), (q) => q.r.sc) }));
-    svg.append('path').attr('d', d3.line().x((d) => x(d.x)).y((d) => y(d.v)).curve(d3.curveMonotoneX)(avg))
+    svg.append('path').attr('clip-path', 'url(#rounds-clip)').attr('d', d3.line().x((d) => x(d.x)).y((d) => y(d.v)).curve(d3.curveMonotoneX)(avg))
       .style('fill', 'none').style('stroke', 'var(--ink)').style('stroke-width', 2).style('opacity', 0.75);
   }
   fig.replaceChildren(svg.node());
+  zoomBrush(fig, x, y, m, W, H, drawRounds);
 }
 
 /* ---------------- map ---------------- */
@@ -606,7 +609,7 @@ function render() {
   curIds = filtOn() ? ids : null;
   $('#f-count').textContent = `Showing ${ev.length} of ${D.events.length} events`;
   if (mapSel && !ev.some((e) => (mapSel.type === 'k' ? e.ll && e.ll.join(',') === mapSel.id : inSel(e)))) mapSel = null;
-  renderPlates(); renderTabs(); drawEvents(); drawRounds(); drawMap(); renderPanel(); renderScoring(); renderScSelect(); renderMatches(); renderResults(); renderCoverage(); renderWidgets(); renderWidgets2(); renderSplits(); renderField(); renderFieldWidgets();
+  renderPlates(); renderTabs(); drawEvents(); drawRounds(); drawMap(); renderPanel(); renderScoring(); renderScSelect(); renderMatches(); renderResults(); renderCoverage(); renderWidgets(); renderWidgets2(); renderSplits(); renderField(); renderFieldWidgets(); renderDec();
   if (booted) renderFiltered();
 }
 // widgets built from the weekly update's per-event lists; they follow the filters too (first drawn at start-up below)
@@ -687,10 +690,11 @@ function renderSeason() {
   const base = D.events.filter((e) => eraIn(e.era) && qMatch(e));
   const years = [...new Set(base.map((e) => e.d.slice(0, 4)))].sort().reverse();
   const sel = $('#season-year');
-  if (!years.length) { sel.innerHTML = ''; $('#season-card').innerHTML = '<div class="empty">No events in this filter.</div>'; return; }
+  if (!years.length) { sel.innerHTML = ''; $('#season-card').innerHTML = '<div class="empty">No events in this filter.</div>'; renderRecap(null); return; }
   if (F.year !== 'All' && years.includes(F.year)) seasonSel = F.year;
   if (!years.includes(seasonSel)) seasonSel = years[0];
   sel.innerHTML = years.map((y) => `<option${y === seasonSel ? ' selected' : ''}>${y}</option>`).join('');
+  renderRecap(seasonSel);
   const s = seasonStats(seasonSel);
   const prevY = years[years.indexOf(seasonSel) + 1];
   const p = prevY ? seasonStats(prevY) : null;
@@ -902,7 +906,7 @@ function renderCourses() {
   const hs = cards.flatMap(holeRows);
   const holeAvg = hs.length ? d3.range(1, 19).map((h) => { const x = hs.filter((k) => k.h === h); return { h, par: x[0] && x[0].par, v: x.length ? d3.mean(x, (k) => k.d) : null }; }) : [];
   const repeat = g.filter(([, v]) => v.length > 1).length;
-  $('#course-card').innerHTML = `<div class="ministats">
+  $('#course-card').innerHTML = `${grassLine(courseSel)}<div class="ministats">
       <div><span class="k">Visits</span><b>${es.length}</b><span class="s">${esc(es[es.length - 1].d.slice(0, 4))}${es.length > 1 ? '–' + esc(es[0].d.slice(0, 4)) : ''}</span></div>
       <div><span class="k">Rounds</span><b>${rs.length}</b><span class="s">${cards.length} with scorecards</span></div>
       <div><span class="k">Stroke average</span><b>${rs.length ? d3.mean(rs, (r) => r.sc).toFixed(2) : '—'}</b><span class="s">${rs.filter((r) => r.tp != null).length ? signed(d3.mean(rs.filter((r) => r.tp != null), (r) => r.tp)) + ' to par' : ''}</span></div>
@@ -912,6 +916,7 @@ function renderCourses() {
     ${holeAvg.length ? `<div class="holestrip" aria-label="Average to par on each hole">${holeAvg.map((h) => `<span class="${h.v < 0 ? 'u' : h.v > 0.3 ? 'o' : ''}" title="Hole ${h.h}, par ${h.par}: ${signed(h.v)}"><i>${h.h}</i>${signed(h.v, 1)}</span>`).join('')}</div><p class="hint">Average to par on each hole across her ${cards.length} scorecard rounds here.</p>` : ''}
     <table class="mini-t"><thead><tr><th>Date</th><th>Event</th><th class="n">Finish</th><th class="n">Rounds</th><th class="n">To par</th></tr></thead><tbody>${es.map((e) => `<tr><td>${esc(fD(pD(e.d)))}</td><td>${evLink(e)}</td><td class="n"><b class="${e.win ? 'u' : ''}">${esc(e.pos || '')}</b></td><td class="n">${esc(e.r.join('-'))}</td><td class="n"><span class="${uCls(e.tp)}">${tp(e.tp)}</span></td></tr>`).join('')}</tbody></table>
     <p class="hint">${repeat} course${repeat === 1 ? '' : 's'} in this filter she has played more than once. Venue names come from each event's source, so the same club can appear under two spellings.</p>`;
+  renderCourseMap();
 }
 
 /* ---------- head to head ---------- */
@@ -1030,7 +1035,7 @@ function renderWidgets() {
 }
 function bindWidgets() {
   $('#season-year').addEventListener('change', (e) => { seasonSel = e.target.value; renderSeason(); });
-  $('#course-sel').addEventListener('change', (e) => { courseSel = e.target.value; renderCourses(); });
+  $('#course-sel').addEventListener('change', (e) => { courseSel = e.target.value; cmHole = null; cmRound = ''; renderCourses(); });
   let t = null;
   $('#h2h-q').addEventListener('input', (e) => { clearTimeout(t); t = setTimeout(() => { h2hQ = e.target.value.trim(); renderH2H(); }, 120); });
   $('#cal').addEventListener('click', (ev) => {
@@ -1250,6 +1255,22 @@ function renderRecords() {
   });
   const mostB = indCards(ind).map((r) => ({ r, b: holeRows(r).filter((h) => h.d < 0).length })).sort((a, b) => b.b - a.b)[0];
   if (mostB) recs.push(['Most birdies or better in a round', String(mostB.b), E(mostB.r.id), `R${mostB.r.rn}`]);
+  {   // streaks inside a round, bogey-free nines, best month (Dec 2026)
+    let pr = { n: 0 }, br = { n: 0 }, bfN = 0, bfLast = null;
+    indCards(ind).forEach((r) => {
+      const h = holeRows(r); let a = 0, b = 0, sa = 0, sb = 0;
+      h.forEach((x, i) => {
+        if (x.d <= 0) { if (!a) sa = i; a++; if (a > pr.n) pr = { n: a, r, from: sa + 1, to: i + 1 }; } else a = 0;
+        if (x.d < 0) { if (!b) sb = i; b++; if (b > br.n) br = { n: b, r, from: sb + 1, to: i + 1 }; } else b = 0;
+      });
+      [h.slice(0, 9), h.slice(9)].forEach((nine) => { if (nine.every((x) => x.d <= 0)) { bfN++; const e = E(r.id); if (!bfLast || e.d > bfLast.e.d || (e.d === bfLast.e.d && r.rn > bfLast.r.rn)) bfLast = { e, r }; } });
+    });
+    if (pr.n >= 6) recs.push(['Longest par-or-better run', `${pr.n} holes`, E(pr.r.id), `R${pr.r.rn}, holes ${pr.from}–${pr.to}`]);
+    if (br.n >= 2) recs.push(['Most birdies or better in a row', String(br.n), E(br.r.id), `R${br.r.rn}, holes ${br.from}–${br.to}`]);
+    if (bfN) recs.push(['Bogey-free nines', String(bfN), bfLast.e, `latest: R${bfLast.r.rn}`]);
+    const bm = d3.rollups(withTp, (v) => ({ n: v.length, v: d3.mean(v, (r) => r.tp) }), (r) => E(r.id).d.slice(0, 7)).filter(([, x]) => x.n >= 4).sort((a, b) => a[1].v - b[1].v)[0];
+    if (bm) recs.push(['Best month', `${signed(bm[1].v)} a round`, null, `${fMY(pD(bm[0] + '-01'))} · ${bm[1].n} rounds to par`]);
+  }
   const big = cur.ev.filter((e) => e.tp != null && e.r.length >= 3).sort((a, b) => a.tp - b.tp)[0];
   if (big) recs.push(['Lowest event total to par', `${big.tot} (${tp(big.tp)})`, big, `finished ${big.pos}`]);
   let run = 0, bestRun = { n: 0 };
@@ -1261,7 +1282,7 @@ function renderRecords() {
   const ms = cur.ms.filter((m) => m.outcome === 'W' && /(\d+)&(\d+)/.test(m.result)).sort((a, b) => +b.result.split('&')[0] - +a.result.split('&')[0])[0];
   if (ms) recs.push(['Biggest match-play win', ms.result, E(ms.event_id), `vs ${ms.opponent}`]);
   ['LET', 'LPGA', 'Major'].forEach((c) => { const b = cur.ev.filter((e) => (e.cat === c || (c === 'LPGA' && e.tour.includes('LPGA') && e.cat !== 'Major')) && e.pn && !/team,|w\//i.test(e.ev)).sort((a, b) => a.pn - b.pn)[0]; if (b) recs.push([`Best ${c === 'Major' ? 'major' : c} finish`, b.pos, b, '']); });
-  $('#records-body').innerHTML = `<table class="mini-t rec"><thead><tr><th>Record</th><th class="n">Mark</th><th>Event</th></tr></thead><tbody>${recs.map(([k, v, e, s]) => `<tr><td><b class="pk">${esc(k)}</b></td><td class="n big">${esc(v)}</td><td>${e ? evLink(e) : ''} <span class="sub">${e ? esc(e.d.slice(0, 4)) : ''}${s ? ' · ' + esc(s) : ''}</span></td></tr>`).join('')}</tbody></table><p class="hint">Inside the current filters. Multi-round records use consecutive rounds of one event with a known par.</p>`;
+  $('#records-body').innerHTML = `<table class="mini-t rec"><thead><tr><th>Record</th><th class="n">Mark</th><th>Event</th></tr></thead><tbody>${recs.map(([k, v, e, s]) => `<tr><td><b class="pk">${esc(k)}</b></td><td class="n big">${esc(v)}</td><td>${e ? evLink(e) : ''} <span class="sub">${e ? esc(e.d.slice(0, 4)) : ''}${s ? (e ? ' · ' : '') + esc(s) : ''}</span></td></tr>`).join('')}</tbody></table><p class="hint">Inside the current filters. Multi-round records use consecutive rounds of one event with a known par.</p>`;
 }
 
 function renderWidgets2() { drawField(); renderStatus(); renderConditions(); renderTeam(); renderRecords(); }
@@ -1316,6 +1337,11 @@ const DIMS = {
   wind: { label: 'Wind (daily max)', f: (h) => (!h.wx ? 'No weather stored' : h.wx.w < 15 ? 'Calm (< 15 km/h)' : h.wx.w < 25 ? 'Breezy (15–24)' : 'Windy (25+)'), wx: true },
   temp: { label: 'Temperature (daily max)', f: (h) => (!h.wx ? 'No weather stored' : h.wx.t < 18 ? 'Cool (< 18°C)' : h.wx.t < 28 ? 'Mild (18–27°C)' : 'Hot (28°C +)'), wx: true },
   rain: { label: 'Rain', f: (h) => (!h.wx ? 'No weather stored' : h.wx.r > 2 ? 'Wet (> 2 mm)' : 'Dry'), wx: true },
+  month: { label: 'Month', f: (h) => MONTHS[+h.e.d.slice(5, 7) - 1], order: MONTHS },
+  ggreen: { label: 'Green grass', f: (h) => (grassOf(h.e) || {}).gg || 'Unknown' },
+  gfair: { label: 'Fairway grass', f: (h) => (grassOf(h.e) || {}).fg || 'Unknown' },
+  nine: { label: 'Front or back nine', f: (h) => (h.hole <= 9 ? 'Front nine' : 'Back nine'), order: ['Front nine', 'Back nine'] },
+  hdiff: { label: 'How hard the hole played (field)', f: (h) => { const f = fOf(h); return f == null ? 'No field scores' : f < -0.1 ? 'Easy (field under par)' : f > 0.25 ? 'Hard (field +0.25 or worse)' : 'Middle'; }, order: ['Easy (field under par)', 'Middle', 'Hard (field +0.25 or worse)', 'No field scores'] },
 };
 const METRICS = {
   avg: { label: 'Average to par per hole', v: (hs) => d3.mean(hs, (h) => h.d), fmt: (v) => signed(v), div: true },
@@ -1323,6 +1349,8 @@ const METRICS = {
   parp: { label: 'Par or better %', v: (hs) => hs.filter((h) => h.d <= 0).length / hs.length, fmt: (v) => pc(v), good: 1 },
   bog: { label: 'Bogey or worse %', v: (hs) => hs.filter((h) => h.d > 0).length / hs.length, fmt: (v) => pc(v), good: -1 },
   dbl: { label: 'Double bogey or worse %', v: (hs) => hs.filter((h) => h.d > 1).length / hs.length, fmt: (v) => pc(v), good: -1 },
+  vf: { label: 'Against the field per hole', v: (hs) => { const x = hs.filter((h) => fOf(h) != null); return x.length ? d3.mean(x, (h) => fOf(h) - h.d) : null; }, cnt: (hs) => hs.filter((h) => fOf(h) != null).length, fmt: (v) => (v == null ? '–' : signed(v)), good: 1 },
+  n: { label: 'Holes played', v: (hs) => hs.length, fmt: (v) => fmtN(v), plain: true },
 };
 function initSplits() {
   const opt = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.label)}</option>`).join('');
@@ -1337,24 +1365,26 @@ function renderSplits() {
   const box = $('#splits-out');
   if (!hs.length) { box.innerHTML = '<div class="empty">No hole-by-hole cards in this filter.</div>'; return; }
   const all = Mt.v(hs);
+  if (all == null) { box.innerHTML = '<div class="empty">No holes with every player\'s scores stored in this filter.</div>'; return; }
+  const cnt = (v) => (Mt.cnt ? Mt.cnt(v) : v.length);
   const keys = (dim) => { const ks = [...new Set(hs.map(dim.f))]; return dim.order ? dim.order.filter((k) => ks.includes(k)).concat(ks.filter((k) => !dim.order.includes(k))) : ks.sort(); };
   const rk = keys(R), ck = C ? keys(C) : ['All'];
   const grid = new Map(); hs.forEach((h) => { const k = R.f(h) + '|' + (C ? C.f(h) : 'All'); (grid.get(k) || grid.set(k, []).get(k)).push(h); });
   const MIN = 18;
   const cells = [];
-  const span = d3.max([...grid.values()].filter((v) => v.length >= MIN), (v) => Math.abs(Mt.v(v) - all)) || 0.1;
+  const span = d3.max([...grid.values()].filter((v) => cnt(v) >= MIN && Mt.v(v) != null), (v) => Math.abs(Mt.v(v) - all)) || 0.1;
   const bg = (v) => { const z = (v - all) / span * (Mt.div ? 1 : Mt.good) * (Mt.div ? -1 : 1); const a = Math.min(Math.abs(z), 1) * 0.55; return z > 0 ? `rgba(170,21,27,${a})` : `rgba(28,25,23,${a * 0.8})`; };
   let html = `<div class="scroll"><table class="mini-t split"><thead><tr><th>${esc(R.label)}</th>${ck.map((c) => `<th class="n">${esc(c)}</th>`).join('')}${C ? '<th class="n">All</th>' : ''}</tr></thead><tbody>`;
   rk.forEach((r) => {
     html += `<tr><td>${esc(r)}</td>`;
-    ck.forEach((c) => { const v = grid.get(r + '|' + c); if (!v) { html += '<td class="n muted">–</td>'; return; } const x = Mt.v(v); if (v.length >= MIN) cells.push({ r, c, x, n: v.length }); html += `<td class="n${v.length < MIN ? ' thin' : ''}" style="${v.length >= MIN ? `background:${bg(x)}` : ''}" title="${v.length} holes"><b>${Mt.fmt(x)}</b><span class="nn">${v.length}</span></td>`; });
-    if (C) { const v = hs.filter((h) => R.f(h) === r); html += `<td class="n tot"><b>${Mt.fmt(Mt.v(v))}</b><span class="nn">${v.length}</span></td>`; }
+    ck.forEach((c) => { const v = grid.get(r + '|' + c); if (!v) { html += '<td class="n muted">–</td>'; return; } const x = Mt.v(v), n_ = cnt(v); if (n_ >= MIN && x != null) cells.push({ r, c, x, n: n_ }); html += `<td class="n${n_ < MIN ? ' thin' : ''}" style="${n_ >= MIN && x != null && !Mt.plain ? `background:${bg(x)}` : ''}" title="${n_} holes"><b>${Mt.fmt(x)}</b><span class="nn">${n_}</span></td>`; });
+    if (C) { const v = hs.filter((h) => R.f(h) === r); html += `<td class="n tot"><b>${Mt.fmt(Mt.v(v))}</b><span class="nn">${cnt(v)}</span></td>`; }
     html += '</tr>';
   });
   html += `</tbody></table></div><p class="hint">Each cell: ${esc(Mt.label.toLowerCase())}, then the number of holes. Red is better than her overall ${Mt.fmt(all)} across ${hs.length.toLocaleString()} holes, dark is worse; cells under ${MIN} holes are left unshaded. Turf is estimated from each course's climate (links by name), because the tours don't publish grass type.</p>`;
   const anyWx = hs.some((h) => h.wx);
   if ((R.wx || (C && C.wx)) && !anyWx) html += `<p class="hint"><b>No weather stored yet.</b> The weekly update fills it from Open-Meteo, 40 events a run.</p>`;
-  const sig = cells.filter((c) => c.n >= 40).map((c) => ({ ...c, gap: (c.x - all) * (Mt.div ? -1 : Mt.good) })).sort((a, b) => b.gap - a.gap);
+  const sig = (Mt.plain ? [] : cells).filter((c) => c.n >= 40).map((c) => ({ ...c, gap: (c.x - all) * (Mt.div ? -1 : Mt.good) })).sort((a, b) => b.gap - a.gap);
   if (sig.length > 3) {
     const li = (c) => `<li><b>${esc(c.r)}${C ? ' · ' + esc(c.c) : ''}</b>: ${Mt.fmt(c.x)} <span class="sub">(${c.n} holes)</span></li>`;
     html += `<div class="grid2 tight"><div><h3>Strongest</h3><ul class="mini plain">${sig.slice(0, 3).map(li).join('')}</ul></div><div><h3>Weakest</h3><ul class="mini plain">${sig.slice(-3).reverse().map(li).join('')}</ul></div></div>`;
@@ -2361,7 +2391,7 @@ let rivDb = null, rivRounds = (D.rivalry && D.rivalry.rounds) || [], rivLive = f
 const VIEWS = {
   overview: ['now', 'week', 'season', 'status', 'tracker', 'ranking', 'olympics'],
   results: ['map', 'calendar', 'events', 'rounds', 'results', 'matchplay', 'earnings', 'milestones'],
-  stats: ['profile', 'partgame', 'scoring', 'splits', 'clutch', 'situations', 'courses', 'conditions', 'travel', 'flights', 'records'],
+  stats: ['profile', 'partgame', 'scoring', 'splits', 'clutch', 'situations', 'courses', 'bestholes', 'conditions', 'travel', 'flights', 'records'],
   field: ['field', 'replay', 'margins', 'vsfield', 'strength', 'h2hladder', 'partners'],
   predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],
   cards: ['scorecards'],
@@ -2387,7 +2417,7 @@ function showTab(t, keepScroll) {
   document.querySelectorAll('.viewtabs [data-view]').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === t));
   if (riv) renderRivalry(); else renderJump();
   if (!keepScroll) window.scrollTo(0, 0);
-  try { history.replaceState(null, '', t === 'overview' ? location.pathname + location.search : '#' + (riv ? 'cc-vs-sawyer' : t)); } catch (e) { /* not allowed here */ }
+  syncHash();
 }
 // a jump to a section on another tab (e.g. "open the scorecard") switches tabs first
 {
@@ -2490,7 +2520,7 @@ async function initRivalry() {
     try { const id = `${r.date}-${Math.random().toString(36).slice(2, 8)}`; await rivDb.collection('rivalry').doc(id).set(r); ev.target.reset(); msg.textContent = 'Saved.'; }
     catch (e) { msg.textContent = 'Could not save: you may not have permission to add to this page.'; }
   });
-  const h = location.hash.slice(1);
+  const h = location.hash.slice(1).split('?')[0];
   showTab(h === 'cc-vs-sawyer' ? 'riv' : VIEWS[h] ? h : 'overview', true);
   renderRivalry();
   $('#riv-dl').addEventListener('click', () => {
@@ -3215,7 +3245,680 @@ function renderOlyProj() {
   }, 30);
 }
 
-initFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang(); booted = true;
+/* =====================================================================
+   Dec 2026, ideas borrowed from Sawyer's own year-in-review dashboard: shareable filtered links,
+   where she gains and loses strokes on the field, score mix with an "All holes" baseline, what
+   happens on the next hole, best and worst holes, course length and weather against her scoring,
+   a season recap, more records, sortable tables and drag-to-zoom on the busy scatters.
+   ===================================================================== */
+const grassOf = (e) => (e && (D.grass || {})[e.course]) || null;
+const CONF_LABEL = { confirmed: 'confirmed', listed: 'listed in a course directory', likely: 'likely' };
+function grassLine(course) {
+  const g = (D.grass || {})[course]; if (!g) return '';
+  return `<p class="grassline"><span class="k">Greens</span> <b>${esc(g.g)}</b> <span class="k">Fairways</span> <b>${esc(g.f)}</b> <span class="conf ${esc(g.conf)}">${esc(CONF_LABEL[g.conf] || g.conf)}</span>${g.src ? ` <a href="${esc(g.src)}" target="_blank" rel="noopener">source</a>` : ''}${g.note ? ` <span class="sub">${esc(g.note)}</span>` : ''}</p>`;
+}
+function renderGrass() {
+  const box = $('#grass-out'); if (!box) return;
+  const rs = cur.rs.filter((r) => indiv(r) && r.tp != null).map((r) => ({ r, g: grassOf(byId.get(r.id)), sg: sgRound.get(r.id + '|' + r.rn) })).filter((x) => x.g);
+  if (!rs.length) { box.innerHTML = '<div class="empty">No rounds with a par in this filter.</div>'; return; }
+  const tbl = (title, key) => {
+    const g = d3.rollups(rs, (v) => { const f = v.filter((x) => x.sg != null); return { n: v.length, tp: d3.mean(v, (x) => x.r.tp), sg: f.length >= 3 ? d3.mean(f, (x) => x.sg) : null, nf: f.length, known: v.filter((x) => x.g.basis !== 'rule').length / v.length, courses: new Set(v.map((x) => byId.get(x.r.id).course)).size }; }, (x) => x.g[key]).sort((a, b) => b[1].n - a[1].n);
+    return `<div><h3>${title}</h3><div class="scroll"><table class="mini-t"><thead><tr><th>Grass</th><th class="n">Rounds</th><th class="n">Courses</th><th class="n">To par a round</th><th class="n">Vs field a round</th><th class="n">Looked up</th></tr></thead><tbody>${g.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td class="n">${v.n}</td><td class="n">${v.courses}</td><td class="n"><span class="${v.tp < 0 ? 'u' : ''}">${signed(v.tp)}</span></td><td class="n">${v.sg != null ? `<span class="${v.sg > 0 ? 'u' : ''}">${signed(v.sg)}</span> <span class="sub">(${v.nf})</span>` : '–'}</td><td class="n">${pc(v.known)}</td></tr>`).join('')}</tbody></table></div></div>`;
+  };
+  const known = rs.filter((x) => x.g.basis !== 'rule').length;
+  box.innerHTML = `<div class="grid2 tight">${tbl('Greens', 'gg')}${tbl('Fairways', 'fg')}</div><p class="hint">Her scoring by the grass she played on, from ${rs.length} rounds. ${pc(known / rs.length)} of them are on courses whose grass has been looked up (confirmed by the club, or listed in a course directory such as GolfPass); the rest use the usual grass for that region, so treat those rows as a guess. Vs field is strokes a round better (plus) than the field, where the field's scores are stored. Course history shows each course's grass and source.</p>`;
+}
+const fOf = (h) => { const a = ((D.field || {}).holes || {})[h.id + '|' + h.rn]; return a && a[h.hole - 1] != null ? a[h.hole - 1] : null; };
+const sgRound = new Map(((D.field || {}).rounds || []).filter((r) => r.sg != null).map((r) => [r.id + '|' + r.rn, r.sg]));
+const SCORE_CATS = [
+  { k: 'Eagle or better', f: (d) => d <= -2, c: 'var(--sc-eagle)' },
+  { k: 'Birdie', f: (d) => d === -1, c: 'var(--sc-birdie)' },
+  { k: 'Par', f: (d) => d === 0, c: 'var(--sc-par)' },
+  { k: 'Bogey', f: (d) => d === 1, c: 'var(--sc-bogey)' },
+  { k: 'Double bogey or worse', f: (d) => d >= 2, c: 'var(--sc-dbl)' },
+];
+const mixOf = (ds) => SCORE_CATS.map((c) => ds.filter(c.f).length / ds.length);
+const mixLegend = () => `<div class="legend mixleg">${SCORE_CATS.map((c) => `<span><i style="background:${c.c}"></i>${c.k}</span>`).join('')}</div>`;
+// one 100% bar of her score mix; base = the "All holes" mix, drawn as black ticks so each row reads against her normal
+function stackRow(label, ds, base, right, cls = '') {
+  const m = mixOf(ds);
+  let acc = 0, ticks = '';
+  const segs = m.map((v, i) => { const s = v ? `<span class="seg" data-i="${i}" style="left:${(100 * acc).toFixed(2)}%;width:${(100 * v).toFixed(2)}%;background:${SCORE_CATS[i].c}" title="${SCORE_CATS[i].k}: ${pc(v)} of ${ds.length} holes">${v >= 0.08 ? pc(v) : ''}</span>` : ''; acc += v; return s; }).join('');
+  if (base) { let b = 0; base.slice(0, -1).forEach((v) => { b += v; if (b > 0.004 && b < 0.996) ticks += `<span class="btick" style="left:${(100 * b).toFixed(2)}%"></span>`; }); }
+  return `<div class="stk ${cls}"><span class="lbl">${esc(label)}</span><span class="trk"><span class="segs">${segs}</span>${ticks}</span><span class="num">${right}</span></div>`;
+}
+const sortGroups = (g, dim) => g.sort((a, b) => {
+  if (dim.order) { const i = dim.order.indexOf(a[0]), j = dim.order.indexOf(b[0]); if (i !== j) return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); }
+  return String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true });
+});
+
+/* ---------- 1. filters in the address, so a filtered view can be shared ---------- */
+function fq() {
+  const p = new URLSearchParams();
+  if (F.era !== 'All') p.set('era', F.era.join(','));
+  if (F.year !== 'All') p.set('y', F.year);
+  if (F.month !== 'All') p.set('m', F.month);
+  if (F.tq.length) p.set('t', F.tq.map((x) => `${x.k}:${x.v}`).join('|'));
+  const s = p.toString();
+  return s ? '?' + s : '';
+}
+function syncHash() {
+  const v = curView === 'riv' ? 'cc-vs-sawyer' : curView, q = curView === 'riv' ? '' : fq();
+  const h = v === 'overview' && !q ? location.pathname + location.search : '#' + v + q;
+  try { history.replaceState(null, '', h); } catch (e) { /* not allowed in this viewer */ }
+  const b = $('#f-link'); if (b) b.hidden = !q;
+}
+function readHashFilters() {
+  const q = location.hash.slice(1).split('?')[1]; if (!q) return;
+  const p = new URLSearchParams(q);
+  const era = (p.get('era') || '').split(',').filter((e) => ERAS.includes(e));
+  if (era.length) { F.era = era; eraChips(); }
+  const y = p.get('y'); if (y && [...$('#f-year').options].some((o) => o.value === y)) { F.year = y; $('#f-year').value = y; }
+  const m = p.get('m'); if (m && +m >= 1 && +m <= 12) { F.month = String(+m); $('#f-month').value = String(+m); }
+  const t = (p.get('t') || '').split('|').map((s) => { const i = s.indexOf(':'); return i > 0 ? { k: s.slice(0, i), v: s.slice(i + 1) } : null; }).filter((x) => x && ['ev', 'course', 'text'].includes(x.k) && x.v);
+  if (t.length) { F.tq = t; tqChips(); }
+}
+
+/* ---------- 2. where she gains and loses strokes on the field ---------- */
+const WF_HTYPE_ORDER = [3, 4, 5].flatMap((p) => ['Short', 'Mid-length', 'Long'].map((l) => `${l} par ${p}s`)).concat([3, 4, 5].map((p) => `Par ${p}s, yardage unknown`));
+const WF_DIMS = {
+  htype: { label: 'Type of hole', hole: true, order: WF_HTYPE_ORDER, f: (h) => { const c = LEN_CUT[h.par]; if (!h.yd || !c) return `Par ${h.par}s, yardage unknown`; return `${h.yd < c[0] ? 'Short' : h.yd < c[1] ? 'Mid-length' : 'Long'} par ${h.par}s`; } },
+  res: { label: 'Her score on the hole', hole: true, order: ['Eagles', 'Birdies', 'Pars', 'Bogeys', 'Doubles or worse'], f: (h) => (h.d <= -2 ? 'Eagles' : h.d === -1 ? 'Birdies' : h.d === 0 ? 'Pars' : h.d === 1 ? 'Bogeys' : 'Doubles or worse') },
+  hdiff: { label: 'How hard the hole played', hole: true, order: ['Easy holes (field under par)', 'Middle holes', 'Hard holes (field +0.25 or worse)'], f: (h) => { const f = fOf(h); return f < -0.1 ? 'Easy holes (field under par)' : f > 0.25 ? 'Hard holes (field +0.25 or worse)' : 'Middle holes'; } },
+  stretch: { label: 'Stretch of the round', hole: true, order: ['Holes 1–6', 'Holes 7–12', 'Holes 13–18'], f: (h) => (h.hole <= 6 ? 'Holes 1–6' : h.hole <= 12 ? 'Holes 7–12' : 'Holes 13–18') },
+  rround: { label: 'Round of the event', f: (r) => `Round ${r.rn}` },
+  rtier: { label: 'Tour or level', order: Object.values(TIER_LABEL), f: (r) => TIER_LABEL[TIER_OF(byId.get(r.id))] },
+  rseason: { label: 'Season', f: (r) => byId.get(r.id).d.slice(0, 4) },
+  rgreen: { label: 'Green grass', f: (r) => (grassOf(byId.get(r.id)) || {}).gg || 'Unknown' },
+  rfair: { label: 'Fairway grass', f: (r) => (grassOf(byId.get(r.id)) || {}).fg || 'Unknown' },
+};
+let wfDim = null;
+function renderWaterfall() {
+  const fig = $('#fig-wf'); if (!fig) return;
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const hs = buildHoles().filter((h) => ids.has(h.id) && fOf(h) != null);
+  const nHoleRounds = new Set(hs.map((h) => h.id + '|' + h.rn)).size;
+  const sel = $('#wf-dim');
+  if (!wfDim) wfDim = nHoleRounds >= 15 ? 'htype' : 'rround';
+  [...sel.options].forEach((o) => { o.disabled = WF_DIMS[o.value].hole && nHoleRounds < 3; });
+  if (WF_DIMS[wfDim].hole && nHoleRounds < 3) wfDim = 'rround';
+  sel.value = wfDim;
+  const dim = WF_DIMS[wfDim];
+  let groups, nR, what;
+  if (dim.hole) {
+    nR = nHoleRounds; what = `${fmtN(hs.length)} holes in ${nR} rounds where every player's hole scores are stored`;
+    groups = sortGroups(d3.groups(hs, dim.f), dim).map(([k, v]) => ({ k, v: d3.sum(v, (h) => fOf(h) - h.d) / nR, n: v.length, unit: 'holes' }));
+  } else {
+    const rs = ((D.field || {}).rounds || []).filter((r) => r.sg != null && ids.has(r.id));
+    nR = rs.length; what = `${nR} rounds with the field's scores`;
+    groups = sortGroups(d3.groups(rs, dim.f), dim).map(([k, v]) => ({ k, v: d3.sum(v, (r) => r.sg) / nR, n: v.length, unit: 'rounds' }));
+  }
+  if (!nR) { emptyFig(fig, 'No rounds with field scores in this filter.'); $('#wf-hint').textContent = ''; return; }
+  const total = d3.sum(groups, (g) => g.v);
+  let c = 0; groups.forEach((g) => { g.a = c; c += g.v; g.b = c; });
+  const rows = [...groups, { k: 'Her average against the field', a: 0, b: total, v: total, total: true }];
+  const W = fig.clientWidth || 800, narrow = W < 560, rowH = 30, m = { t: 8, r: 64, b: 30, l: narrow ? 128 : 230 };
+  const H = m.t + m.b + rows.length * rowH;
+  fig.style.height = fig.style.minHeight = H + 'px';
+  const ext = d3.extent([0, ...rows.flatMap((r) => [r.a, r.b])]);
+  const pad = Math.max(0.05, (ext[1] - ext[0]) * 0.06);
+  const x = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).nice().range([m.l, W - m.r]);
+  const y = (i) => m.t + i * rowH;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Strokes a round gained or lost on the field, by ${esc(dim.label.toLowerCase())}">`;
+  x.ticks(narrow ? 4 : 8).forEach((t) => { svg += `<line class="gl" x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H - m.b}"/><text x="${x(t)}" y="${H - 10}" text-anchor="middle">${t > 0 ? '+' + t : t < 0 ? '−' + Math.abs(t) : '0'}</text>`; });
+  svg += `<line class="zero" x1="${x(0)}" x2="${x(0)}" y1="${m.t - 4}" y2="${H - m.b}"/>`;
+  rows.forEach((r, i) => {
+    const x0 = x(Math.min(r.a, r.b)), w = Math.max(1.5, Math.abs(x(r.b) - x(r.a))), yy = y(i) + 5, h = rowH - 10;
+    const fill = r.total ? 'var(--sc-par)' : r.v >= 0 ? 'var(--under)' : 'var(--sc-bogey)';
+    const lab = narrow && r.k.length > 20 ? r.k.slice(0, 19) + '…' : r.k;
+    svg += `<text class="${r.total ? 'wft' : 'wfl'}" x="${m.l - 8}" y="${yy + h / 2 + 4}" text-anchor="end">${esc(lab)}</text>`;
+    svg += `<rect class="wfb${r.total ? ' tot' : ''}" data-i="${i}" x="${x0.toFixed(1)}" y="${yy}" width="${w.toFixed(1)}" height="${h}" rx="2" style="fill:${fill}"/>`;
+    const right = r.b >= r.a;
+    svg += `<text class="wfv" x="${(right ? x(Math.max(r.a, r.b)) + 6 : x(Math.min(r.a, r.b)) - 6).toFixed(1)}" y="${yy + h / 2 + 4}" text-anchor="${right ? 'start' : 'end'}">${signed(r.v)}</text>`;
+    if (i < rows.length - 1 && !r.total) svg += `<line class="wfc" x1="${x(r.b)}" x2="${x(r.b)}" y1="${yy + h}" y2="${y(i + 1) + 5}"/>`;
+  });
+  fig.innerHTML = svg + '</svg>';
+  fig.querySelectorAll('rect.wfb').forEach((el) => {
+    const r = rows[+el.dataset.i];
+    const html = r.total ? `<b>${signed(total)} strokes a round</b><span>against the field average, from ${what}</span>` : `<b>${esc(r.k)}</b><span>${signed(r.v)} strokes a round · ${fmtN(r.n)} ${r.unit}</span>`;
+    el.addEventListener('pointerenter', (ev) => tipShow(fig, ev, html));
+    el.addEventListener('pointermove', (ev) => tipShow(fig, ev, html));
+    el.addEventListener('pointerleave', () => tipHide(fig));
+  });
+  $('#wf-hint').textContent = `Strokes a round she gains (to the right) or loses (to the left) against the field average on the same holes the same day, from ${what}. The groups add up to the bottom bar. ${dim.hole ? 'Birdies and eagles bank strokes; bogeys and worse give them back.' : ''}`;
+}
+
+/* ---------- 3. score mix by any split, with the "All holes" baseline · what happens next ---------- */
+function renderMixSplit() {
+  const box = $('#mx-out'); if (!box) return;
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const hs = buildHoles().filter((h) => ids.has(h.id));
+  if (!hs.length) { box.innerHTML = '<div class="empty">No hole-by-hole cards in this filter.</div>'; return; }
+  const dim = DIMS[$('#mx-dim').value] || DIMS.par;
+  const base = mixOf(hs.map((h) => h.d));
+  const right = (v) => {
+    const avg = d3.mean(v, (h) => h.d), fv = v.filter((h) => fOf(h) != null);
+    const vf = fv.length >= 18 ? d3.mean(fv, (h) => fOf(h) - h.d) : null;
+    return `<b class="${avg < 0 ? 'u' : ''}">${signed(avg)}</b> · ${fmtN(v.length)}${vf != null ? ` · <span class="${vf > 0 ? 'u' : ''}" title="strokes per hole against the field">${signed(vf)} vs field</span>` : ''}`;
+  };
+  const g = sortGroups(d3.groups(hs, dim.f), dim).filter(([, v]) => v.length >= 9);
+  const anyF = hs.some((h) => fOf(h) != null);
+  box.innerHTML = mixLegend() + g.map(([k, v]) => stackRow(k, v.map((h) => h.d), base, right(v))).join('') + stackRow('All holes', hs.map((h) => h.d), null, right(hs), 'all') +
+    `<p class="hint">Each bar is every hole in that group, split by her score. The black ticks mark where the "All holes" bar splits, so each group reads against her normal. On the right: average to par per hole and the number of holes${anyF ? ', then strokes per hole better (plus) or worse than the field on the same holes, where every player\'s hole scores are stored' : ''}. Groups under 9 holes are left out.</p>`;
+}
+function renderNextHole() {
+  const box = $('#nx-out'); if (!box) return;
+  const cards = indCards(cur.rs);
+  if (!cards.length) { box.innerHTML = '<div class="empty">No scorecards in this filter.</div>'; return; }
+  const G = { b: [], p: [], o: [], d: [], bb: [] }, all = [];
+  cards.forEach((r) => {
+    const h = holeRows(r);
+    h.forEach((x, i) => {
+      all.push(x.d); if (!i) return;
+      const p = h[i - 1].d;
+      (p < 0 ? G.b : p === 0 ? G.p : p === 1 ? G.o : G.d).push(x.d);
+      if (i > 1 && p > 0 && h[i - 2].d > 0) G.bb.push(x.d);
+    });
+  });
+  const base = mixOf(all);
+  const right = (ds) => `<b class="${d3.mean(ds) < 0 ? 'u' : ''}">${signed(d3.mean(ds))}</b> next hole · ${fmtN(ds.length)}`;
+  const rows = [['After a birdie or better', G.b], ['After a par', G.p], ['After a bogey', G.o], ['After a double or worse', G.d], ['After two bogeys or worse in a row', G.bb]];
+  box.innerHTML = mixLegend() + rows.filter(([, v]) => v.length >= 9).map(([k, v]) => stackRow(k, v, base, right(v))).join('') + stackRow('Every hole', all, null, right(all), 'all') +
+    `<p class="hint">Her score on the next hole of the same round, after each kind of score, against every hole she has played (the ticks). From ${cards.length} scorecards in this filter.</p>`;
+}
+
+/* ---------- 4. best and worst holes, everywhere ---------- */
+let bhMode = 'avg';
+function renderBestHoles() {
+  const box = $('#bh-out'); if (!box) return;
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const hs = buildHoles().filter((h) => ids.has(h.id) && h.e.course);
+  const g = d3.groups(hs, (h) => `${h.e.course}|${h.hole}|${h.par}`).filter(([, v]) => v.length >= 3).map(([, v]) => {
+    const fv = v.filter((h) => fOf(h) != null), yds = v.map((h) => h.yd).filter(Boolean);
+    return { course: v[0].e.course, hole: v[0].hole, par: v[0].par, n: v.length, yd: yds.length ? Math.round(d3.median(yds)) : null, avg: d3.mean(v, (h) => h.d), bir: v.filter((h) => h.d < 0).length / v.length,
+      fa: fv.length ? d3.mean(fv, fOf) : null, vf: fv.length >= 3 ? d3.mean(fv, (h) => fOf(h) - h.d) : null, nf: fv.length };
+  });
+  if (!g.length) { box.innerHTML = '<div class="empty">No hole she has played three or more times in this filter.</div>'; return; }
+  const nF = g.filter((x) => x.vf != null).length;
+  if (bhMode === 'vf' && nF < 2) bhMode = 'avg';
+  const pool = bhMode === 'vf' ? g.filter((x) => x.vf != null) : g;
+  // rank on a slightly shrunk average (two extra plays at even), so three lucky plays can't outrank a hole played twenty times
+  const rk = (x) => (bhMode === 'vf' ? -(x.vf * x.nf) / (x.nf + 2) : (x.avg * x.n) / (x.n + 2));
+  const sorted = pool.slice().sort((a, b) => rk(a) - rk(b) || b.n - a.n);
+  const k = Math.min(10, Math.ceil(sorted.length / 2));
+  const best = sorted.slice(0, k), worst = sorted.slice(k).reverse().slice(0, 10);
+  const table = (rows) => rows.length ? `<div class="scroll"><table class="mini-t bh"><thead><tr><th>Course</th><th class="n">Hole</th><th class="n">Par</th><th class="n">Yards</th><th class="n">Plays</th><th class="n">Her average</th><th class="n">Field</th><th class="n">Vs field</th><th class="n">Birdie %</th></tr></thead><tbody>${rows.map((x) => `<tr data-course="${esc(x.course)}" tabindex="0" title="Open ${esc(x.course)} in Course history"><td>${esc(x.course)}</td><td class="n">${x.hole}</td><td class="n">${x.par}</td><td class="n">${x.yd || '–'}</td><td class="n">${x.n}</td><td class="n"><b class="${x.avg < 0 ? 'u' : ''}">${signed(x.avg)}</b></td><td class="n">${x.fa != null ? signed(x.fa) : '–'}</td><td class="n">${x.vf != null ? `<span class="${x.vf > 0 ? 'u' : ''}">${signed(x.vf)}</span>` : '–'}</td><td class="n">${pc(x.bir)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="empty">Not enough holes.</div>';
+  box.innerHTML = `<div class="scbar"><span class="chips" role="group" aria-label="Rank by"><button type="button" class="chip" data-bh="avg" aria-pressed="${bhMode === 'avg'}">Her average to par</button><button type="button" class="chip" data-bh="vf" aria-pressed="${bhMode === 'vf'}"${nF < 2 ? ' disabled title="Needs holes with every player\'s scores stored"' : ''}>Against the field</button></span><span class="hint">${fmtN(g.length)} holes she has played at least three times in this filter</span></div>
+    <div class="grid2"><div><h3>Best holes</h3>${table(best)}</div><div><h3>Worst holes</h3>${table(worst)}</div></div>
+    <p class="hint">Average to par per play of each hole, grouped by course, hole number and par; the ranking leans a little towards holes she has played more often. Field is the average of everyone in the same rounds, where every player's hole scores are stored; vs field is strokes per play better (plus) or worse than them. Click a column to sort, or a row to open that course's history.</p>`;
+}
+
+/* ---------- shared scatter: hover, click, labels that don't collide, drag a box to zoom ---------- */
+function scatter(fig, o) {
+  const W = fig.clientWidth || 800, narrow = W < 560, H = narrow ? 320 : 400;
+  fig.style.height = fig.style.minHeight = H + 'px';
+  const m = { t: 14, r: 18, b: 44, l: 54 };
+  const z = fig._zoom;
+  const xs = o.pts.map(o.x), ys = o.pts.map(o.y);
+  const padE = (e, f) => { const d = (e[1] - e[0]) || Math.abs(e[0]) || 1; return [e[0] - d * f, e[1] + d * f]; };
+  const x = d3.scaleLinear().domain(z ? z.x : padE(d3.extent(xs), 0.06)).range([m.l, W - m.r]);
+  const yd = z ? z.y : padE(d3.extent(o.zero ? [...ys, 0] : ys), 0.08);
+  const y = d3.scaleLinear().domain(o.lowBetter ? [yd[1], yd[0]] : yd).range([H - m.b, m.t]);
+  if (!z) { x.nice(); y.nice(); }
+  const P = o.pts.filter((p) => { const a = o.x(p), b = o.y(p); const [x0, x1] = x.domain(), [y0, y1] = d3.extent(y.domain()); return a >= x0 && a <= x1 && b >= y0 && b <= y1; });
+  const rad = (p) => (o.r ? Math.min(15, 3 + 2.2 * Math.sqrt(o.r(p))) : narrow ? 3.4 : 4.2);
+  const fmtY = o.fmtY || ((t) => (t > 0 ? '+' + t : t < 0 ? '−' + Math.abs(t) : o.zeroLab || '0'));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.aria || '')}"><defs><clipPath id="${fig.id}-clip"><rect x="${m.l}" y="${m.t}" width="${W - m.l - m.r}" height="${H - m.t - m.b}"/></clipPath></defs>`;
+  y.ticks(6).forEach((t) => { svg += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${fmtY(t)}</text>`; });
+  x.ticks(narrow ? 4 : 8).forEach((t) => { svg += `<text x="${x(t)}" y="${H - m.b + 16}" text-anchor="middle">${(o.fmtX || fmtN)(t)}</text>`; });
+  if (o.zero && y.domain()[0] * y.domain()[1] < 0) svg += `<line class="zero dash" x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}"/>`;
+  svg += `<text class="lab" x="${W - m.r}" y="${H - 6}" text-anchor="end">${esc(o.xLab)}</text><text class="lab" x="${m.l}" y="${m.t - 2}" text-anchor="start" dy="-2">${esc(o.yLab)}</text>`;
+  svg += `<g clip-path="url(#${fig.id}-clip)">`;
+  if (o.trend && P.length >= 8) {
+    const mx = d3.mean(P, o.x), my = d3.mean(P, o.y), sxx = d3.sum(P, (p) => (o.x(p) - mx) ** 2);
+    if (sxx > 0) { const b = d3.sum(P, (p) => (o.x(p) - mx) * (o.y(p) - my)) / sxx, a = my - b * mx; const [x0, x1] = x.domain(); svg += `<line class="trend" x1="${x(x0)}" x2="${x(x1)}" y1="${y(a + b * x0)}" y2="${y(a + b * x1)}"/>`; fig._slope = b; }
+  } else fig._slope = null;
+  P.slice().sort((a, b) => rad(b) - rad(a)).forEach((p) => { svg += `<circle class="sdot" data-i="${o.pts.indexOf(p)}" cx="${x(o.x(p)).toFixed(1)}" cy="${y(o.y(p)).toFixed(1)}" r="${rad(p).toFixed(1)}" style="fill:${o.color(p)}"/>`; });
+  if (o.label) {   // label the biggest dots first, skipping any label that would overlap one already placed
+    const placed = [];
+    P.slice().sort((a, b) => (o.r ? o.r(b) - o.r(a) : 0)).forEach((p) => {
+      const t = o.label(p); if (!t || (o.r && o.r(p) < (narrow ? 4 : 2))) return;
+      const cx = x(o.x(p)) + rad(p) + 4, cy = y(o.y(p)) + 4, w = t.length * 6.3, box = [cx, cy - 10, cx + w, cy + 3];
+      if (box[2] > W - m.r) return;
+      if (placed.some((q) => !(box[2] < q[0] || box[0] > q[2] || box[3] < q[1] || box[1] > q[3]))) return;
+      placed.push(box); svg += `<text class="slab" x="${cx.toFixed(1)}" y="${cy.toFixed(1)}">${esc(t)}</text>`;
+    });
+  }
+  svg += `</g></svg>`;
+  fig.innerHTML = svg;
+  fig.querySelectorAll('circle.sdot').forEach((c) => {
+    const p = o.pts[+c.dataset.i];
+    c.addEventListener('pointerenter', (ev) => tipShow(fig, ev, o.tip(p)));
+    c.addEventListener('pointermove', (ev) => tipShow(fig, ev, o.tip(p)));
+    c.addEventListener('pointerleave', () => tipHide(fig));
+    if (o.click) c.addEventListener('click', () => o.click(p));
+  });
+  zoomBrush(fig, x, y, m, W, H, o.redraw);
+}
+// drag a box on the chart to zoom into it; double-click or "Reset zoom" goes back out. The draw function reads fig._zoom.
+function zoomBrush(fig, x, y, m, W, H, redraw0) {
+  const node = fig.querySelector('svg'); if (!node) return;
+  let zb = node.querySelector('.zbox');
+  if (!zb) { zb = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); zb.setAttribute('class', 'zbox'); zb.setAttribute('hidden', ''); node.appendChild(zb); }
+  const redraw = () => { tipHide(fig); redraw0(); };
+  if (fig._zoom && !fig.querySelector('.zreset')) fig.insertAdjacentHTML('beforeend', '<button type="button" class="zreset">Reset zoom</button>');
+  const zr = fig.querySelector('.zreset'); if (zr) zr.addEventListener('click', () => { fig._zoom = null; redraw(); });
+  node.addEventListener('dblclick', () => { if (fig._zoom) { fig._zoom = null; redraw(); } });
+  const pt = (ev) => { const r = node.getBoundingClientRect(); return [(ev.clientX - r.left) * (W / r.width), (ev.clientY - r.top) * (H / r.height)]; };
+  let start = null;
+  node.addEventListener('pointerdown', (ev) => { if (ev.target.closest('circle') || ev.button || ev.pointerType === 'touch') return; const p = pt(ev); if (p[0] < m.l || p[0] > W - m.r || p[1] < m.t || p[1] > H - m.b) return; start = p; node.setPointerCapture(ev.pointerId); });
+  node.addEventListener('pointermove', (ev) => { if (!start) return; const p = pt(ev); zb.removeAttribute('hidden'); zb.setAttribute('x', Math.min(start[0], p[0])); zb.setAttribute('y', Math.min(start[1], p[1])); zb.setAttribute('width', Math.abs(p[0] - start[0])); zb.setAttribute('height', Math.abs(p[1] - start[1])); });
+  node.addEventListener('pointerup', (ev) => {
+    if (!start) return; const p = pt(ev), s = start; start = null; zb.setAttribute('hidden', '');
+    if (Math.abs(p[0] - s[0]) < 10 || Math.abs(p[1] - s[1]) < 10) return;
+    const xa = [x.invert(Math.min(s[0], p[0])), x.invert(Math.max(s[0], p[0]))];
+    const ya = [y.invert(s[1]), y.invert(p[1])].sort((a, b) => a - b);
+    fig._zoom = { x: xa, y: ya };
+    redraw();
+  });
+}
+
+/* ---------- 5. course length against her scoring ---------- */
+let lsY = 'tp';
+function renderLenScatter() {
+  const fig = $('#fig-len'); if (!fig) return;
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const rs = D.rounds.filter((r) => ids.has(r.id) && indiv(r) && r.y && r.tp != null).map((r) => ({ r, e: byId.get(r.id), L: d3.sum(r.y.split(',').map(Number)), sg: sgRound.get(r.id + '|' + r.rn) }));
+  const pts = d3.groups(rs, (q) => q.e.course || q.r.course || '').filter(([c]) => c).map(([c, v]) => {
+    const vs = v.filter((q) => q.sg != null);
+    return { c, n: v.length, L: d3.mean(v, (q) => q.L), tp: d3.mean(v, (q) => q.r.tp), sg: vs.length ? d3.mean(vs, (q) => q.sg) : null, nf: vs.length, era: d3.greatest(d3.rollups(v, (q) => q.length, (q) => q.e.era), (a) => a[1])[0], yrs: d3.extent(v, (q) => q.e.d.slice(0, 4)) };
+  });
+  const anyF = pts.some((p) => p.sg != null);
+  document.querySelectorAll('#ls-y [data-ly]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.ly === lsY); b.disabled = b.dataset.ly === 'sg' && !anyF; });
+  if (lsY === 'sg' && !anyF) lsY = 'tp';
+  const P = lsY === 'sg' ? pts.filter((p) => p.sg != null) : pts;
+  if (!P.length) { fig._zoom = null; return emptyFig(fig, 'No rounds with the full yardage published in this filter.'); }
+  const yv = (p) => (lsY === 'sg' ? p.sg : p.tp);
+  scatter(fig, {
+    pts: P, x: (p) => p.L, y: yv, r: (p) => p.n, color: (p) => col(p.era), label: (p) => p.c.replace(/ (Golf|Country) (Club|Course)\b.*$/i, '').replace(/ G\.?C\.?$/, ''),
+    lowBetter: false, zero: true, zeroLab: lsY === 'tp' ? 'E' : '0',
+    xLab: 'Course length as she played it, yards', yLab: lsY === 'sg' ? 'Strokes a round better than the field (higher is better)' : 'Average to par per round (under par is below the line)', aria: 'Course length against her scoring, one dot per course',
+    tip: (p) => `<b>${esc(p.c)}</b><span>${fmtN(Math.round(p.L))} yards · ${p.n} round${p.n === 1 ? '' : 's'} · ${p.yrs[0]}${p.yrs[1] !== p.yrs[0] ? '–' + p.yrs[1] : ''}</span><br>${signed(p.tp)} to par a round${p.sg != null ? ` · ${signed(p.sg)} vs the field (${p.nf} rounds)` : ''}<br><span>Click to filter the page to this course</span>`,
+    click: (p) => { F.tq = [{ k: 'course', v: p.c }]; $('#f-q').value = ''; tqApply(); },
+    redraw: renderLenScatter,
+  });
+}
+
+/* ---------- 9. each round's weather against her score ---------- */
+let wxX = 't', wxY = 'tp';
+function renderWxScatter() {
+  const fig = $('#fig-wx'); if (!fig) return;
+  const mi = unitGet() === 'mi';
+  const conv = { t: (v) => (mi ? v * 9 / 5 + 32 : v), w: (v) => (mi ? v / 1.609 : v), g: (v) => (mi ? v / 1.609 : v), r: (v) => (mi ? v / 25.4 : v) };
+  const lab = { t: `High temperature, ${mi ? '°F' : '°C'}`, w: `Peak wind, ${mi ? 'mph' : 'km/h'}`, g: `Peak gust, ${mi ? 'mph' : 'km/h'}`, r: `Rain that day, ${mi ? 'inches' : 'mm'}` };
+  const step = { t: mi ? 10 : 5, w: mi ? 5 : 10, g: mi ? 10 : 15, r: mi ? 0.25 : 5 };
+  const unit = { t: mi ? '°F' : '°C', w: mi ? 'mph' : 'km/h', g: mi ? 'mph' : 'km/h', r: mi ? 'in' : 'mm' };
+  const rs = cur.rs.filter((r) => indiv(r) && r.tp != null).map((r) => { const w = wxOf(r.id); const d = w && w[r.rn - 1]; return d && d[wxX] != null ? { r, e: byId.get(r.id), d, xv: conv[wxX](d[wxX]), sg: sgRound.get(r.id + '|' + r.rn) } : null; }).filter(Boolean);
+  const anyF = rs.some((p) => p.sg != null);
+  if (wxY === 'sg' && !anyF) wxY = 'tp';
+  document.querySelectorAll('#wx-y [data-wy]').forEach((b) => { b.setAttribute('aria-pressed', b.dataset.wy === wxY); b.disabled = b.dataset.wy === 'sg' && !anyF; });
+  const P = wxY === 'sg' ? rs.filter((p) => p.sg != null) : rs;
+  const sum = $('#wx-sum');
+  if (!P.length) { fig._zoom = null; sum.textContent = ''; return emptyFig(fig, 'No rounds with stored weather in this filter.'); }
+  const yv = (p) => (wxY === 'sg' ? p.sg : p.r.tp), good = (p) => (wxY === 'sg' ? p.sg > 0 : p.r.tp < 0);
+  scatter(fig, {
+    pts: P, x: (p) => p.xv, y: yv, color: (p) => (good(p) ? 'var(--under)' : yv(p) === 0 ? 'var(--muted)' : 'var(--sc-bogey)'), trend: true, lowBetter: false, zero: true, zeroLab: wxY === 'tp' ? 'E' : '0',
+    fmtX: (t) => (wxX === 'r' && mi ? t.toFixed(2) : fmtN(t)),
+    xLab: lab[wxX], yLab: wxY === 'sg' ? 'Strokes better than the field (higher is better)' : 'Her score to par (under par is below the line)', aria: 'Each round, the weather that day against her score',
+    tip: (p) => `<b>${esc(p.e.ev)}</b><span>${esc(fD(pD(p.e.d)))} · round ${p.r.rn}</span><br>${p.r.sc} (${tp(p.r.tp)})${p.sg != null ? ` · ${signed(p.sg)} vs the field` : ''}<br><span>${Math.round(conv.t(p.d.t))}${unit.t} · wind ${Math.round(conv.w(p.d.w))} ${unit.w} · gusts ${Math.round(conv.g(p.d.g))} · rain ${wxX === 'r' || p.d.r ? conv.r(p.d.r).toFixed(mi ? 2 : 1) + ' ' + unit.r : 'none'}</span>`,
+    click: (p) => focusEvent(p.e), redraw: renderWxScatter,
+  });
+  const b = fig._slope;
+  sum.innerHTML = b == null ? `${P.length} rounds with weather.` : `${P.length} rounds. Trend: every ${step[wxX]} ${unit[wxX]} ${wxX === 't' ? 'warmer' : wxX === 'r' ? 'more rain' : 'more wind'}, her score moves <b>${signed(b * step[wxX] * (wxY === 'tp' ? -1 : 1))}</b> strokes ${wxY === 'tp' ? 'to par' : 'against the field'} (plus is better). A line through scattered rounds, not a rule.`;
+}
+
+/* ---------- 6. season recap ---------- */
+function renderRecap(year) {
+  const box = $('#season-recap'); if (!box) return;
+  if (!year) { box.innerHTML = ''; return; }
+  const evs = D.events.filter((e) => eraIn(e.era) && qMatch(e) && e.d.slice(0, 4) === year);
+  const evIds = new Set(evs.map((e) => e.id));
+  const rs = evs.flatMap((e) => (roundsBy.get(e.id) || []).filter((r) => indiv(r) && r.tp != null).map((r) => ({ r, e }))).sort((a, b) => a.e.d.localeCompare(b.e.d) || a.r.rn - b.r.rn);
+  const cards = [];
+  if (rs.length >= 6) {
+    const h = Math.floor(rs.length / 2), a = d3.mean(rs.slice(0, h), (q) => q.r.tp), b = d3.mean(rs.slice(h), (q) => q.r.tp), d = a - b;
+    cards.push({ ic: d > 0 ? '↘' : '↗', t: Math.abs(d) < 0.05 ? 'Level all season' : `${Math.abs(d).toFixed(2)} strokes a round ${d > 0 ? 'better' : 'worse'}`, s: `first half of the season (${signed(a)} to par a round) to the second half (${signed(b)})` });
+  }
+  const under = rs.filter((q) => q.r.tp < 0);
+  if (under.length) cards.push({ ic: '●', t: `${under.length} round${under.length === 1 ? '' : 's'} under par`, s: `the first: ${tp(under[0].r.tp)} at the ${under[0].e.ev}, ${fD(pD(under[0].e.d))}`, e: under[0].e });
+  const best = rs.slice().sort((a, b) => a.r.tp - b.r.tp || a.r.sc - b.r.sc)[0];
+  if (best) cards.push({ ic: '★', t: `${best.r.sc} (${tp(best.r.tp)}), her best round`, s: `${best.e.ev}, round ${best.r.rn}`, e: best.e });
+  const fr = ((D.field || {}).rounds || []).filter((r) => r.sg != null && evIds.has(r.id));
+  if (fr.length >= 3) {
+    const v = d3.mean(fr, (r) => r.sg), bf = fr.slice().sort((a, b) => b.sg - a.sg)[0], be = byId.get(bf.id);
+    cards.push({ ic: '⇅', t: `${signed(v)} strokes a round against the field`, s: `over ${fr.length} rounds; her best: ${signed(bf.sg, 1)} at the ${be.ev}, round ${bf.rn}`, e: be });
+  }
+  const earlier = new Set(D.events.filter((e) => e.d.slice(0, 4) < year).map((e) => e.course).filter(Boolean));
+  const courses = [...new Set(evs.map((e) => e.course).filter(Boolean))];
+  const place = (e) => (e.ctry === 'United States' || (!e.ctry && e.st) ? STATES[e.st] || e.st : e.ctry);
+  const places = [...new Set(evs.map(place).filter(Boolean))];
+  if (courses.length) { const nw = courses.filter((c) => !earlier.has(c)).length; cards.push({ ic: '⌖', t: `${courses.length} course${courses.length === 1 ? '' : 's'}${nw ? `, ${nw} new to her` : ''}`, s: places.length ? `in ${places.length === 1 ? places[0] : `${places.length} states and countries: ${places.slice(0, 5).join(', ')}${places.length > 5 ? '…' : ''}`}` : '' }); }
+  const P = D.skill && D.skill.partners;
+  if (P) {
+    const m = new Map();
+    P.rounds.filter((r) => evIds.has(r.eid)).forEach((r) => r.with.forEach((w) => { const f = m.get(w.name) || { n: 0, b: 0, w: 0 }; f.n++; if (w.score != null && r.her != null) { if (r.her < w.score) f.b++; else if (r.her > w.score) f.w++; } m.set(w.name, f); }));
+    const top = [...m].sort((a, b) => b[1].n - a[1].n)[0];
+    if (top && top[1].n >= 2) cards.push({ ic: '☺', t: `${top[1].n} rounds with ${top[0]}`, s: `her most frequent playing partner; she shot lower ${top[1].b} times, higher ${top[1].w}` });
+  }
+  box.innerHTML = cards.length ? `<h3 class="mt">${esc(year)} in a few moments</h3><div class="recap">${cards.map((c) => (c.e ? `<a href="#" class="rcard" data-focus="${esc(c.e.id)}">` : '<div class="rcard">') + `<span class="ic" aria-hidden="true">${c.ic}</span><b>${esc(c.t)}</b><span class="s">${esc(c.s)}</span>` + (c.e ? '</a>' : '</div>')).join('')}</div>` : '';
+}
+
+/* ---------- 11. click any column header of a results-style table to sort it ---------- */
+const sortKey = (t) => {
+  t = t.trim();
+  if (/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/.test(t)) return +new Date(t);
+  const u = t.replace(/−/g, '-').replace(/^T(?=\d)/, '').replace(/,/g, '');
+  if (/^E(\b|$)/.test(u)) return 0;
+  const m_ = u.match(/^[-+]?[$€]?\d*\.?\d+/);
+  return m_ ? parseFloat(m_[0].replace(/[$€]/g, '')) : t === '–' || t === '—' || !t ? null : t.toLowerCase();
+};
+document.addEventListener('click', (ev) => {
+  const th = ev.target.closest && ev.target.closest('table.mini-t thead th'); if (!th) return;
+  const table = th.closest('table');
+  if (table.classList.contains('rec') || table.classList.contains('nosort') || table.querySelector('th.sort, th[data-k], th[data-c]')) return;
+  const tb = table.tBodies[0]; if (!tb || tb.rows.length < 2) return;
+  const rows = [...tb.rows]; if (rows.some((r) => r.cells.length !== th.parentNode.children.length)) return;
+  const i = [...th.parentNode.children].indexOf(th);
+  const dir = th.getAttribute('aria-sort') === 'ascending' ? -1 : 1;
+  th.parentNode.querySelectorAll('th').forEach((x) => x.removeAttribute('aria-sort'));
+  th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+  rows.sort((a, b) => {
+    const x = sortKey(a.cells[i].textContent), y = sortKey(b.cells[i].textContent);
+    if (x == null || y == null) return x == null && y == null ? 0 : x == null ? 1 : -1;   // blanks last either way
+    if (typeof x === typeof y) return (x < y ? -1 : x > y ? 1 : 0) * dir;
+    return typeof x === 'number' ? -1 : 1;
+  });
+  rows.forEach((r) => tb.appendChild(r));
+});
+
+function initDec() {
+  const opt = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(v.label)}</option>`).join('');
+  $('#mx-dim').innerHTML = opt(DIMS, 'par');
+  $('#mx-dim').addEventListener('change', renderMixSplit);
+  $('#wf-dim').innerHTML = `<optgroup label="Hole by hole">${opt(Object.fromEntries(Object.entries(WF_DIMS).filter(([, v]) => v.hole)))}</optgroup><optgroup label="Round by round">${opt(Object.fromEntries(Object.entries(WF_DIMS).filter(([, v]) => !v.hole)))}</optgroup>`;
+  $('#wf-dim').addEventListener('change', (e) => { wfDim = e.target.value; renderWaterfall(); });
+  $('#bh-out').addEventListener('click', (ev) => {
+    const b = ev.target.closest('button[data-bh]'); if (b) { bhMode = b.dataset.bh; renderBestHoles(); return; }
+    const tr = ev.target.closest('tr[data-course]'); if (tr) { courseSel = tr.dataset.course; renderCourses(); jumpTo('courses'); }
+  });
+  $('#bh-out').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { const tr = ev.target.closest('tr[data-course]'); if (tr) tr.click(); } });
+  $('#ls-y').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-ly]'); if (b && !b.disabled) { lsY = b.dataset.ly; $('#fig-len')._zoom = null; renderLenScatter(); } });
+  $('#wx-x').addEventListener('change', (e) => { wxX = e.target.value; $('#fig-wx')._zoom = null; renderWxScatter(); });
+  $('#wx-y').addEventListener('click', (ev) => { const b = ev.target.closest('button[data-wy]'); if (b && !b.disabled) { wxY = b.dataset.wy; $('#fig-wx')._zoom = null; renderWxScatter(); } });
+  document.addEventListener('cc-units', () => { renderWxScatter(); renderWxMix(); renderMixSplit(); });
+  $('#f-link').addEventListener('click', async () => {
+    const b = $('#f-link'), old = b.textContent;
+    try { await navigator.clipboard.writeText(location.href); b.textContent = 'Link copied'; } catch (e) { b.textContent = 'Copy the address bar'; }
+    setTimeout(() => { b.textContent = old; }, 1800);
+  });
+  const figs = { 'fig-wf': renderWaterfall, 'fig-len': renderLenScatter, 'fig-wx': renderWxScatter };
+  let lastW = {};
+  const ro = new ResizeObserver((ents) => ents.forEach((en) => { const w = Math.round(en.contentRect.width); if (w && w !== lastW[en.target.id]) { lastW[en.target.id] = w; figs[en.target.id](); } }));
+  Object.keys(figs).forEach((id) => ro.observe(document.getElementById(id)));
+}
+function renderDec() { renderGrass(); renderMixSplit(); renderNextHole(); renderWaterfall(); renderBestHoles(); renderLenScatter(); renderWxScatter(); renderWxMix(); syncHash(); }
+
+Object.assign(ES, {
+  'Copy link': 'Copiar enlace', 'Link copied': 'Enlace copiado', 'Copy the address bar': 'Copia la barra de direcciones',
+  'Where she gains and loses strokes on the field': 'Dónde gana y pierde golpes frente al campo', 'Group by': 'Agrupar por',
+  'Type of hole': 'Tipo de hoyo', 'Her score on the hole': 'Su resultado en el hoyo', 'How hard the hole played': 'Dificultad del hoyo', 'Stretch of the round': 'Tramo de la vuelta',
+  'Tour or level': 'Circuito o nivel', 'Season': 'Temporada', 'Hole by hole': 'Hoyo a hoyo', 'Round by round': 'Vuelta a vuelta', 'Her average against the field': 'Su media frente al campo',
+  'Eagles': 'Eagles', 'Birdies': 'Birdies', 'Pars': 'Pares', 'Bogeys': 'Bogeys', 'Doubles or worse': 'Dobles o peor',
+  'Easy holes (field under par)': 'Hoyos fáciles (el campo bajo par)', 'Middle holes': 'Hoyos intermedios', 'Hard holes (field +0.25 or worse)': 'Hoyos difíciles (el campo +0,25 o peor)',
+  'What kind of holes she birdies, pars and bogeys': 'En qué hoyos hace birdie, par y bogey', 'Split holes by': 'Dividir los hoyos por', 'All holes': 'Todos los hoyos',
+  'Eagle or better': 'Eagle o mejor', 'Birdie': 'Birdie', 'Par': 'Par', 'Bogey': 'Bogey', 'Double bogey or worse': 'Doble bogey o peor',
+  'What happens next': 'Qué pasa después', 'After a birdie or better': 'Tras un birdie o mejor', 'After a par': 'Tras un par', 'After a bogey': 'Tras un bogey', 'After a double or worse': 'Tras un doble o peor', 'After two bogeys or worse in a row': 'Tras dos bogeys o peor seguidos', 'Every hole': 'Todos los hoyos',
+  'Best and worst holes': 'Mejores y peores hoyos', 'Best holes': 'Mejores hoyos', 'Worst holes': 'Peores hoyos', 'Her average to par': 'Su media al par', 'Against the field': 'Frente al campo',
+  'Course': 'Campo', 'Hole': 'Hoyo', 'Yards': 'Yardas', 'Plays': 'Veces', 'Her average': 'Su media', 'Field': 'Campo (media)', 'Vs field': 'Vs campo', 'Birdie %': '% birdie',
+  'Course length vs her scoring': 'Longitud del campo y su resultado', 'To par': 'Al par', 'Reset zoom': 'Quitar zoom',
+  'Weather against her score': 'Meteorología y su resultado', 'Across the bottom': 'En el eje horizontal', 'High temperature': 'Temperatura máxima', 'Peak wind': 'Viento máximo', 'Peak gust': 'Racha máxima', 'Rain': 'Lluvia',
+  'Month': 'Mes', 'Green grass': 'Hierba de los greens', 'Fairway grass': 'Hierba de las calles', 'By grass': 'Por tipo de hierba', 'Greens': 'Greens', 'Fairways': 'Calles', 'Grass': 'Hierba', 'Rounds': 'Vueltas', 'Courses': 'Campos', 'To par a round': 'Al par por vuelta', 'Vs field a round': 'Vs campo por vuelta', 'Looked up': 'Verificado', 'confirmed': 'confirmado', 'likely': 'probable', 'listed in a course directory': 'según un directorio de campos', 'source': 'fuente', 'Front or back nine': 'Primeros o segundos nueve', 'Front nine': 'Primeros nueve', 'Back nine': 'Segundos nueve', 'How hard the hole played (field)': 'Dificultad del hoyo (campo)', 'No field scores': 'Sin datos del campo',
+  'Against the field per hole': 'Frente al campo por hoyo', 'Holes played': 'Hoyos jugados',
+  'Longest par-or-better run': 'Racha más larga de par o mejor', 'Most birdies or better in a row': 'Más birdies o mejor seguidos', 'Bogey-free nines': 'Nueves sin bogey', 'Best month': 'Mejor mes',
+});
+
+
+/* ---------- weather bands, shared by the weather bars and the hole splits; they follow the km/mi switch ---------- */
+const WXB = {
+  temp: (w) => { if (!w || w.t == null) return null; if (unitGet() === 'mi') { const f = w.t * 9 / 5 + 32; return f < 55 ? 'Under 55°F' : f < 70 ? '55–69°F' : f < 85 ? '70–84°F' : '85°F+'; } return w.t < 13 ? 'Under 13°C' : w.t < 21 ? '13–20°C' : w.t < 29 ? '21–28°C' : '29°C+'; },
+  wind: (w) => { if (!w || w.w == null) return null; if (unitGet() === 'mi') { const m = w.w / 1.609; return m < 8 ? 'Calm (under 8 mph)' : m < 15 ? 'Breezy (8–14 mph)' : 'Windy (15+ mph)'; } return w.w < 13 ? 'Calm (under 13 km/h)' : w.w < 24 ? 'Breezy (13–23 km/h)' : 'Windy (24+ km/h)'; },
+  rain: (w) => (!w || w.r == null ? null : w.r >= 1 ? 'Rain that day' : 'Dry'),
+};
+const WXB_ORDER = {
+  temp: () => (unitGet() === 'mi' ? ['Under 55°F', '55–69°F', '70–84°F', '85°F+'] : ['Under 13°C', '13–20°C', '21–28°C', '29°C+']),
+  wind: () => (unitGet() === 'mi' ? ['Calm (under 8 mph)', 'Breezy (8–14 mph)', 'Windy (15+ mph)'] : ['Calm (under 13 km/h)', 'Breezy (13–23 km/h)', 'Windy (24+ km/h)']),
+  rain: () => ['Dry', 'Rain that day'],
+};
+Object.assign(DIMS, {
+  temp: { label: 'Temperature (daily high)', f: (h) => WXB.temp(h.wx) || 'No weather stored', get order() { return [...WXB_ORDER.temp(), 'No weather stored']; }, wx: true },
+  wind: { label: 'Wind (daily peak)', f: (h) => WXB.wind(h.wx) || 'No weather stored', get order() { return [...WXB_ORDER.wind(), 'No weather stored']; }, wx: true },
+  rain: { label: 'Rain', f: (h) => WXB.rain(h.wx) || 'No weather stored', get order() { return [...WXB_ORDER.rain(), 'No weather stored']; }, wx: true },
+});
+
+/* ---------- her score mix by temperature, wind and rain ---------- */
+function renderWxMix() {
+  const box = $('#wxm-out'); if (!box) return;
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const hs = buildHoles().filter((h) => ids.has(h.id) && h.wx);
+  if (hs.length < 18) { box.innerHTML = '<div class="empty">No hole-by-hole cards with stored weather in this filter.</div>'; return; }
+  const base = mixOf(hs.map((h) => h.d));
+  const right = (v) => { const a = d3.mean(v, (h) => h.d); return `<b class="${a < 0 ? 'u' : ''}">${signed(a)}</b> · ${fmtN(v.length)}`; };
+  const column = (title, k) => {
+    const g = d3.groups(hs, (h) => WXB[k](h.wx)).filter(([b, v]) => b && v.length >= 9);
+    const ord = WXB_ORDER[k](); g.sort((a, b) => ord.indexOf(a[0]) - ord.indexOf(b[0]));
+    return `<div class="wxcol"><h3>${title}</h3>${g.map(([b, v]) => stackRow(b, v.map((h) => h.d), base, right(v))).join('') || '<div class="empty">Too few holes.</div>'}</div>`;
+  };
+  box.innerHTML = mixLegend() + `<div class="wxmix">${column("By temperature", "temp")}${column("By wind", "wind")}${column("By rain", "rain")}</div>
+    <p class="hint">Every hole she played with weather stored (${fmtN(hs.length)} holes), split by the day's conditions near the course: high temperature, peak wind and whether it rained (1 mm or more). Each bar is her score mix; the black ticks mark her mix over all of them. On the right: average to par per hole, then the number of holes. Groups under 9 holes are left out.</p>`;
+}
+
+/* ---------- course map: real hole shapes, her scoring on every hole, and a zoom on one hole ---------- */
+let cmHole = null, cmRound = '', cmColor = 'avg';
+const CM_FEAT = { water: ['#7fb8e0', 0.75], fairway: ['#8fcf8a', 0.7], tee: ['#8fcf8a', 0.9], green: ['#3f9f4f', 0.95], bunker: ['#e8d9a8', 1] };
+const CM_ORDER = ['water', 'fairway', 'tee', 'bunker', 'green'];
+const cmCache = new Map();
+function cmGeo(course) {
+  if (cmCache.has(course)) return cmCache.get(course);
+  const m = (D.maps || {})[course]; let g = null;
+  if (m) {
+    const pts = (s) => { const a = String(s).trim().split(/\s+/).map(Number), o = []; for (let i = 0; i + 1 < a.length; i += 2) o.push([a[i], a[i + 1]]); return o; };
+    const feats = (m.F || []).map(([kind, near, p]) => ({ kind, near: String(near || '').split('|').map(Number), pts: pts(p) }));
+    g = { holes: new Map(), feats, fit: m.fit, note: m.note };
+    Object.entries(m.H).forEach(([n, p]) => { const path = pts(p); g.holes.set(+n, { path, T: path[0], G: path[path.length - 1], feats: feats.filter((f) => f.near.includes(+n)) }); });
+  }
+  cmCache.set(course, g); return g;
+}
+const cmPathLen = (q) => d3.sum(q.path.slice(1), (p, i) => Math.hypot(p[0] - q.path[i][0], p[1] - q.path[i][1]));
+function cmAlong(q, yds) {   // the point `yds` back from the green along the hole's line
+  const p = q.path; let left = yds;
+  for (let i = p.length - 1; i > 0; i--) { const a = p[i], b = p[i - 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (left <= L || i === 1) { const t = L ? Math.min(1, left / L) : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; } left -= L; }
+  return p[0];
+}
+const cmRot = (q) => { const ux = q.G[0] - q.T[0], uy = q.G[1] - q.T[1], L = Math.hypot(ux, uy) || 1, u = [ux / L, uy / L];
+  return (pt) => { const vx = pt[0] - q.T[0], vy = pt[1] - q.T[1]; return [vx * u[1] - vy * u[0], vx * u[0] + vy * u[1]]; }; };
+// her scoring as a fill: red under par, grey around par, dark over (the page's score colors)
+function cmFill(v) {
+  if (v == null) return 'var(--line)';
+  if (v < -0.04) return `color-mix(in srgb, var(--sc-birdie) ${Math.round(35 + 65 * Math.min(1, -v / 0.4))}%, var(--sc-par))`;
+  if (v > 0.12) return `color-mix(in srgb, var(--sc-dbl) ${Math.round(25 + 75 * Math.min(1, (v - 0.12) / 0.7))}%, var(--sc-par))`;
+  return 'var(--sc-par)';
+}
+function cmStats(H) {
+  const fv = H.filter((h) => fOf(h) != null);
+  return { n: H.length, avg: d3.mean(H, (h) => h.d), fa: fv.length ? d3.mean(fv, fOf) : null, vf: fv.length ? d3.mean(fv, (h) => fOf(h) - h.d) : null, nf: fv.length,
+    yd: Math.round(d3.median(H.map((h) => h.yd).filter(Boolean))) || null, par: d3.mode(H, (h) => h.par) };
+}
+const cmVal = (s) => (!s ? null : cmColor === 'vf' ? (s.vf == null ? null : -s.vf) : s.avg);
+
+function renderCourseMap() {
+  const box = $('#cmap-out'); if (!box) return;
+  const course = courseSel;
+  const ids = new Set(cur.ev.map((e) => e.id));
+  let all = course ? buildHoles().filter((h) => ids.has(h.id) && h.e.course === course) : [];
+  const rounds = d3.groups(all, (h) => h.id + '|' + h.rn).map(([k, v]) => ({ k, e: v[0].e, rn: v[0].rn, tp: d3.sum(v, (h) => h.d) })).sort((a, b) => b.e.d.localeCompare(a.e.d) || b.rn - a.rn);
+  if (!rounds.some((r) => r.k === cmRound)) cmRound = '';
+  const H = cmRound ? all.filter((h) => h.id + '|' + h.rn === cmRound) : all;
+  const geo = cmGeo(course);
+  const byHole = d3.group(H, (h) => h.hole);
+  const S = new Map([...byHole].map(([n, v]) => [n, cmStats(v)]));
+  const holes = geo ? [...new Set([...geo.holes.keys(), ...byHole.keys()])].sort((a, b) => a - b) : [...byHole.keys()].sort((a, b) => a - b);
+  if (cmHole != null && !holes.includes(cmHole)) cmHole = null;
+  if (!H.length && !geo) { box.innerHTML = `<div class="empty">No hole-by-hole scorecards at ${esc(course || 'this course')} in this filter, and no hole map yet.</div>`; return; }
+  const anyF = [...S.values()].some((s) => s.vf != null);
+  if (!anyF) cmColor = 'avg';
+  const ctl = `<div class="scbar sp cmctl">
+      <label>Round <select id="cm-round"><option value="">Every round (${rounds.length})</option>${rounds.map((r) => `<option value="${esc(r.k)}"${r.k === cmRound ? ' selected' : ''}>${esc(fD(pD(r.e.d)))} · R${r.rn} · ${tp(r.tp)}</option>`).join('')}</select></label>
+      <span class="chips" role="group" aria-label="Color holes by"><button type="button" class="chip" data-cmc="avg" aria-pressed="${cmColor === 'avg'}">Her average</button><button type="button" class="chip" data-cmc="vf" aria-pressed="${cmColor === 'vf'}"${anyF ? '' : ' disabled title="Needs rounds with every player\'s hole scores stored"'}>Against the field</button></span>
+      <span class="legend cmleg"><span><i style="background:${cmFill(-0.4)}"></i>Under par</span><span><i style="background:${cmFill(0)}"></i>Around par</span><span><i style="background:${cmFill(0.8)}"></i>Over par</span>${cmColor === 'vf' ? '<span class="sub">(against the field)</span>' : ''}</span></div>`;
+  const src = geo ? `Hole shapes: OpenStreetMap contributors (ODbL), checked against her scorecards${geo.fit ? ` (${esc(geo.fit.replace(' yards', ' holes follow her card yardages').replace(' pars', ' par 3s line up'))})` : ''}${geo.note ? '; ' + esc(geo.note) : ''}.` : 'No hole map for this course yet, so holes are drawn straight at the card length.';
+  box.innerHTML = ctl + (geo ? '<div class="cmroute fig" id="cm-route"></div>' : '') + '<div class="cmzoom" id="cm-zoom"></div><div class="cmtiles" id="cm-tiles"></div>' +
+    `<p class="hint">${geo ? 'The whole layout, then every hole turned so the tee is at the bottom and the green at the top, all at one scale. ' : ''}Each hole is colored by her ${cmColor === 'vf' ? 'scoring against the field on it' : 'average to par on it'}${cmRound ? ' in that round' : ''}; rings mark 100, 150 and 200 yards from the green. Click a hole to zoom in. ${src}</p>`;
+  if (geo) cmRoute(geo, S);
+  cmTiles(geo, holes, S, byHole);
+  cmZoom(geo, course, byHole, S, holes);
+  box.querySelector('#cm-round').addEventListener('change', (e) => { cmRound = e.target.value; renderCourseMap(); });
+  box.querySelectorAll('[data-cmc]').forEach((b) => b.addEventListener('click', () => { cmColor = b.dataset.cmc; renderCourseMap(); }));
+}
+
+function cmRoute(geo, S) {
+  const fig = $('#cm-route');
+  const all0 = [...geo.holes.values()].flatMap((q) => q.path);
+  const ex = d3.extent(all0, (q) => q[0]), ey = d3.extent(all0, (q) => q[1]);
+  const turn = (ey[1] - ey[0]) > 1.5 * (ex[1] - ex[0]);           // a long, thin layout reads better on its side (north to the right)
+  const T = turn ? (q) => [q[1], -q[0]] : (q) => q;
+  const all = all0.map(T);
+  const W = Math.min(fig.clientWidth || 700, 760), x0 = d3.extent(all, (q) => q[0]), y0 = d3.extent(all, (q) => q[1]);
+  x0[0] -= 30; x0[1] += 30; y0[0] -= 30; y0[1] += 30;
+  const maxH = W < 560 ? 380 : 460;
+  const s = Math.min(W / (x0[1] - x0[0]), maxH / (y0[1] - y0[0])), Wd = (x0[1] - x0[0]) * s, Hh = (y0[1] - y0[0]) * s;
+  const X = (q) => ((T(q)[0] - x0[0]) * s).toFixed(1), Y = (q) => ((y0[1] - T(q)[1]) * s).toFixed(1), line = (P) => 'M' + P.map((q) => X(q) + ',' + Y(q)).join('L');
+  let svg = `<svg viewBox="0 0 ${Wd.toFixed(0)} ${Hh.toFixed(0)}" width="${Wd.toFixed(0)}" height="${Hh.toFixed(0)}" role="img" aria-label="Course layout, each hole colored by her scoring">`;
+  svg += turn ? `<g class="north" transform="translate(14,14)"><path d="M0,0 L16,0 M11,-4 L16,0 L11,4"/><text x="20" y="4">N</text></g>` : `<g class="north" transform="translate(14,22)"><path d="M0,0 L0,-14 M-4,-9 L0,-14 L4,-9"/><text x="6" y="-4">N</text></g>`;
+  CM_ORDER.forEach((k) => geo.feats.filter((f) => f.kind === k).forEach((f) => { svg += `<path d="${line(f.pts)}Z" fill="${CM_FEAT[k][0]}" fill-opacity="${CM_FEAT[k][1]}"/>`; }));
+  [...geo.holes.entries()].sort((a, b) => a[0] - b[0]).forEach(([n, q]) => {
+    const st = S.get(n), c = cmFill(cmVal(st)), sel = cmHole === n;
+    svg += `<g class="cmh${sel ? ' sel' : ''}" data-h="${n}" tabindex="0" role="button" aria-label="Hole ${n}"><path d="${line(q.path)}" class="hit"/><path d="${line(q.path)}" class="ln" style="stroke:${c}"/>
+      <circle cx="${X(q.G)}" cy="${Y(q.G)}" r="${sel ? 5 : 3.5}" style="fill:${c}" class="gd"/><circle cx="${X(q.T)}" cy="${Y(q.T)}" r="9" style="fill:${c}" class="td"/><text x="${X(q.T)}" y="${(+Y(q.T) + 3.5).toFixed(1)}" class="tn">${n}</text></g>`;
+  });
+  fig.innerHTML = svg + '</svg>';
+  fig.querySelectorAll('.cmh').forEach((g) => {
+    const n = +g.dataset.h, st = S.get(n);
+    const tip = () => `<b>Hole ${n}</b>${st ? `<span>par ${st.par}${st.yd ? ' · ' + st.yd + ' yds' : ''}</span><br>${st.n} play${st.n === 1 ? '' : 's'}, ${signed(st.avg)} average${st.vf != null ? ` · ${signed(st.vf)} vs the field` : ''}` : '<br>Not played in this filter'}`;
+    g.addEventListener('pointermove', (ev) => tipShow(fig, ev, tip()));
+    g.addEventListener('pointerleave', () => tipHide(fig));
+    const go = () => { cmHole = cmHole === n ? null : n; renderCourseMap(); if (cmHole) requestAnimationFrame(() => $('#cm-zoom').scrollIntoView({ behavior: 'smooth', block: 'nearest' })); };
+    g.addEventListener('click', go); g.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); go(); } });
+  });
+}
+
+function cmTiles(geo, holes, S, byHole) {
+  const box = $('#cm-tiles');
+  const w = 110, h = 200;
+  let sc = null;
+  if (geo) {
+    const L = [], Wd = [];
+    holes.forEach((n) => { const q = geo.holes.get(n); if (!q) return; const r = cmRot(q); L.push(r(q.G)[1] + 22); q.path.forEach((pt) => Wd.push(Math.abs(r(pt)[0]) + 22)); });
+    if (L.length) sc = Math.min((h - 14) / d3.max(L), (w / 2 - 2) / d3.max(Wd));
+  }
+  const maxLen = Math.max(250, d3.max(holes, (n) => (S.get(n) || {}).yd) || 450);
+  box.innerHTML = holes.map((n, gi) => {
+    const st = S.get(n), v = cmVal(st), c = cmFill(v), q = geo && geo.holes.get(n);
+    let body = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Hole ${n}">`;
+    if (q && sc) {
+      const r = cmRot(q), cx = w / 2, yT = h - 10, P = (pt) => { const v2 = r(pt); return [(cx + v2[0] * sc).toFixed(1), (yT - v2[1] * sc).toFixed(1)]; };
+      const line = (pts) => 'M' + pts.map((pt) => P(pt).join(',')).join('L');
+      body += `<defs><clipPath id="cmc${gi}"><rect width="${w}" height="${h}"/></clipPath></defs><g clip-path="url(#cmc${gi})">`;
+      CM_ORDER.forEach((k) => q.feats.filter((f) => f.kind === k).forEach((f) => { body += `<path d="${line(f.pts)}Z" fill="${CM_FEAT[k][0]}" fill-opacity="${CM_FEAT[k][1]}"/>`; }));
+      const Gp = P(q.G), total = cmPathLen(q);
+      [100, 150, 200].forEach((d) => { if (d < total - 30) { const pt = P(cmAlong(q, d)); body += `<circle cx="${Gp[0]}" cy="${Gp[1]}" r="${(d * sc).toFixed(1)}" class="ring"/><text x="${Math.min(w - 10, +pt[0] + 13)}" y="${+pt[1] + 3}" class="rl">${d}</text>`; } });
+      body += `<path d="${line(q.path)}" class="cl" style="stroke:${c}"/>`;
+      if (!q.feats.some((f) => f.kind === 'green')) body += `<circle cx="${Gp[0]}" cy="${Gp[1]}" r="${Math.max(4, 14 * sc).toFixed(1)}" fill="${CM_FEAT.green[0]}"/>`;
+      body += `<line x1="${Gp[0]}" x2="${Gp[0]}" y1="${Gp[1]}" y2="${+Gp[1] - 11}" class="pole"/><path d="M${Gp[0]},${+Gp[1] - 11} l6,2.2 l-6,2.2 z" class="flag"/></g>`;
+    } else {
+      const len = (st && st.yd) || ((st && st.par) === 3 ? 160 : (st && st.par) === 5 ? 500 : 380), ys = (h - 30) / maxLen, yG = 16, yTee = Math.min(h - 6, yG + len * ys), cx = w / 2;
+      body += `<path d="M${cx},${yTee}L${cx},${yG}" class="fw" style="stroke-width:${(st && st.par) === 3 ? 12 : 22}"/>`;
+      [100, 150, 200].forEach((d) => { if (yG + d * ys < yTee - 10) body += `<line x1="8" x2="${w - 8}" y1="${yG + d * ys}" y2="${yG + d * ys}" class="ring"/><text x="${w - 4}" y="${yG + d * ys - 2}" class="rl" text-anchor="end">${d}</text>`; });
+      body += `<path d="M${cx},${yTee}L${cx},${yG}" class="cl" style="stroke:${c}"/><circle cx="${cx}" cy="${yG}" r="8" fill="${CM_FEAT.green[0]}"/><line x1="${cx}" x2="${cx}" y1="${yG}" y2="${yG - 11}" class="pole"/><path d="M${cx},${yG - 11} l6,2.2 l-6,2.2 z" class="flag"/>`;
+    }
+    body += '</svg>';
+    return `<button type="button" class="cmt${cmHole === n ? ' sel' : ''}" data-h="${n}" aria-label="Hole ${n}: ${st ? signed(st.avg) + ' average over ' + st.n + ' plays' : 'not played in this filter'}">
+      <span class="mh"><b>#${n}</b>${st ? `<span>Par ${st.par}${st.yd ? ' · ' + st.yd + 'y' : ''}</span>` : ''}</span>${body}
+      <span class="mf">${st ? `<b class="${v != null && v < 0 ? 'u' : ''}">${cmColor === 'vf' ? (st.vf != null ? signed(st.vf) + ' vs field' : 'no field') : signed(st.avg)}</b><span>${st.n}×</span>` : '<span>not played</span>'}</span></button>`;
+  }).join('');
+  box.querySelectorAll('.cmt').forEach((b) => b.addEventListener('click', () => { const n = +b.dataset.h; cmHole = cmHole === n ? null : n; renderCourseMap(); if (cmHole) requestAnimationFrame(() => $('#cm-zoom').scrollIntoView({ behavior: 'smooth', block: 'nearest' })); }));
+}
+
+function cmZoom(geo, course, byHole, S, holes) {
+  const box = $('#cm-zoom');
+  if (cmHole == null) { box.innerHTML = ''; box.hidden = true; return; }
+  box.hidden = false;
+  const n = cmHole, H = (byHole.get(n) || []).slice().sort((a, b) => b.e.d.localeCompare(a.e.d) || b.rn - a.rn), st = S.get(n);
+  const real = geo && geo.holes.get(n);
+  const len = (st && st.yd) || (real ? Math.round(cmPathLen(real)) : 380);
+  const q = real || { path: [[0, 0], [0, len]], T: [0, 0], G: [0, len], feats: [] };
+  const head = `<div class="cmzh"><h3>${esc(course)} · Hole ${n}${st ? ' · Par ' + st.par : ''}${st && st.yd ? ' · ' + st.yd + ' yds' : ''}</h3>
+    <span class="cmnav"><button type="button" class="chip" data-cmz="-1">‹ Prev</button><button type="button" class="chip" data-cmz="1">Next ›</button><button type="button" class="chip" data-cmz="0">Close</button></span></div>`;
+  // drawing: tee at the bottom, green at the top, rings every 50 yards from the flag
+  const r = cmRot(q), pathR = q.path.map(r), Gr = r(q.G);
+  const feats = q.feats.map((f) => ({ ...f, r: f.pts.map(r) }));
+  const xs = pathR.map((v) => v[0]).concat(-45, 45), ys = pathR.map((v) => v[1]).concat(-15, Gr[1] + 35);
+  const W = Math.min(box.clientWidth || 640, 900), narrow = W < 620, pw = narrow ? W : Math.round(W * 0.5), ph = narrow ? 440 : 540;
+  const sc = Math.min((pw - 20) / (d3.max(xs) - d3.min(xs) + 60), (ph - 30) / (d3.max(ys) - d3.min(ys)));
+  const cx = pw / 2 - ((d3.max(xs) + d3.min(xs)) / 2) * sc, yT = ph - 15 - (0 - d3.min(ys)) * sc;
+  const P = (v) => [(cx + v[0] * sc).toFixed(1), (yT - v[1] * sc).toFixed(1)], line = (pts) => 'M' + pts.map((v) => P(v).join(',')).join('L');
+  const c = cmFill(cmVal(st));
+  let svg = `<svg viewBox="0 0 ${pw} ${ph}" class="cmzsvg" role="img" aria-label="Hole ${n} drawn to scale"><defs><clipPath id="cmzc"><rect width="${pw}" height="${ph}"/></clipPath></defs><g clip-path="url(#cmzc)">`;
+  CM_ORDER.forEach((k) => feats.filter((f) => f.kind === k).forEach((f) => { svg += `<path d="${line(f.r)}Z" fill="${CM_FEAT[k][0]}" fill-opacity="${CM_FEAT[k][1]}"/>`; }));
+  const Gp = P(Gr);
+  if (!feats.some((f) => f.kind === 'fairway') && (!st || st.par !== 3)) svg += `<path d="${line(pathR)}" class="fw" style="stroke-width:${(32 * sc).toFixed(1)}"/>`;
+  if (!feats.some((f) => f.kind === 'green')) svg += `<circle cx="${Gp[0]}" cy="${Gp[1]}" r="${(14 * sc).toFixed(1)}" fill="${CM_FEAT.green[0]}"/>`;
+  const total = real ? cmPathLen(q) : len;
+  for (let d = 50; d < total - 25; d += 50) { const pt = P(r(cmAlong(q, d))); svg += `<circle cx="${Gp[0]}" cy="${Gp[1]}" r="${(d * sc).toFixed(1)}" class="ring"/><text x="${+pt[0] + 14}" y="${+pt[1] + 4}" class="rl big">${d} yds</text>`; }
+  svg += `<path d="${line(pathR)}" class="cl" style="stroke:${c}"/>`;
+  svg += `<line x1="${Gp[0]}" x2="${Gp[0]}" y1="${Gp[1]}" y2="${+Gp[1] - 18}" class="pole"/><path d="M${Gp[0]},${+Gp[1] - 18} l9,3.2 l-9,3.2 z" class="flag"/>`;
+  const Tp = P([0, 0]); svg += `<rect x="${+Tp[0] - 7}" y="${+Tp[1] - 3}" width="14" height="6" rx="1.5" class="teebox"/></g></svg>`;
+  // side panel
+  let side = '';
+  if (!H.length) side = '<div class="empty">No plays of this hole in this filter.</div>';
+  else {
+    const stat = (k, v, s) => `<div><span class="k">${k}</span><b>${v}</b>${s ? `<span class="s">${s}</span>` : ''}</div>`;
+    side += `<div class="ministats cmstats">${stat('Plays', st.n)}${stat('Average to par', `<span class="${st.avg < 0 ? 'u' : ''}">${signed(st.avg)}</span>`, `${(st.par + st.avg).toFixed(2)} strokes`)}${st.vf != null ? stat('Against the field', `<span class="${st.vf > 0 ? 'u' : ''}">${signed(st.vf)}</span>`, `field ${signed(st.fa)} over ${st.nf} play${st.nf === 1 ? '' : 's'}`) : ''}${stat('Birdie or better', pc(H.filter((h) => h.d < 0).length / H.length))}</div>`;
+    side += stackRow('', H.map((h) => h.d), null, '', 'bare') + `<div class="cmcounts">${SCORE_CATS.map((k) => { const c2 = H.filter((h) => k.f(h.d)).length; return c2 ? `<span><i style="background:${k.c}"></i>${k.k} <b>${c2}</b></span>` : ''; }).join('')}</div>`;
+    const yrs = d3.groups(H, (h) => h.e.d.slice(0, 4)).sort((a, b) => a[0].localeCompare(b[0]));
+    if (yrs.length > 1) side += `<div class="cmstrip"><span class="k">By year</span><div>${yrs.map(([y, v]) => { const a = d3.mean(v, (h) => h.d); return `<span style="border-bottom-color:${cmFill(a)}" title="${v.length} plays, ${signed(a)} average"><b>${y}</b>${signed(a, 1)} · ${v.length}×</span>`; }).join('')}</div></div>`;
+    const rnd = d3.groups(H, (h) => h.rn).sort((a, b) => a[0] - b[0]);
+    if (rnd.length > 1) side += `<div class="cmstrip"><span class="k">By round of the event</span><div>${rnd.map(([k, v]) => { const a = d3.mean(v, (h) => h.d); return `<span style="border-bottom-color:${cmFill(a)}" title="${v.length} plays, ${signed(a)} average"><b>R${k}</b>${signed(a, 1)} · ${v.length}×</span>`; }).join('')}</div></div>`;
+    side += `<div class="scroll cmplays"><table class="mini-t"><thead><tr><th>Date</th><th>Event</th><th class="n">Rd</th><th class="n">Score</th><th class="n">Field</th></tr></thead><tbody>${H.map((h) => { const f = fOf(h); const sc_ = SCORE_CATS.find((k) => k.f(h.d)); return `<tr data-cme="${esc(h.id)}" tabindex="0" title="Open the scorecard"><td>${esc(fD(pD(h.e.d)))}</td><td>${esc(h.e.ev)}</td><td class="n">${h.rn}</td><td class="n"><i class="cmdot" style="background:${sc_.c}"></i><b>${h.par + h.d}</b> <span class="sub">${tp(h.d)}</span></td><td class="n">${f != null ? signed(f) : '–'}</td></tr>`; }).join('')}</tbody></table></div>`;
+  }
+  const longer = real && st && st.yd && total > st.yd * 1.08 ? ` The map's line starts at the back tee (${Math.round(total)} yds); she played it at ${st.yd}.` : '';
+  side += `<p class="hint">${real ? 'Drawn from the real hole: fairways, greens, bunkers, tees and water, turned so the tee is at the bottom. Rings every 50 yards from the flag, measured along the hole.' + longer : 'No map of this hole yet, so it is drawn straight at the card length, with rings every 50 yards from the flag.'} Where her shots finished will show here once shot data is added. Click a play to open its scorecard.</p>`;
+  box.innerHTML = head + `<div class="cmzb"><div class="fig cmzfig">${svg}</div><div class="cmside">${side}</div></div>`;
+  box.querySelectorAll('[data-cmz]').forEach((b) => b.addEventListener('click', () => {
+    const d = +b.dataset.cmz; if (!d) cmHole = null; else { const i = holes.indexOf(n); cmHole = holes[(i + d + holes.length) % holes.length]; }
+    renderCourseMap(); if (!cmHole) requestAnimationFrame(() => $('#cmap-out').scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+  }));
+  box.querySelectorAll('tr[data-cme]').forEach((tr) => { const open = () => { scSel = tr.dataset.cme; renderScSelect(); jumpTo('scorecards'); }; tr.addEventListener('click', open); tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') open(); }); });
+}
+Object.assign(ES, {
+  'Course map': 'Mapa del campo', 'Her average': 'Su promedio', 'Under par': 'Bajo par', 'Around par': 'Cerca del par', 'Over par': 'Sobre par',
+  'By temperature': 'Por temperatura', 'By wind': 'Por viento', 'By rain': 'Por lluvia', 'Rain that day': 'Llovió ese día', 'Dry': 'Seco',
+  'Her score mix by the weather': 'Sus resultados según el tiempo', '‹ Prev': '‹ Anterior', 'Next ›': 'Siguiente ›', 'Close': 'Cerrar',
+  'Plays': 'Veces jugado', 'Average to par': 'Promedio al par', 'Birdie or better': 'Birdie o mejor', 'By year': 'Por año', 'By round of the event': 'Por vuelta del torneo',
+  'Her scores': 'Sus resultados', 'not played': 'sin jugar', 'Round': 'Vuelta',
+});
+
+initFilters(); readHashFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initDec(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang(); booted = true;
 // the few page helpers the add-on scripts (planner.js) use; everything else here stays private to this block
 document.addEventListener('cc-units', () => renderTravel());
 window.CC_APP = { D, esc, ES, applyLang, saveFile, signed, planSim, tipShow, tipHide, byId, focusEvent, refresh: () => showTab(curView, true), units: { get: unitGet, set: unitSet }, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, watch: (ev) => renderWatch({ ev }), get LANG() { return LANG; } };

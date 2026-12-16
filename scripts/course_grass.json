@@ -1,0 +1,251 @@
+{
+ "_about": "Green and fairway grass by course name (as in events.csv). conf: confirmed (club/architect or two sources), listed (one course directory), likely (widely reported). Courses not here get the regional rule in scripts/grass.py.",
+ "courses": {
+  "Deerfield GC": {
+   "greens": "Bentgrass",
+   "fairways": "Kentucky bluegrass",
+   "conf": "confirmed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/deerfield-golf-club"
+  },
+  "Long Cove Club": {
+   "greens": "Bermuda (TifEagle ultradwarf)",
+   "fairways": "Bermuda (Celebration)",
+   "conf": "confirmed",
+   "src": "https://bobbyweed.com/course/long-cove-club/",
+   "note": "Regrassed in Bobby Weed's 2018 renovation"
+  },
+  "Eagle Creek Golf Club": {
+   "greens": "Bermuda (MiniVerde ultradwarf)",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/15137-eagle-creek-golf-club?page=19",
+   "note": "First Florida course with MiniVerde greens; fairway variety not published"
+  },
+  "Hickory Point Golf Club": {
+   "greens": "Bentgrass",
+   "fairways": "Kentucky bluegrass",
+   "conf": "confirmed",
+   "src": "https://www.illinoisgolf.com/golfcourses/hickory-point-golf-club"
+  },
+  "Grayhawk Golf Club": {
+   "greens": "Bentgrass",
+   "fairways": "Bermuda (overseeded)",
+   "conf": "likely",
+   "src": "https://www.golfn.com/courses/united-states-of-america/arizona/talon-grayhawk-golf-club",
+   "note": "Talon course lists bentgrass greens; college events here are usually on Raptor, assumed the same"
+  },
+  "Ohio State University Golf Club (Scarlet)": {
+   "greens": "Bentgrass",
+   "fairways": "Bentgrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/ohio/scarlet-ohio-state-university-golf-club"
+  },
+  "Bulle Rock Golf Course": {
+   "greens": "Bentgrass",
+   "fairways": "Bentgrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/maryland/bulle-rock-golf-club"
+  },
+  "CC of Landfall": {
+   "greens": "Bentgrass",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/north-carolina/pete-dye-country-club-of-landfall",
+   "note": "Pete Dye course, per a course directory that may predate regrassing"
+  },
+  "Bryan Park Champions Course": {
+   "greens": "Bermuda (MiniVerde ultradwarf)",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/north-carolina/champions-bryan-park"
+  },
+  "Golf Club of Houston": {
+   "greens": "Bermuda",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/texas/member-golf-club-of-houston",
+   "note": "Member course listing"
+  },
+  "The Rawls Course at Texas Tech": {
+   "greens": "Bentgrass (Dominant)",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/texas/rawls-golf-course-at-texas-tech",
+   "note": "Fairways not published; Bermuda assumed for Lubbock"
+  },
+  "Colonial CC": {
+   "greens": "Bentgrass",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/texas/colonial-country-club",
+   "note": "Course directory listing; may predate the 2023 Hanse restoration"
+  },
+  "The Reserve Golf Club of Pawleys Island": {
+   "greens": "Bermuda (Champion ultradwarf)",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/south-carolina/reserve-golf-club-of-pawleys-island",
+   "note": "Fairways not published; Bermuda assumed"
+  },
+  "Indian Springs - River": {
+   "greens": "Bermuda (Champion)",
+   "fairways": "Zoysia",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/oklahoma/river-the-club-at-indian-springs",
+   "note": "Listed as Champion Bermuda/Zoysia"
+  },
+  "Belmar Golf Club": {
+   "greens": "Bentgrass",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/oklahoma/belmar-golf-club"
+  },
+  "Southern Hills Country Club": {
+   "greens": "Bentgrass",
+   "fairways": "Bermuda",
+   "conf": "likely",
+   "note": "Widely reported since the 2019 Hanse restoration (2022 PGA Championship)"
+  },
+  "Erin Hills": {
+   "greens": "Bentgrass",
+   "fairways": "Fine fescue",
+   "conf": "likely",
+   "note": "Widely reported for the 2017 U.S. Open"
+  },
+  "Bandon Dunes Golf Resort (Bandon Dunes)": {
+   "greens": "Fine fescue",
+   "fairways": "Fine fescue",
+   "conf": "likely",
+   "note": "Fescue links throughout"
+  },
+  "East Lake GC": {
+   "greens": "Bermuda (MiniVerde ultradwarf)",
+   "fairways": "Bermuda",
+   "conf": "likely",
+   "note": "Converted from bentgrass greens in 2016"
+  },
+  "Augusta National Golf Club": {
+   "greens": "Bentgrass",
+   "fairways": "Ryegrass over Bermuda",
+   "conf": "likely",
+   "note": "Widely reported"
+  },
+  "Champions Retreat GC / Augusta National GC": {
+   "greens": "Bentgrass",
+   "fairways": "Ryegrass over Bermuda",
+   "conf": "likely",
+   "note": "Augusta National Women's Amateur: rounds at both; Augusta National's turf given"
+  },
+  "Trinity Forest Golf Club": {
+   "greens": "Bermuda",
+   "fairways": "Zoysia",
+   "conf": "likely",
+   "note": "Zoysia fairways widely reported"
+  },
+  "Columbia Edgewater Country Club": {
+   "greens": "Poa annua",
+   "fairways": "Poa/ryegrass",
+   "conf": "likely",
+   "note": "Portland Classic venue; Pacific Northwest Poa greens"
+  },
+  "Pinehurst Resort": {
+   "greens": "Bermuda (Champion ultradwarf)",
+   "fairways": "Bermuda",
+   "conf": "likely",
+   "note": "No. 2 converted from bentgrass greens in 2023"
+  },
+  "Omni La Costa (North)": {
+   "greens": "Bentgrass",
+   "fairways": "Paspalum",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/california/north-course-omni-la-costa-resort-and-spa"
+  },
+  "Rancho Bernardo Inn": {
+   "greens": "Poa annua",
+   "fairways": "Ryegrass (winter)",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/california/rancho-bernardo-inn"
+  },
+  "Palos Verdes Golf Club": {
+   "greens": "Kikuyu",
+   "fairways": "Kikuyu",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/california/palos-verdes-golf-club",
+   "note": "Directory lists kikuyu greens, which is unusual; check"
+  },
+  "El Caballero Country Club": {
+   "greens": "Bermuda",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/california/el-caballero-country-club",
+   "note": "Bermuda greens would be unusual in Los Angeles; check"
+  },
+  "Bel-Air Country Club": {
+   "greens": "Bermuda",
+   "fairways": "Bermuda",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/california/bel-air-country-club",
+   "note": "Bermuda greens would be unusual in Los Angeles; check"
+  },
+  "St. Andrews G & CC": {
+   "greens": "Bentgrass",
+   "fairways": "Bentgrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/saint-andrews-st-andrews-golf-and-country-club"
+  },
+  "Maple Meadows GC": {
+   "greens": "Bentgrass",
+   "fairways": "Bentgrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/maple-meadows-golf-course-west"
+  },
+  "Lake Bluff Golf Club": {
+   "greens": "Bentgrass",
+   "fairways": "Kentucky bluegrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/lake-bluff-golf-club"
+  },
+  "Deerpath Golf Course": {
+   "greens": "Bentgrass",
+   "fairways": "Kentucky bluegrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/deer-path-golf-course"
+  },
+  "Mistwood GC": {
+   "greens": "Bentgrass",
+   "fairways": "Bentgrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/mistwood-golf-course"
+  },
+  "Mistwood Golf Club": {
+   "greens": "Bentgrass",
+   "fairways": "Bentgrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/mistwood-golf-course"
+  },
+  "Preserve at Oak Meadows": {
+   "greens": "Bentgrass",
+   "fairways": "Bentgrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/the-preserve-at-oak-meadows"
+  },
+  "Glenview Park Golf Club": {
+   "greens": "Bentgrass",
+   "fairways": "Kentucky bluegrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/glenview-park-golf"
+  },
+  "Winnetka GC": {
+   "greens": "Bentgrass",
+   "fairways": "Bentgrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/regulation-winnetka-golf-club"
+  },
+  "Wilmette GC": {
+   "greens": "Bentgrass",
+   "fairways": "Kentucky bluegrass",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/wilmette-golf-course"
+  }
+ }
+}
