@@ -57,3 +57,12 @@ points in yards from the course centre, with where each hole came from noted onc
 OpenStreetMap downloads of the surrounding area (roads, buildings) are read and deleted straight away; only the
 course boundaries and name lookups stay in the workflow's cache, which GitHub drops after 7 days without a run.
 `requests.csv` holds course names, locations and her card pars and yardages; nothing else about either player.
+
+## Other sources and batches
+
+- `hole_maps_batch_*.csv` / `report_batch_*.csv`: the same OpenStreetMap output, fetched by another run (batch B: the golf
+  stats project, December 2026). The weekly workflow skips the courses in `requests_batch_b.csv`; the build reads every batch.
+- `bluegolf.json` and `bluegolf_hole_maps_*.csv`: BlueGolf tee, dogleg and green positions, looked up in a browser
+  (BlueGolf blocks automated fetching). `golfpass.json`: GolfPass (GolfNow GPS) hole lines, greens, and bunker and water
+  points. Both are used only where OpenStreetMap has no map that fits her card, and pass the same scorecard check
+  (her card yardages, or a matching hole-by-hole par sequence).

@@ -109,10 +109,22 @@ def for_page(root, events, holes, rounds=()):
     src = set(want.values())
     bg = _bluegolf(d); gp = _golfpass(d)
     H, F = defaultdict(dict), defaultdict(list)
-    for r in csv.DictReader(open(os.path.join(d, 'hole_maps.csv'), encoding='utf-8')):
-        if r['course'] not in src: continue
-        if r['kind'] == 'hole': H[r['course']][int(r['hole'])] = r['pts']
-        else: F[r['course']].append([r['kind'], r['near'], r['pts']])
+    # OpenStreetMap shapes: hole_maps.csv from the weekly workflow, plus batches fetched elsewhere (hole_maps_batch_*.csv)
+    files = ['hole_maps.csv'] + sorted(f for f in os.listdir(d) if f.startswith('hole_maps_batch_') and f.endswith('.csv'))
+    for fn in files:
+        seen = set()
+        for r in csv.DictReader(open(os.path.join(d, fn), encoding='utf-8')):
+            if r['course'] not in src or (r['course'] in H and r['course'] not in seen): continue   # first file with a course wins
+            seen.add(r['course'])
+            if r['kind'] == 'hole': H[r['course']][int(r['hole'])] = r['pts']
+            else: F[r['course']].append([r['kind'], r['near'], r['pts']])
+    # BlueGolf layouts saved as hole rows by the golf stats project (bluegolf_hole_maps_*.csv): used where bluegolf.json has none
+    for fn in sorted(f for f in os.listdir(d) if f.startswith('bluegolf_hole_maps') and f.endswith('.csv')):
+        extra = defaultdict(dict)
+        for r in csv.DictReader(open(os.path.join(d, fn), encoding='utf-8')):
+            if r['kind'] == 'hole': extra[r['course']][int(r['hole'])] = r['pts']
+        for c, hh in extra.items():
+            if c not in bg or sum(1 for p in bg[c][0].values() if _len(p) > 40) < 9: bg[c] = (hh, [], '')
     out = {}
     for c, s in want.items():
       for srcname, HH, FF, bgnote in (('osm', H.get(s, {}), F.get(s, []), ''), ('bluegolf',) + (bg.get(s) or ({}, [], '')),
