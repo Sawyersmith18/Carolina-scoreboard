@@ -367,7 +367,16 @@ def main(ROOT, cfg):
                 got.append(add_round(eid, rn, p[3], m["course"], pars, scs, yards=yards, team=team, source=p[7], url=p[8], start_hole=start_hole))
             else:
                 pars, scs = c18(p[4]), c18(p[5])
-                if pars and scs: got.append(add_round(eid, int(p[2]), p[3], m["course"], pars, scs, yards=c18(p[6]) if p[6] else None, team=team, source=p[7], url=p[8]))
+                if pars and scs:
+                    # LET scorecards retain the actual venue in the OCS source suffix.
+                    # A multi-course event's combined venue is not a round's course.
+                    round_course = m["course"]
+                    match = re.fullmatch(r"LET scoring \(OCS feed, tournament [^)]+\), (.+)", p[7])
+                    if match and " / " in round_course:
+                        round_course = match.group(1).strip()
+                        if round_course == "Al Maaden Golf Marrakech":
+                            round_course = "Al Maaden GC"
+                    got.append(add_round(eid, int(p[2]), p[3], round_course, pars, scs, yards=c18(p[6]) if p[6] else None, team=team, source=p[7], url=p[8]))
         if not got:
             detail = score_details.get(eid, {})
             splits = detail.get("nine_splits") or []
