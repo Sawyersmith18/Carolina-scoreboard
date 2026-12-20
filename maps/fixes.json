@@ -111,5 +111,21 @@
     "course": "Seaside",
     "yards": 6110,
     "why": "amateurgolf.com: the Sea Island Women's Amateur is played on the Seaside Course (about 6,110 yds)."
+  },
+  "Bonnie Dundee Golf Club": {
+    "use": "Bonnie Dundee GC",
+    "why": "Same Bonnie Dundee course; existing OSM map."
+  },
+  "Arlington Lakes Golf Club": {
+    "use": "Arlington Lakes GC",
+    "why": "Same Arlington Lakes course; existing GPS 18-hole map."
+  },
+  "Chevy Chase Golf Course": {
+    "use": "Chevy Chase Country Club",
+    "why": "Same Wheeling club; verified Illinois OSM boundary."
+  },
+  "Schaumburg Golf Club": {
+    "prefer": "golfpass",
+    "why": "2016 card shows Baer holes 10\u201318; Tournament/Baer GPS has exact nine-hole par sequence. Tournament first nine is the course pairing, not a nine played in this round."
   }
 }
