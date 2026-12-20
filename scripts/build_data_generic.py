@@ -333,6 +333,13 @@ def main(ROOT, cfg):
 
     # ---------------- Hand-entered events ----------------
     manual = list(csv.DictReader(open(os.path.join(RAW, "manual_events.csv"), encoding="utf-8"))) if os.path.exists(os.path.join(RAW, "manual_events.csv")) else []
+    # Season supplements opt in to supplying par and nine-hole splits for score-only rounds.
+    score_details = {}
+    for path in sorted(glob.glob(os.path.join(RAW, "*_[0-9][0-9][0-9][0-9].json"))):
+        with open(path, encoding="utf-8") as stream:
+            season = json.load(stream)
+        if isinstance(season, dict) and season.get("round_metadata") is True:
+            score_details.update(season["events"])
     replaced = set(B.get("replaced_manual_prefixes", []))
     for m in manual:
         eid = m["event_id"]
@@ -351,7 +358,16 @@ def main(ROOT, cfg):
             pars, scs = c18(p[4]), c18(p[5])
             if pars and scs: got.append(add_round(eid, int(p[2]), p[3], m["course"], pars, scs, yards=c18(p[6]) if p[6] else None, team=team, source=p[7], url=p[8]))
         if not got:
-            for i, sc in enumerate(rs): add_score_only(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"], team=team)
+            detail = score_details.get(eid, {})
+            splits = detail.get("nine_splits") or []
+            for i, sc in enumerate(rs):
+                add_score_only(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"],
+                               par=detail.get("par_per_round") or "", team=team)
+                if i < len(splits) and splits[i]:
+                    front, back = splits[i]
+                    if front + back != int(sc):
+                        raise ValueError(f"Invalid nine-hole split for {eid} round {i+1}")
+                    rounds[-1].update(front=front, back=back)
         elif len(got) > len(rs): rs = list(got)   # a fifth or sixth round (Q-School) lives on its card
         else:   # cards for some rounds only: keep the other rounds as scores
             carded = {int(p[2]) for p in manual_cards.get(eid, [])}
