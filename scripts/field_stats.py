@@ -202,6 +202,25 @@ def bounce(cards_pars):
     return ch, bb
 
 
+def season_head_to_head():
+    """Opt-in historical partial boards are individual comparisons, not field samples."""
+    boards, distinct = {}, set()
+    if not GENERIC:
+        return boards, distinct
+    for path in sorted(glob.glob(os.path.join(RAW, "*.json"))):
+        if not os.path.basename(path).startswith("barrington_"):
+            continue
+        with open(path, encoding="utf-8") as f:
+            season = json.load(f)
+        if not season.get("head_to_head"):
+            continue
+        distinct.update(season.get("h2h_distinct_keys", []))
+        for eid, ev in season.get("events", {}).items():
+            if ev.get("coverage") == "partial" and ev.get("leaderboard"):
+                boards[eid] = (season["player"], ev)
+    return boards, distinct
+
+
 def main():
     rnd_rows = {(r["event_id"], r["round"]): r for r in csv.DictReader(open(os.path.join(ROOT, "data", "rounds.csv"), encoding="utf-8")) if r["team_score"] != "Y"}
     holes = defaultdict(dict)
@@ -212,10 +231,31 @@ def main():
     summ = {}
     files = sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz")))
     NAME_MAP.update(resolve_names(files))
-    amb = ambiguous_keys(files)
+    partial_boards, distinct = season_head_to_head()
+    amb = ambiguous_keys(files) | distinct
+    stored_events = set()
+    def record_h2h(eid, rn, her, me, everyone):
+        for p in everyone:   # over a whole event everyone plays both courses, so head-to-head counts every round
+            if rn not in p["rounds"]: continue
+            if not name_key(p.get("name")): continue
+            if is_her(p): continue
+            k = opp_key(p.get("name"), amb)   # initial+surname; fuller forms only where two players share it
+            o = p["rounds"][rn]["score"]
+            if not 50 <= o: continue
+            # "(a)" is amateur status at that one event; the label follows her latest meeting with the player
+            am = bool(p.get("amateur")) or bool(AM_TAG.search(p["name"]))
+            bare = re.sub(r"\s+", " ", AM_TAG.sub(" ", p["name"])).strip()
+            when = (me or {}).get("date") or ""
+            rec = h2h.setdefault(k, {"name": bare, "ev": {}, "last": "", "am": False})
+            if len(bare) > len(rec["name"]): rec["name"] = bare
+            if when >= rec["last"]: rec["last"], rec["am"] = when, am
+            e = rec["ev"].setdefault(eid, [0, 0, 0, 0, 0])   # rounds, her strokes, opp strokes, her better, opp better
+            e[0] += 1; e[1] += her; e[2] += o; e[3] += her < o; e[4] += o < her
+
     for f in files:
         with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
         eid = js["event_id"]
+        stored_events.add(eid)
         if team_board(js): continue
         for p in js["players"]: p["name"] = canon(p.get("name"))
         # WAPT boards list only the players who made the cut: rounds before the cut are not a whole field
@@ -250,23 +290,9 @@ def main():
             if rn not in pre_cut: fr.append({"event_id": eid, "round": rn, "players": len(sc), "field_mean": round(mean, 3), "field_sd": round(st.pstdev(sc), 3),
                        "field_par": par or "", "her_score": her if her is not None else "", "sg_field": round(mean - her, 3) if her is not None else "",
                        "her_wave": wave, "wave_gain": gain})
-            # stroke-play head-to-head: every other player she shared this round with
+            # Stroke-play head-to-head uses every other golfer with a recorded round.
             if her is not None:
-                for p in everyone:   # over a whole event everyone plays both courses, so head-to-head counts every round
-                    if rn not in p["rounds"]: continue
-                    if not name_key(p.get("name")): continue
-                    k = opp_key(p.get("name"), amb)   # initial+surname; fuller forms only where two players share it
-                    o = p["rounds"][rn]["score"]
-                    if not 50 <= o: continue
-                    # "(a)" is amateur status at that one event; the label follows her latest meeting with the player
-                    am = bool(p.get("amateur")) or bool(AM_TAG.search(p["name"]))
-                    bare = re.sub(r"\s+", " ", AM_TAG.sub(" ", p["name"])).strip()
-                    when = (me or {}).get("date") or ""
-                    rec = h2h.setdefault(k, {"name": bare, "ev": {}, "last": "", "am": False})
-                    if len(bare) > len(rec["name"]): rec["name"] = bare
-                    if when >= rec["last"]: rec["last"], rec["am"] = when, am
-                    e = rec["ev"].setdefault(eid, [0, 0, 0, 0, 0])   # rounds, her strokes, opp strokes, her better, opp better
-                    e[0] += 1; e[1] += her; e[2] += o; e[3] += her < o; e[4] += o < her
+                record_h2h(eid, rn, her, me, everyone)
             cards = [p["rounds"][rn]["holes"] for p in players if rn in p["rounds"] and p["rounds"][rn].get("holes")]
             if len(cards) < 10: continue
             mine = holes.get((eid, rn), {})
@@ -283,6 +309,25 @@ def main():
                            "field_to_par": round(st.mean(v) - par_i, 4), "birdie_rate": round(sum(x < par_i for x in v) / len(v), 4),
                            "bogey_rate": round(sum(x > par_i for x in v) / len(v), 4), "her_score": mine.get(i + 1, (0, ""))[1]})
         if evb[0]: summ[eid] = {"fc": evb[0], "fb": evb[1], "hc": evb[2], "hb": evb[3]}
+    # The partial leaderboards are a known subset. Never use them for averages,
+    # dispersion, replay, or estimated opponent counts; skip if a stored field supersedes them.
+    for eid, (player, ev) in partial_boards.items():
+        if eid in stored_events:
+            continue
+        me = rnd_rows.get((eid, "1"))
+        if not me or not me.get("score") or int(me["score"]) != ev.get("score"):
+            raise ValueError(f"Partial board score does not match round: {eid}")
+        rows = ev["leaderboard"]
+        mine = [r for r in rows if full_key(r.get("name")) == full_key(player)]
+        if len(mine) != 1 or mine[0].get("score") != int(me["score"]):
+            raise ValueError(f"Partial board missing matching player: {eid}")
+        opponents = [{"name": canon(r["name"]), "rounds": {"1": {"score": r["score"]}}}
+                     for r in rows if r.get("name") and full_key(r["name"]) != full_key(player)
+                     and isinstance(r.get("score"), int)]
+        keys = [opp_key(p["name"], amb) for p in opponents]
+        if len(keys) != len(set(keys)):
+            raise ValueError(f"Duplicate partial board opponent: {eid}")
+        record_h2h(eid, "1", int(me["score"]), me, opponents)
     # events with no stored field yet: per-round averages read from the results pages (raw/field_sizes.json)
     have = {r["event_id"] for r in fr}
     fs = json.load(open(os.path.join(RAW, "field_sizes.json"), encoding="utf-8")).get("events", {}) if os.path.exists(os.path.join(RAW, "field_sizes.json")) else {}
