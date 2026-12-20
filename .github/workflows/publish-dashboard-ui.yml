@@ -1,0 +1,41 @@
+name: Publish dashboard UI
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'site/leaderboards.js'
+      - 'scripts/leaderboards.py'
+      - 'scripts/build_site.py'
+      - '.github/workflows/publish-dashboard-ui.yml'
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: update
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - name: Build from existing results (no data refresh)
+        run: python scripts/build_site.py .
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
