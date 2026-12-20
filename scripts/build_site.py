@@ -123,6 +123,7 @@ for r in rows("rounds.csv"):
     elif len(hs) == 9 or (item["sc"] and item["sc"] < 60):   # a 9-hole round: kept out of 18-hole stats (none for Carolina)
         item["n9"] = 1
         if len(hs) == 9:
+            item["start9"] = int(hs[0]["hole"])
             item["p9"] = "".join(h["par"] for h in hs)
             item["s9"] = ",".join(h["score"] for h in hs)
             if all(h["yards"] for h in hs): item["y9"] = ",".join(h["yards"] for h in hs)
