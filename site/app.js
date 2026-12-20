@@ -3340,27 +3340,82 @@ const WF_DIMS = {
   hdiff: { label: 'How hard the hole played', hole: true, order: ['Easy holes (field under par)', 'Middle holes', 'Hard holes (field +0.25 or worse)'], f: (h) => { const f = fOf(h); return f < -0.1 ? 'Easy holes (field under par)' : f > 0.25 ? 'Hard holes (field +0.25 or worse)' : 'Middle holes'; } },
   stretch: { label: 'Stretch of the round', hole: true, order: ['Holes 1–6', 'Holes 7–12', 'Holes 13–18'], f: (h) => (h.hole <= 6 ? 'Holes 1–6' : h.hole <= 12 ? 'Holes 7–12' : 'Holes 13–18') },
   rround: { label: 'Round of the event', f: (r) => `Round ${r.rn}` },
-  rtier: { label: 'Tour or level', order: Object.values(TIER_LABEL), f: (r) => TIER_LABEL[TIER_OF(byId.get(r.id))] },
+  rtier: { label: 'Competition level', f: (r) => { const e = byId.get(r.id); return e.era === 'Junior' ? e.cat : TIER_LABEL[TIER_OF(e)]; } },
+  rtour: { label: 'Tour', f: (r) => byId.get(r.id).tour || 'Unknown' },
+  rformat: { label: 'Round length', order: ['18 holes', '9 holes'], f: (r) => r.holes === 9 ? '9 holes' : '18 holes' },
   rseason: { label: 'Season', f: (r) => byId.get(r.id).d.slice(0, 4) },
   rgreen: { label: 'Green grass', f: (r) => (grassOf(byId.get(r.id)) || {}).gg || 'Unknown' },
   rfair: { label: 'Fairway grass', f: (r) => (grassOf(byId.get(r.id)) || {}).fg || 'Unknown' },
 };
 let wfDim = null;
+function renderRoundComparison(fig, dim, ids) {
+  const comp = (D.field || {}).comparison;
+  // Older generated pages can still use the published 18-hole averages.
+  const rs = (comp ? comp.rounds : ((D.field || {}).rounds || []).map((r) => ({...r, holes: 18, sg18: r.sg})))
+    .filter((r) => r.sg18 != null && ids.has(r.id));
+  const eligible = new Set(cur.rs.filter((r) => !r.team && r.sc > 0).map((r) => r.id + '|' + r.rn)).size;
+  const n = rs.length;
+  const hint = $('#wf-hint');
+  if (!n) { emptyFig(fig, 'No verified field comparisons in this filter.'); hint.textContent = `Coverage: 0 of ${eligible} recorded individual rounds.`; return; }
+  const summarize = (v) => ({v: d3.mean(v, (r) => r.sg18), n: v.length,
+    median: d3.median(v, (r) => r.sg18), pct: d3.mean(v.filter((r) => r.pct != null), (r) => r.pct),
+    nPct: v.filter((r) => r.pct != null).length, wins: v.filter((r) => r.sg18 > 0).length,
+    nine: v.filter((r) => r.holes === 9).length, raw: d3.mean(v, (r) => r.sg)});
+  const overall = summarize(rs);
+  const rows = sortGroups(d3.groups(rs, dim.f), dim).map(([k,v]) => ({k, ...summarize(v)}));
+  rows.push({k: 'Overall average', ...overall, total: true});
+  const W = fig.clientWidth || 800, narrow = W < 560, rowH = 30, m = { t: 8, r: narrow ? 80 : 100, b: 30, l: narrow ? 112 : 210 };
+  const H = m.t + m.b + rows.length * rowH;
+  fig.style.height = fig.style.minHeight = H + 'px';
+  const ext = d3.extent([0, ...rows.map((r) => r.v)]);
+  const pad = Math.max(0.05, (ext[1] - ext[0]) * .10);
+  const x = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).nice().range([m.l, W - m.r]);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average strokes gained versus field per 18 holes; positive is better, by ${esc(dim.label.toLowerCase())}">`;
+  x.ticks(narrow ? 3 : 6).forEach((t) => { svg += `<line class="gl" x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${H-m.b}"/><text x="${x(t)}" y="${H-10}" text-anchor="middle">${t > 0 ? '+' + t : t < 0 ? '−' + Math.abs(t) : '0'}</text>`; });
+  svg += `<line class="zero" x1="${x(0)}" x2="${x(0)}" y1="${m.t-4}" y2="${H-m.b}"/>`;
+  rows.forEach((r,i) => {
+    const yy = m.t + i*rowH + 5, h = rowH-10, x0 = Math.min(x(0),x(r.v)), w = Math.max(1.5,Math.abs(x(r.v)-x(0)));
+    const fill = r.total ? 'var(--sc-par)' : r.v >= 0 ? 'var(--under)' : 'var(--sc-bogey)';
+    const maxLabel = narrow ? 15 : 27, label = r.k.length > maxLabel ? r.k.slice(0,maxLabel-1)+'…' : r.k;
+    svg += `<text class="${r.total?'wft':'wfl'}" x="${m.l-8}" y="${yy+h/2+4}" text-anchor="end">${esc(label)}</text>`;
+    svg += `<rect class="wfb${r.total?' tot':''}" data-i="${i}" x="${x0}" y="${yy}" width="${w}" height="${h}" rx="2" style="fill:${fill}"/>`;
+    // Always place the numbers in reserved right-hand columns, including negative values.
+    svg += `<text class="wfv" x="${W-36}" y="${yy+h/2+4}" text-anchor="end">${signed(r.v)}</text><text x="${W-3}" y="${yy+h/2+4}" text-anchor="end">${fmtN(r.n)}</text>`;
+  });
+  svg += `<text x="${W-3}" y="${H-10}" text-anchor="end">n</text></svg>`;
+  fig.innerHTML = svg;
+  fig.querySelectorAll('rect.wfb').forEach((el) => {
+    const r = rows[+el.dataset.i];
+    const html = `<b>${esc(r.k)} · ${signed(r.v)} avg per 18 holes</b><span>${r.v >= 0 ? 'Better' : 'Worse'} than the field average · ${r.n} rounds (${r.nine} nine-hole)</span><span>Median ${signed(r.median)} · beat the field in ${r.wins}/${r.n} rounds</span>${r.nPct ? `<span>Average field percentile ${pc(r.pct)} (${r.nPct} rounds; half-credit for ties)</span>` : ''}${r.nine === r.n ? `<span>Actual nine-hole average: ${signed(r.raw)}</span>` : ''}`;
+    el.addEventListener('pointerenter', (ev) => tipShow(fig, ev, html));
+    el.addEventListener('pointermove', (ev) => tipShow(fig, ev, html));
+    el.addEventListener('pointerleave', () => tipHide(fig));
+  });
+  const excluded = comp ? comp.excluded.filter((r) => ids.has(r.id)) : [];
+  const reasons = excluded.length ? ' Excluded: ' + d3.rollups(excluded, (v) => v.length, (r) => r.reason).sort((a,b) => b[1]-a[1]).map(([k,v]) => `${v} ${k}`).join('; ') + '.' : '';
+  const quality = overall.nPct ? ` Average field percentile: ${pc(overall.pct)} (${overall.nPct} rounds, ties half-credit).` : '';
+  hint.textContent = `Average ${Math.abs(overall.v).toFixed(2)} strokes ${overall.v >= 0 ? 'better' : 'worse'} than the field per 18 holes. Positive = better; negative = worse. Each bar is its own average, not a contribution. Median ${signed(overall.median)}; beat the field in ${overall.wins} of ${n} rounds (${pct(overall.wins,n)}).${quality} Coverage: ${n} of ${eligible} recorded individual rounds (${pct(n,eligible)}), including ${overall.nine} nine-hole rounds, scaled ×2 and equally weighted. Raw field comparison, not strength-adjusted.${reasons}`;
+}
+
+
 function renderWaterfall() {
   const fig = $('#fig-wf'); if (!fig) return;
   const ids = new Set(cur.ev.map((e) => e.id));
-  const hs = buildHoles().filter((h) => ids.has(h.id) && fOf(h) != null);
+  const comp = (D.field || {}).comparison;
+  const checked = comp ? new Set(comp.rounds.filter((r) => r.hole_ok).map((r) => r.id + '|' + r.rn)) : null;
+  const hs = buildHoles().filter((h) => ids.has(h.id) && fOf(h) != null && (!checked || checked.has(h.id + '|' + h.rn)));
   const nHoleRounds = new Set(hs.map((h) => h.id + '|' + h.rn)).size;
   const sel = $('#wf-dim');
-  if (!wfDim) wfDim = nHoleRounds >= 15 ? 'htype' : 'rround';
+  if (!wfDim) wfDim = 'rround';
   [...sel.options].forEach((o) => { o.disabled = WF_DIMS[o.value].hole && nHoleRounds < 3; });
   if (WF_DIMS[wfDim].hole && nHoleRounds < 3) wfDim = 'rround';
   sel.value = wfDim;
   const dim = WF_DIMS[wfDim];
+  if (!dim.hole) { renderRoundComparison(fig, dim, ids); return; }
   let groups, nR, what;
   if (dim.hole) {
-    nR = nHoleRounds; what = `${fmtN(hs.length)} holes in ${nR} rounds where every player's hole scores are stored`;
-    groups = sortGroups(d3.groups(hs, dim.f), dim).map(([k, v]) => ({ k, v: d3.sum(v, (h) => fOf(h) - h.d) / nR, n: v.length, unit: 'holes' }));
+    nR = nHoleRounds; what = `${fmtN(hs.length)} holes in ${nR} rounds with stored field hole scores`;
+    groups = sortGroups(d3.groups(hs, dim.f), dim).map(([k, v]) => ({ k, v: d3.sum(v, (h) => fOf(h) - h.d) / nR, n: v.length, unit: 'holes', avg: d3.mean(v, (h) => fOf(h) - h.d) }));
   } else {
     const rs = ((D.field || {}).rounds || []).filter((r) => r.sg != null && ids.has(r.id));
     nR = rs.length; what = `${nR} rounds with the field's scores`;
@@ -3393,12 +3448,12 @@ function renderWaterfall() {
   fig.innerHTML = svg + '</svg>';
   fig.querySelectorAll('rect.wfb').forEach((el) => {
     const r = rows[+el.dataset.i];
-    const html = r.total ? `<b>${signed(total)} strokes a round</b><span>against the field average, from ${what}</span>` : `<b>${esc(r.k)}</b><span>${signed(r.v)} strokes a round · ${fmtN(r.n)} ${r.unit}</span>`;
+    const html = r.total ? `<b>${signed(total)} strokes a round</b><span>against the field average, from ${what}</span>` : `<b>${esc(r.k)}</b><span>${signed(r.v)} contribution per round · ${fmtN(r.n)} ${r.unit}</span><span>Average per hole ${signed(r.avg)}</span>`;
     el.addEventListener('pointerenter', (ev) => tipShow(fig, ev, html));
     el.addEventListener('pointermove', (ev) => tipShow(fig, ev, html));
     el.addEventListener('pointerleave', () => tipHide(fig));
   });
-  $('#wf-hint').textContent = `Strokes a round she gains (to the right) or loses (to the left) against the field average on the same holes the same day, from ${what}. The groups add up to the bottom bar. ${dim.hole ? 'Birdies and eagles bank strokes; bogeys and worse give them back.' : ''}`;
+  $('#wf-hint').textContent = `Positive = better; negative = worse. Average strokes gained against the field across ${what}. The hole groups are weighted contributions to the overall average, and add up to the bottom bar. Hover for the average per hole.`;
 }
 
 /* ---------- 3. score mix by any split, with the "All holes" baseline · what happens next ---------- */

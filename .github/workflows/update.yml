@@ -3,6 +3,9 @@
 name: Update results
 
 on:
+  push:
+    branches: [main]
+    paths: ["site/app.js", "scripts/field_stats.py", "scripts/build_site.py", "tests/test_field_comparison.py", ".github/workflows/update.yml"]
   workflow_dispatch:
     inputs:
       season:
@@ -36,7 +39,15 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
+      - name: Validate field comparisons
+        run: python tests/test_field_comparison.py
+      - name: Rebuild from stored data (dashboard code change)
+        if: github.event_name == 'push'
+        run: |
+          python scripts/field_stats.py
+          python scripts/build_site.py .
       - name: Pull new results and rebuild
+        if: github.event_name != 'push'
         run: |
           python scripts/update.py ${{ github.event.inputs.season && format('--season {0}', github.event.inputs.season) || '' }} --field-minutes ${{ github.event.inputs.field_minutes || '25' }}
       - name: Commit if anything changed

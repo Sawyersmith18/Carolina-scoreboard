@@ -221,6 +221,135 @@ def season_head_to_head():
     return boards, distinct
 
 
+def comparison_result(eid, rn, her, opponents, length, source):
+    """One verified comparison. Positive is better. Percentile gives half-credit to ties."""
+    n = len(opponents)
+    if n < 3 or length not in (9, 18):
+        return None
+    gain = st.mean(opponents) - her
+    return {"id": eid, "rn": int(rn), "n": n, "holes": length,
+            "sg": round(gain, 6), "sg18": round(gain * 18 / length, 6),
+            "m": round(st.mean(opponents), 6), "sc": her,
+            "pct": round((sum(v > her for v in opponents) + .5 * sum(v == her for v in opponents)) / n, 6),
+            "source": source}
+
+
+def comparison_length(me, own, mine, par):
+    """Prefer known card/par lengths; use the established sub-60 heuristic only if unknown."""
+    for size in (len(mine), len(own.get("holes") or []), len(par or [])):
+        if size in (9, 18): return size
+    if me.get("par"):
+        return 9 if int(me["par"]) < 50 else 18
+    return 9 if int(me["score"]) < 60 else 18
+
+
+def comparison_score(row, length):
+    """Use the completed leaderboard total; do not require an optional hole card to agree."""
+    score = row.get("score")
+    if not isinstance(score, int) or isinstance(score, bool) or score < length: return None
+    card = row.get("holes")
+    if card:
+        if len(card) != length or any(not isinstance(s, int) or s <= 0 for s in card):
+            return None
+    # A score-only sub-50 total is not a reliable 18-hole result.
+    elif length == 18 and score < 50:
+        return None
+    return score
+
+
+def build_comparisons(rnd_rows, holes, files, legacy):
+    """Widget-specific comparisons; keep legacy field/model and opponent tables unchanged."""
+    events = {r["event_id"]: r for r in csv.DictReader(open(os.path.join(ROOT, "data", "events.csv"), encoding="utf-8"))}
+    eligible = {k: v for k, v in rnd_rows.items() if v.get("score") and int(v["score"]) > 0}
+    why = {k: "no field leaderboard" for k in eligible}
+    results = {}
+    stored = set()
+    for path in files:
+        with gzip.open(path, "rt", encoding="utf-8") as f: js = json.load(f)
+        eid = js["event_id"]
+        stored.add(eid)
+        if team_board(js): continue
+        # Feed placeholders with no identity or scores are not entrants.
+        players = [p for p in js["players"] if p.get("name") or p.get("rounds")]
+        own_rows = [p for p in players if is_her(p)]
+        expected = int(events.get(eid, {}).get("field_size") or 0)
+        for (key, rn), me in eligible.items():
+            if key != eid: continue
+            k = (eid, rn)
+            if len(own_rows) != 1:
+                why[k] = "player missing or duplicated in leaderboard"; continue
+            own = own_rows[0].get("rounds", {}).get(rn, {})
+            her = int(me["score"])
+            if own.get("score") != her:
+                why[k] = "player score mismatch"; continue
+            postcut = bool(js.get("missing_cut") and int(rn) > int(js.get("cut_after") or 0) > 0)
+            if js.get("partial") or (not postcut and (js.get("missing_cut") or expected > len(players))):
+                why[k] = "partial field"; continue
+            course = own.get("c")
+            if js.get("pars") and not course:
+                why[k] = "course assignment missing"; continue
+            par = (js.get("pars") or {}).get(course) if course else js.get("par")
+            length = comparison_length(me, own, holes.get(k, {}), par)
+            if comparison_score(own, length) != her:
+                why[k] = "incomplete player card"; continue
+            # Require unique participant identities, then compare only the same course/round.
+            ids = [str(p.get("id")) if p.get("id") not in (None, "") else whole_key(p.get("name")) for p in players]
+            if not all(ids) or len(set(ids)) != len(ids):
+                why[k] = "duplicate or missing opponent identity"; continue
+            opponents = []
+            for p in players:
+                if is_her(p): continue
+                row = p.get("rounds", {}).get(rn)
+                if not row or (course and row.get("c") != course): continue
+                sc = comparison_score(row, length)
+                if sc is not None: opponents.append(sc)
+            result = comparison_result(eid, rn, her, opponents, length, "leaderboard")
+            if result:
+                # Hole-based waterfall is intentionally stricter than round totals.
+                # A hole card can be inconsistent even when the source total is authoritative.
+                cards = [p["rounds"][rn] for p in players if not is_her(p) and rn in p.get("rounds", {})
+                         and (not course or p["rounds"][rn].get("c") == course) and p["rounds"][rn].get("holes")]
+                mine = holes.get(k, {})
+                result["hole_ok"] = (length == 18 and len(mine) == 18 and sum(v[1] for v in mine.values()) == her
+                                     and len(cards) >= 10 and all(len(c["holes"]) == 18 and all(isinstance(v, int) and v > 0 for v in c["holes"])
+                                         and sum(c["holes"]) == c.get("score") for c in cards))
+                results[k] = result
+            else: why[k] = "fewer than three comparable opponents"
+    # The historical nine-hole sheets are explicitly marked complete or partial.
+    if GENERIC:
+        for path in sorted(glob.glob(os.path.join(RAW, "barrington_*.json"))):
+            with open(path, encoding="utf-8") as f: season = json.load(f)
+            for eid, ev in season.get("events", {}).items():
+                k = (eid, "1")
+                if k not in eligible or eid in stored or not ev.get("leaderboard"): continue
+                if "partial" in ev.get("coverage", ""):
+                    why[k] = "partial field"; continue
+                if ev.get("coverage") != "nine-hole complete" or ev.get("holes") != 9: continue
+                her = int(eligible[k]["score"])
+                board = ev["leaderboard"]
+                keys = [whole_key(p.get("name")) for p in board]
+                mine = [p for p in board if full_key(p.get("name")) == full_key(season["player"])]
+                if not all(keys) or len(set(keys)) != len(keys) or len(mine) != 1 or mine[0].get("score") != her:
+                    why[k] = "duplicate identity or player score mismatch"; continue
+                opp = [comparison_score(p, 9) for p in board if p is not mine[0]]
+                if any(v is None for v in opp):
+                    why[k] = "incomplete field scores"; continue
+                result = comparison_result(eid, "1", her, opp, 9, "complete historical sheet")
+                if result: results[k] = result
+    # Published aggregate fields are still useful, but cannot establish percentiles.
+    for row in legacy:
+        k = (row["event_id"], str(row["round"]))
+        if k in results or k not in eligible or k[0] in stored or row["sg_field"] == "": continue
+        me = eligible[k]
+        if comparison_length(me, {}, holes.get(k, {}), None) != 18: continue
+        if int(row["players"]) < 3: continue
+        results[k] = {"id": k[0], "rn": int(k[1]), "n": int(row["players"]), "holes": 18,
+                      "sg": float(row["sg_field"]), "sg18": float(row["sg_field"]), "m": float(row["field_mean"]),
+                      "sc": int(me["score"]), "pct": None, "source": "published field average"}
+    return {"rounds": list(results.values()), "excluded": [{"id": k[0], "rn": int(k[1]), "reason": reason}
+                                                         for k, reason in why.items() if k not in results]}
+
+
 def main():
     rnd_rows = {(r["event_id"], r["round"]): r for r in csv.DictReader(open(os.path.join(ROOT, "data", "rounds.csv"), encoding="utf-8")) if r["team_score"] != "Y"}
     holes = defaultdict(dict)
@@ -339,6 +468,8 @@ def main():
             fr.append({"event_id": eid, "round": rn, "players": x["players"], "field_mean": x["mean"], "field_sd": x["sd"],
                        "field_par": int(me["par"]) if me and me["par"] else "", "her_score": her if her is not None else "",
                        "sg_field": round(x["mean"] - her, 3) if her is not None else "", "her_wave": "", "wave_gain": ""})
+    with open(os.path.join(ROOT, "data", "field_comparison.json"), "w", encoding="utf-8") as f:
+        json.dump(build_comparisons(rnd_rows, holes, files, fr), f, separators=(",", ":"))
     turned_pro = load_turned_pro()
     out_h2h = {k: {"name": v["name"] + (" (a)" if v["am"] and not turned_pro_since(turned_pro, k, v["last"]) else ""), "ev": v["ev"]} for k, v in h2h.items()}
     with open(os.path.join(ROOT, "data", "field_h2h.json"), "w", encoding="utf-8") as f:
