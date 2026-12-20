@@ -44,7 +44,7 @@ def main():
         me = next((p for p in js["players"] if key(p.get("name")) == "HER"), None)
         if not me: continue
         rounds = sorted({rn for p in js["players"] for rn in p["rounds"]}, key=int)
-        ok = lambda p, rn: rn in p["rounds"] and 50 <= (p["rounds"][rn].get("score") or 0) <= 110
+        ok = lambda p, rn: rn in p["rounds"] and 50 <= (p["rounds"][rn].get("score") or 0)
         running = defaultdict(int)
         prev_pos, prev_sg = None, None
         n_rounds = sum(1 for rn in rounds if ok(me, rn))

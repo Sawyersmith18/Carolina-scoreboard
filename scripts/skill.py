@@ -70,7 +70,7 @@ def load():
         cnt = defaultdict(int)
         for p in js["players"]:
             for rn, r in p["rounds"].items():
-                if 50 <= (r.get("score") or 0) <= 110: cnt[int(rn)] += 1
+                if 50 <= (r.get("score") or 0): cnt[int(rn)] += 1
         seen = set()
         for p in js["players"]:
             k = RTG.key(p.get("name"))
@@ -78,7 +78,7 @@ def load():
             if len(p.get("name", "")) > len(names.get(k, "")): names[k] = " ".join(p["name"].split())
             for rn_, r in p["rounds"].items():
                 rn, s = int(rn_), r.get("score") or 0
-                if not (50 <= s <= 110 and cnt[rn] >= 10) or (k, rn) in seen: continue
+                if not (50 <= s and cnt[rn] >= 10) or (k, rn) in seen: continue
                 seen.add((k, rn))
                 her = rnd.get((eid, rn))
                 day = date.fromisoformat(her["date"]) if her and her.get("date") else date.fromordinal(d0.toordinal() + rn - 1)

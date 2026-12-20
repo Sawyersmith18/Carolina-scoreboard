@@ -120,14 +120,14 @@ def main():
         rcount = defaultdict(int)
         for p in js["players"]:
             for rn, r in p["rounds"].items():
-                if 50 <= (r.get("score") or 0) <= 110: rcount[rn] += 1
+                if 50 <= (r.get("score") or 0): rcount[rn] += 1
         for p in js["players"]:
             k = key(p.get("name"))
             if not k: continue
             if len(p.get("name", "")) > len(names.get(k, "")): names[k] = re.sub(r"\s+", " ", p["name"]).strip()
             for rn, r in p["rounds"].items():
                 s = r.get("score") or 0
-                if 50 <= s <= 110 and rcount[rn] >= 10:
+                if 50 <= s and rcount[rn] >= 10:
                     obs.append((k, eid, rn, s, w)); ev_players[eid].add(k)
     if not obs:
         log("ratings: no stored fields"); return

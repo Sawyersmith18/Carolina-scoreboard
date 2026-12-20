@@ -230,7 +230,7 @@ def main():
             my_c = ((me_p or {}).get("rounds", {}).get(rn) or {}).get("c")
             players = [p for p in everyone if (p["rounds"].get(rn) or {}).get("c") == my_c] if my_c else everyone
             par18 = (js.get("pars") or {}).get(my_c) if my_c else js.get("par")
-            sc = [p["rounds"][rn]["score"] for p in players if rn in p["rounds"] and 50 <= p["rounds"][rn]["score"] <= 110]
+            sc = [p["rounds"][rn]["score"] for p in players if rn in p["rounds"] and 50 <= p["rounds"][rn]["score"]]
             if len(sc) < 10: continue
             me = rnd_rows.get((eid, rn))
             her = int(me["score"]) if me and me["score"] else None
@@ -240,7 +240,7 @@ def main():
             wave, gain = "", ""
             my_tee = tee_minutes(((me_p or {}).get("rounds", {}).get(rn) or {}).get("tee"))
             tees = [(tee_minutes(p["rounds"][rn].get("tee")), p["rounds"][rn]["score"]) for p in players if rn in p["rounds"] and p["rounds"][rn].get("tee")]
-            tees = [(t, x) for t, x in tees if t is not None and 50 <= x <= 110]
+            tees = [(t, x) for t, x in tees if t is not None and 50 <= x]
             if my_tee is not None and len(tees) >= 20:
                 med = st.median(t for t, _ in tees)
                 early = [x for t, x in tees if t <= med]; late = [x for t, x in tees if t > med]
@@ -257,7 +257,7 @@ def main():
                     if not name_key(p.get("name")): continue
                     k = opp_key(p.get("name"), amb)   # initial+surname; fuller forms only where two players share it
                     o = p["rounds"][rn]["score"]
-                    if not 50 <= o <= 110: continue
+                    if not 50 <= o: continue
                     # "(a)" is amateur status at that one event; the label follows her latest meeting with the player
                     am = bool(p.get("amateur")) or bool(AM_TAG.search(p["name"]))
                     bare = re.sub(r"\s+", " ", AM_TAG.sub(" ", p["name"])).strip()
