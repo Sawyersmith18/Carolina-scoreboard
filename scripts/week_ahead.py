@@ -48,9 +48,9 @@ def pdate(s):
 
 
 def schedule(root):
-    """The LPGA 2027 schedule, the 2027 Epson Tour schedule, plus the LET list (2026 dates moved to 2027 until the 2027 LET schedule is out), as app.js builds it."""
+    """The LPGA 2027 schedule, the 2027 Epson Tour schedule, plus the 2027 LET list, as app.js builds it."""
     out = [dict(e, tour="LPGA") for e in raw(root, "schedule_2027.json", {}).get("events", []) if e.get("type") != "team"]
-    out += [dict(e, tour="LET", d=re.sub(r"^2026", "2027", e["d"]), end=re.sub(r"^2026", "2027", e.get("end", "") or "")) for e in raw(root, "schedule_let.json", {}).get("events", [])]
+    out += [dict(e, tour="LET") for e in raw(root, "schedule_let_2027.json", {}).get("events", []) if not e.get("week_only") and e.get("course") != "TBC"]
     out += [dict(e, tour="Epson") for e in raw(root, "schedule_epson.json", {}).get("events", [])]
     return sorted(out, key=lambda e: e["d"])
 
@@ -63,7 +63,7 @@ def next_start(root, day, manual):
     u = next((x for x in ents if (x.get("end") or x["start"]) >= day.isoformat()) if manual else (x for x in ents if x["start"] >= day.isoformat()), None)
     sch = [e for e in schedule(root) if e["d"] >= day.isoformat()]
     if u:
-        m = next((e for e in sch if abs((pdate(e["d"]) - pdate(u["start"])).days) < 4), None)
+        m = next((e for e in sch if (not u.get("tour") or e["tour"] == u["tour"]) and abs((pdate(e["d"]) - pdate(u["start"])).days) < 4), None)
         return m, u
     return next((e for e in sch if e["tour"] == "LPGA" and e.get("type") == "regular"), None), None
 

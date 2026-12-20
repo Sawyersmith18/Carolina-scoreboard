@@ -215,11 +215,11 @@ def candidates(today):
     for tour in ("LPGA", "LET"):
         for ev in up.get(tour, []):
             out.append({"tour": tour, "name": ev.get("name"), "start": ev.get("start"), "end": ev.get("end"), "espn": ev.get("espn"), "code": ev.get("code"), "lat": ev.get("lat"), "lon": ev.get("lon"), "course": ev.get("course")})
-    for fn, tour in (("schedule_2027.json", "LPGA"), ("schedule_let.json", "LET")):
+    for fn, tour in (("schedule_2027.json", "LPGA"), ("schedule_let_2027.json", "LET")):
         s = load_json(fn, {}) or {}
         for ev in s.get("events", []):
             d = ev.get("d", "")
-            if s.get("stand_in_for") and str(s.get("season")) != str(today.year): continue   # last year's LET calendar is a stand-in, not a schedule
+            if ev.get("week_only") or ev.get("course") == "TBC": continue
             out.append({"tour": tour, "name": ev.get("ev"), "start": d, "end": ev.get("end"), "code": ev.get("code"), "lat": ev.get("lat"), "lon": ev.get("lon"), "course": ev.get("course"), "rounds": ev.get("rounds")})
     keep = []
     for c in out:

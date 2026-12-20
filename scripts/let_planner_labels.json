@@ -1,0 +1,34 @@
+[
+  [
+    "const simable = (x) => x.kind",
+    "const simable = (x) => !(x.tour === 'LET' && (x.tbc || x.course === 'TBC')) && x.kind"
+  ],
+  [
+    "const catalog = `<div ",
+    "const pending = tourOn.has('LET') ? (TOUR.LET?.undated || []).filter(e => !q || [e.ev, e.loc, e.course].join(' ').toLowerCase().includes(q)) : [];\n    const catalog = `<div "
+  ],
+  [
+    "<div class=\"pl-cat\">",
+    "${tourOn.has('LET') && TOUR.LET?.url ? `<p class=\"hint\"><a href=\"${esc(TOUR.LET.url)}\" target=\"_blank\" rel=\"noopener\">${esc(T('LET schedule', 'Calendario LET'))} ↗</a> · ${esc(T(`${TOUR.LET.n + (TOUR.LET.undated || []).length} events · ${TOUR.LET.n} on the calendar. Italy and India show tournament weeks only.`, `${TOUR.LET.n + (TOUR.LET.undated || []).length} torneos · ${TOUR.LET.n} en el calendario. Italia e India indican solo semanas de torneo.`))}</p>` : ''}\n      ${pending.length ? `<details class=\"pl-later\" ${q ? 'open' : ''}><summary>${esc(T('LET dates pending', 'LET sin fecha'))} (${pending.length})</summary><ul>${pending.map(e => `<li>${esc([e.ev, e.course, e.loc, e.purse && money(e.purse)].filter(Boolean).join(' · '))}</li>`).join('')}</ul></details>` : ''}\n      <div class=\"pl-cat\">"
+  ],
+  [
+    "range(x.d, x.end))}",
+    "range(x.d, x.end))}${x.tbc ? ' TBC' : ''}"
+  ],
+  [
+    "range(it.d, it.end), L",
+    "range(it.d, it.end) + (it.tbc ? ' *' : ''), L"
+  ],
+  [
+    "Announced events only; WAPT, NXXT and U.S. Women\\'s Open qualifying dates are added when released. LET dates are provisional.', 'Borrador de planificación: entrar en cada torneo depende de su categoría, sus rankings y el field. Solo torneos anunciados; las fechas del WAPT, el NXXT y la clasificación del U.S. Women\\'s Open se añaden cuando se publiquen. Las fechas del LET son provisional",
+    "* Tournament week only. Exact dates pending.', 'Borrador de planificación: entrar en cada torneo depende de su categoría, sus rankings y el field. * Semana del torneo. Fechas exactas pendient"
+  ],
+  [
+    "esc(e.loc || e.course || '')",
+    "esc(e.tour === 'LET' || e.tour === 'USWOQ' ? [e.course === 'TBC' ? T('Venue TBC','Sede pendiente') : e.course, e.loc].filter(Boolean).join(' · ') : e.loc || e.course || '')"
+  ],
+  [
+    "|| `<p class=\"hint\">${esc(T('No events match.', 'Ningún torneo coincide.'))}</p>`",
+    "|| (pending.length ? '' : `<p class=\"hint\">${esc(T('No events match.', 'Ningún torneo coincide.'))}</p>`)"
+  ]
+]

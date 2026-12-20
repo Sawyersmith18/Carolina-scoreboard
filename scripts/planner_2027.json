@@ -22,11 +22,30 @@
   {
    "key": "LET",
    "label": "Ladies European Tour",
-   "n": 7,
-   "src": "LET early-season calendar (\"what the early part of next season currently looks like\"), shared 4 Dec 2026",
-   "url": null,
-   "note": "The LET has announced its season through early May; the rest is added when it is released.",
-   "provisional": true
+   "n": 23,
+   "src": "Ladies European Tour, 17 December 2026",
+   "url": "https://ladieseuropeantour.com/blog/ladies-european-tour-announces-2027-global-schedule",
+   "note": null,
+   "provisional": false,
+   "undated": [
+    {
+     "ev": "Dutch Ladies Open",
+     "course": "Goyer Golf and Country Club",
+     "loc": "Netherlands",
+     "purse": 450000
+    },
+    {
+     "ev": "Asian event (TBC)",
+     "loc": "Asia"
+    },
+    {
+     "ev": "Open de España",
+     "loc": "Spain"
+    },
+    {
+     "ev": "Season finale (TBC)"
+    }
+   ]
   },
   {
    "key": "WAPT",
@@ -49,10 +68,10 @@
   {
    "key": "USWOQ",
    "label": "U.S. Women's Open qualifying",
-   "n": 0,
-   "src": null,
-   "url": null,
-   "note": "Qualifying sites and dates are added when the USGA announces them (it named the 2026 sites in February).",
+   "n": 1,
+   "src": "Ladies European Tour, 17 December 2026",
+   "url": "https://ladieseuropeantour.com/blog/ladies-european-tour-announces-2027-global-schedule",
+   "note": null,
    "provisional": false
   }
  ],
@@ -124,17 +143,17 @@
   {
    "key": "LET-2027-03-04-wpga-championship",
    "tour": "LET",
-   "ev": "WPGA Championship",
+   "ev": "The Solar Battery Group Australian WPGA Championship",
    "d": "2027-03-04",
    "end": "2027-03-07",
    "course": "Sanctuary Cove Golf and Country Club",
    "loc": "Sanctuary Cove, Queensland, Australia",
    "lat": -27.85,
    "lon": 153.36,
-   "purse": null,
-   "type": null,
+   "purse": 400000,
+   "type": "regular",
    "tbc": false,
-   "rounds": null,
+   "rounds": 4,
    "tz": "Australia/Brisbane"
   },
   {
@@ -179,10 +198,10 @@
    "loc": "Adelaide, Australia",
    "lat": -34.86,
    "lon": 138.5,
-   "purse": null,
-   "type": null,
+   "purse": 1150000,
+   "type": "regular",
    "tbc": false,
-   "rounds": null,
+   "rounds": 4,
    "tz": "Australia/Adelaide"
   },
   {
@@ -204,17 +223,17 @@
   {
    "key": "LET-2027-03-18-new-zealand-women-s-open-pres-by-craigs-",
    "tour": "LET",
-   "ev": "New Zealand Women's Open pres. by Craigs Investment Partners",
+   "ev": "New Zealand Women's Open presented by Craigs Investment Partners",
    "d": "2027-03-18",
    "end": "2027-03-21",
    "course": "Wainui Golf Club",
    "loc": "Wainui, New Zealand",
    "lat": -36.58,
    "lon": 174.62,
-   "purse": null,
-   "type": null,
+   "purse": 450000,
+   "type": "regular",
    "tbc": false,
-   "rounds": null,
+   "rounds": 4,
    "tz": "Pacific/Auckland"
   },
   {
@@ -291,10 +310,10 @@
    "loc": "Rabat, Morocco",
    "lat": 33.96,
    "lon": -6.8,
-   "purse": null,
-   "type": null,
-   "tbc": true,
-   "rounds": null,
+   "purse": 550000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
    "tz": "Africa/Casablanca"
   },
   {
@@ -339,10 +358,10 @@
    "loc": "Johannesburg, South Africa",
    "lat": -26.11,
    "lon": 27.96,
-   "purse": null,
-   "type": null,
+   "purse": 400000,
+   "type": "regular",
    "tbc": false,
-   "rounds": null,
+   "rounds": 4,
    "tz": "Africa/Johannesburg"
   },
   {
@@ -364,17 +383,17 @@
   {
    "key": "LET-2027-04-22-investec-sa-women-s-open-championship",
    "tour": "LET",
-   "ev": "Investec SA Women's Open Championship",
+   "ev": "Investec SA Women's Open",
    "d": "2027-04-22",
    "end": "2027-04-25",
    "course": "Erinvale Golf Estate",
    "loc": "Somerset West, South Africa",
    "lat": -34.08,
    "lon": 18.88,
-   "purse": null,
-   "type": null,
+   "purse": 450000,
+   "type": "regular",
    "tbc": false,
-   "rounds": null,
+   "rounds": 4,
    "tz": "Africa/Johannesburg"
   },
   {
@@ -435,10 +454,10 @@
    "loc": "Belle Mare, Mauritius",
    "lat": -20.19,
    "lon": 57.77,
-   "purse": null,
-   "type": null,
+   "purse": 500000,
+   "type": "regular",
    "tbc": false,
-   "rounds": null,
+   "rounds": 3,
    "tz": "Indian/Mauritius"
   },
   {
@@ -458,6 +477,22 @@
    "tz": "America/Cancun"
   },
   {
+   "key": "LET-2027-05-13-european-event-tbc",
+   "tour": "LET",
+   "ev": "European event (TBC)",
+   "d": "2027-05-13",
+   "end": "2027-05-16",
+   "course": "TBC",
+   "loc": "Europe",
+   "lat": null,
+   "lon": null,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": null,
+   "tz": null
+  },
+  {
    "key": "LPGA-2027-05-13-mizuho-americas-open",
    "tour": "LPGA",
    "ev": "Mizuho Americas Open",
@@ -474,6 +509,22 @@
    "tz": "America/New_York"
   },
   {
+   "key": "USWOQ-2027-05-18-u-s-women-s-open-qualifier",
+   "tour": "USWOQ",
+   "ev": "U.S. Women's Open Qualifier",
+   "d": "2027-05-18",
+   "end": "2027-05-18",
+   "course": "The Buckinghamshire Golf Club",
+   "loc": "Denham, England",
+   "lat": 51.57,
+   "lon": -0.49,
+   "purse": null,
+   "type": null,
+   "tbc": false,
+   "rounds": null,
+   "tz": "Europe/London"
+  },
+  {
    "key": "Epson-2027-05-20-evansville-championship",
    "tour": "Epson",
    "ev": "Evansville Championship",
@@ -488,6 +539,22 @@
    "tbc": false,
    "rounds": 3,
    "tz": "America/Chicago"
+  },
+  {
+   "key": "LET-2027-05-26-ladies-open-de-france",
+   "tour": "LET",
+   "ev": "Ladies Open de France",
+   "d": "2027-05-26",
+   "end": "2027-05-29",
+   "course": "Evian Resort Golf Club",
+   "loc": "Évian-les-Bains, France",
+   "lat": 46.39,
+   "lon": 6.58,
+   "purse": 500000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "Europe/Paris"
   },
   {
    "key": "LPGA-2027-05-27-the-classic",
@@ -520,6 +587,22 @@
    "tbc": false,
    "rounds": null,
    "tz": "America/New_York"
+  },
+  {
+   "key": "LET-2027-06-10-hulencourt-women-s-open",
+   "tour": "LET",
+   "ev": "Hulencourt Women's Open",
+   "d": "2027-06-10",
+   "end": "2027-06-13",
+   "course": "Hulencourt",
+   "loc": "Vieux-Genappe, Belgium",
+   "lat": 50.6,
+   "lon": 4.48,
+   "purse": 450000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "Europe/Brussels"
   },
   {
    "key": "Epson-2027-06-11-firekeepers-casino-hotel-championship",
@@ -586,6 +669,22 @@
    "tz": "America/Detroit"
   },
   {
+   "key": "LET-2027-06-18-tipsport-czech-ladies-open",
+   "tour": "LET",
+   "ev": "Tipsport Czech Ladies Open",
+   "d": "2027-06-18",
+   "end": "2027-06-20",
+   "course": "Royal Beroun Golf Club",
+   "loc": "Beroun, Czech Republic",
+   "lat": 49.96,
+   "lon": 14.07,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "Europe/Prague"
+  },
+  {
    "key": "LPGA-2027-06-24-kpmg-women-s-pga-championship",
    "tour": "LPGA",
    "ev": "KPMG Women's PGA Championship",
@@ -634,6 +733,38 @@
    "tz": "America/Detroit"
   },
   {
+   "key": "LET-2027-07-01-amundi-german-masters",
+   "tour": "LET",
+   "ev": "Amundi German Masters",
+   "d": "2027-07-01",
+   "end": "2027-07-04",
+   "course": "Green Eagle Golf Courses",
+   "loc": "Hamburg, Germany",
+   "lat": 53.4,
+   "lon": 9.88,
+   "purse": 550000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "Europe/Berlin"
+  },
+  {
+   "key": "LET-2027-07-08-the-amundi-evian-championship",
+   "tour": "LET",
+   "ev": "The Amundi Evian Championship",
+   "d": "2027-07-08",
+   "end": "2027-07-11",
+   "course": "Evian Resort Golf Club",
+   "loc": "Évian-les-Bains, France",
+   "lat": 46.39,
+   "lon": 6.58,
+   "purse": 9100000,
+   "type": "major",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "Europe/Paris"
+  },
+  {
    "key": "LPGA-2027-07-08-amundi-evian-championship",
    "tour": "LPGA",
    "ev": "Amundi Evian Championship",
@@ -664,6 +795,38 @@
    "tbc": false,
    "rounds": 4,
    "tz": "America/New_York"
+  },
+  {
+   "key": "LET-2027-07-15-european-event-tbc",
+   "tour": "LET",
+   "ev": "European event (TBC)",
+   "d": "2027-07-15",
+   "end": "2027-07-18",
+   "course": "TBC",
+   "loc": "Europe",
+   "lat": null,
+   "lon": null,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": null,
+   "tz": null
+  },
+  {
+   "key": "LET-2027-07-22-the-championship",
+   "tour": "LET",
+   "ev": "The Championship",
+   "d": "2027-07-22",
+   "end": "2027-07-25",
+   "course": "TBC",
+   "loc": "England",
+   "lat": null,
+   "lon": null,
+   "purse": 4000000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": null,
+   "tz": "Europe/London"
   },
   {
    "key": "LPGA-2027-07-22-the-championship-golf-saudi-venue-tba",
@@ -698,6 +861,22 @@
    "tz": "America/New_York"
   },
   {
+   "key": "LET-2027-07-29-aig-women-s-open",
+   "tour": "LET",
+   "ev": "AIG Women's Open",
+   "d": "2027-07-29",
+   "end": "2027-08-01",
+   "course": "Royal St George's Golf Club",
+   "loc": "Sandwich, England",
+   "lat": 51.276,
+   "lon": 1.371,
+   "purse": 10000000,
+   "type": "major",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "Europe/London"
+  },
+  {
    "key": "LPGA-2027-07-29-aig-women-s-open",
    "tour": "LPGA",
    "ev": "AIG Women's Open",
@@ -730,6 +909,22 @@
    "tz": "America/Indiana/Indianapolis"
   },
   {
+   "key": "LET-2027-08-05-kpmg-women-s-irish-open",
+   "tour": "LET",
+   "ev": "KPMG Women's Irish Open",
+   "d": "2027-08-05",
+   "end": "2027-08-08",
+   "course": "Dun Laoghaire Golf Club",
+   "loc": "Enniskerry, Ireland",
+   "lat": 53.21,
+   "lon": -6.16,
+   "purse": 500000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "Europe/Dublin"
+  },
+  {
    "key": "Epson-2027-08-19-smoky-mountain-championship-pres-by-food",
    "tour": "Epson",
    "ev": "Smoky Mountain Championship pres. by Food City",
@@ -744,6 +939,22 @@
    "tbc": false,
    "rounds": 3,
    "tz": "America/New_York"
+  },
+  {
+   "key": "LET-2027-08-19-vp-bank-swiss-ladies-open",
+   "tour": "LET",
+   "ev": "VP Bank Swiss Ladies Open",
+   "d": "2027-08-19",
+   "end": "2027-08-21",
+   "course": "Migros Golfpark Holzhäusern",
+   "loc": "Zug, Switzerland",
+   "lat": 47.15,
+   "lon": 8.48,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "Europe/Zurich"
   },
   {
    "key": "LPGA-2027-08-19-cpkc-women-s-open",
@@ -794,6 +1005,22 @@
    "tz": "America/Los_Angeles"
   },
   {
+   "key": "LET-2027-09-02-women-s-scottish-open",
+   "tour": "LET",
+   "ev": "Women's Scottish Open",
+   "d": "2027-09-02",
+   "end": "2027-09-05",
+   "course": "TBC",
+   "loc": "Scotland",
+   "lat": null,
+   "lon": null,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": null,
+   "tz": "Europe/London"
+  },
+  {
    "key": "Epson-2027-09-09-dream-first-charity-classic",
    "tour": "Epson",
    "ev": "Dream First Charity Classic",
@@ -808,6 +1035,22 @@
    "tbc": false,
    "rounds": 3,
    "tz": "America/Chicago"
+  },
+  {
+   "key": "LET-2027-09-09-la-sella-open",
+   "tour": "LET",
+   "ev": "La Sella Open",
+   "d": "2027-09-09",
+   "end": "2027-09-12",
+   "course": "La Sella Golf Resort",
+   "loc": "Dénia, Alicante, Spain",
+   "lat": 38.81,
+   "lon": 0.03,
+   "purse": 1100000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "Europe/Madrid"
   },
   {
    "key": "LPGA-2027-09-09-hanwha-lifeplus-international-crown",
@@ -858,6 +1101,22 @@
    "tz": "America/Chicago"
   },
   {
+   "key": "LET-2027-09-20-buccellati-ladies-italian-open",
+   "tour": "LET",
+   "ev": "Buccellati Ladies Italian Open",
+   "d": "2027-09-20",
+   "end": "2027-09-26",
+   "course": "TBC",
+   "loc": "Italy",
+   "lat": null,
+   "lon": null,
+   "purse": null,
+   "type": "regular",
+   "tbc": true,
+   "rounds": null,
+   "tz": "Europe/Rome"
+  },
+  {
    "key": "LPGA-2027-09-24-walmart-nw-arkansas-championship-pres-by",
    "tour": "LPGA",
    "ev": "Walmart NW Arkansas Championship pres. by P&G",
@@ -906,6 +1165,22 @@
    "tz": "America/Detroit"
   },
   {
+   "key": "LET-2027-10-07-wistron-ladies-open",
+   "tour": "LET",
+   "ev": "Wistron Ladies Open",
+   "d": "2027-10-07",
+   "end": "2027-10-10",
+   "course": "Sunrise Golf and Country Club",
+   "loc": "Taoyuan, Chinese Taipei",
+   "lat": 24.95,
+   "lon": 121.2,
+   "purse": 1200000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "Asia/Taipei"
+  },
+  {
    "key": "LPGA-2027-10-14-bmw-ladies-championship",
    "tour": "LPGA",
    "ev": "BMW Ladies Championship",
@@ -920,6 +1195,22 @@
    "tbc": false,
    "rounds": null,
    "tz": "Asia/Seoul"
+  },
+  {
+   "key": "LET-2027-10-18-hero-women-s-indian-open",
+   "tour": "LET",
+   "ev": "Hero Women's Indian Open",
+   "d": "2027-10-18",
+   "end": "2027-10-24",
+   "course": "DLF Golf and Country Club",
+   "loc": "Gurugram, India",
+   "lat": 28.47,
+   "lon": 77.1,
+   "purse": null,
+   "type": "regular",
+   "tbc": true,
+   "rounds": null,
+   "tz": "Asia/Kolkata"
   },
   {
    "key": "LPGA-2027-10-21-buick-lpga-shanghai",

@@ -23,6 +23,13 @@ CFG = _player.load(ROOT)   # {} for Carolina: every overlay below is then a no-o
 def site_file(name):
     """A page file with this player's overlays from player.json applied (site.replace / site.hide / site.move / site.css)."""
     txt = open(os.path.join(SITE, name), encoding="utf-8").read()
+    if name == "planner.js":
+        # Shared LET calendar labels for both single-file dashboards.
+        with open(os.path.join(ROOT, "scripts", "let_planner_labels.json"), encoding="utf-8") as labels:
+            for old, new in json.load(labels):
+                if txt.count(old) != 1:
+                    raise ValueError(f"Planner calendar template changed near {old[:40]}")
+                txt = txt.replace(old, new)
     S = CFG.get("site", {})
     for f, old, new in S.get("replace", []):
         if f == name:
@@ -177,9 +184,13 @@ def lpga_stats():
         out[str(js["season"])] = {k: {"title": t["title"], "cols": keep.get(k, []), "rows": [[n, [v.get(c) for c in keep.get(k, [])]] for n, v in t["rows"]]}
                                   for k, t in js.get("tables", {}).items()}
     return out or None
+let_schedule = raw_json("schedule_let_2027.json", {})
+if let_schedule:
+    # The planner also allows weeks and locations that cannot support a course prediction.
+    let_schedule["events"] = [e for e in let_schedule["events"] if not e.get("week_only") and e.get("course") != "TBC"]
 payload = {"field": {"rounds": field_rounds, "holes": field_holes, "h2h": h2h, "bounce": data_json("field_summary.json", {}).get("bounce", {}),
                      "status": raw_json("field_status.json", {})},
-           "schedule": raw_json("schedule_2027.json", {}), "schedule_epson": raw_json("schedule_epson.json", None), "planner": json.load(open(os.path.join(ROOT, "scripts", "planner_2027.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "scripts", "planner_2027.json")) else None, "player_name": CFG.get("name") or "Carolina López-Chacarra", "home_bases": CFG.get("home_bases") or raw_json("home_bases.json", {}).get("bases", []), "routes": __import__("flight_routes").load(ROOT, print), "olympics": raw_json("olympics.json", {}), "rolex_points": raw_json("rolex_points.json", {}), "rivalry": raw_json("rivalry.json", {"rounds": []}), "let_oom": raw_json("let_oom_2026.json", {}), "schedule_let": raw_json("schedule_let.json", {}),
+           "schedule": raw_json("schedule_2027.json", {}), "schedule_epson": raw_json("schedule_epson.json", None), "planner": json.load(open(os.path.join(ROOT, "scripts", "planner_2027.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "scripts", "planner_2027.json")) else None, "player_name": CFG.get("name") or "Carolina López-Chacarra", "home_bases": CFG.get("home_bases") or raw_json("home_bases.json", {}).get("bases", []), "routes": __import__("flight_routes").load(ROOT, print), "olympics": raw_json("olympics.json", {}), "rolex_points": raw_json("rolex_points.json", {}), "rivalry": raw_json("rivalry.json", {"rounds": []}), "let_oom": raw_json("let_oom_2026.json", {}), "schedule_let": let_schedule,
            "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "insights": data_json("insights.json", None), "skill": data_json("skill.json", None), "next_tee": raw_json("next_tee.json", None), "rolex_events": raw_json("rolex_events.json", None), "lpga_stats": lpga_stats(), "rolex_avgs": rolex_avgs(), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {}),
@@ -205,7 +216,7 @@ html = site_file("index.html")
 def inline_script(m):
     src = m.group(1)
     if src.startswith("http"): return m.group(0)
-    code = (site_file(src) if src == "app.js" else open(os.path.join(SITE, src), encoding="utf-8").read()).replace("</script", "<\\/script")
+    code = (site_file(src) if src in ("app.js", "planner.js") else open(os.path.join(SITE, src), encoding="utf-8").read()).replace("</script", "<\\/script")
     return "<script>\n" + code + "\n</script>"
 
 

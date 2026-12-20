@@ -1,0 +1,18 @@
+{
+ "season": 2027,
+ "tour": "USWOQ",
+ "src": "Ladies European Tour, 17 December 2026",
+ "url": "https://ladieseuropeantour.com/blog/ladies-european-tour-announces-2027-global-schedule",
+ "events": [
+  {
+   "d": "2027-05-18",
+   "end": "2027-05-18",
+   "ev": "U.S. Women's Open Qualifier",
+   "course": "The Buckinghamshire Golf Club",
+   "loc": "Denham, England",
+   "lat": 51.57,
+   "lon": -0.49,
+   "tz": "Europe/London"
+  }
+ ]
+}
