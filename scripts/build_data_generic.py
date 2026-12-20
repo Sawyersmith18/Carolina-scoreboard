@@ -77,18 +77,18 @@ def main(ROOT, cfg):
 
     TEAM_FORMATS = {"four-ball", "fourball", "better-ball", "foursomes", "alternate shot", "scramble"}
 
-    def add_round(eid, rnd, rdate, course, pars, scores, yards=None, team=False, source="", url=""):
+    def add_round(eid, rnd, rdate, course, pars, scores, yards=None, team=False, source="", url="", start_hole=1):
         tot, par = sum(scores), sum(pars)
         diffs = [s - p for s, p in zip(scores, pars)]
         rounds.append({"event_id": eid, "round": rnd, "date": rdate, "course": course, "team_score": "Y" if team else "",
-            "par": par, "score": tot, "to_par": tot - par, "front": sum(scores[:9]), "back": sum(scores[9:]) if len(scores) == 18 else "",
+            "par": par, "score": tot, "to_par": tot - par, "front": sum(scores[:9]) if start_hole == 1 else "", "back": sum(scores[9:]) if len(scores) == 18 else sum(scores) if start_hole == 10 else "",
             "eagles": sum(1 for x in diffs if x <= -2), "birdies": sum(1 for x in diffs if x == -1),
             "pars": sum(1 for x in diffs if x == 0), "bogeys": sum(1 for x in diffs if x == 1),
             "doubles_plus": sum(1 for x in diffs if x >= 2), "putts": "", "fairways": "", "fairways_possible": "", "gir": "",
             "sg_total": "", "sg_ott": "", "sg_app": "", "sg_arg": "", "sg_putt": "",
             "holes_available": "Y", "source": source, "source_url": url})
         for i in range(len(scores)):   # 18 holes, or 9 for a 9-hole round
-            holes.append({"event_id": eid, "round": rnd, "hole": i + 1, "par": pars[i], "yards": yards[i] if yards else "",
+            holes.append({"event_id": eid, "round": rnd, "hole": i + start_hole, "par": pars[i], "yards": yards[i] if yards else "",
                           "score": scores[i], "to_par": diffs[i], "result": RESULT.get(diffs[i], "Double+" if diffs[i] >= 2 else "Eagle"),
                           "putts": "", "fairway": "", "gir": "", "team_score": "Y" if team else ""})
         return tot
@@ -164,7 +164,7 @@ def main(ROOT, cfg):
     manual_cards = {}
     for line in lines("manual_cards.txt"):
         p = line.split("|")
-        if p[0] == "C": manual_cards.setdefault(p[1], []).append(p)
+        if p[0] in ("C", "C9"): manual_cards.setdefault(p[1], []).append(p)
 
     used_clippd, used_gs = set(), set()
     clippd_eid = {}   # clippd tournament id -> event id, for the full-field files
@@ -355,8 +355,19 @@ def main(ROOT, cfg):
         got = []
         team = m["team_type"].lower() in TEAM_FORMATS   # better-ball / alternate-shot scores stay out of her individual stats
         for p in sorted(manual_cards.get(eid, []), key=lambda x: int(x[2])):
-            pars, scs = c18(p[4]), c18(p[5])
-            if pars and scs: got.append(add_round(eid, int(p[2]), p[3], m["course"], pars, scs, yards=c18(p[6]) if p[6] else None, team=team, source=p[7], url=p[8]))
+            if p[0] == "C9":
+                pars, scs = [int(x) for x in p[4].split(",")], [int(x) for x in p[5].split(",")]
+                yards = [int(x) for x in p[6].split(",")] if p[6] else None
+                start_hole = int(p[9])
+                if len(pars) != 9 or len(scs) != 9 or (yards is not None and len(yards) != 9) or start_hole not in (1, 10):
+                    raise ValueError(f"Invalid nine-hole card for {eid}")
+                rn = int(p[2])
+                if rn <= len(rs) and sum(scs) != int(rs[rn - 1]):
+                    raise ValueError(f"Nine-hole card total conflicts with event score for {eid}")
+                got.append(add_round(eid, rn, p[3], m["course"], pars, scs, yards=yards, team=team, source=p[7], url=p[8], start_hole=start_hole))
+            else:
+                pars, scs = c18(p[4]), c18(p[5])
+                if pars and scs: got.append(add_round(eid, int(p[2]), p[3], m["course"], pars, scs, yards=c18(p[6]) if p[6] else None, team=team, source=p[7], url=p[8]))
         if not got:
             detail = score_details.get(eid, {})
             splits = detail.get("nine_splits") or []
