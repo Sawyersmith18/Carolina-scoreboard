@@ -42,6 +42,9 @@ def site_file(name):
         hide = S.get("hide", [])
         if hide: txt += "\n/* player.json: hidden */\n" + ",".join(h if h[0] in "#.[" else "#" + h for h in hide) + "{display:none!important}\n"
         if S.get("css"): txt += "\n/* player.json */\n" + S["css"] + "\n"
+        # Temporarily hide Caroline’s LA28 shortcut while the ranking data is sparse.
+        if CFG.get("name") == "Caroline Smith":
+            txt += "\n#jump button[data-jump=olympics]{display:none!important}\n"
     return txt
 
 
