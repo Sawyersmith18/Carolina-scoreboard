@@ -3059,9 +3059,18 @@ const WATCH_TZ = [['America/Chicago', 'Chicago'], ['Europe/Madrid', 'Madrid'], [
 const tzDefault = () => (LANG === 'es' ? 'Europe/Madrid' : 'America/Chicago');
 function tzPick() { try { return localStorage.getItem('cc-tz-' + LANG) || tzDefault(); } catch (e) { return tzDefault(); } }
 function tzSave(v) { try { localStorage.setItem('cc-tz-' + LANG, v); } catch (e) { /* storage unavailable */ } }
-const h2hName = (n) => { const t = (n || '').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().replace(/[^a-z ]/g, ' ').trim().split(/\s+/); return t.length > 1 ? `${t[0][0]} ${t[t.length - 1]}` : ''; };
+const h2hFullName = (n) => {
+  let v = (n || '').replace(/\s*\((a|am)\)\s*/gi, ' ').normalize('NFKD').replace(/[^\x00-\x7f]/g, '').toLowerCase().trim();
+  if (v.includes(',')) { const [last, first] = v.split(',', 2); v = first + ' ' + last; }
+  return v.replace(/'/g, '').replace(/[^a-z0-9 ]/g, ' ').trim().replace(/\s+/g, ' ');
+};
+const h2hName = (n) => { const t = h2hFullName(n).split(' '); return t.length > 1 ? `${t[0][0]} ${t[t.length - 1]}` : ''; };
 function h2hWith(name) {   // stroke-play rounds she has shared with this player: [rounds, she was better, worse]
-  const k = h2hName(name); const row = (FD.h2h || []).find(([n]) => h2hName(n) === k);
+  const full = h2hFullName(name), k = h2hName(name);
+  const rows = FD.h2h || [];
+  const exact = rows.filter(([n]) => h2hFullName(n) === full);
+  const candidates = k ? rows.filter(([n]) => h2hName(n) === k) : [];
+  const row = exact.length === 1 ? exact[0] : !exact.length && candidates.length === 1 ? candidates[0] : null;
   return row ? [d3.sum(row[1], (e) => e[1]), d3.sum(row[1], (e) => e[4]), d3.sum(row[1], (e) => e[5])] : null;
 }
 let watchLive = null;
