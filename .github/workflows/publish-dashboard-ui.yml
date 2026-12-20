@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'site/styles.css'
       - 'site/leaderboards.js'
       - 'scripts/leaderboards.py'
       - 'scripts/build_site.py'
