@@ -1,7 +1,7 @@
 course,status,reason,card_fit,card_holes,nines,osm,osm_name,matched_by,name_score,km_from_given,holes,features,sub_course,notes
+Hickory Point Golf Club,ok,,1.0,18,,way/295758012,Hickory Point Golf Course,name,1.0,2.3,18,137,,
 Long Cove Club,ok,,0.94,18,,relation/17432587,Long Cove Club,name,1.0,2.9,18,198,,
 Royal Golf Club,ok,,0.78,18,,way/296377729,Royal Golf Club,name,1.0,1.6,18,161,,
-Hickory Point Golf Club,ok,,1.0,18,,way/295758012,Hickory Point Golf Course,name,1.0,2.3,18,137,,
 Columbia Edgewater Country Club,ok,,1.0,18,,way/96855100,Columbia Edgewater Country Club,name,1.0,2.7,18,175,,
 Omni La Costa (North),ok,,0.83,18,,relation/20418680,La Costa Omni Resort Golf Course,name,1.0,1.0,18,165,,"routing chosen by her scorecard; area holds 2 routings that OpenStreetMap does not name; used routing B (holes chained green to tee), so it may be the wrong course of the resort"
 Grayhawk Golf Club,ok,,0.94,18,,relation/17359658,Grayhawk Golf Club - Raptor Course,name search,1.0,1.0,18,181,,
@@ -20,9 +20,10 @@ Midland Country Club,ok,,1.0,18,,way/93415738,Midland Country Club,name,1.0,2.2,
 Jian Lake Blue Bay Golf Course,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
 Riyadh Golf Club,ok,,0.89,18,,way/37558221,Riyadh Golf Course,name search,1.0,15.3,18,29,,
 La Sella Golf Resort,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
-Bandon Dunes Golf Resort (Bandon Dunes),ok,,0.61,18,,way/362513477,Bandon Dunes Golf Resort,special: Bandon Dunes (the course) has no boundary in OpenStreetMap; used the resort area minus its other named courses,1,1.1,18,248,,"routing chosen by her scorecard; area holds 2 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
+Bandon Dunes Golf Resort (Bandon Dunes),ok,,0.61,18,,way/362513477,Bandon Dunes Golf Resort,special: Bandon Dunes (the course) has no boundary in OpenStreetMap; used the resort area minus its other named courses,1,1.1,18,250,,"routing chosen by her scorecard; area holds 2 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
 Erin Hills,ok,,1.0,18,,way/172725497,Erin Hills,name,1.0,2.6,18,263,,
 Southern Hills Country Club,ok,,0.83,18,,relation/19140582,Southern Hills Country Club,name,1.0,0.9,18,193,Southern Hills Country Club – Championship Course,
+Onwentsia Club,ok,,0.94,18,swapped,way/31824083,Onwentsia Club,name,1.0,0.8,18,190,,
 Escorpión Golf,ok,,0.89,18,,way/48876790,Club de Golf Escorpión,name,0.67,5.3,18,206,,"area holds 2 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
 Rolling Hills CC,ok,,1.0,18,swapped,way/1149740545,Rolling Hills Country Club,name search,1.0,10.4,18,143,,
 Todd Creek GC,ok,,0.89,18,,relation/11277764,Todd Creek Golf Club,name,1.0,2.5,18,201,,
@@ -61,10 +62,11 @@ Beau Pre CC,none,no golf course area found near the coordinates or by name searc
 Links on the Bayou,ok,,1.0,18,,way/1469241786,Links on the Bayou,name search,1.0,8.3,18,155,,
 Alaqua CC,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,relation/4052505,Alaqua Country Club,name,1.0,7.8,0,0,,
 Princess Anne Country Club,ok,,0.94,18,,relation/3532266,The Princess Anne Country Club,name,1.0,0.6,18,19,,
-Inverness Club,ok,,0.61,18,,way/91905528,Inverness Club,name,1.0,9.2,18,213,,
+Inverness Club,ok,,0.61,18,,way/91905528,Inverness Club,name search,1.0,9.1,18,213,,
 University Ridge Golf Course,ok,,0.83,18,,way/23810848,University Ridge Golf Course,name,1.0,0.2,18,208,,
 The Saint Andrew's Golf Club,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,way/138176324,The Saint Andrew's Golf Club,name,1.0,2.7,0,0,,
 Otter Creek Golf Course,partial,only holes 10 of 18 are drawn in OpenStreetMap,1.0,10,swapped,way/34094289,Otter Creek Golf Course,name,1.0,10.6,10,102,,"routing chosen by her scorecard; area holds 3 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
+Lake Barrington Shores,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,relation/15807957,Lake Barrington Shores Golf Club,name,1.0,0.9,0,0,,
 Buffalo Dunes Golf Course,ok,,0.78,18,,way/783368916,Buffalo Dunes,name search,1.0,10.4,18,112,,
 World Golf Village (Slammer & Squire),ok,,1.0,18,,way/1457969992,Slammer & Squire,name,0.6,1.3,18,186,,
 Forest Lake Country Club,ok,,1.0,18,,relation/14045164,Forest Lake Country Club,name,1.0,4.3,18,153,,
@@ -92,7 +94,6 @@ Lancaster Country Club,none,"course area found, but no holes are drawn in OpenSt
 Briarwood Country Club,partial,only holes 8 of 18 are drawn in OpenStreetMap,1.0,8,,way/113046612,Briarwood Country Club,name,1.0,0.8,8,59,,
 Grand Reserve Golf Club,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
 Pine Meadow GC,ok,,0.78,18,,way/196052494,Pine Meadow Golf Club,name,1.0,3.5,18,173,,
-Lake Barrington Shores,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,relation/15807957,Lake Barrington Shores Golf Club,name,1.0,0.9,0,0,,
 Boone Valley Golf Club,ok,,0.83,18,,way/393918551,Boone Valley Golf Club,name search,1.0,7.8,18,222,,
 Highland Park,none,"took over 5 minutes, skipped for now; tried again next run",,,,,,,,,,,,
 St. Andrews G & CC,none,no golf course area found near the coordinates or by name search,,0,,,,,,,,,,
@@ -100,9 +101,13 @@ Kellogg Golf Course,ok,,0.78,18,,way/39571229,Kellogg Golf Course,name search,1.
 Mill Creek Golf Club,none,"took over 5 minutes, skipped for now; tried again next run",,,,,,,,,,,,
 East Lake GC,mismatch,hole lengths don't match her scorecard (33% of 18 holes); probably the wrong course or routing,0.33,18,,way/25587469,East Lake Golf Club,name,1.0,0.0,18,186,,
 Buffalo Grove GC,ok,,0.94,18,,way/296130345,Buffalo Grove Golf Club,name,1.0,1.2,18,124,,
+Arlington Lakes Golf Club,none,"took over 5 minutes, skipped for now; tried again next run",,,,,,,,,,,,
 Golf Club of Illinois,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,relation/7873513,Golf Club of Illinois,name,1.0,2.8,0,0,,
 White Pines GC,partial,only holes 17 of 18 are drawn in OpenStreetMap,0.76,17,,way/39229494,White Pines Golf Club,name,1.0,2.3,17,122,,holes 6 are drawn more than once in OpenStreetMap; used the copy that links green to next tee
 Glendale Lakes GC,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,way/233482482,Glendale Lakes Golf Course,name,1.0,2.2,0,0,,
+Makray Memorial Golf Club,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,way/695500616,Makray Memorial Golf Club,name,1.0,2.7,0,0,,
+Arboretum Golf Club,none,"took over 5 minutes, skipped for now; tried again next run",,,,,,,,,,,,
+Palatine Hills Golf Course,ok,,1.0,9,,way/260863130,Palatine Hills Golf Course,name,1.0,3.2,18,89,,
 Arlington Lakes GC,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,way/110603939,Arlington Lakes Golf Course,name,1.0,3.3,0,0,,
 Zigfield Troy GC,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,way/537232111,Zigfield Troy Par 3 Golf Course,name,0.5,2.5,0,0,,
 RTJ Trail at Magnolia Grove (Crossings & Falls),ok,,,0,,relation/3999536,Magnolia Grove Golf Course,name,0.5,0.4,18,192,,"area holds 3 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
@@ -110,7 +115,6 @@ Tanah Merah CC (Tampines Course),ok,,,0,,way/242368472,Tampines Course,name sear
 Royal Hague Golf & Country Club,none,"took over 5 minutes, skipped for now; tried again next run",,,,,,,,,,,,
 The Rawls Course at Texas Tech,none,no golf course area found near the coordinates or by name search,,0,,,,,,,,,,
 Old Barnwell GC,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,way/1546596624,Old Barnwell,name,1.0,5.8,0,0,,
-Onwentsia Club,ok,,,0,,way/31824083,Onwentsia Club,name,1.0,0.8,18,190,,
 "Tegelberga Golfklubb, Sweden",ok,,,0,,way/30123008,Tegelberga Golfklubb,name search,0.67,19.0,18,22,,"area holds 2 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
 "Tawast G&CC, Finland",ok,,,0,,relation/3971948,Tawast Golf,name,0.5,1.0,18,159,,
 Grayhawk Golf Club (Raptor),ok,,,0,,relation/17359658,Grayhawk Golf Club - Raptor Course,name,1.1,1.4,18,181,,
@@ -156,6 +160,9 @@ Forest Akers Golf Course (West),ok,,,0,,way/34187934,Forest Akers West,name,1.27
 Osprey Point Golf Course (Raven & Falcon),partial,only holes 9 of 18 are drawn in OpenStreetMap,,0,,way/337013770,Osprey Point Public Golf Course,name,0.67,4.1,9,136,Falcon Course,
 Grandover Resort & Conference Center,none,"took over 5 minutes, skipped for now; tried again next run",,,,,,,,,,,,
 Desert Mountain Club (Geronimo),ok,,,0,,relation/6154344,Desert Mountain Renegade Golf Course,name,0.67,3.4,18,205,,
+Mount Prospect Golf Club,ok,,,0,,way/22176790,Mount Prospect Golf Course,name search,1.0,2.0,18,195,,
+Conway Farms Golf Club,ok,,,0,,way/296130351,Conway Farms Golf Club,name search,1.0,5.4,18,210,,
+Bonnie Dundee Golf Club,ok,,,0,,way/93635765,Bonnie Dundee Golf Club,name,1.0,1.3,18,59,,
 Kenosha CC,ok,,,0,,way/292466641,Kenosha Country Club,name search,1.0,8.7,18,188,,
 Deerpath Golf Course,ok,,,0,,way/31824091,Deerpath Golf Course,name,1.0,1.6,18,140,,
 Lake Bluff Golf Club,ok,,,0,,way/31824106,Lake Bluff Golf Course,name,1.0,1.9,18,127,,
