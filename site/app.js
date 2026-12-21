@@ -2894,7 +2894,9 @@ function trackerSims(pick, better) {
 /* ---------- Dec 2026 widgets: part of the game, pressure, travel, course finder, conditions vs field,
    hole map for the next course, the week ahead, head-to-head ladder, Olympic projection ---------- */
 const IN = D.insights;
-const seBar = (rows, lim) => `<div class="bars se">${rows.map((d) => { const w = Math.min(50, (Math.abs(d.v) / lim) * 50); return `<div class="bar"><span class="lbl">${esc(d.label)}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${d.v < 0 ? 50 - w : 50}%;width:${w}%;background:${d.v >= 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num">${signed(d.v)}${d.se != null ? ` <span class="sub">±${d.se.toFixed(2)}</span>` : ''} <span class="sub">(${d.n})</span></span></div>`; }).join('')}</div>`;
+// strokes against her normal level: better (+) runs right in the under-par colour, worse (−) runs left in grey;
+// the thin line is the ± range, and a bar whose range crosses zero is faded (too close to call)
+const seBar = (rows, lim, key = true) => `<div class="bars se"><div class="bar hd" aria-hidden="true"><span></span><span class="axis"><span>← Worse</span><span>Better →</span></span><span></span></div>${rows.map((d) => { const w = Math.min(50, (Math.abs(d.v) / lim) * 50), at = (x) => Math.max(0, Math.min(100, 50 + (x / lim) * 50)); const noise = d.se != null && Math.abs(d.v) < d.se; return `<div class="bar${noise ? ' noise' : ''}"><span class="lbl">${esc(d.label)}</span><span class="trk"><span class="mid"></span><span class="fil ${d.v >= 0 ? 'good' : 'bad'}" style="left:${d.v < 0 ? 50 - w : 50}%;width:${w}%"></span>${d.se != null ? `<span class="err" style="left:${at(d.v - d.se)}%;width:${at(d.v + d.se) - at(d.v - d.se)}%"></span>` : ''}</span><span class="num"><b class="${d.v > 0 && !noise ? 'u' : ''}">${signed(d.v)}</b>${d.se != null ? ` <span class="sub">±${d.se.toFixed(2)}</span>` : ''} <span class="sub">(${d.n})</span></span></div>`; }).join('')}${key && rows.some((d) => d.se != null) ? '<p class="hint se-key">Thin line: the likely range. Faded bars: the range crosses zero, so too close to call.</p>' : ''}</div>`;
 const hav = (a, b) => { const R = 6371, p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180, dp = p2 - p1, dl = (b[1] - a[1]) * Math.PI / 180; const h = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const isHer = (n) => /chacarra/i.test(n || '');
 const arr = (v) => (Array.isArray(v) ? v : typeof v === 'string' && v.trim().startsWith('[') ? JSON.parse(v) : null);
@@ -3043,7 +3045,9 @@ function renderCondField() {
   const rain = [grp('Dry (under 1 mm)', (r) => r.d.r < 1), grp('Some rain (1–5 mm)', (r) => r.d.r >= 1 && r.d.r < 5), grp('Wet (5 mm and up)', (r) => r.d.r >= 5)].filter(Boolean);
   const wave = [grp('Early half of the draw', (r) => r.w === 'early'), grp('Late half of the draw', (r) => r.w === 'late')].filter(Boolean);
   const all = [...wind, ...gust, ...temp, ...rain, ...wave], lim = Math.max(1, d3.max(all, (d) => Math.abs(d.v) + (d.se || 0))) * 1.05;
-  box.innerHTML = `<div class="grid2 tight"><div><h3>Wind</h3>${seBar(wind, lim)}<h3>Gusts</h3>${seBar(gust, lim)}<h3>Tee time</h3>${seBar(wave, lim)}</div><div><h3>Temperature</h3>${seBar(temp, lim)}<h3>Rain</h3>${seBar(rain, lim)}</div></div>
+  // one cell per group, so groups line up across the two columns; groups with no rounds are left out
+  box.innerHTML = `<div class="wxgroups">${[['Wind', wind], ['Temperature', temp], ['Gusts', gust], ['Rain', rain], ['Tee time', wave]].filter(([, g]) => g.length).map(([h, g]) => `<div><h3>${h}</h3>${seBar(g, lim, false)}</div>`).join('')}</div>
+    <p class="hint">Thin line: the likely range. Faded bars: the range crosses zero, so too close to call.</p>
     <p class="hint">Strokes a round better (+) or worse (−) than her normal level against the field (${rs.length} rounds with stored weather and field). Everyone in the round faced the same weather, so this shows whether she copes with it better or worse than the players around her. Weather is the day's maximum wind and gusts, mean temperature and total rain at the course (Open-Meteo). The tee-time halves use each round's real draw.</p>`;
 }
 
@@ -3335,16 +3339,38 @@ function grassLine(course) {
   const g = (D.grass || {})[course]; if (!g) return '';
   return `<p class="grassline"><span class="k">Greens</span> <b>${esc(g.g)}</b> <span class="k">Fairways</span> <b>${esc(g.f)}</b> <span class="conf ${esc(g.conf)}">${esc(CONF_LABEL[g.conf] || g.conf)}</span>${g.src ? ` <a href="${esc(g.src)}" target="_blank" rel="noopener">source</a>` : ''}${g.note ? ` <span class="sub">${esc(g.note)}</span>` : ''}</p>`;
 }
+let grassOpen = null;   // { key: 'gg' | 'fg', v: grass name } while a row is opened
 function renderGrass() {
   const box = $('#grass-out'); if (!box) return;
   const rs = cur.rs.filter((r) => indiv(r) && r.tp != null).map((r) => ({ r, g: grassOf(byId.get(r.id)), sg: sgRound.get(r.id + '|' + r.rn) })).filter((x) => x.g);
   if (!rs.length) { box.innerHTML = '<div class="empty">No rounds with a par in this filter.</div>'; return; }
+  const sgCell = (v, nf) => (v != null ? `<span class="${v > 0 ? 'u' : ''}">${signed(v)}</span> <span class="sub">(${nf})</span>` : '–');
+  // the courses behind one grass row: when she played each, and how sure the grass is
+  const detail = (key, v) => {
+    const byC = d3.rollups(rs.filter((x) => x.g[key] === v), (w) => {
+      const f = w.filter((x) => x.sg != null), evs = d3.rollups(w, (u) => u.length, (x) => x.r.id).map(([id]) => byId.get(id)).filter(Boolean).sort((a, b) => d3.ascending(a.d, b.d));
+      return { n: w.length, tp: d3.mean(w, (x) => x.r.tp), sg: f.length ? d3.mean(f, (x) => x.sg) : null, nf: f.length, evs, g: w[0].g, last: evs.length ? evs[evs.length - 1].d : '' };
+    }, (x) => byId.get(x.r.id).course).sort((a, b) => d3.descending(a[1].last, b[1].last));
+    return `<div class="grass-detail"><h3>${key === 'gg' ? 'Greens' : 'Fairways'}: ${esc(v)} <span class="sub">${byC.length} course${byC.length === 1 ? '' : 's'}, newest first · click a course to open it in Course history</span> <button type="button" class="linkbtn grass-close">Close</button></h3><div class="scroll"><table class="mini-t"><thead><tr><th>Course</th><th>When</th><th class="n">Rounds</th><th class="n">To par</th><th class="n">Vs field</th><th>Grass</th></tr></thead><tbody>${byC.map(([c, d]) => `<tr data-course="${esc(c)}" tabindex="0" title="Open ${esc(c)} in Course history"><td><b>${esc(c)}</b></td><td>${d.evs.map((e) => `<span class="sub">${esc(String(e.d || '').slice(0, 7))}</span> ${esc(e.ev)}`).join('<br>')}</td><td class="n">${d.n}</td><td class="n"><span class="${d.tp < 0 ? 'u' : ''}">${signed(d.tp)}</span></td><td class="n">${sgCell(d.sg, d.nf)}</td><td><span class="conf ${esc(d.g.conf || '')}">${esc(d.g.basis === 'rule' ? 'regional guess' : CONF_LABEL[d.g.conf] || d.g.conf || '')}</span></td></tr>`).join('')}</tbody></table></div></div>`;
+  };
   const tbl = (title, key) => {
     const g = d3.rollups(rs, (v) => { const f = v.filter((x) => x.sg != null); return { n: v.length, tp: d3.mean(v, (x) => x.r.tp), sg: f.length >= 3 ? d3.mean(f, (x) => x.sg) : null, nf: f.length, known: v.filter((x) => x.g.basis !== 'rule').length / v.length, courses: new Set(v.map((x) => byId.get(x.r.id).course)).size }; }, (x) => x.g[key]).sort((a, b) => b[1].n - a[1].n);
-    return `<div><h3>${title}</h3><div class="scroll"><table class="mini-t"><thead><tr><th>Grass</th><th class="n">Rounds</th><th class="n">Courses</th><th class="n">To par a round</th><th class="n">Vs field a round</th><th class="n">Looked up</th></tr></thead><tbody>${g.map(([k, v]) => `<tr><td><b>${esc(k)}</b></td><td class="n">${v.n}</td><td class="n">${v.courses}</td><td class="n"><span class="${v.tp < 0 ? 'u' : ''}">${signed(v.tp)}</span></td><td class="n">${v.sg != null ? `<span class="${v.sg > 0 ? 'u' : ''}">${signed(v.sg)}</span> <span class="sub">(${v.nf})</span>` : '–'}</td><td class="n">${pc(v.known)}</td></tr>`).join('')}</tbody></table></div></div>`;
+    return `<div><h3>${title}</h3><div class="scroll"><table class="mini-t grass-t"><thead><tr><th>Grass</th><th class="n">Rounds</th><th class="n">Courses</th><th class="n">To par a round</th><th class="n">Vs field a round</th><th class="n">Looked up</th></tr></thead><tbody>${g.map(([k, v]) => { const open = grassOpen && grassOpen.key === key && grassOpen.v === k; return `<tr class="grass-row${open ? ' open' : ''}" data-gk="${key}" data-gv="${esc(k)}" tabindex="0" role="button" aria-expanded="${open}" title="Show the courses"><td><b>${esc(k)}</b> <span class="sub caret">${open ? '▾' : '▸'}</span></td><td class="n">${v.n}</td><td class="n">${v.courses}</td><td class="n"><span class="${v.tp < 0 ? 'u' : ''}">${signed(v.tp)}</span></td><td class="n">${sgCell(v.sg, v.nf)}</td><td class="n">${pc(v.known)}</td></tr>`; }).join('')}</tbody></table></div></div>`;
   };
   const known = rs.filter((x) => x.g.basis !== 'rule').length;
-  box.innerHTML = `<div class="grid2 tight">${tbl('Greens', 'gg')}${tbl('Fairways', 'fg')}</div><p class="hint">Her scoring by the grass she played on, from ${rs.length} rounds. ${pc(known / rs.length)} of them are on courses whose grass has been looked up (confirmed by the club, or listed in a course directory such as GolfPass); the rest use the usual grass for that region, so treat those rows as a guess. Vs field is strokes a round better (plus) than the field, where the field's scores are stored. Course history shows each course's grass and source.</p>`;
+  box.innerHTML = `<div class="grid2 tight">${tbl('Greens', 'gg')}${tbl('Fairways', 'fg')}</div>${grassOpen && rs.some((x) => x.g[grassOpen.key] === grassOpen.v) ? detail(grassOpen.key, grassOpen.v) : ''}<p class="hint">Her scoring by the grass she played on, from ${rs.length} rounds. Click a grass to see its courses and when she played them; click a course to open it in Course history. ${pc(known / rs.length)} of the rounds are on courses whose grass has been looked up (confirmed by the club, or listed in a course directory such as GolfPass); the rest use the usual grass for that region, so treat those rows as a guess. Vs field is strokes a round better (plus) than the field, where the field's scores are stored.</p>`;
+  if (!box.dataset.wired) {
+    box.dataset.wired = '1';
+    box.addEventListener('click', (ev) => {
+      if (ev.target.closest('.grass-close')) { grassOpen = null; renderGrass(); return; }
+      const c = ev.target.closest('.grass-detail tr[data-course]'); if (c) { courseSel = c.dataset.course; renderCourses(); jumpTo('courses'); return; }
+      const r = ev.target.closest('tr.grass-row'); if (!r) return;
+      grassOpen = grassOpen && grassOpen.key === r.dataset.gk && grassOpen.v === r.dataset.gv ? null : { key: r.dataset.gk, v: r.dataset.gv };
+      renderGrass();
+      const dp = box.querySelector('.grass-detail'); if (dp) dp.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    box.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { const t = ev.target.closest('tr.grass-row, .grass-detail tr[data-course]'); if (t) { ev.preventDefault(); t.click(); } } });
+  }
 }
 const fOf = (h) => { const a = ((D.field || {}).holes || {})[h.id + '|' + h.rn]; return a && a[h.hole - 1] != null ? a[h.hole - 1] : null; };
 const sgRound = new Map(((D.field || {}).rounds || []).filter((r) => r.sg != null).map((r) => [r.id + '|' + r.rn, r.sg]));
@@ -3815,7 +3841,7 @@ Object.assign(ES, {
   'Course': 'Campo', 'Hole': 'Hoyo', 'Yards': 'Yardas', 'Plays': 'Veces', 'Her average': 'Su media', 'Field': 'Campo (media)', 'Vs field': 'Vs campo', 'Birdie %': '% birdie',
   'Course length vs her scoring': 'Longitud del campo y su resultado', 'To par': 'Al par', 'Reset zoom': 'Quitar zoom',
   'Weather against her score': 'Meteorología y su resultado', 'Across the bottom': 'En el eje horizontal', 'High temperature': 'Temperatura máxima', 'Peak wind': 'Viento máximo', 'Peak gust': 'Racha máxima', 'Rain': 'Lluvia',
-  'Month': 'Mes', 'Green grass': 'Hierba de los greens', 'Fairway grass': 'Hierba de las calles', 'By grass': 'Por tipo de hierba', 'Greens': 'Greens', 'Fairways': 'Calles', 'Grass': 'Hierba', 'Rounds': 'Vueltas', 'Courses': 'Campos', 'To par a round': 'Al par por vuelta', 'Vs field a round': 'Vs campo por vuelta', 'Looked up': 'Verificado', 'confirmed': 'confirmado', 'likely': 'probable', 'listed in a course directory': 'según un directorio de campos', 'source': 'fuente', 'Front or back nine': 'Primeros o segundos nueve', 'Front nine': 'Primeros nueve', 'Back nine': 'Segundos nueve', 'How hard the hole played (field)': 'Dificultad del hoyo (campo)', 'No field scores': 'Sin datos del campo',
+  'Month': 'Mes', 'When': 'Cuándo', 'regional guess': 'estimación regional', 'Show the courses': 'Ver los campos', 'Green grass': 'Hierba de los greens', 'Fairway grass': 'Hierba de las calles', 'By grass': 'Por tipo de hierba', 'Greens': 'Greens', 'Fairways': 'Calles', 'Grass': 'Hierba', 'Rounds': 'Vueltas', 'Courses': 'Campos', 'To par a round': 'Al par por vuelta', 'Vs field a round': 'Vs campo por vuelta', 'Looked up': 'Verificado', 'confirmed': 'confirmado', 'likely': 'probable', 'listed in a course directory': 'según un directorio de campos', 'source': 'fuente', 'Front or back nine': 'Primeros o segundos nueve', 'Front nine': 'Primeros nueve', 'Back nine': 'Segundos nueve', 'How hard the hole played (field)': 'Dificultad del hoyo (campo)', 'No field scores': 'Sin datos del campo',
   'Against the field per hole': 'Frente al campo por hoyo', 'Holes played': 'Hoyos jugados',
   'Longest par-or-better run': 'Racha más larga de par o mejor', 'Most birdies or better in a row': 'Más birdies o mejor seguidos', 'Bogey-free nines': 'Nueves sin bogey', 'Best month': 'Mejor mes',
 });

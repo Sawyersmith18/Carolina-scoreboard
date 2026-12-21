@@ -836,3 +836,26 @@ table.bh td:first-child{min-width:160px}
 #account-open[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
 #account-panel{padding-top:1rem;overflow-wrap:anywhere}
 #account-panel .pg-actions{flex-wrap:wrap}
+
+/* weather against the field: one cell per group */
+.wxgroups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:20px 36px;align-items:start}
+.wxgroups h3{margin:0 0 6px}
+.bars.se .bar.hd{font:500 11px/1 var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.bars.se .bar.hd .axis{display:flex;justify-content:space-between}
+.bars.se .fil.good{background:var(--under)}
+.bars.se .fil.bad{background:color-mix(in srgb,var(--muted) 70%,transparent)}
+.bars.se .err{position:absolute;top:50%;height:2px;margin-top:-1px;background:var(--ink);opacity:.55}
+.bars.se .bar.noise .fil{opacity:.35}
+.bars.se .bar.noise .lbl,.bars.se .bar.noise .num b{color:var(--muted)}
+.bars.se .se-key{margin:0}
+.grass-t tr.grass-row{cursor:pointer}
+.grass-t tr.grass-row:hover td,.grass-t tr.grass-row.open td{background:var(--paper)}
+.grass-t td:first-child{white-space:nowrap}
+.grass-detail{margin-top:14px;padding:12px 14px;border-radius:6px;background:var(--paper)}
+.grass-detail h3{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.grass-detail h3 .sub{font-weight:400;text-transform:none;letter-spacing:0;font-size:13px;color:var(--muted)}
+.grass-detail .grass-close{margin-left:auto}
+.grass-detail table{font-size:13px}
+.grass-detail tr[data-course]{cursor:pointer}
+.grass-detail tr[data-course]:hover b{text-decoration:underline}
+.grass-detail td{vertical-align:top}
