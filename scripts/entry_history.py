@@ -207,32 +207,20 @@ def probe_live():
             log(f"PROBE {u}: {ex}")
         finally:
             time.sleep(PAUSE)
-    L = "https://www.lpga.com"
-    for u in [f"{L}/players", f"{L}/athletes", f"{L}/stats-and-rankings"]:
-        show(u)
-    try:
-        js = get_json(f"{OCS}/profiles/index_LET", tries=1, referer="https://ladieseuropeantour.com/players")
-        pl = (js.get("MEMBERS") or {}).get("PLAYER") or []
-        log(f"LET members: {len(pl)}; keys {sorted(pl[0].keys()) if pl else None}")
-        for p in pl:
-            if "Smith" in str(p.get("SURNAME")) and "Caroline" in str(p.get("FORENAME_1")) or "Chacarra" in str(p.get("SURNAME")) or "Roberts" in str(p.get("SURNAME")): log("  member " + json.dumps(p)[:600])
-    except Exception as ex:   # noqa: BLE001
-        log(f"LET members: {ex}")
-    for mid in ("913275",):
-        for season in ("2026", "2027"):
-            try:
-                f = get_json(f"{OCS}/{season}/{season}-players-{mid}", tries=1, referer="https://ladieseuropeantour.com/")
-                log(f"LET season feed {season}: keys {list(f)}; " + json.dumps(f)[:900])
-            except Exception as ex:   # noqa: BLE001
-                log(f"LET season feed {season}: {ex}")
-    for u in [f"{OCS}/2027/2027-tourns.json", f"{OCS}/2027/tourns.json", f"{OCS}/2027/2027-schedule.json", f"{OCS}/2026/2026-1904-scores-P*1ESC01.json"]:
-        t = show(u, ref="https://ladieseuropeantour.com/")
-        if t and len(t) > 50:
-            try:
-                j = json.loads(t); log("  keys " + json.dumps({k: (list(v)[:12] if isinstance(v, dict) else type(v).__name__) for k, v in j.items()})[:600])
-                e = ((j.get("scores") or {}).get("scores_entry") or [None])[0]
-                if e: log("  first entry " + json.dumps(e)[:500])
-            except Exception: pass   # noqa: BLE001,E701
+    import collections
+    js = get_json(f"{OCS}/profiles/index_LET", tries=1, referer="https://ladieseuropeantour.com/players")
+    pl = (js.get("MEMBERS") or {}).get("PLAYER") or []
+    log("EXEMPT values: " + json.dumps(collections.Counter(f"{p.get('EXEMPT')}|{p.get('EXEMPT_DESC')}" for p in pl).most_common(40)))
+    log("CAT values: " + json.dumps(collections.Counter(f"{p.get('CAT')}|{p.get('CAT_DESC')}" for p in pl).most_common(20)))
+    for p in pl:
+        if "Chacarra" in str(p.get("SURNAME")): log(f"  CC: EXEMPT={p.get('EXEMPT')} DESC={p.get('EXEMPT_DESC')} CAT={p.get('CAT')}")
+    for mid in ("913275", "912803"):
+        f = get_json(f"{OCS}/2026/2026-players-{mid}", tries=1, referer="https://ladieseuropeantour.com/")
+        log(f"season feed {mid}: ooms " + json.dumps(f.get("ooms"))[:700])
+        for t in ((f.get("tourns") or {}).get("tourn_details") or [])[:40]:
+            log("  " + json.dumps({k: t.get(k) for k in t if k in ("tourn_code", "tourn_name", "tourn_start", "entry_text", "entry_code", "entry_no", "result_found", "position", "res_pos", "pos")}))
+        log("  keys of a tourn row: " + json.dumps(sorted(((f.get("tourns") or {}).get("tourn_details") or [{}])[0].keys())))
+        time.sleep(PAUSE)
 
 
 def main():
