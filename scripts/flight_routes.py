@@ -1,5 +1,7 @@
 """Recorded flight routes: raw/flights.json says how she actually got to an event, e.g.
     {"trips": [{"to": "<event_id>", "route": ["St. Petersburg, FL", "ORD", "EWR", "RAK"], "note": "..."}]}
+A trip can instead say where she went after an event, e.g. home:
+    {"from": "<event_id>", "route": ["RAK", "EWR", "ORD", "Inverness, IL"]}   (stored under the key "after:<event_id>")
 Each stop is a home base name (player.json "home_bases", or raw/home_bases.json) or an airport code from
 scripts/airports.json. The Travel widget (insights.py) and the flight map (build_site.py) follow these routes
 instead of a straight line from the previous event."""
@@ -38,6 +40,7 @@ def load(root, log=print):
                 n, la, lo, tz, c = air[s_.upper()]
                 pts.append({"name": f"{n} ({s_.upper()})", "code": s_.upper(), "lat": la, "lon": lo, "tz": tz, "ctry": c, "kind": "via"})
             else:
-                log(f"flights.json: unknown stop {s_!r} on the way to {t.get('to')}; add it to scripts/airports.json or the home bases")
+                log(f"flights.json: unknown stop {s_!r} on the way to {t.get('to') or 'home from ' + str(t.get('from'))}; add it to scripts/airports.json or the home bases")
         if t.get("to") and pts: out[t["to"]] = pts
+        elif t.get("from") and pts: out["after:" + t["from"]] = pts
     return out

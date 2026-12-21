@@ -150,7 +150,9 @@ def team_board(js):
 
 def whole_key(n):
     """Every word of the name: the last resort for players who share first and last name words."""
-    return " ".join(_toks(re.sub(r"(&hellip;|\u2026)\s*$", "", n or "")))
+    n = re.sub(r"(&hellip;|\u2026)\s*$", "", n or "")
+    if "," in n: last, first = n.split(",", 1); n = f"{first} {last}"   # 'Woad, Lottie' is the same player as 'Lottie Woad'
+    return " ".join(_toks(n))
 
 
 def opp_key(n, amb):

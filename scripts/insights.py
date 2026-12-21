@@ -95,7 +95,7 @@ def main():
     for r in evs:
         here = (float(r["lat"]), float(r["lon"]))
         if prev:
-            rt = routes.get(r["event_id"])
+            rt = (routes.get("after:" + prev[3], []) + routes.get(r["event_id"], [])) or None   # where she went after the last event, then on the way here
             if rt:   # previous venue -> each recorded stop -> this venue; every leg of 400 km or more is a flight
                 path = [prev[0]] + [(p["lat"], p["lon"]) for p in rt] + [here]
                 legs = [km(a, b) for a, b in zip(path, path[1:])]
@@ -115,7 +115,7 @@ def main():
                            "drive_h": round(d / 85, 1) if d < 400 and not fl else None, "tz": tz, "days": gap, "era": r["era"],
                            "sg": round(st.fmean(x for _, x in sgs), 2) if sgs else None, "sg_r1": sgs[0][1] if sgs else None,
                            "adj_r1": round(sgs[0][1] - era_mean.get(r["era"], 0), 2) if sgs else None})
-        prev = (here, r.get("end") or r["date"], r["event"])
+        prev = (here, r.get("end") or r["date"], r["event"], r["event_id"])
     def bucket(t):
         return "Under 500 km" if t["km"] < 500 else "500–3,000 km" if t["km"] < 3000 else "3,000–7,000 km" if t["km"] < 7000 else "Over 7,000 km"
     tb = defaultdict(list); tzb = defaultdict(list)

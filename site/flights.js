@@ -39,6 +39,9 @@
       const rt = evList[i] && ROUTES[evList[i].id];
       if (rt) rt.forEach((r) => { const q = { kind: r.kind, name: r.name, place: r.kind === 'home' ? r.name.split(',')[0] : r.name, lat: r.lat, lon: r.lon, tz: r.tz, ctry: r.kind === 'home' ? r.ctry : null, d: pt.d, end: pt.d }; if (!near(out[out.length - 1], q)) out.push(q); });
       out.push(pt);
+      // and where she went after it (a recorded trip home), when known
+      const after = evList[i] && ROUTES['after:' + evList[i].id];
+      if (after) after.forEach((r) => { const q = { kind: r.kind, name: r.name, place: r.kind === 'home' ? r.name.split(',')[0] : r.name, lat: r.lat, lon: r.lon, tz: r.tz, ctry: r.kind === 'home' ? r.ctry : null, d: pt.end, end: pt.end }; if (!near(out[out.length - 1], q)) out.push(q); });
     });
     return out;
   }
