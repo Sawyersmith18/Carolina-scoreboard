@@ -4,7 +4,11 @@
   const player=/^Caroline\b/i.test(D.player_name)?'caroline':'carolina';
   const status=s=>$('account-status').textContent=s;
   const open=()=>jumpTo('dashboard-settings');
-  $('account-open').onclick=open;
+  const trigger=$('account-open'), panel=$('account-panel');
+  trigger.onclick=()=>{
+    panel.hidden=!panel.hidden;
+    trigger.setAttribute('aria-expanded',String(!panel.hidden));
+  };
   const fail=e=>status('Could not complete that action. Check your connection and permissions. '+(e.code||''));
   const run=fn=>async e=>{e.preventDefault();try{await fn(e);}catch(err){fail(err);}};
   const button=(id,title)=>'<button class="btn" type="button" id="'+id+'">'+esc(title)+'</button>';

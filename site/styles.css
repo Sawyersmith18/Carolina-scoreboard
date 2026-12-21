@@ -804,8 +804,8 @@ table.bh td:first-child{min-width:160px}
 #pg-editor textarea{resize:vertical}
 .pg-filters select{max-width:min(65vw,340px)}
 #pg-form input[type=checkbox]{width:auto;min-height:0}
-#account-open{white-space:nowrap}
-.account-entry{justify-self:end}
-#account-open{font:600 14px/1 var(--cond);letter-spacing:.04em;padding:10px 14px;border:1px solid #ffffff8c;background:transparent;color:white;border-radius:5px;cursor:pointer}
-#account-open:hover,#account-open:focus-visible{background:#fff;color:var(--red)}
-@media(max-width:760px){.account-entry{grid-column:1/-1;justify-self:start}}
+#account-open{display:inline-flex;align-items:center;gap:.7rem}
+#account-open::after{content:"";width:.42rem;height:.42rem;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg)}
+#account-open[aria-expanded=true]::after{transform:translateY(2px) rotate(225deg)}
+#account-panel{padding-top:1rem;overflow-wrap:anywhere}
+#account-panel .pg-actions{flex-wrap:wrap}

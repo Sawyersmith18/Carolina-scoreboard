@@ -2034,7 +2034,7 @@ const ES_RX = [
 Object.assign(ES, {
   'numbered finishes': 'puestos numerados', 'no cut events': 'sin torneos con corte', 'no matches in filter': 'sin partidos en el filtro',
   "CC's edge": 'Ventaja de CC', 'Course predictor': 'Predictor por campo', 'Tour': 'Circuito', 'Turf': 'Hierba', 'Start': 'Inicio', 'Weather': 'Meteorología', 'Prediction': 'Predicción', 'Fetch forecast': 'Obtener previsión', 'About the model': 'Sobre el modelo', 'Course name': 'Nombre del campo', 'Latitude': 'Latitud', 'Longitude': 'Longitud',
-  'Overview': 'Resumen', 'Results': 'Resultados', 'Stats': 'Estadísticas', 'Vs the field': 'Frente al field', 'Predictor': 'Predictor', 'Scorecards': 'Tarjetas', 'About the data': 'Sobre los datos', 'CC vs Sawyer': 'CC contra Sawyer',
+  'Overview': 'Resumen', 'Results': 'Resultados', 'Stats': 'Estadísticas', 'Vs the field': 'Frente al field', 'Predictor': 'Predictor', 'Scorecards': 'Tarjetas', 'Settings': 'Configuración', 'Dashboard preferences': 'Preferencias del panel', 'Sign in': 'Iniciar sesión', 'Account': 'Cuenta', 'CC vs Sawyer': 'CC contra Sawyer',
   'Every result found since 2013: junior golf in Madrid and across Spain, the Spanish national team, Wake Forest, and her first seasons on the LPGA and LET (1 professional win so far). Filter by era, year, month or tournament; every chart and table below follows.': 'Todos los resultados encontrados desde 2013: golf junior en Madrid y en toda España, la selección española, Wake Forest y sus primeras temporadas en el LPGA y el LET (1 victoria profesional hasta ahora). Filtra por etapa, año, mes o torneo; todos los gráficos y tablas se actualizan.',
   'Top 10': 'Top 10', 'per 18 holes': 'por 18 hoyos', 'won-lost-halved': 'ganados-perdidos-empatados', 'No start announced yet': 'Aún sin torneo anunciado',
   'The tours post her entries a week or two out. Run the updater to check the LET and LPGA feeds.': 'Los circuitos publican sus inscripciones una o dos semanas antes. Ejecuta la actualización para revisar el LET y el LPGA.',
@@ -2456,7 +2456,7 @@ function showTab(t, keepScroll) {
 }
 
 /* ---------- jump bar: the widgets in the current view, plus a finder for every widget ---------- */
-const VIEW_LABEL = { practice:'Practice & Fun Golf', overview: 'Overview', results: 'Results', stats: 'Stats', field: 'Vs the field', predict: 'Predictor', cards: 'Scorecards', plan: 'Season planner', about: 'About the data' };
+const VIEW_LABEL = { practice:'Practice & Fun Golf', overview: 'Overview', results: 'Results', stats: 'Stats', field: 'Vs the field', predict: 'Predictor', cards: 'Scorecards', plan: 'Season planner', about: 'Settings' };
 function secTitle(id) { const h = document.querySelector(`#${id} > h2`); return h ? h.textContent.trim() : id; }
 function renderJump() {
   const box = $('#jump'); if (!box) return;
@@ -2466,6 +2466,7 @@ function renderJump() {
   if (LANG === 'es') applyLang(box);
 }
 function jumpTo(id) {
+  if (id === 'dashboard-settings' && $('#account-panel').hidden) $('#account-open').click();
   const sec = document.getElementById(id); if (!sec) return;
   if (sec.hidden) showTab(viewOf(id), true);
   requestAnimationFrame(() => sec.scrollIntoView({ behavior: 'smooth', block: 'start' }));

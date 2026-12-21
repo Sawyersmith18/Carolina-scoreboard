@@ -22,7 +22,6 @@
         <div class="meta"><span class="flag" role="img" aria-label="Spain"></span><span>ESP · Madrid · LET &amp; LPGA</span></div>
       </div>
     </div>
-    <div class="account-entry"><button type="button" id="account-open">Sign in</button></div>
     <div class="ticker" id="ticker" aria-live="polite"></div>
     <div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-es" aria-pressed="false">ES</button></div>
   </div>
@@ -36,7 +35,7 @@
   <button type="button" role="tab" data-view="cards" aria-selected="false">Scorecards</button>
   <button type="button" role="tab" data-view="plan" aria-selected="false">Season planner</button>
   <button type="button" role="tab" hidden data-view="practice" aria-selected="false">Practice &amp; Fun Golf</button>
-  <button type="button" role="tab" data-view="about" aria-selected="false">About the data</button>
+  <button type="button" role="tab" data-view="about" aria-selected="false">Settings</button>
   <button type="button" role="tab" data-view="riv" id="tab-riv" aria-selected="false">CC vs Sawyer</button>
 </div>
 
@@ -105,11 +104,14 @@
     </div>
   </section>
   <section class="sec" id="dashboard-settings" hidden>
-    <h2>Dashboard settings</h2>
+    <h2>Settings</h2>
     <div class="card" id="private-controls">
-      <div id="account"></div><p id="account-status" role="status" class="hint"></p>
-      <details id="pg-settings" hidden><summary>Settings</summary><label class="pg-setting"><input type="checkbox" id="pg-visible"> Show Practice &amp; Fun Golf</label><p class="hint">This applies to your account on this dashboard. Hiding the tab keeps your rounds.</p></details>
-      <div id="access"></div>
+      <button type="button" class="chip" id="account-open" aria-expanded="false" aria-controls="account-panel">Sign in</button>
+      <div id="account-panel" hidden>
+        <div id="account"></div><p id="account-status" role="status" class="hint"></p>
+        <div id="access"></div>
+      </div>
+      <details id="pg-settings" hidden><summary>Dashboard preferences</summary><label class="pg-setting"><input type="checkbox" id="pg-visible"> Show Practice &amp; Fun Golf</label><p class="hint">This applies to your account on this dashboard. Hiding the tab keeps your rounds.</p></details>
     </div>
   </section>
 
