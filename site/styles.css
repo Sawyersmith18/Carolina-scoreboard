@@ -511,7 +511,7 @@ details.fold{list-style:none}
 .pl-entry.e-bubble{--e:light-dark(#8a6100,#f1bf00)}
 .pl-entry.e-unlikely,.pl-entry.e-none{--e:light-dark(#9a3b32,#f0958a)}
 .pl-entry.e-mq{--e:light-dark(#5a3b8c,#b9a1ea)}
-.pl-entry.e-criteria,.pl-entry.e-qualifier,.pl-entry.e-points{--e:light-dark(#3d5a80,#9fb9da)}
+.pl-entry.e-criteria,.pl-entry.e-qualifier,.pl-entry.e-points,.pl-entry.e-reshuffle{--e:light-dark(#3d5a80,#9fb9da)}
 .pl-why{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
 .pl-alt{font-size:12px;margin-top:2px;color:var(--ink)}
 .pl-alt::before{content:"↳ "}

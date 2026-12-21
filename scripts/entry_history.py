@@ -195,6 +195,8 @@ def summarize():
         out["epson_2026"] = {"events": ev, "list_sizes": {k: len(v["players"]) for k, v in el.items()}, "categories": {k: cats(v["players"]) for k, v in el.items()},
                              "urls": {k: v["url"] for k, v in el.items()}}
         out["epson_lists"] = {k: {nkey(p["name"]): [p["n"], p["cat"]] for p in v["players"]} for k, v in el.items()}
+    lp = load_json(os.path.join("entry", "lpga_2025.json"), None)
+    if lp: out["lpga_reshuffle"] = lpga_reshuffle_summary(lp)
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry_depth.json")
     with open(path, "w", encoding="utf-8") as f: json.dump(out, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
     log(f"entry: wrote scripts/entry_depth.json ({len(out.get('let_2026', {}).get('events', []))} LET, {len(out.get('epson_2026', {}).get('events', []))} Epson events)")
@@ -209,6 +211,50 @@ def _plan_events():
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "planner_2027.json"), encoding="utf-8") as f: return json.load(f)["events"]
     except (FileNotFoundError, ValueError, KeyError):
         return []
+
+
+LPGA_NOT_FULL = re.compile(r"chevron|u\.s\. women|kpmg|evian|aig|tour championship|match play|crown|grant thornton|tournament of champions", re.I)
+
+
+def lpga_reshuffle_summary(d):
+    """One LPGA season: when the reshuffles fell, and how many full fields conditional members got into
+    afterwards, by the points they had at the reshuffle. Also what a finish is worth in points."""
+    import statistics as st
+    ev = sorted(d["events"], key=lambda e: e.get("start") or "")
+    L = d["lists"]
+    fp = lambda p: float(str(p.get("pts") or 0).replace(",", "") or 0)
+    full = lambda e: sum(1 for p in e["players"] if p["started"]) >= 132 and not LPGA_NOT_FULL.search(e["name"])
+    snaps, cum = [], {}
+    for e in ev:
+        for p in e["players"]: k = nkey(p["name"]); cum[k] = cum.get(k, 0) + fp(p)
+        snaps.append(dict(cum))
+    def reshuffle_at(lst):   # the event after which the re-seeded category's order matches the points order
+        ks = [nkey(r["name"]) for r in lst["players"] if r["cat"] == 13]
+        ok = [i for i in range(len(ev)) if sum(1 for k in ks if snaps[i].get(k, 0) > 0) >= len(ks) / 2]   # once most of them have points
+        return max(ok, key=lambda i: sum(a == b for a, b in zip(sorted(ks, key=lambda k: -snaps[i].get(k, 0)), ks)))
+    i1 = reshuffle_at(L["reshuffle1"])
+    i2 = next((i for i, e in enumerate(ev) if e["name"].startswith("AIG")), len(ev) - 1)
+    start = {nkey(r["name"]): r for r in L["start"]["players"]}
+    c15 = min(r["n"] for r in L["start"]["players"] if r["cat"] == 15)
+    cond = [k for k, r in start.items() if r["n"] >= c15]
+    starts = lambda k, evs: sum(1 for e in evs for p in e["players"] if p["started"] and nkey(p["name"]) == k)
+    def bands(i, j):
+        win = [e for e in ev[i + 1:j + 1] if full(e)]
+        rows = [(snaps[i].get(k, 0), starts(k, win) / max(1, len(win))) for k in cond]
+        out = []
+        for lo, hi, lab in ((0.001, 25, "1-24"), (25, 50, "25-49"), (50, 1e9, "50+")):
+            g = [r for r in rows if lo <= r[0] < hi]
+            if g: out.append({"points": lab, "players": len(g), "share": round(min(1.0, st.median(r[1] for r in g)), 2)})
+        return {"after": ev[i]["name"], "dates": ev[i].get("dates"), "full_fields_until_next": len(win), "bands": out}
+    bypos = {}
+    for e in ev:
+        if not full(e): continue
+        for p in e["players"]:
+            m = re.sub(r"\D", "", str(p.get("pos") or ""))
+            if m and fp(p) > 0: bypos.setdefault(int(m), []).append(fp(p))
+    return {"season": d["season"], "first": bands(i1, i2), "second": bands(i2, len(ev) - 1),
+            "points_by_finish": {str(k): round(st.median(bypos[k])) for k in (1, 5, 10, 15, 20, 30, 40, 50, 65) if bypos.get(k)},
+            "full_fields_before_first": sum(1 for e in ev[:i1 + 1] if full(e))}
 
 
 # ---------------------------------------------------------------- live status (scripts/entry_live.json), refreshed every run
@@ -250,7 +296,7 @@ def live_status():
     from datetime import date
     today = date.today(); season = today.year + (1 if today.month == 12 else 0)
     out = {"checked": today.isoformat(), "season": season, "epson": old.get("epson") or {}, "epson_history": old.get("epson_history") or {},
-           "let": old.get("let") or {}, "let_history": old.get("let_history") or {}}
+           "let": old.get("let") or {}, "let_history": old.get("let_history") or {}, "lpga_list": old.get("lpga_list") or {}}
     # Epson: the newest list and where each tracked player sits on it
     try:
         url, label = newest_epson_list(season)
@@ -274,6 +320,24 @@ def live_status():
     except Exception as ex:   # noqa: BLE001
         log(f"entry live: Epson list not readable ({ex})")
     time.sleep(PAUSE)
+    # LPGA: the season's priority list, once published under one of its usual names
+    try:
+        lpl = out.get("lpga_list") or {}
+        cands = [f"https://www.lpga.com/-/media/files/priority-list/{season}/{season}-lpga-tour-priority-list{x}.pdf"
+                 for x in ("-draft_start-of-season", "_start-of-season", "-start-of-season", "_reshuffle1", "_reshuffle2", "-final_start-of-season")]
+        for u in cands:
+            if u in (lpl.get("seen_urls") or []): continue
+            try: txt = pdf_text(u)
+            except Exception: time.sleep(PAUSE); continue   # noqa: BLE001,E701
+            from lpga_reshuffle import parse_numeric_list
+            rows = parse_numeric_list(txt); by = {nkey(r["name"]): r for r in rows}
+            pls = {t["who"]: {"n": by[k]["n"], "cat": by[k]["cat"]} for t in TRACK for k in (nkey(t["who"]), nkey(t["epson"])) if k in by}
+            lpl = {"url": u, "label": os.path.basename(u), "seen": today.isoformat(), "players": pls, "seen_urls": (lpl.get("seen_urls") or []) + [u]}
+            log(f"entry live: LPGA list {os.path.basename(u)}: " + (", ".join(f"{k} No. {v['n']} (category {v['cat']})" for k, v in pls.items()) or "tracked players not found"))
+            time.sleep(PAUSE)
+        out["lpga_list"] = lpl
+    except Exception as ex:   # noqa: BLE001
+        log(f"entry live: LPGA list check failed ({ex})")
     # LET: exemption category from the member list; entries and Order of Merit from each player's season feed
     try:
         mem = {p.get("REFNO"): p for p in ((get_json(f"{OCS}/profiles/index_LET", tries=2, referer="https://ladieseuropeantour.com/players").get("MEMBERS") or {}).get("PLAYER") or [])}

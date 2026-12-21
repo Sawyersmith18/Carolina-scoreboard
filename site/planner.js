@@ -140,7 +140,7 @@
   const overlaps = (a, b) => a.d <= (b.end || b.d) && b.d <= (a.end || a.d);
   // ---------- will she get in? (D.entry, from scripts/entry_odds.py) ----------
   const ENT = (D.entry && D.entry.events) || {};
-  const ENT_L = { in: ['In', 'Dentro'], likely: ['Likely', 'Probable'], bubble: ['Bubble', 'En el límite'], unlikely: ['Unlikely', 'Difícil'], mq: ['Monday qualifier', 'Previa del lunes'], criteria: ['Exemptions only', 'Solo exenciones'], qualifier: ['Qualifying', 'Clasificación'], points: ['Points list', 'Lista de puntos'], none: ['No status', 'Sin estatus'], entered: ['Entered', 'Inscrita'], reserve: ['Reserve list', 'Reserva'], withdrawn: ['Withdrawn', 'Retirada'] };
+  const ENT_L = { in: ['In', 'Dentro'], likely: ['Likely', 'Probable'], bubble: ['Bubble', 'En el límite'], unlikely: ['Unlikely', 'Difícil'], mq: ['Monday qualifier', 'Previa del lunes'], criteria: ['Exemptions only', 'Solo exenciones'], qualifier: ['Qualifying', 'Clasificación'], points: ['Points list', 'Lista de puntos'], none: ['No status', 'Sin estatus'], entered: ['Entered', 'Inscrita'], reserve: ['Reserve list', 'Reserva'], withdrawn: ['Withdrawn', 'Retirada'], reshuffle: ['After reshuffle', 'Tras la reorganización'] };
   const entOf = (k) => ENT[k] || null;
   const entP = (k) => { const o = entOf(k); return o && o.p != null && o.b !== 'mq' ? o.p : null; };   // chance of a start (null: not a number we can give)
   const entBadge = (k, long) => {

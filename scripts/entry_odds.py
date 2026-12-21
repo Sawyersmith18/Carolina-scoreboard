@@ -97,6 +97,7 @@ def compute(root, planner, log=print):
     tours = {k: dict(v) for k, v in (st.get("tours") or {}).items()}
     if not tours or not planner: return None
     who = st.get("who"); live = _json(os.path.join(HERE, "entry_live.json"), {}) or {}
+    depth = _json(os.path.join(HERE, "entry_depth.json"), {}) or {}
     season = planner.get("season") or 2027
     notes = {}   # tour -> extra live lines for the status card
     # Epson: her number on the newest list the tour has published
@@ -123,17 +124,32 @@ def compute(root, planner, log=print):
         if mm: let_entries.append({**e, "d": f"20{mm.group(3)}-{mm.group(2)}-{mm.group(1)}"})
     # LPGA as a non-member: points this season, and the top-10 rule
     lp = [e for e in (_json(os.path.join(root, "raw", "lpga_events.json"), []) or []) if str(e.get("start", "")).startswith(str(season))]
-    if (tours.get("LPGA") or {}).get("route") == "lq":
-        pts = sum(float(e.get("cme") or 0) for e in lp)
-        prev = _json(os.path.join(root, "raw", "cme", f"{season - 1}.json"), {}) or {}
-        sixty = next((r[2] for r in prev.get("standings") or [] if r[1] == 60), None)
-        notes["LPGA"] = (f"LPGA reshuffles only re-rank members, so they don't apply to her. Her way up is points: {pts:.0f} Race to the CME Globe points as a non-member so far"
-                         + (f"; matching the 60th player (about {sixty:.0f} points in {season - 1}) earns LPGA status for {season + 1} (Non-Member Top 60)" if sixty else "")
-                         + ". A win earns membership straight away, and a top-10 finish gets her into the next week's event (not majors).")
+    pts_by = lambda d_: sum(float(e.get("cme") or 0) for e in lp if (e.get("end") or e.get("start", ""))[:10] <= d_)
+    pts_now = pts_by("9999")
+    rs = depth.get("lpga_reshuffle") or {}
+    lpga_ev = [e for e in planner.get("events", []) if e["tour"] == "LPGA"]
+    aig = next((e for e in lpga_ev if re.search(r"\baig\b", e["ev"], re.I)), None)
+    r1_d = (tours.get("LPGA") or {}).get("reshuffle1") or f"{season}-05-04"          # 2025: after the Black Desert Championship (May 1-4)
+    r2_d = (tours.get("LPGA") or {}).get("reshuffle2") or ((aig or {}).get("end") or (aig or {}).get("d") or f"{season}-08-03")
+    def band(pts, which):
+        for b in (rs.get(which) or {}).get("bands") or []:
+            lo = {"1-24": 0.001, "25-49": 25, "50+": 50}[b["points"]]; hi = {"1-24": 25, "25-49": 50, "50+": 1e9}[b["points"]]
+            if lo <= pts < hi: return b["share"]
+        return None
+    lv_l = ((live.get("lpga_list") or {}).get("players") or {}).get(who)
+    if (tours.get("LPGA") or {}).get("route") == "conditional":
+        L_ = tours["LPGA"]
+        if lv_l:
+            L_["text"] = (f"No. {lv_l['n']}, category {lv_l['cat']}, on the {season} LPGA priority list ({live['lpga_list']['label']}).")
+        f1, f2 = rs.get("first") or {}, rs.get("second") or {}
+        pf = rs.get("points_by_finish") or {}
+        b2 = lambda x: "; ".join(f"{b['points']} points: {round(100 * b['share'])}%" for b in x.get("bands") or [])
+        notes["LPGA"] = (f"Reshuffle tracker: {pts_now:.0f} points so far this season. At each reshuffle, members in categories 15-20 who have points are re-ranked by points into one category, ahead of the Q-Series and 101-125 players. "
+                         + (f"In {rs.get('season')}, the first reshuffle came after the {f1.get('after')} ({f1.get('dates')}); share of full fields those members then got into until the second: {b2(f1)}. After the second ({f2.get('after')}): {b2(f2)}. " if f1 else "")
+                         + (f"For scale, 15th place is worth about {pf.get('15')} points, 30th about {pf.get('30')}, 10th about {pf.get('10')}." if pf else ""))
     last = max(lp, key=lambda x: x.get("start", "")) if lp else None
     pos_n = lambda e: int(re.sub(r"\D", "", str(e.get("pos") or "")) or 999)
     t10 = last if last and pos_n(last) <= 10 and not re.search(r"chevron|u\.?s\.? women|kpmg|evian|aig|british", last.get("name", ""), re.I) else None
-    depth = _json(os.path.join(HERE, "entry_depth.json"), {}) or {}
     let26 = (depth.get("let_2026") or {}).get("events", [])
     ep26 = (depth.get("epson_2026") or {}).get("events", [])
     lq = None
@@ -179,6 +195,24 @@ def compute(root, planner, log=print):
                     why = (f"The 2026 {ref['ev']} ({ref['starters']} players) went down to about No. {ref['p90']} on the January list; she is No. {n}." if m
                            else f"New event: the shallowest 2026 field still went down to about No. {ref['p90']}; she is No. {n}.")
                     o = {"p": p, "b": label(p), "why": why, "ref": ref["ev"]}
+        elif r == "conditional" and t == "LPGA":
+            full_na = ev.get("type") not in ("limited", "team") and NORTH_AMERICA.search(ev.get("loc") or "")
+            if lv_l and isinstance(lv_l.get("cat"), int) and lv_l["cat"] < 15 and full_na:
+                o = {"p": 0.9, "b": "in", "why": f"Category {lv_l['cat']} on the LPGA list: full fields reach that far."}
+            elif not full_na:
+                o = {"p": 0.0, "b": "none", "why": "Limited field or no local qualifier: only through her list number (too far down) or a sponsor invitation."}
+            else:
+                if lq is None: lq = lq_chance(root) or 0.0
+                mq = {"p": round(lq, 3), "b": "mq", "why": f"Local (Monday) qualifier: 48 players at most, LPGA members before Epson players, so as a member she should get a spot. Once in, about {round(100 * lq)}% to take one of the {LQ_SPOTS} places."}
+                which = None if ev["d"] <= r1_d else "first" if ev["d"] <= r2_d else "second"
+                if not which: o = mq
+                else:
+                    cut = r1_d if which == "first" else r2_d
+                    past = date.today().isoformat() > cut
+                    pts = pts_by(cut) if past else pts_now
+                    sh = band(pts, which)
+                    if sh is None: o = {**mq, "b": "reshuffle", "p": None, "why": f"After the {'first' if which == 'first' else 'second'} reshuffle ({'around early May' if which == 'first' else 'after the AIG Women' + chr(39) + 's Open'}): depends on her points by then. With none, she is back to the Monday qualifier ({round(100 * lq)}% once in)."}
+                    else: o = {"p": sh, "b": label(sh), "why": f"After the {which} reshuffle: with {pts:.0f} points {'at' if past else 'so far, if that holds at'} the reshuffle, conditional members got into about {round(100 * sh)}% of full fields in {rs.get('season')}."}
         elif r == "lq" and t == "LPGA":
             if ev.get("type") in ("limited", "team"):
                 o = {"p": 0.0, "b": "none", "why": "Limited field with no local qualifier: only a sponsor invitation."}

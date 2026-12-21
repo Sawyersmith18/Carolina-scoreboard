@@ -20,8 +20,10 @@
    "reshuffle": "Reshuffles re-rank players by points earned this season, and those with points move up into Categories G and I, ahead of Category C. In 2026 she went from No. 86 in January to No. 94 by late August, so a quiet start can push her number down while good early finishes push it up."
   },
   "LPGA": {
-   "route": "lq",
-   "text": "No 2027 LPGA status after missing the cut at Q-Series Final Qualifying. LPGA starts come through local (Monday) qualifying, sponsor invitations or a major's own criteria."
+   "route": "conditional",
+   "cat": 19,
+   "provisional": true,
+   "text": "Category 19 (Points #126-150) on the 2027 LPGA priority list, provisional until the LPGA publishes it: she finished 144th on the 2026 points list. That is near the bottom of the list, so early-season starts come through Monday qualifiers, where LPGA members get places ahead of Epson players, or sponsor invitations."
   },
   "USWOQ": {
    "route": "qualifier"
