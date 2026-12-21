@@ -3416,14 +3416,59 @@ const SCORE_CATS = [
 ];
 const mixOf = (ds) => SCORE_CATS.map((c) => ds.filter(c.f).length / ds.length);
 const mixLegend = () => `<div class="legend mixleg">${SCORE_CATS.map((c) => `<span><i style="background:${c.c}"></i>${c.k}</span>`).join('')}</div>`;
-// one 100% bar of her score mix; base = the "All holes" mix, drawn as black ticks so each row reads against her normal
+// one 100% bar of her score mix; base = the "All holes" mix, drawn as notches above and below the bar so each row reads
+// against her normal without covering the numbers. Hover (or tap) a row for the full breakdown.
 function stackRow(label, ds, base, right, cls = '') {
   const m = mixOf(ds);
   let acc = 0, ticks = '';
-  const segs = m.map((v, i) => { const s = v ? `<span class="seg" data-i="${i}" style="left:${(100 * acc).toFixed(2)}%;width:${(100 * v).toFixed(2)}%;background:${SCORE_CATS[i].c}" title="${SCORE_CATS[i].k}: ${pc(v)} of ${ds.length} holes">${v >= 0.08 ? pc(v) : ''}</span>` : ''; acc += v; return s; }).join('');
+  const segs = m.map((v, i) => { const s = v ? `<span class="seg" data-i="${i}" style="left:${(100 * acc).toFixed(2)}%;width:${(100 * v).toFixed(2)}%;background:${SCORE_CATS[i].c}"><em>${pc(v)}</em></span>` : ''; acc += v; return s; }).join('');
   if (base) { let b = 0; base.slice(0, -1).forEach((v) => { b += v; if (b > 0.004 && b < 0.996) ticks += `<span class="btick" style="left:${(100 * b).toFixed(2)}%"></span>`; }); }
-  return `<div class="stk ${cls}"><span class="lbl">${esc(label)}</span><span class="trk"><span class="segs">${segs}</span>${ticks}</span><span class="num">${right}</span></div>`;
+  const data = esc(JSON.stringify({ l: label, n: ds.length, m: m.map((v) => +v.toFixed(4)), b: base ? base.map((v) => +v.toFixed(4)) : null }));
+  stkFit();
+  return `<div class="stk ${cls}" data-mix="${data}" tabindex="0"><span class="lbl">${esc(label)}</span><span class="trk"><span class="segs">${segs}</span>${ticks}</span><span class="num">${right}</span></div>`;
 }
+/* after any score-mix bars render: hide numbers that don't fit their segment, and pick a readable ink for each colour */
+let stkFitQueued = false;
+const stkInk = new Map();
+function stkFitRow(trk) {
+  trk.querySelectorAll('.seg').forEach((sg) => {
+    const em = sg.firstElementChild; if (!em) return;
+    sg.classList.toggle('tight', !sg.clientWidth || em.scrollWidth + 4 > sg.clientWidth);
+    const bg = getComputedStyle(sg).backgroundColor;
+    if (!stkInk.has(bg)) { const c = d3.color(bg), L = c ? (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255 : 0; stkInk.set(bg, L > 0.55 ? '#17130f' : '#fff'); }
+    sg.style.color = stkInk.get(bg);
+  });
+}
+// rows drawn while their tab is hidden have no width yet, so each bar refits whenever its size changes
+const stkRO = typeof ResizeObserver === 'function' ? new ResizeObserver((es) => es.forEach((e) => stkFitRow(e.target))) : null;
+function stkFit() {
+  if (stkFitQueued) return; stkFitQueued = true;
+  requestAnimationFrame(() => {
+    stkFitQueued = false; stkInk.clear();
+    document.querySelectorAll('.stk .trk').forEach((t) => { if (stkRO && !t.dataset.ro) { t.dataset.ro = '1'; stkRO.observe(t); } stkFitRow(t); });
+  });
+}
+window.addEventListener('resize', stkFit);
+try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', stkFit); } catch (e) {}
+(() => {
+  let tip = null, on = null;
+  const show = (row, x, y) => {
+    let d; try { d = JSON.parse(row.dataset.mix); } catch (e) { return; }
+    if (!tip) { tip = document.createElement('div'); tip.className = 'tip stk-tip'; document.body.append(tip); }
+    tip.innerHTML = `<b>${esc(d.l)}</b><span>${fmtN(d.n)} holes</span><table>${SCORE_CATS.map((c, i) => { const v = d.m[i], dv = d.b ? v - d.b[i] : null; return `<tr><td><i style="background:${c.c}"></i>${esc(c.k)}</td><td class="n">${pc(v)}</td>${d.b ? `<td class="n sub">${Math.abs(dv) < 0.005 ? 'same' : (dv > 0 ? '+' : '−') + Math.abs(100 * dv).toFixed(0) + ' pts'}</td>` : ''}</tr>`; }).join('')}</table>${d.b ? '<span class="sub">Last column: against her mix over all holes</span>' : ''}`;
+    tip.style.opacity = 1;
+    const w = tip.offsetWidth, h = tip.offsetHeight;
+    tip.style.left = Math.max(6, Math.min(x + 14, innerWidth - w - 6)) + 'px';
+    tip.style.top = (y + 16 + h > innerHeight ? Math.max(6, y - h - 12) : y + 16) + 'px';
+    if (on && on !== row) on.classList.remove('hov'); on = row; row.classList.add('hov');
+  };
+  const hide = () => { if (tip) tip.style.opacity = 0; if (on) on.classList.remove('hov'); on = null; };
+  document.addEventListener('pointerdown', (ev) => { const r = ev.target.closest && ev.target.closest('.stk[data-mix]'); if (r) show(r, ev.clientX, ev.clientY); else if (on) hide(); });
+  document.addEventListener('pointermove', (ev) => { const r = ev.target.closest && ev.target.closest('.stk[data-mix]'); if (r) show(r, ev.clientX, ev.clientY); else if (on) hide(); });
+  document.addEventListener('focusin', (ev) => { const r = ev.target.closest && ev.target.closest('.stk[data-mix]'); if (r) { const b = r.getBoundingClientRect(); show(r, b.left + b.width / 3, b.bottom - 8); } });
+  document.addEventListener('focusout', hide);
+  window.addEventListener('scroll', hide, { passive: true });
+})();
 const sortGroups = (g, dim) => g.sort((a, b) => {
   if (dim.order) { const i = dim.order.indexOf(a[0]), j = dim.order.indexOf(b[0]); if (i !== j) return (i < 0 ? 999 : i) - (j < 0 ? 999 : j); }
   return String(a[0]).localeCompare(String(b[0]), undefined, { numeric: true });
@@ -3596,7 +3641,7 @@ function renderMixSplit() {
   const g = sortGroups(d3.groups(hs, dim.f), dim).filter(([, v]) => v.length >= 9);
   const anyF = hs.some((h) => fOf(h) != null);
   box.innerHTML = mixLegend() + g.map(([k, v]) => stackRow(k, v.map((h) => h.d), base, right(v))).join('') + stackRow('All holes', hs.map((h) => h.d), null, right(hs), 'all') +
-    `<p class="hint">Each bar is every hole in that group, split by her score. The black ticks mark where the "All holes" bar splits, so each group reads against her normal. On the right: average to par per hole and the number of holes${anyF ? ', then strokes per hole better (plus) or worse than the field on the same holes, where every player\'s hole scores are stored' : ''}. Groups under 9 holes are left out.</p>`;
+    `<p class="hint">Each bar is every hole in that group, split by her score. The notches above and below each bar mark where the "All holes" bar splits, so each group reads against her normal. Hover or tap a row for the full breakdown. On the right: average to par per hole and the number of holes${anyF ? ', then strokes per hole better (plus) or worse than the field on the same holes, where every player\'s hole scores are stored' : ''}. Groups under 9 holes are left out.</p>`;
 }
 function renderNextHole() {
   const box = $('#nx-out'); if (!box) return;
@@ -3911,7 +3956,7 @@ function renderWxMix() {
     return `<div class="wxcol"><h3>${title}</h3>${g.map(([b, v]) => stackRow(b, v.map((h) => h.d), base, right(v))).join('') || '<div class="empty">Too few holes.</div>'}</div>`;
   };
   box.innerHTML = mixLegend() + `<div class="wxmix">${column("By temperature", "temp")}${column("By wind", "wind")}${column("By rain", "rain")}</div>
-    <p class="hint">Every hole she played with weather stored (${fmtN(hs.length)} holes), split by the day's conditions near the course: high temperature, peak wind and whether it rained (1 mm or more). Each bar is her score mix; the black ticks mark her mix over all of them. On the right: average to par per hole, then the number of holes. Groups under 9 holes are left out.</p>`;
+    <p class="hint">Every hole she played with weather stored (${fmtN(hs.length)} holes), split by the day's conditions near the course: high temperature, peak wind and whether it rained (1 mm or more). Each bar is her score mix; the notches above and below mark her mix over all of them. Hover or tap a row for the full breakdown. On the right: average to par per hole, then the number of holes. Groups under 9 holes are left out.</p>`;
 }
 
 /* ---------- course map: real hole shapes, her scoring on every hole, and a zoom on one hole ---------- */
