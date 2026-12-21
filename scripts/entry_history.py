@@ -193,13 +193,53 @@ def summarize():
     log(f"entry: wrote scripts/entry_depth.json ({len(out.get('let_2026', {}).get('events', []))} LET, {len(out.get('epson_2026', {}).get('events', []))} Epson events)")
 
 
+def probe_live():
+    """Where the newest lists and entry lists live (run once from Actions with --probe-live)."""
+    def show(u, kind="text", ref=None):
+        try:
+            t = get_text(u, tries=1, headers={"Accept": "application/json, text/html, */*", "Referer": ref or u.split("/-/")[0] + "/"})
+            log(f"PROBE {u}\n  {len(t)} chars: {t[:300]!r}")
+            for m in sorted(set(re.findall(r"/-/media/files/[^\"'\s>]*?(?:priority|reshuffle|entry|field|qualif)[^\"'\s>]*?\.pdf", t, re.I)))[:30]: log(f"  pdf {m}")
+            for m in sorted(set(re.findall(r"https?://[a-z0-9.-]*ocs[^\"'\s>]{0,120}", t)))[:20]: log(f"  ocs {m}")
+            for m in sorted(set(re.findall(r'"(/-/[a-z]+/[a-zA-Z]+)\?', t)))[:30]: log(f"  api {m}")
+            return t
+        except Exception as ex:   # noqa: BLE001
+            log(f"PROBE {u}: {ex}")
+        finally:
+            time.sleep(PAUSE)
+    # Epson: pages that may link the newest priority list
+    for u in [f"{EPSON}/players/priority-list", f"{EPSON}/priority-list", f"{EPSON}/players", f"{EPSON}/membership", f"{EPSON}/players/eligibility",
+              f"{EPSON}/-/players/prioritylist?year=2027", f"{EPSON}/-/players/priorityList?year=2026"]:
+        show(u)
+    # LPGA: priority list page, tournament list, field / commitments, local qualifying
+    L = "https://www.lpga.com"
+    for u in [f"{L}/players/priority-list", f"{L}/athletes/priority-list", f"{L}/-/tournaments/list?year=2026", f"{L}/tournaments/local-qualifying-information/results",
+              f"{L}/tournaments/local-qualifying-information/schedule"]:
+        show(u)
+    lst = None
+    try: lst = get_json(f"{L}/-/tournaments/list?year=2026", tries=1, referer=L + "/")["result"]
+    except Exception as ex: log(f"lpga list: {ex}")   # noqa: E701,BLE001
+    codes = [t["tournamentCode"] for m in (lst or {}).get("months", []) for t in m.get("list", []) if t.get("tournamentCode")]
+    log(f"lpga 2026 codes: {codes[:40]}")
+    c = codes[len(codes) // 2] if codes else "CHNA"
+    for path in ["field", "fields", "entries", "entrylist", "commitments", "pairings", "teetimes", "alternates", "qualifiers", "localqualifying"]:
+        show(f"{L}/-/tournaments/{path}?code={c}&year=2026")
+    # LET: Order of Merit and entry-list feeds on the scoring service
+    for u in [f"{OCS}/2026/2026-oom-PT.json", f"{OCS}/2026/oom-PT.json", f"{OCS}/2026/2026-PT-oom.json", f"{OCS}/oom/2026-PT.json",
+              f"{OCS}/2026/2026-1904-entries.json", f"{OCS}/2026/2026-1904-entrylist.json", f"{OCS}/2026/2026-1904-entry.json", f"{OCS}/2026/2026-1904-field.json",
+              "https://ladieseuropeantour.com/order-of-merit?id=&oom=PT", "https://ladieseuropeantour.com/tournaments"]:
+        show(u, ref="https://ladieseuropeantour.com/")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--probe", action="store_true")
     ap.add_argument("--summarize", action="store_true", help="only rebuild scripts/entry_depth.json")
+    ap.add_argument("--probe-live", action="store_true", help="find the live list and entry feeds, then stop")
     ap.add_argument("--skip-let", action="store_true", help="keep the stored LET fields")
     a = ap.parse_args()
     if a.summarize: summarize(); return
+    if a.probe_live: probe_live(); return
     if a.probe: probe()
     if not a.skip_let:
         lf = let_fields(2026)
