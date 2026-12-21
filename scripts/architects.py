@@ -49,6 +49,55 @@ def for_events(events):
     return out
 
 
+def _norm(s):
+    s = re.sub(r"\(.*?\)", "", (s or "").lower())
+    s = re.sub(r"golf (club|course)|country club|g&cc|\bgc\b|\bcc\b|golf|club|\bthe\b", " ", s)
+    return re.sub(r"[^a-z]+", " ", s).strip()
+
+
+def schedule_courses(root):
+    """Course names on the stored 2027 schedules (LPGA, Epson, LET)."""
+    out = []
+    for f in ("schedule_2027.json", "schedule_epson.json", "schedule_let_2027.json"):
+        p = os.path.join(root, "raw", f)
+        if os.path.exists(p):
+            try: out += [(e.get("course") or "").strip() for e in json.load(open(p, encoding="utf-8")).get("events", [])]
+            except Exception: pass
+    return [c for c in out if c and not re.search(r"to be (announced|confirmed)|tba|tbc", c, re.I)]
+
+
+def for_page(root, events):
+    """for_events, plus the 2027 schedule courses (so the predictor can use a course's designers before she plays it).
+    A schedule course matches the list by exact name, else by its name without words like 'Golf Club'."""
+    out = for_events(events)
+    known = load(); by_norm = {_norm(k): k for k in known}
+    for c in schedule_courses(root):
+        if c in out: continue
+        k = c if c in known else by_norm.get(_norm(c))
+        if k and known[k].get("architect"):
+            v = known[k]; also = [n for x in v.get("also", []) for n in designers(x)]
+            out[c] = {"a": v["architect"], "all": list(dict.fromkeys(designers(v["architect"]) + also)), "also": also, "note": v.get("note", ""), "conf": v.get("conf", "likely"), "src": v.get("src", "")}
+    return out
+
+
+def schedule_requests(root):
+    known = load(); by_norm = {_norm(k) for k in known}
+    p = os.path.join(root, "raw")
+    rows = []
+    for f, tour in (("schedule_2027.json", "LPGA"), ("schedule_epson.json", "Epson"), ("schedule_let_2027.json", "LET")):
+        fp = os.path.join(p, f)
+        if not os.path.exists(fp): continue
+        for e in json.load(open(fp, encoding="utf-8")).get("events", []):
+            c = (e.get("course") or "").strip()
+            if not c or re.search(r"to be (announced|confirmed)|tba|tbc", c, re.I): continue
+            if c in known or _norm(c) in by_norm: continue
+            rows.append([c, e.get("loc", ""), tour, e.get("ev", ""), e.get("d", "")])
+    out = os.path.join(os.path.dirname(HERE), "maps", "requests_architects_schedule.csv")
+    with open(out, "w", newline="", encoding="utf-8") as fh:
+        w = csv.writer(fh); w.writerow(["course", "location", "tour", "event", "date"]); w.writerows(rows)
+    print(f"architects: {len(rows)} schedule courses need an architect -> {out}")
+
+
 def requests(roots):
     """Every course either player has played, with what is known so far, for a research pass."""
     known, rows = load(), {}
@@ -73,5 +122,7 @@ def requests(roots):
 
 
 if __name__ == "__main__":
+    if "--schedule" in sys.argv:
+        schedule_requests(os.path.dirname(HERE))
     if "--requests" in sys.argv:
         requests([os.path.dirname(HERE)] + [a for a in sys.argv[1:] if not a.startswith("--")])
