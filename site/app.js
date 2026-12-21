@@ -3336,8 +3336,10 @@ function renderOlyProj() {
 const grassOf = (e) => (e && (D.grass || {})[e.course]) || null;
 const CONF_LABEL = { confirmed: 'confirmed', listed: 'listed in a course directory', likely: 'likely' };
 function grassLine(course) {
-  const g = (D.grass || {})[course]; if (!g) return '';
-  return `<p class="grassline"><span class="k">Greens</span> <b>${esc(g.g)}</b> <span class="k">Fairways</span> <b>${esc(g.f)}</b> <span class="conf ${esc(g.conf)}">${esc(CONF_LABEL[g.conf] || g.conf)}</span>${g.src ? ` <a href="${esc(g.src)}" target="_blank" rel="noopener">source</a>` : ''}${g.note ? ` <span class="sub">${esc(g.note)}</span>` : ''}</p>`;
+  const g = (D.grass || {})[course], ar = (D.architects || {})[course]; if (!g && !ar) return '';
+  const archBit = ar ? `<span class="k">Architect</span> <b>${esc(ar.a)}</b>${ar.note ? ` <span class="sub">${esc(ar.note)}</span>` : ''} ` : '';
+  if (!g) return `<p class="grassline">${archBit}</p>`;
+  return `<p class="grassline">${archBit}<span class="k">Greens</span> <b>${esc(g.g)}</b> <span class="k">Fairways</span> <b>${esc(g.f)}</b> <span class="conf ${esc(g.conf)}">${esc(CONF_LABEL[g.conf] || g.conf)}</span>${g.src ? ` <a href="${esc(g.src)}" target="_blank" rel="noopener">source</a>` : ''}${g.note ? ` <span class="sub">${esc(g.note)}</span>` : ''}</p>`;
 }
 let grassOpen = null;   // { key: 'gg' | 'fg', v: grass name } while a row is opened
 function renderGrass() {
@@ -3370,6 +3372,37 @@ function renderGrass() {
       const dp = box.querySelector('.grass-detail'); if (dp) dp.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     });
     box.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { const t = ev.target.closest('tr.grass-row, .grass-detail tr[data-course]'); if (t) { ev.preventDefault(); t.click(); } } });
+  }
+}
+/* by course architect: her scoring grouped by who designed the course (courses by one architect tend to play alike) */
+let archOpen = null;
+function renderArchitects() {
+  const box = $('#arch-out'); if (!box) return;
+  const A = D.architects || {};
+  const all = cur.rs.filter((r) => indiv(r) && r.tp != null).map((r) => { const e = byId.get(r.id); return { r, e, a: e && A[e.course], sg: sgRound.get(r.id + '|' + r.rn) }; }).filter((x) => x.e);
+  if (!all.length) { box.innerHTML = '<div class="empty">No rounds with a par in this filter.</div>'; return; }
+  const rs = all.filter((x) => x.a), missing = all.length - rs.length;
+  if (!rs.length) { box.innerHTML = '<div class="empty">None of the courses in this filter has its architect looked up yet.</div>'; return; }
+  const sgCell = (v, nf) => (v != null ? `<span class="${v > 0 ? 'u' : ''}">${signed(v)}</span> <span class="sub">(${nf})</span>` : '–');
+  const g = d3.rollups(rs, (v) => { const f = v.filter((x) => x.sg != null); return { n: v.length, tp: d3.mean(v, (x) => x.r.tp), sg: f.length >= 3 ? d3.mean(f, (x) => x.sg) : null, nf: f.length, courses: new Set(v.map((x) => x.e.course)).size }; }, (x) => x.a.lead).sort((a, b) => b[1].n - a[1].n || d3.ascending(a[0], b[0]));
+  const detail = (who) => {
+    const byC = d3.rollups(rs.filter((x) => x.a.lead === who), (w) => { const f = w.filter((x) => x.sg != null), evs = [...new Map(w.map((x) => [x.e.id, x.e])).values()].sort((a, b) => d3.ascending(a.d, b.d)); return { n: w.length, tp: d3.mean(w, (x) => x.r.tp), sg: f.length ? d3.mean(f, (x) => x.sg) : null, nf: f.length, evs, a: w[0].a, last: evs.length ? evs[evs.length - 1].d : '' }; }, (x) => x.e.course).sort((a, b) => d3.descending(a[1].last, b[1].last));
+    return `<div class="grass-detail"><h3>${esc(who)} <span class="sub">${byC.length} course${byC.length === 1 ? '' : 's'}, newest first · click a course to open it in Course history</span> <button type="button" class="linkbtn grass-close">Close</button></h3><div class="scroll"><table class="mini-t"><thead><tr><th>Course</th><th>When</th><th class="n">Rounds</th><th class="n">To par</th><th class="n">Vs field</th><th>Designed by</th></tr></thead><tbody>${byC.map(([c, d]) => `<tr data-course="${esc(c)}" tabindex="0" title="Open ${esc(c)} in Course history"><td><b>${esc(c)}</b></td><td>${d.evs.map((e) => `<span class="sub">${esc(String(e.d || '').slice(0, 7))}</span> ${esc(e.ev)}`).join('<br>')}</td><td class="n">${d.n}</td><td class="n"><span class="${d.tp < 0 ? 'u' : ''}">${signed(d.tp)}</span></td><td class="n">${sgCell(d.sg, d.nf)}</td><td>${esc(d.a.a)}${d.a.note ? `<div class="sub">${esc(d.a.note)}</div>` : ''}<div class="sub">${esc(CONF_LABEL[d.a.conf] || d.a.conf)}${d.a.src ? ` · <a href="${esc(d.a.src)}" target="_blank" rel="noopener">source</a>` : ''}</div></td></tr>`).join('')}</tbody></table></div></div>`;
+  };
+  const rowsHtml = g.map(([k, v]) => { const open = archOpen === k; return `<tr class="grass-row${open ? ' open' : ''}" data-arch="${esc(k)}" tabindex="0" role="button" aria-expanded="${open}" title="Show the courses"><td><b>${esc(k)}</b> <span class="sub caret">${open ? '▾' : '▸'}</span></td><td class="n">${v.n}</td><td class="n">${v.courses}</td><td class="n"><span class="${v.tp < 0 ? 'u' : ''}">${signed(v.tp)}</span></td><td class="n">${sgCell(v.sg, v.nf)}</td></tr>`; }).join('');
+  box.innerHTML = `<div class="scroll"><table class="mini-t grass-t"><thead><tr><th>Architect</th><th class="n">Rounds</th><th class="n">Courses</th><th class="n">To par a round</th><th class="n">Vs field a round</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>${archOpen && g.some(([k]) => k === archOpen) ? detail(archOpen) : ''}
+    <p class="hint">Her scoring on each architect's courses, from ${rs.length} rounds on ${new Set(rs.map((x) => x.e.course)).size} courses${missing ? `; ${missing} more rounds are on courses whose architect hasn't been looked up yet` : ''}. Click an architect to see the courses and when she played them. Partnerships are grouped under the lead designer; renovations are noted on each course. Vs field is strokes a round better (plus) than the field, where the field's scores are stored. Most architects are marked "likely" until a source is checked.</p>`;
+  if (!box.dataset.wired) {
+    box.dataset.wired = '1';
+    box.addEventListener('click', (ev) => {
+      if (ev.target.closest('.grass-close')) { archOpen = null; renderArchitects(); return; }
+      if (ev.target.closest('a')) return;
+      const c = ev.target.closest('.grass-detail tr[data-course]'); if (c) { courseSel = c.dataset.course; renderCourses(); jumpTo('courses'); return; }
+      const r = ev.target.closest('tr[data-arch]'); if (!r) return;
+      archOpen = archOpen === r.dataset.arch ? null : r.dataset.arch; renderArchitects();
+      const dp = box.querySelector('.grass-detail'); if (dp) dp.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
+    box.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { const t = ev.target.closest('tr[data-arch], .grass-detail tr[data-course]'); if (t) { ev.preventDefault(); t.click(); } } });
   }
 }
 const fOf = (h) => { const a = ((D.field || {}).holes || {})[h.id + '|' + h.rn]; return a && a[h.hole - 1] != null ? a[h.hole - 1] : null; };
@@ -3825,7 +3858,7 @@ function initDec() {
   const ro = new ResizeObserver((ents) => ents.forEach((en) => { const w = Math.round(en.contentRect.width); if (w && w !== lastW[en.target.id]) { lastW[en.target.id] = w; figs[en.target.id](); } }));
   Object.keys(figs).forEach((id) => ro.observe(document.getElementById(id)));
 }
-function renderDec() { renderGrass(); renderMixSplit(); renderNextHole(); renderWaterfall(); renderBestHoles(); renderLenScatter(); renderWxScatter(); renderWxMix(); syncHash(); }
+function renderDec() { renderGrass(); renderArchitects(); renderMixSplit(); renderNextHole(); renderWaterfall(); renderBestHoles(); renderLenScatter(); renderWxScatter(); renderWxMix(); syncHash(); }
 
 Object.assign(ES, {
   'Copy link': 'Copiar enlace', 'Link copied': 'Enlace copiado', 'Copy the address bar': 'Copia la barra de direcciones',
@@ -3841,7 +3874,7 @@ Object.assign(ES, {
   'Course': 'Campo', 'Hole': 'Hoyo', 'Yards': 'Yardas', 'Plays': 'Veces', 'Her average': 'Su media', 'Field': 'Campo (media)', 'Vs field': 'Vs campo', 'Birdie %': '% birdie',
   'Course length vs her scoring': 'Longitud del campo y su resultado', 'To par': 'Al par', 'Reset zoom': 'Quitar zoom',
   'Weather against her score': 'Meteorología y su resultado', 'Across the bottom': 'En el eje horizontal', 'High temperature': 'Temperatura máxima', 'Peak wind': 'Viento máximo', 'Peak gust': 'Racha máxima', 'Rain': 'Lluvia',
-  'Month': 'Mes', 'When': 'Cuándo', 'regional guess': 'estimación regional', 'Show the courses': 'Ver los campos', 'Green grass': 'Hierba de los greens', 'Fairway grass': 'Hierba de las calles', 'By grass': 'Por tipo de hierba', 'Greens': 'Greens', 'Fairways': 'Calles', 'Grass': 'Hierba', 'Rounds': 'Vueltas', 'Courses': 'Campos', 'To par a round': 'Al par por vuelta', 'Vs field a round': 'Vs campo por vuelta', 'Looked up': 'Verificado', 'confirmed': 'confirmado', 'likely': 'probable', 'listed in a course directory': 'según un directorio de campos', 'source': 'fuente', 'Front or back nine': 'Primeros o segundos nueve', 'Front nine': 'Primeros nueve', 'Back nine': 'Segundos nueve', 'How hard the hole played (field)': 'Dificultad del hoyo (campo)', 'No field scores': 'Sin datos del campo',
+  'Month': 'Mes', 'When': 'Cuándo', 'By course architect': 'Por arquitecto del campo', 'Architect': 'Arquitecto', 'Designed by': 'Diseñado por', 'regional guess': 'estimación regional', 'Show the courses': 'Ver los campos', 'Green grass': 'Hierba de los greens', 'Fairway grass': 'Hierba de las calles', 'By grass': 'Por tipo de hierba', 'Greens': 'Greens', 'Fairways': 'Calles', 'Grass': 'Hierba', 'Rounds': 'Vueltas', 'Courses': 'Campos', 'To par a round': 'Al par por vuelta', 'Vs field a round': 'Vs campo por vuelta', 'Looked up': 'Verificado', 'confirmed': 'confirmado', 'likely': 'probable', 'listed in a course directory': 'según un directorio de campos', 'source': 'fuente', 'Front or back nine': 'Primeros o segundos nueve', 'Front nine': 'Primeros nueve', 'Back nine': 'Segundos nueve', 'How hard the hole played (field)': 'Dificultad del hoyo (campo)', 'No field scores': 'Sin datos del campo',
   'Against the field per hole': 'Frente al campo por hoyo', 'Holes played': 'Hoyos jugados',
   'Longest par-or-better run': 'Racha más larga de par o mejor', 'Most birdies or better in a row': 'Más birdies o mejor seguidos', 'Bogey-free nines': 'Nueves sin bogey', 'Best month': 'Mejor mes',
 });

@@ -1,0 +1,455 @@
+{
+ "_about": "Course architect by course name (as in events.csv), for the By architect stats and course-type modelling. architect: the designer of the course as she played it (a firm or partnership is one name); note: the original designer or a major renovation. conf: confirmed (club or two sources), listed (one directory), likely (general golf reference, no source checked yet). Courses not here show as 'Not looked up yet'.",
+ "courses": {
+  "Albany Golf Club": {
+   "architect": "Ernie Els",
+   "conf": "likely"
+  },
+  "Angus Glen Golf Club": {
+   "architect": "Doug Carrick",
+   "conf": "likely"
+  },
+  "Atalaya Golf": {
+   "architect": "Bernhard von Limburger",
+   "note": "Old course",
+   "conf": "likely"
+  },
+  "Bandon Dunes Golf Resort (Bandon Dunes)": {
+   "architect": "David McLay Kidd",
+   "conf": "likely"
+  },
+  "Barceló Montecastillo Golf": {
+   "architect": "Jack Nicklaus",
+   "conf": "likely"
+  },
+  "Bel-Air Country Club": {
+   "architect": "George C. Thomas Jr. & William P. Bell",
+   "conf": "likely"
+  },
+  "Birck Boilermaker Golf Complex (Kampen)": {
+   "architect": "Pete Dye",
+   "conf": "likely"
+  },
+  "Boone Valley Golf Club": {
+   "architect": "P.B. Dye",
+   "conf": "likely"
+  },
+  "Bryan Park Champions Course": {
+   "architect": "Rees Jones",
+   "conf": "likely"
+  },
+  "Buffalo Dunes Golf Course": {
+   "architect": "Frank Hummel",
+   "conf": "likely"
+  },
+  "Bulle Rock Golf Course": {
+   "architect": "Pete Dye",
+   "conf": "likely"
+  },
+  "CC of Landfall": {
+   "architect": "Pete Dye",
+   "note": "Dye course",
+   "conf": "likely"
+  },
+  "Champions Retreat GC": {
+   "architect": "Arnold Palmer, Jack Nicklaus, Gary Player",
+   "note": "one nine each",
+   "conf": "likely"
+  },
+  "Chechessee Creek Club": {
+   "architect": "Coore & Crenshaw",
+   "conf": "likely"
+  },
+  "Cherokee Country Club": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "Club de Campo Villa de Madrid": {
+   "architect": "Javier Arana",
+   "note": "Negro course",
+   "conf": "likely"
+  },
+  "Colonial CC": {
+   "architect": "John Bredemus",
+   "note": "with Perry Maxwell; Gil Hanse restoration 2023",
+   "conf": "likely"
+  },
+  "Columbia Edgewater Country Club": {
+   "architect": "A.V. Macan",
+   "conf": "likely"
+  },
+  "Crooked Stick Golf Club": {
+   "architect": "Pete Dye",
+   "conf": "likely"
+  },
+  "Crystal Mt. - Mt. Ridge": {
+   "architect": "Bill Newcomb",
+   "conf": "likely"
+  },
+  "Desert Mountain Club (Geronimo)": {
+   "architect": "Jack Nicklaus",
+   "conf": "likely"
+  },
+  "Desert Mountain Club (Outlaw)": {
+   "architect": "Jack Nicklaus",
+   "conf": "likely"
+  },
+  "Dundonald Links": {
+   "architect": "Kyle Phillips",
+   "conf": "likely"
+  },
+  "Eagle Creek Golf Club": {
+   "architect": "Ron Garl",
+   "note": "with Howard Swan",
+   "conf": "likely"
+  },
+  "East Lake GC": {
+   "architect": "Donald Ross",
+   "note": "Rees Jones restoration 1994",
+   "conf": "likely"
+  },
+  "El Camaleón Golf Course at Mayakoba": {
+   "architect": "Greg Norman",
+   "conf": "likely"
+  },
+  "Erin Hills": {
+   "architect": "Hurdzan, Fry & Whitten",
+   "conf": "likely"
+  },
+  "Escorpión Golf": {
+   "architect": "Ron Kirby",
+   "conf": "likely"
+  },
+  "Forest Hills Golf Club": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "Furman University Golf Club": {
+   "architect": "Robert Trent Jones Sr.",
+   "conf": "likely"
+  },
+  "Golf Almerimar": {
+   "architect": "Gary Player",
+   "conf": "likely"
+  },
+  "Golf Club of Illinois": {
+   "architect": "Dick Nugent",
+   "conf": "likely"
+  },
+  "Golf d'Hossegor": {
+   "architect": "John Morrison",
+   "note": "of Colt, Alison & Morrison",
+   "conf": "likely"
+  },
+  "Golf de Chantilly, France": {
+   "architect": "Tom Simpson",
+   "conf": "likely"
+  },
+  "Golf de Saint-Cloud": {
+   "architect": "Harry Colt",
+   "conf": "likely"
+  },
+  "Grandover Resort & Conference Center": {
+   "architect": "David Graham & Gary Panks",
+   "note": "East course",
+   "conf": "likely"
+  },
+  "Grapevine GC - Pecan/Mockingbird": {
+   "architect": "Joe Finger & Byron Nelson",
+   "note": "renovated by John Colligan",
+   "conf": "likely"
+  },
+  "Grayhawk Golf Club": {
+   "architect": "Tom Fazio",
+   "note": "Raptor course",
+   "conf": "likely"
+  },
+  "Harder Hall Country Club": {
+   "architect": "Dick Wilson",
+   "conf": "likely"
+  },
+  "Hazeltine National Golf Club": {
+   "architect": "Robert Trent Jones Sr.",
+   "conf": "likely"
+  },
+  "Hillside Golf Club": {
+   "architect": "Fred Hawtree",
+   "conf": "likely"
+  },
+  "Hoakalei Country Club": {
+   "architect": "Ernie Els",
+   "conf": "likely"
+  },
+  "Inverness Club": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "Kearney Hill Golf Links": {
+   "architect": "Pete Dye & P.B. Dye",
+   "conf": "likely"
+  },
+  "Keene Trace Golf Club (Champion Trace)": {
+   "architect": "Arthur Hills",
+   "conf": "likely"
+  },
+  "Keney Park Golf Course": {
+   "architect": "Devereux Emmet",
+   "conf": "likely"
+  },
+  "La Sella Golf Resort": {
+   "architect": "José María Olazábal",
+   "conf": "likely"
+  },
+  "Lancaster Country Club": {
+   "architect": "William Flynn",
+   "conf": "likely"
+  },
+  "Le Golf National": {
+   "architect": "Hubert Chesneau & Robert von Hagge",
+   "conf": "likely"
+  },
+  "Long Cove Club": {
+   "architect": "Pete Dye",
+   "conf": "likely"
+  },
+  "Longbow Golf Club": {
+   "architect": "Ken Kavanaugh",
+   "conf": "likely"
+  },
+  "Lonnie Poole Golf Course at NC State": {
+   "architect": "Arnold Palmer",
+   "conf": "likely"
+  },
+  "Medinah CC": {
+   "architect": "Tom Bendelow",
+   "note": "Course No. 1",
+   "conf": "likely"
+  },
+  "Medinah Country Club": {
+   "architect": "Tom Bendelow",
+   "note": "Course No. 2",
+   "conf": "likely"
+  },
+  "Mistwood GC": {
+   "architect": "Ray Hearn",
+   "note": "renovations from 2003",
+   "conf": "likely"
+  },
+  "Mistwood Golf Club": {
+   "architect": "Ray Hearn",
+   "note": "renovations from 2003",
+   "conf": "likely"
+  },
+  "Ohio State University Golf Club (Scarlet)": {
+   "architect": "Alister MacKenzie",
+   "note": "finished by Perry Maxwell; Nicklaus renovation 2006",
+   "conf": "likely"
+  },
+  "Oklahoma City G&CC": {
+   "architect": "Perry Maxwell",
+   "conf": "likely"
+  },
+  "Old Waverly Golf Club": {
+   "architect": "Bob Cupp & Jerry Pate",
+   "conf": "likely"
+  },
+  "Omni La Costa (North)": {
+   "architect": "Dick Wilson",
+   "note": "renovated by Pascuzzo & Pate",
+   "conf": "likely"
+  },
+  "Orange County National (Panther Lake)": {
+   "architect": "Phil Ritson & David Harman",
+   "conf": "likely"
+  },
+  "Otter Creek Golf Course": {
+   "architect": "Robert Trent Jones Sr.",
+   "conf": "likely"
+  },
+  "Palos Verdes Golf Club": {
+   "architect": "George C. Thomas Jr. & William P. Bell",
+   "conf": "likely"
+  },
+  "Parador de El Saler, Spain": {
+   "architect": "Javier Arana",
+   "conf": "likely"
+  },
+  "Pine Meadow GC": {
+   "architect": "Joe Lee & Rocky Roquemore",
+   "conf": "likely"
+  },
+  "Pinehurst Resort": {
+   "architect": "Donald Ross",
+   "note": "No. 2 (Coore & Crenshaw restoration 2011)",
+   "conf": "likely"
+  },
+  "Porters Neck CC": {
+   "architect": "Tom Fazio",
+   "conf": "likely"
+  },
+  "Preserve at Oak Meadows": {
+   "architect": "Greg Martin",
+   "note": "2020 rebuild",
+   "conf": "likely"
+  },
+  "RCG Guadalmina": {
+   "architect": "Javier Arana",
+   "note": "South course",
+   "conf": "likely"
+  },
+  "RTJ Trail at Magnolia Grove (Crossings & Falls)": {
+   "architect": "Robert Trent Jones Sr.",
+   "note": "with Roger Rulewich",
+   "conf": "likely"
+  },
+  "Rancho Bernardo Inn": {
+   "architect": "William Francis Bell",
+   "conf": "likely"
+  },
+  "Ravisloe CC": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "Real Club Sevilla Golf": {
+   "architect": "José María Olazábal",
+   "conf": "likely"
+  },
+  "Real Golf Club de San Sebastián": {
+   "architect": "Javier Arana",
+   "conf": "likely"
+  },
+  "Royal County Down GC, Northern Ireland": {
+   "architect": "Old Tom Morris",
+   "note": "revised by Harry Colt",
+   "conf": "likely"
+  },
+  "Royal County Down Golf Club": {
+   "architect": "Old Tom Morris",
+   "note": "revised by Harry Colt",
+   "conf": "likely"
+  },
+  "Royal GC": {
+   "architect": "Jack Nicklaus",
+   "note": "2017 redesign of Tartan Park",
+   "conf": "likely"
+  },
+  "Royal Golf Club": {
+   "architect": "Jack Nicklaus",
+   "note": "2017 redesign of Tartan Park",
+   "conf": "likely"
+  },
+  "Royal Park I Roveri": {
+   "architect": "Robert Trent Jones Sr.",
+   "conf": "likely"
+  },
+  "Royal Park I Roveri, Italy": {
+   "architect": "Robert Trent Jones Sr.",
+   "conf": "likely"
+  },
+  "Samanah Golf by Nicklaus": {
+   "architect": "Jack Nicklaus",
+   "conf": "likely"
+  },
+  "Sea Island Golf Club": {
+   "architect": "Tom Fazio",
+   "note": "Seaside: 1999 redesign of Colt & Alison's 1929 nine",
+   "conf": "likely"
+  },
+  "Seaview Hotel and Golf Club (Bay Course)": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "Sedgefield CC": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "Sedgefield Country Club": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "Seminole Golf Club": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "SentryWorld": {
+   "architect": "Robert Trent Jones Jr.",
+   "conf": "likely"
+  },
+  "Sharon Heights Golf and Country Club": {
+   "architect": "Jack Fleming",
+   "conf": "likely"
+  },
+  "Southern Hills Country Club": {
+   "architect": "Perry Maxwell",
+   "note": "Gil Hanse restoration 2019",
+   "conf": "likely"
+  },
+  "The Bluffs on Thompson Creek": {
+   "architect": "Arnold Palmer",
+   "conf": "likely"
+  },
+  "The Rawls Course at Texas Tech": {
+   "architect": "Tom Doak",
+   "conf": "likely"
+  },
+  "The Reserve Golf Club of Pawleys Island": {
+   "architect": "Greg Norman",
+   "conf": "likely"
+  },
+  "Timuquana Country Club": {
+   "architect": "Donald Ross",
+   "conf": "likely"
+  },
+  "Trinity Forest Golf Club": {
+   "architect": "Coore & Crenshaw",
+   "conf": "likely"
+  },
+  "UNC Finley GC": {
+   "architect": "Tom Fazio",
+   "note": "1999 redesign",
+   "conf": "likely"
+  },
+  "UNC Finley Golf Course": {
+   "architect": "Tom Fazio",
+   "note": "1999 redesign",
+   "conf": "likely"
+  },
+  "University Ridge Golf Course": {
+   "architect": "Robert Trent Jones Jr.",
+   "conf": "likely"
+  },
+  "University of Georgia Golf Course": {
+   "architect": "Robert Trent Jones Sr.",
+   "conf": "likely"
+  },
+  "Vanderbilt Legends Club": {
+   "architect": "Bob Cupp & Tom Kite",
+   "conf": "likely"
+  },
+  "Westchester Country Club": {
+   "architect": "Walter Travis",
+   "conf": "likely"
+  },
+  "Whirlwind Golf Club at Wild Horse Pass": {
+   "architect": "Gary Panks",
+   "conf": "likely"
+  },
+  "Whispering Pines Golf Club": {
+   "architect": "Chet Williams",
+   "conf": "likely"
+  },
+  "White Eagle Golf Club": {
+   "architect": "Arnold Palmer",
+   "conf": "likely"
+  },
+  "Wigwam Golf Club (Gold)": {
+   "architect": "Robert Trent Jones Sr.",
+   "conf": "likely"
+  },
+  "World Golf Village (Slammer & Squire)": {
+   "architect": "Bobby Weed",
+   "note": "with Sam Snead and Gene Sarazen consulting",
+   "conf": "likely"
+  }
+ }
+}

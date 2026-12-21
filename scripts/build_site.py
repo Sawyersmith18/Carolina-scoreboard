@@ -198,7 +198,7 @@ payload = {"leaderboards": __import__("leaderboards").build(ROOT, events, CFG) i
            "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "insights": data_json("insights.json", None), "skill": data_json("skill.json", None), "next_tee": raw_json("next_tee.json", None), "rolex_events": raw_json("rolex_events.json", None), "lpga_stats": lpga_stats(), "rolex_avgs": rolex_avgs(), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {}),
-           "grass": __import__("grass").for_events(rows("events.csv")), "maps": __import__("hole_maps").for_page(ROOT, rows("events.csv"), rows("holes.csv"), rows("rounds.csv"))}
+           "grass": __import__("grass").for_events(rows("events.csv")), "architects": __import__("architects").for_events(rows("events.csv")), "maps": __import__("hole_maps").for_page(ROOT, rows("events.csv"), rows("holes.csv"), rows("rounds.csv"))}
 # the planner's "Will she get in?" badges: her status on each tour against how deep 2026 fields went
 try:
     payload["entry"] = __import__("entry_odds").compute(ROOT, payload.get("planner"))
