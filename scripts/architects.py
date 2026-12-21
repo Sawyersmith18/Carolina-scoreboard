@@ -44,7 +44,8 @@ def for_events(events):
         c = (e.get("course") or "").strip()
         if not c or c in out or not (known.get(c) or {}).get("architect"): continue
         k = known[c]
-        out[c] = {"a": k["architect"], "all": designers(k["architect"]), "note": k.get("note", ""), "conf": k.get("conf", "likely"), "src": k.get("src", "")}
+        also = [n for x in k.get("also", []) for n in designers(x)]
+        out[c] = {"a": k["architect"], "all": list(dict.fromkeys(designers(k["architect"]) + also)), "also": also, "note": k.get("note", ""), "conf": k.get("conf", "likely"), "src": k.get("src", "")}
     return out
 
 

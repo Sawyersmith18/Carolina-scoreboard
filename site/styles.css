@@ -896,6 +896,7 @@ table.bh td:first-child{min-width:160px}
 #arch-dialog tbody tr:hover td,#arch-dialog tbody tr:focus-visible td{background:color-mix(in srgb,var(--ink) 6%,var(--plate))}
 #arch-dialog td.wrap{min-width:210px;max-width:280px}
 #arch-dialog td:first-child{min-width:170px}
+#arch-dialog .also{font-size:12px;margin-top:2px}
 #arch-dialog .note{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #arch-dialog tr:hover .note,#arch-dialog tr:focus-within .note{-webkit-line-clamp:unset}
 #arch-dialog td.evs{min-width:260px}
