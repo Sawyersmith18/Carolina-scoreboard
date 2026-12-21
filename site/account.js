@@ -11,11 +11,16 @@
   status('Connecting to sign-in…');
   const link=location.href;
   if(new URL(link).searchParams.has('oobCode')) history.replaceState(null,'',location.pathname+'#about');
+  // No fallback credential. A key shipped to a browser is always public.
+  const apiKey = '__GOLF_FIREBASE_BROWSER_KEY__';
+  if (!/^AIza[\w-]{35}$/.test(apiKey)) {
+    return status('Sign-in and cloud saves are temporarily unavailable. You can still plan trips and export PDFs.');
+  }
   try{
     const sdk='https://www.gstatic.com/firebasejs/11.10.0/';
     const [app,a,f]=await Promise.all(['app','auth','firestore'].map(x=>import(sdk+'firebase-'+x+'.js')));
     const project=app.initializeApp({
-      apiKey:'AIzaSyCp_uzbWAyM6VvQny96eTH4OFwqeF6_EQc',authDomain:'golf-dashboards.firebaseapp.com',
+      apiKey,authDomain:'golf-dashboards.firebaseapp.com',
       projectId:'golf-dashboards',storageBucket:'golf-dashboards.firebasestorage.app',
       messagingSenderId:'619565544448',appId:'1:619565544448:web:3439aa8fadeb71f7e214e5'
     });
