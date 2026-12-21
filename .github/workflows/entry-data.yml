@@ -9,6 +9,10 @@ on:
         description: "Print what the Epson endpoints answer"
         type: boolean
         default: false
+      lpga_year:
+        description: "Also collect one LPGA season's reshuffle history (e.g. 2025)"
+        required: false
+        default: ""
 
   schedule:
     - cron: "37 9 * * 1,3,5"   # Mon/Wed/Fri: new priority lists, entry lists and reserve moves
@@ -29,6 +33,9 @@ jobs:
           python-version: "3.12"
       - name: Tools
         run: sudo apt-get install -y -q poppler-utils > /dev/null
+      - name: LPGA reshuffle history
+        if: github.event.inputs.lpga_year != ''
+        run: python scripts/lpga_reshuffle.py ${{ github.event.inputs.lpga_year }}
       - name: Fetch
         run: python scripts/entry_history.py ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
       - name: Commit
