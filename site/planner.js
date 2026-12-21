@@ -1,6 +1,4 @@
-/* ---------- season planner: build possible calendars from every announced event, add personal travel, print as PDF ----------
-   Plans save to the page's own database in the Claude artifact (the same on every device that opens it), and in the
-   browser everywhere else. The event list comes from scripts/planner_2027.json (announced events only). */
+/* Season planner. Drafts live in memory until explicitly saved. */
 (function () {
   const A_ = window.CC_APP; if (!A_) return;
   const { D, esc, ES, applyLang, saveFile } = A_;
@@ -90,37 +88,49 @@
     document.querySelectorAll('#pl-out .pl-model[data-k]').forEach((el) => { const r = simmed.get(el.dataset.k); el.textContent = simmed.has(el.dataset.k) ? (r ? modelTxt(r) : T('Model: no typical field to simulate', 'Modelo: sin field típico que simular')) : T('Model: simulating…', 'Modelo: simulando…'); });
   }
 
-  // ---------- storage: the artifact's database when there is one, else this browser ----------
-  let plans = [], curId = null, mode = 'local', db = null, msg = '';
-  const loadLocal = () => { try { const j = JSON.parse(localStorage.getItem(LKEY) || 'null'); if (j && j.plans) { plans = j.plans; curId = j.cur; } } catch (e) { /* storage unavailable */ } };
-  const saveLocal = () => { try { localStorage.setItem(LKEY, JSON.stringify({ plans, cur: curId })); return true; } catch (e) { return false; } };
   const newPlan = (name) => ({ id: `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, name, items: [], updated: new Date().toISOString() });
-  loadLocal();
-  if (!plans.length) { const p = newPlan('Plan A'); plans = [p]; curId = p.id; }
-  if (!plans.find((p) => p.id === curId)) curId = plans[0].id;
-  const cur = () => plans.find((p) => p.id === curId);
-  async function persist(p, quiet) {
-    p.updated = new Date().toISOString();
-    if (mode === 'db' && db) {
-      try { await db.collection('plans').doc(p.id).set(JSON.parse(JSON.stringify(p))); msg = ''; } catch (e) { msg = T('Could not save: you may not have permission to change this page.', 'No se pudo guardar: puede que no tengas permiso para cambiar esta página.'); }
-    } else if (!saveLocal()) msg = T('This browser is not keeping data, so the plan will be lost when the page closes. Download it as a PDF to keep it.', 'Este navegador no guarda datos, así que el plan se perderá al cerrar la página. Descárgalo en PDF para conservarlo.');
-    if (!quiet) render();
+  let plans=[newPlan('Plan A')],curId=plans[0].id,msg='',cloud=null;
+  const cur=()=>plans.find(x=>x.id===curId);
+  const saved=new Set(),dirty=new Set();
+  const old=()=>{try{return JSON.parse(localStorage.getItem(LKEY))?.plans||[];}catch{return [];}};
+  function receive(rows){
+    const keys=new Set(rows.map(x=>x.id));
+    plans=plans.filter(x=>{
+      if(!saved.has(x.id)||keys.has(x.id))return true;
+      saved.delete(x.id); return dirty.has(x.id);
+    });
+    for(const r of rows){
+      if(!/^p[a-z0-9-]+$/i.test(r.id)||!Array.isArray(r.items)||typeof r.name!=='string')continue;
+      if(r.items.some(i=>!i || (i.kind==='event'?!Object.hasOwn(byKey,i.key):i.kind!=='travel'||typeof i.name!=='string'||![i.d,i.end].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)))))continue;
+      const idx=plans.findIndex(x=>x.id===r.id);
+      if(idx>=0&&dirty.has(r.id))continue;
+      saved.add(r.id);
+      if(idx<0)plans.push(r);else plans[idx]=r;
+    }
+    if(plans.length>1 && !saved.has(curId) && !dirty.has(curId) && !cur()?.items.length && saved.size){
+      plans=plans.filter(x=>x.id!==curId);
+    }
+    if(!plans.length)plans.push(newPlan('Plan A'));
+    if(!cur())curId=plans[0].id;
+    render();
   }
-  (async () => {
-    try {
-      const d_ = window.claude && window.claude.use ? await window.claude.use('db') : null;
-      if (!d_) return;
-      db = d_; mode = 'db';
-      const timer = setTimeout(() => { msg = T('Still loading saved plans…', 'Cargando los planes guardados…'); render(); }, 10000);
-      db.collection('plans').onSnapshot((snap) => {
-        clearTimeout(timer); msg = '';
-        const docs = snap.docs ? snap.docs : snap;
-        const got = docs.map((d) => ({ id: d.id, ...(typeof d.data === 'function' ? d.data() : d.data || d) })).filter((p) => p && Array.isArray(p.items));
-        if (got.length) { plans = got.sort((a, b) => (a.name || '').localeCompare(b.name || '')); if (!plans.find((p) => p.id === curId)) curId = plans[0].id; }
-        render();
-      }, () => { clearTimeout(timer); mode = 'local'; msg = T('Could not reach the saved plans; changes stay in this browser for now.', 'No se pudo acceder a los planes guardados; los cambios se quedan en este navegador por ahora.'); render(); });
-    } catch (e) { /* this browser only */ }
-  })();
+  function persist(p,quiet){
+    p.updated=new Date().toISOString();dirty.add(p.id);msg='';
+    if(!quiet)render();
+  }
+  async function save(p){
+    if(!cloud)return A_.jumpTo('dashboard-settings');
+    if(!cloud.edit)return;
+    const data=JSON.parse(JSON.stringify(p));
+    msg='Saving…'; render();
+    try{
+      await cloud.save(data);
+      saved.add(p.id);
+      if(p.updated===data.updated)dirty.delete(p.id);
+      msg=dirty.has(p.id)?'More changes to save.':'Saved · visible to approved members of this dashboard.';
+    }catch{msg='Save failed. Your draft is still open. Try again.';}
+    render();
+  }
 
   // ---------- plan maths ----------
   const itemsOf = (p) => p.items.map((it) => (it.kind === 'event' ? { ...(byKey[it.key] || it.snap || {}), ...it, tour: (byKey[it.key] || it.snap || {}).tour } : { ...it, tour: 'TRAVEL' })).filter((x) => typeof x.d === 'string').sort((a, b) => a.d.localeCompare(b.d) || (a.kind === 'travel' ? -1 : 1));
@@ -199,9 +209,11 @@
       return `${gp.length ? `<div class="pl-gap${lg && lg.tight ? ' tight' : ''}">↓ ${lg && lg.a.kind === 'home' ? esc(T(`from ${lg.a.place}`, `desde ${lg.a.place}`)) + ' · ' : ''}${esc(gp.join(' · '))}</div>` : ''}<div class="pl-item${x.kind === 'travel' ? ' trav' : ''}${c ? ' clash' : ''}"><span class="pl-d">${esc(range(x.d, x.end))}</span>${pill(x.tour)}<span class="pl-n"><b>${esc(x.name || x.ev)}</b>${x.loc ? `<span class="sub">${esc(x.loc)}</span>` : x.kind === 'travel' && cityOf(x) ? `<span class="sub">${esc(cityOf(x).name)}</span>` : ''}${simOK && simable(x) && byKey[x.key] ? `<span class="pl-model" data-k="${esc(x.key)}"></span>` : ''}${c ? `<span class="pl-warn">${esc(T('Clashes with', 'Coincide con'))} ${esc(c.map((y) => y.name || y.ev).join(', '))}</span>` : ''}${after}</span>${x.kind === 'event' ? `<select class="pl-st" data-id="${esc(id)}" aria-label="${esc(T('Status', 'Estado'))}">${STATUS.map(([k]) => `<option value="${k}"${(x.status || 'planned') === k ? ' selected' : ''}>${esc(stLabel(k))}</option>`).join('')}</select>` : '<span class="pl-sp"></span>'}<button type="button" class="pl-del" data-id="${esc(id)}" title="${esc(T('Remove', 'Quitar'))}" aria-label="${esc(T('Remove', 'Quitar'))}">×</button></div>${hm ? `<div class="pl-home">✈ ${esc(T(`Home to ${hm.name}`, `A casa, ${hm.name}`))}${hp.length ? ' · ' + esc(hp.join(' · ')) : ''}</div>` : ''}`;
     }).join('')}</div>${A.zones ? `<p class="hint pl-note">${esc(T('Time zones use each venue\'s local time on those dates. "Short turnaround" marks a move of 3 or more time zones with fewer days than time zones before the next start (a common rule of thumb is about a day to adjust per time zone).', 'Los husos usan la hora local de cada sede en esas fechas. "Poco margen" marca un cambio de 3 o más husos con menos días que husos antes del siguiente torneo (una regla habitual es un día de adaptación por huso).'))}</p>` : ''}${A.long.length ? `<p class="hint pl-note">${esc(T('Long stretches:', 'Rachas largas:'))} ${A.long.map((r) => `${esc(range(iso(r[0]), iso(r[1] + 6 * 864e5)))} (${r[2]} ${esc(T('weeks in a row', 'semanas seguidas'))})`).join('; ')}.</p>` : ''}` : `<p class="hint">${esc(T('Nothing picked yet. Add events from the list, or add personal travel below.', 'Aún no hay nada. Añade torneos de la lista o un viaje personal abajo.'))}</p>`;
     const travel = `<form class="pl-travel" id="pl-travel"><h4>${esc(T('Add personal travel', 'Añadir un viaje personal'))}</h4><label>${esc(T('What', 'Qué'))} <input name="name" maxlength="60" placeholder="${esc(T('e.g. Japan trip', 'p. ej. viaje a Japón'))}" required></label><label>${esc(T('From', 'Desde'))} <input type="date" name="d" min="${PL.season}-01-01" max="${PL.season + 1}-01-31" required></label><label>${esc(T('To', 'Hasta'))} <input type="date" name="end" min="${PL.season}-01-01" max="${PL.season + 1}-01-31" required></label><label>${esc(T('Where (optional)', 'Dónde (opcional)'))} <select name="place"><option value="">${esc(T('Not set', 'Sin indicar'))}</option>${HOME.length ? `<optgroup label="${esc(T('Home bases', 'Casas'))}">${HOME.map((b) => `<option value="${esc(b.name)}">${esc(b.name)}</option>`).join('')}</optgroup>` : ''}<optgroup label="${esc(T('Cities', 'Ciudades'))}">${CITIES.map((c_) => `<option value="${esc(c_.name)}">${esc(c_.name)}</option>`).join('')}</optgroup></select></label><button type="submit">${esc(T('Add', 'Añadir'))}</button></form>`;
-    const saveTxt = mode === 'db' ? T('Plans save to this page, so they are here on any device that opens it.', 'Los planes se guardan en esta página, así que están en cualquier dispositivo que la abra.') : T('Plans save in this browser on this device.', 'Los planes se guardan en este navegador, en este dispositivo.');
-    box.innerHTML = `<div class="pl-bar"><label>${esc(T('Plan', 'Plan'))} <select id="pl-plan">${plans.map((x) => `<option value="${esc(x.id)}"${x.id === curId ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
-        <button type="button" id="pl-new">${esc(T('New', 'Nuevo'))}</button><button type="button" id="pl-copy">${esc(T('Copy', 'Copiar'))}</button><button type="button" id="pl-ren">${esc(T('Rename', 'Renombrar'))}</button><button type="button" id="pl-rm">${esc(T('Delete', 'Borrar'))}</button>
+    const saveTxt=!cloud?'Draft only. Sign in with editor access to save.':!cloud.edit?'View only · changes are temporary.':dirty.has(p.id)||!saved.has(p.id)?'Draft · Save makes this plan visible to approved members of this dashboard.':'Saved · visible to approved members of this dashboard.';
+    const controls=(cloud&&!cloud.edit?'':'<button type="button" id="pl-save" class="btn">'+(!cloud?T('Sign in to save','Inicia sesión para guardar'):T('Save','Guardar'))+'</button>')+
+      (cloud?.edit&&old().length?'<button type="button" id="pl-import">Import old plans</button>':'');
+    box.innerHTML = `<div class="pl-bar"><label>${esc(T('Plan', 'Plan'))} <select id="pl-plan">${plans.map((x) => `<option value="${esc(x.id)}"${x.id === curId ? ' selected' : ''}>${esc(x.name)}${saved.has(x.id)?" · Saved":" · Draft"}</option>`).join('')}</select></label>
+        ${controls}<button type="button" id="pl-new">${esc(T('New', 'Nuevo'))}</button><button type="button" id="pl-copy">${esc(T('Copy', 'Copiar'))}</button><button type="button" id="pl-ren">${esc(T('Rename', 'Renombrar'))}</button><button type="button" id="pl-rm">${esc(T('Delete', 'Borrar'))}</button>
         <button type="button" id="pl-fly" class="pl-fly">✈ ${esc(T('Fly this plan', 'Volar este plan'))}</button><button type="button" id="pl-pdf" class="pl-pdf">${esc(T('Download PDF', 'Descargar PDF'))}</button></div>
       <p class="hint" id="pl-msg">${esc(msg || saveTxt)}</p>
       <div class="pl-grid"><div class="pl-left"><h3>${esc(T('Announced 2027 events', 'Torneos anunciados de 2027'))}</h3>${catalog}</div>
@@ -233,6 +245,19 @@
     fig.innerHTML = s + '</svg>';
   }
   function wire(p) {
+    document.getElementById('pl-save')?.addEventListener('click',()=>save(p));
+    document.getElementById('pl-import')?.addEventListener('click',async()=>{
+      if(!confirm('Move plans from this browser to this dashboard for all approved members and remove the local copies?'))return;
+      try{
+        for(const x of old()){
+          if(!/^p[a-z0-9-]+$/i.test(x.id)||!Array.isArray(x.items))throw Error();
+          await cloud.save(x);
+        }
+        localStorage.removeItem(LKEY);msg='Imported to this dashboard for all approved members.';
+      }catch{msg='Import incomplete. Local copies retained.';}
+      render();
+    });
+    if(saved.has(p.id)&&!cloud?.edit)document.getElementById('pl-rm').disabled=true;
     const $$ = (sel) => document.querySelectorAll('#pl-out ' + sel);
     $$('.pl-chip').forEach((b) => b.addEventListener('click', () => { const t = b.dataset.t; if (tourOn.has(t) && tourOn.size > 1) tourOn.delete(t); else tourOn.add(t); render(); }));
     const qi = document.getElementById('pl-q');
@@ -268,7 +293,7 @@
       p.items.push(it);
       persist(p);
     });
-    document.getElementById('pl-plan').addEventListener('change', (e) => { curId = e.target.value; if (mode !== 'db') saveLocal(); render(); });
+    document.getElementById('pl-plan').addEventListener('change', (e) => { curId = e.target.value; msg=''; render(); });
     const ask = (txt, def) => { try { return window.prompt(txt, def); } catch (e) { return null; } };
     const nextName = () => { const used = new Set(plans.map((x) => x.name)); for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') if (!used.has(`Plan ${c}`)) return `Plan ${c}`; return `Plan ${plans.length + 1}`; };
     document.getElementById('pl-new').addEventListener('click', () => { const n = newPlan(nextName()); plans.push(n); curId = n.id; persist(n); });
@@ -277,10 +302,13 @@
     document.getElementById('pl-rm').addEventListener('click', async (e) => {
       const b = e.currentTarget;
       if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = T('Confirm delete', 'Confirmar'); return; }
-      plans = plans.filter((x) => x.id !== p.id);
-      if (mode === 'db' && db) { try { await db.collection('plans').doc(p.id).delete(); } catch (err) { msg = T('Could not delete: you may not have permission to change this page.', 'No se pudo borrar: puede que no tengas permiso para cambiar esta página.'); } }
+      if(saved.has(p.id)){
+        try{await cloud.remove(p.id);}catch{msg='Unable to delete this plan.';render();return;}
+      }
+      dirty.delete(p.id);saved.delete(p.id);
+      plans=plans.filter(x=>x.id!==p.id);
       if (!plans.length) plans = [newPlan('Plan A')];
-      curId = plans[0].id; if (mode !== 'db') saveLocal(); render();
+      curId = plans[0].id; msg=''; render();
     });
     document.getElementById('pl-pdf').addEventListener('click', () => pdf(p));
   }
@@ -390,6 +418,7 @@
   // what the flight map needs: the plans, a plan's route, and the starred plan's flights home for the season as played
   document.addEventListener('cc-units', () => { if (built) render(); });
   window.CC_PLANNER = {
+    connect(api){cloud=api;render();}, receive,
     plans: () => plans.map((x) => ({ id: x.id, name: x.name, star: !!x.star })),
     route: (id) => { const x = plans.find((y) => y.id === id); return x ? routeOf(x, itemsOf(x)).pts : []; },
     starred: () => { const x = plans.find((y) => y.star); return x ? { id: x.id, name: x.name, start: baseOf(x.start), items: itemsOf(x) } : null; },

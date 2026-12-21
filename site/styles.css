@@ -762,3 +762,50 @@ table.bh td:first-child{min-width:160px}
 .fig.cmzfig>svg{width:100%;height:auto}
 .cmroute .north path{fill:none;stroke:var(--muted);stroke-width:1.4}
 .cmroute .north text{font:600 10px var(--sans);fill:var(--muted)}
+
+
+/* Practice & Fun Golf: existing dashboard theme and component primitives. */
+.pg-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin-top:1rem}
+.pg-actions .btn{min-height:44px}
+.pg-upload{cursor:pointer;position:relative;display:inline-flex;align-items:center}
+.pg-upload input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.pg-setting{display:flex;align-items:center;gap:.65rem;margin-top:1rem}
+.pg-scope{display:flex;flex-wrap:wrap;margin-top:.75rem}
+.pg-filters{margin-top:1rem;flex-wrap:wrap}
+.pg-form{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:1rem}
+.pg-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.85rem}
+.pg-form label{display:flex;flex-direction:column;gap:.35rem;min-width:0;font-size:.9rem;color:var(--muted)}
+.pg-form label input,.pg-form label select,.pg-form label textarea{width:100%;min-height:42px;box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:5px;padding:.55rem;font:inherit}
+.pg-form .pg-wide{grid-column:1/-1}
+.pg-form .pg-score{font-size:1.5rem;font-weight:700}
+.pg-hole-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(148px,1fr));gap:.6rem;margin-top:.8rem}
+.pg-hole{border:1px solid var(--line);border-radius:5px;padding:.6rem;display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.pg-hole b{grid-column:1/-1}
+.pg-hole .pg-advanced-hole{display:none}
+.pg-form.pg-advanced .pg-advanced-hole{display:flex}
+.pg-round-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.pg-round-actions button{min-height:34px}
+#pg-history details{margin-top:.35rem}
+#pg-editor[hidden],.pg-hole-grid[hidden],.pg-form [hidden]{display:none!important}
+@media(max-width:550px){.pg-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-hole-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pg-scope button{flex:1 1 auto;min-height:42px}.pg-actions .btn{flex:1 1 auto}}
+#private-controls,#practice-home{--line:var(--rule);--card:var(--plate)}
+#private-controls [hidden],.viewtabs [hidden],#practice-home [hidden]{display:none!important}
+#private-controls input:not([type=checkbox]),#private-controls select{padding:.65rem;background:var(--plate);color:var(--ink);border:1px solid var(--rule);border-radius:5px;max-width:100%;font:inherit}
+#private-controls details,#access:not(:empty),#pg-history article{border-top:1px solid var(--rule);margin-top:1rem;padding-top:1rem}
+#private-controls summary,#practice-home summary{cursor:pointer;font-weight:600;padding:.55rem 0}
+#private-controls .chip,#practice-home .chip,#practice-home .btn{min-height:40px;cursor:pointer}
+#practice-home .chip[aria-expanded=true]{background:var(--ink);color:var(--plate)}
+.pg-actions,.pg-round-actions{overflow-wrap:anywhere}
+.pg-hole input{min-width:0}
+#pg-history article{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem;overflow-wrap:anywhere}
+#pg-history article>div:first-child{flex:1 1 16rem;min-width:0}
+#pg-history .hint{margin:.3rem 0}
+#pg-history strong{font-size:1.25rem;margin-right:.5rem}
+#pg-editor textarea{resize:vertical}
+.pg-filters select{max-width:min(65vw,340px)}
+#pg-form input[type=checkbox]{width:auto;min-height:0}
+#account-open{white-space:nowrap}
+.account-entry{justify-self:end}
+#account-open{font:600 14px/1 var(--cond);letter-spacing:.04em;padding:10px 14px;border:1px solid #ffffff8c;background:transparent;color:white;border-radius:5px;cursor:pointer}
+#account-open:hover,#account-open:focus-visible{background:#fff;color:var(--red)}
+@media(max-width:760px){.account-entry{grid-column:1/-1;justify-self:start}}

@@ -22,6 +22,7 @@
         <div class="meta"><span class="flag" role="img" aria-label="Spain"></span><span>ESP · Madrid · LET &amp; LPGA</span></div>
       </div>
     </div>
+    <div class="account-entry"><button type="button" id="account-open">Sign in</button></div>
     <div class="ticker" id="ticker" aria-live="polite"></div>
     <div class="lang" role="group" aria-label="Language"><button type="button" id="lang-en" aria-pressed="true">EN</button><button type="button" id="lang-es" aria-pressed="false">ES</button></div>
   </div>
@@ -34,6 +35,7 @@
   <button type="button" role="tab" data-view="predict" aria-selected="false">Predictor</button>
   <button type="button" role="tab" data-view="cards" aria-selected="false">Scorecards</button>
   <button type="button" role="tab" data-view="plan" aria-selected="false">Season planner</button>
+  <button type="button" role="tab" hidden data-view="practice" aria-selected="false">Practice &amp; Fun Golf</button>
   <button type="button" role="tab" data-view="about" aria-selected="false">About the data</button>
   <button type="button" role="tab" data-view="riv" id="tab-riv" aria-selected="false">CC vs Sawyer</button>
 </div>
@@ -82,6 +84,35 @@
 </nav>
 
 <main class="wrap">
+  <section class="sec" id="practice-home" hidden>
+    <h2>Practice &amp; Fun Golf</h2>
+    <p class="note">Your personal golf, separate from official results. Approved members of this dashboard can see these rounds.</p>
+    <div class="card">
+      <div class="ministats" id="pg-summary"></div>
+      <div class="pg-actions"><button class="btn" type="button" id="pg-add">+ Log a round</button></div>
+      <p id="pg-status" class="hint" role="status"></p>
+      <div id="pg-editor" hidden></div>
+    </div>
+    <div class="card mt2"><h3>Round history</h3><div id="pg-history"></div></div>
+    <div class="card mt2"><details><summary>Playing partners</summary><div id="pg-partners"></div></details></div>
+    <div class="card mt2">
+      <h3>Analytics</h3>
+      <p class="hint">Same Results and Stats widgets, with their own data source and filters. Standard 18-hole stroke-play rounds enter scoring analytics; shorter and other formats remain in your log and travel history.</p>
+      <div class="seg pg-scope" role="group" aria-label="Data source"><button data-pg-scope="personal" aria-pressed="true">Practice &amp; casual</button><button data-pg-scope="all" aria-pressed="false">All rounds</button><button data-pg-scope="official" aria-pressed="false">Tournament only</button></div>
+      <div class="scbar sp pg-filters"><label>Year <select id="pg-year"></select></label><label>Month <select id="pg-month"></select></label><label>Course <select id="pg-course"></select></label><button class="reset" id="pg-reset" type="button">Reset</button></div>
+      <div class="pg-actions"><button class="chip" id="pg-analytics" aria-expanded="false" type="button">Performance analytics ▾</button><button class="chip" id="pg-travel" aria-expanded="false" type="button">Travel &amp; course maps ▾</button></div>
+      <details class="mt"><summary>Practice vs. tournament</summary><div id="pg-compare"></div></details>
+    </div>
+  </section>
+  <section class="sec" id="dashboard-settings" hidden>
+    <h2>Dashboard settings</h2>
+    <div class="card" id="private-controls">
+      <div id="account"></div><p id="account-status" role="status" class="hint"></p>
+      <details id="pg-settings" hidden><summary>Settings</summary><label class="pg-setting"><input type="checkbox" id="pg-visible"> Show Practice &amp; Fun Golf</label><p class="hint">This applies to your account on this dashboard. Hiding the tab keeps your rounds.</p></details>
+      <div id="access"></div>
+    </div>
+  </section>
+
 
   <section class="sec" id="now">
     <h2>Now</h2>
@@ -475,9 +506,12 @@
 <script src="vendor/topojson-client.v3.1.0.min.js"></script>
 <script src="vendor/geo.js"></script>
 <script src="data/dashboard-data.js"></script>
+<script src="practice.js"></script>
 <script src="app.js"></script>
 <script src="map-zoom.js"></script>
 <script src="planner.js"></script>
 <script src="flights.js"></script>
+<script src="personal.js"></script>
+<script src="account.js"></script>
 </body>
 </html>
