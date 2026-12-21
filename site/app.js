@@ -3378,7 +3378,32 @@ function renderGrass() {
   }
 }
 /* by course architect: her scoring grouped by who designed the course (courses by one architect tend to play alike) */
-let archOpen = null;
+/* the architect popup (same look as the leaderboard popup) */
+let archDlg = null;
+function archDialog(who) {
+  const A = D.architects || {};
+  const rs = cur.rs.filter((r) => indiv(r) && r.tp != null).map((r) => { const e = byId.get(r.id); return { r, e, a: e && A[e.course], sg: sgRound.get(r.id + '|' + r.rn) }; }).filter((x) => x.e && x.a && (x.a.all || [x.a.a]).includes(who));
+  if (!rs.length) return;
+  if (!archDlg) {
+    archDlg = document.createElement('dialog'); archDlg.id = 'arch-dialog'; archDlg.setAttribute('aria-labelledby', 'arch-title'); document.body.append(archDlg);
+    archDlg.addEventListener('click', (e) => { if (e.target === archDlg) { const b = archDlg.getBoundingClientRect(); if (e.clientX < b.left || e.clientX > b.right || e.clientY < b.top || e.clientY > b.bottom) archDlg.close(); } });
+    archDlg.addEventListener('close', () => { const o = archDlg._opener; if (o && o.isConnected) o.focus(); });
+  }
+  archDlg._opener = document.activeElement;
+  const sgCell = (v, nf) => (v != null ? `<span class="${v > 0 ? 'u' : ''}">${signed(v)}</span> <span class="sub">(${nf})</span>` : '–');
+  const byC = d3.rollups(rs, (w) => { const f = w.filter((x) => x.sg != null), evs = [...new Map(w.map((x) => [x.e.id, x.e])).values()].sort((a, b) => d3.descending(a.d, b.d)); return { n: w.length, tp: d3.mean(w, (x) => x.r.tp), sg: f.length ? d3.mean(f, (x) => x.sg) : null, nf: f.length, evs, a: w[0].a, loc: w[0].e.loc || '', last: evs.length ? evs[0].d : '' }; }, (x) => x.e.course).sort((a, b) => d3.descending(a[1].last, b[1].last));
+  const f = rs.filter((x) => x.sg != null), tp = d3.mean(rs, (x) => x.r.tp), sg = f.length ? d3.mean(f, (x) => x.sg) : null;
+  const partners = [...new Set(rs.flatMap((x) => x.a.all || []))].filter((p) => p !== who);
+  archDlg.innerHTML = `<div class="lb-inner"><div class="lb-head"><div><h2 id="arch-title">${esc(who)}</h2><p class="lb-meta">${byC.length} course${byC.length === 1 ? '' : 's'} · ${rs.length} round${rs.length === 1 ? '' : 's'} · <b class="${tp < 0 ? 'u' : ''}">${signed(tp)}</b> to par a round${sg != null ? ` · <b class="${sg > 0 ? 'u' : ''}">${signed(sg)}</b> a round against the field` : ''}${partners.length ? ` · with ${esc(partners.join(', '))}` : ''}</p></div><button type="button" class="btn lb-close" autofocus>Close</button></div>
+    ${byC.length > 6 ? '<div class="lb-tools"><input type="search" id="arch-q" placeholder="Search courses or events"></div>' : ''}
+    <div class="lb-scroll"><table class="mini-t"><thead><tr><th>Course</th><th>Played</th><th class="n">Rounds</th><th class="n">To par</th><th class="n">Vs field</th><th>Designed by</th></tr></thead><tbody>${byC.map(([c, d]) => `<tr data-course="${esc(c)}" data-q="${esc((c + ' ' + d.loc + ' ' + d.evs.map((e) => e.ev).join(' ')).toLowerCase())}" tabindex="0" title="Open ${esc(c)} in Course history"><td><b class="lb-link">${esc(c)}</b>${d.loc ? `<div class="sub">${esc(d.loc)}</div>` : ''}</td><td class="evs">${d.evs.map((e, i) => `<div class="ev${i >= 3 ? ' more' : ''}"${i >= 3 ? ' hidden' : ''}><span class="sub">${esc(String(e.d || '').slice(0, 7))}</span> ${esc(e.ev)}</div>`).join('')}${d.evs.length > 3 ? `<button type="button" class="linkbtn ev-more">+${d.evs.length - 3} more</button>` : ''}</td><td class="n">${d.n}</td><td class="n"><span class="${d.tp < 0 ? 'u' : ''}">${signed(d.tp)}</span></td><td class="n">${sgCell(d.sg, d.nf)}</td><td class="wrap">${esc(d.a.a)}${d.a.note ? `<div class="sub note" title="${esc(d.a.note)}">${esc(d.a.note)}</div>` : ''}<div class="sub">${esc(CONF_LABEL[d.a.conf] || d.a.conf)}${d.a.src ? ` · <a href="${esc(d.a.src)}" target="_blank" rel="noopener">source</a>` : ''}</div></td></tr>`).join('')}</tbody></table></div>
+    <p class="lb-foot">Newest first, in the current filter. Click a course to open it in Course history. Vs field is strokes a round better (plus) than the field where the field's scores are stored; the small number is how many of those rounds.</p></div>`;
+  archDlg.querySelector('.lb-close').addEventListener('click', () => archDlg.close());
+  const q = archDlg.querySelector('#arch-q'); if (q) q.addEventListener('input', () => { const v = q.value.trim().toLowerCase(); archDlg.querySelectorAll('tr[data-q]').forEach((tr) => { tr.hidden = v && !tr.dataset.q.includes(v); }); });
+  const go = (tr) => { archDlg.close(); courseSel = tr.dataset.course; renderCourses(); jumpTo('courses'); };
+  archDlg.querySelectorAll('tr[data-course]').forEach((tr) => { tr.addEventListener('click', (e) => { const m = e.target.closest('.ev-more'); if (m) { e.stopPropagation(); tr.querySelectorAll('.ev.more').forEach((x) => { x.hidden = false; }); m.remove(); return; } if (!e.target.closest('a')) go(tr); }); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(tr); } }); });
+  archDlg.showModal();
+}
 function renderArchitects() {
   const box = $('#arch-out'); if (!box) return;
   const A = D.architects || {};
@@ -3386,27 +3411,35 @@ function renderArchitects() {
   if (!all.length) { box.innerHTML = '<div class="empty">No rounds with a par in this filter.</div>'; return; }
   const rs = all.filter((x) => x.a), missing = all.length - rs.length;
   if (!rs.length) { box.innerHTML = '<div class="empty">None of the courses in this filter has its architect looked up yet.</div>'; return; }
+  // her normal level against the field in each stage of her career, from every round with a stored field in this filter
+  const eraMean = Object.fromEntries(d3.rollups(all.filter((x) => x.sg != null), (v) => d3.mean(v, (x) => x.sg), (x) => x.e.era));
   const sgCell = (v, nf) => (v != null ? `<span class="${v > 0 ? 'u' : ''}">${signed(v)}</span> <span class="sub">(${nf})</span>` : '–');
   const per = rs.flatMap((x) => (x.a.all || [x.a.a]).map((who) => ({ ...x, who })));
-  const g = d3.rollups(per, (v) => { const f = v.filter((x) => x.sg != null); return { n: v.length, tp: d3.mean(v, (x) => x.r.tp), sg: f.length >= 3 ? d3.mean(f, (x) => x.sg) : null, nf: f.length, courses: new Set(v.map((x) => x.e.course)).size }; }, (x) => x.who).sort((a, b) => b[1].n - a[1].n || d3.ascending(a[0], b[0]));
-  const detail = (who) => {
-    const byC = d3.rollups(rs.filter((x) => (x.a.all || [x.a.a]).includes(who)), (w) => { const f = w.filter((x) => x.sg != null), evs = [...new Map(w.map((x) => [x.e.id, x.e])).values()].sort((a, b) => d3.ascending(a.d, b.d)); return { n: w.length, tp: d3.mean(w, (x) => x.r.tp), sg: f.length ? d3.mean(f, (x) => x.sg) : null, nf: f.length, evs, a: w[0].a, last: evs.length ? evs[evs.length - 1].d : '' }; }, (x) => x.e.course).sort((a, b) => d3.descending(a[1].last, b[1].last));
-    return `<div class="grass-detail"><h3>${esc(who)} <span class="sub">${byC.length} course${byC.length === 1 ? '' : 's'}, newest first · click a course to open it in Course history</span> <button type="button" class="linkbtn grass-close">Close</button></h3><div class="scroll"><table class="mini-t"><thead><tr><th>Course</th><th>When</th><th class="n">Rounds</th><th class="n">To par</th><th class="n">Vs field</th><th>Designed by</th></tr></thead><tbody>${byC.map(([c, d]) => `<tr data-course="${esc(c)}" tabindex="0" title="Open ${esc(c)} in Course history"><td><b>${esc(c)}</b></td><td>${d.evs.map((e) => `<span class="sub">${esc(String(e.d || '').slice(0, 7))}</span> ${esc(e.ev)}`).join('<br>')}</td><td class="n">${d.n}</td><td class="n"><span class="${d.tp < 0 ? 'u' : ''}">${signed(d.tp)}</span></td><td class="n">${sgCell(d.sg, d.nf)}</td><td>${esc(d.a.a)}${d.a.note ? `<div class="sub">${esc(d.a.note)}</div>` : ''}<div class="sub">${esc(CONF_LABEL[d.a.conf] || d.a.conf)}${d.a.src ? ` · <a href="${esc(d.a.src)}" target="_blank" rel="noopener">source</a>` : ''}</div></td></tr>`).join('')}</tbody></table></div></div>`;
-  };
-  const rowsHtml = g.map(([k, v]) => { const open = archOpen === k; return `<tr class="grass-row${open ? ' open' : ''}" data-arch="${esc(k)}" tabindex="0" role="button" aria-expanded="${open}" title="Show the courses"><td><b>${esc(k)}</b> <span class="sub caret">${open ? '▾' : '▸'}</span></td><td class="n">${v.n}</td><td class="n">${v.courses}</td><td class="n"><span class="${v.tp < 0 ? 'u' : ''}">${signed(v.tp)}</span></td><td class="n">${sgCell(v.sg, v.nf)}</td></tr>`; }).join('');
-  box.innerHTML = `<div class="scroll"><table class="mini-t grass-t"><thead><tr><th>Architect</th><th class="n">Rounds</th><th class="n">Courses</th><th class="n">To par a round</th><th class="n">Vs field a round</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>${archOpen && g.some(([k]) => k === archOpen) ? detail(archOpen) : ''}
-    <p class="hint">Her scoring on each architect's courses, from ${rs.length} rounds on ${new Set(rs.map((x) => x.e.course)).size} courses${missing ? `; ${missing} more rounds are on courses whose architect hasn't been looked up yet` : ''}. Click an architect to see the courses and when she played them. A course designed by more than one architect counts fully for each of them, so the rows add up to more than her total. Renovations and co-designers are noted on each course. Vs field is strokes a round better (plus) than the field, where the field's scores are stored. Each course shows its source; "listed" means one directory had it, "confirmed" the club or two sources.</p>`;
+  // adj: strokes against the field relative to her normal level in that stage of her career, so a designer whose
+  // courses she met mostly in college isn't flattered by weaker college fields
+  const g = d3.rollups(per, (v) => { const f = v.filter((x) => x.sg != null), adj = f.map((x) => x.sg - (eraMean[x.e.era] ?? 0)); return { n: v.length, tp: d3.mean(v, (x) => x.r.tp), sg: f.length >= 3 ? d3.mean(f, (x) => x.sg) : null, nf: f.length, adj: adj.length ? d3.mean(adj) : null, se: adj.length >= 2 ? d3.deviation(adj) / Math.sqrt(adj.length) : null, courses: new Set(v.map((x) => x.e.course)).size }; }, (x) => x.who).sort((a, b) => b[1].n - a[1].n || d3.ascending(a[0], b[0]));
+  // the picture at the top: designers with enough rounds against a stored field, against her normal
+  const MINR = 6;
+  const fit = g.filter(([, v]) => v.nf >= MINR && v.adj != null).sort((a, b) => b[1].adj - a[1].adj);
+  const chartRows = fit.length > 14 ? [...fit.slice(0, 7), ...fit.slice(-7)] : fit;
+  const lim = chartRows.length ? Math.max(1, d3.max(chartRows, ([, v]) => Math.abs(v.adj) + (v.se || 0))) * 1.05 : 1;
+  const most = g[0], best = fit[0], worst = fit.length > 1 ? fit[fit.length - 1] : null;
+  const card = (k, name, val, sub) => `<div><span class="k">${k}</span><b class="arch-name">${name ? `<button type="button" class="linkbtn" data-arch="${esc(name)}">${esc(name)}</button>` : '–'}</b><span class="s">${val}${sub ? ' · ' + sub : ''}</span></div>`;
+  const cards = `<div class="ministats arch-cards">
+    ${card('Most played', most[0], `${most[1].n} rounds`, `${most[1].courses} course${most[1].courses === 1 ? '' : 's'}`)}
+    ${best ? card('Best fit', best[0], `<b class="u">${signed(best[1].adj)}</b> a round vs her normal`, `${best[1].nf} rounds`) : ''}
+    ${worst && worst[1].adj < (best ? best[1].adj : 0) ? card('Toughest', worst[0], `<b>${signed(worst[1].adj)}</b> a round vs her normal`, `${worst[1].nf} rounds`) : ''}
+    <div><span class="k">Designers she has played</span><b>${g.length}</b><span class="s">on ${new Set(rs.map((x) => x.e.course)).size} courses</span></div></div>`;
+  const chart = chartRows.length >= 2 ? `<h3 class="mt">Which designers suit her${fit.length > 14 ? ` <span class="sub">best and worst 7 of ${fit.length}</span>` : ''}</h3>
+    <div class="arch-fit">${seBar(chartRows.map(([k, v]) => ({ label: k, v: v.adj, se: v.se, n: v.nf })), lim)}</div>
+    <p class="hint">Strokes a round better (+) or worse (−) than her normal level against the field, on each designer's courses (designers with at least ${MINR} rounds against a stored field). Her normal is her average against the field for that stage of her career (junior, college, amateur, pro) in this filter, so easy junior fields don't flatter the designers she met as a junior. Click a name below to see the courses.</p>` : '';
+  const rowsHtml = g.map(([k, v]) => `<tr class="grass-row" data-arch="${esc(k)}" tabindex="0" role="button" aria-haspopup="dialog" title="Show the courses"><td><b>${esc(k)}</b> <span class="sub caret">↗</span></td><td class="n">${v.n}</td><td class="n">${v.courses}</td><td class="n"><span class="${v.tp < 0 ? 'u' : ''}">${signed(v.tp)}</span></td><td class="n">${sgCell(v.sg, v.nf)}</td></tr>`).join('');
+  box.innerHTML = `${cards}${chart}<h3 class="mt">Every designer</h3><div class="scroll arch-table"><table class="mini-t grass-t"><thead><tr><th>Architect</th><th class="n">Rounds</th><th class="n">Courses</th><th class="n">To par a round</th><th class="n">Vs field a round</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+    <p class="hint">Her scoring on each architect's courses, from ${rs.length} rounds on ${new Set(rs.map((x) => x.e.course)).size} courses${missing ? `; ${missing} more rounds are on courses whose architect hasn't been looked up yet` : ''}. Click an architect to see the courses and when she played them. A course designed by more than one architect counts fully for each of them, so the rows add up to more than her total. Vs field is strokes a round better (plus) than the field, where the field's scores are stored. Each course shows its source; "listed" means one directory had it, "confirmed" the club or two sources.</p>`;
   if (!box.dataset.wired) {
     box.dataset.wired = '1';
-    box.addEventListener('click', (ev) => {
-      if (ev.target.closest('.grass-close')) { archOpen = null; renderArchitects(); return; }
-      if (ev.target.closest('a')) return;
-      const c = ev.target.closest('.grass-detail tr[data-course]'); if (c) { courseSel = c.dataset.course; renderCourses(); jumpTo('courses'); return; }
-      const r = ev.target.closest('tr[data-arch]'); if (!r) return;
-      archOpen = archOpen === r.dataset.arch ? null : r.dataset.arch; renderArchitects();
-      const dp = box.querySelector('.grass-detail'); if (dp) dp.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
-    box.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { const t = ev.target.closest('tr[data-arch], .grass-detail tr[data-course]'); if (t) { ev.preventDefault(); t.click(); } } });
+    box.addEventListener('click', (ev) => { const r = ev.target.closest('[data-arch]'); if (r) archDialog(r.dataset.arch); });
+    box.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { const t = ev.target.closest('tr[data-arch]'); if (t) { ev.preventDefault(); archDialog(t.dataset.arch); } } });
   }
 }
 const fOf = (h) => { const a = ((D.field || {}).holes || {})[h.id + '|' + h.rn]; return a && a[h.hole - 1] != null ? a[h.hole - 1] : null; };
