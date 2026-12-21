@@ -40,10 +40,13 @@ def lead(a):
 def for_events(events):
     """{course: {a, lead, note, conf, src}} for every course in the events list that has been looked up."""
     known, out = load(), {}
+    by_norm = {_norm(k): k for k in known if known[k].get("architect")}
     for e in events:
         c = (e.get("course") or "").strip()
-        if not c or c in out or not (known.get(c) or {}).get("architect"): continue
-        k = known[c]
+        if not c or c in out: continue
+        kk = c if (known.get(c) or {}).get("architect") else by_norm.get(_norm(c))   # "Arlington Lakes Golf Club" = "Arlington Lakes GC"
+        if not kk: continue
+        k = known[kk]
         also = [n for x in k.get("also", []) for n in designers(x)]
         out[c] = {"a": k["architect"], "all": list(dict.fromkeys(designers(k["architect"]) + also)), "also": also, "note": k.get("note", ""), "conf": k.get("conf", "likely"), "src": k.get("src", "")}
     return out
@@ -114,8 +117,8 @@ def requests(roots):
         w = csv.writer(f)
         w.writerow(["course", "location", "players", "years", "events", "architect_so_far", "conf_so_far", "note_so_far"])
         for c, r in sorted(rows.items()):
-            k = known.get(c, {})
-            if k.get("conf") == "confirmed" and k.get("src"): continue
+            k = known.get(c) or known.get({_norm(x): x for x in known}.get(_norm(c)), {}) or {}
+            if k.get("conf") in ("confirmed", "listed") and k.get("src"): continue
             w.writerow([c, r["location"], " / ".join(sorted(r["players"])), " ".join(sorted(r["years"])), " | ".join(sorted(r["events"]))[:300],
                         k.get("architect", ""), k.get("conf", ""), k.get("note", "")])
     print(f"architects: wrote {out}")

@@ -1740,6 +1740,17 @@
    "note": "Par-3 course; GolfLink dates it 1980",
    "conf": "confirmed",
    "src": "https://www.golfpass.com/travel-advisor/courses/5614-zigfield-troy-golf-range-par-3"
+  },
+  "Wynstone Golf Club": {
+   "architect": "Jack Nicklaus",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/wynstone"
+  },
+  "Makray Memorial Golf Club": {
+   "architect": "Harry Vignocchi",
+   "note": "Opened early 2000s",
+   "conf": "confirmed",
+   "src": "https://www.golflink.com/golf-courses/il/barrington/makray-memorial-golf-club"
   }
  }
 }
