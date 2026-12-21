@@ -62,6 +62,24 @@ jobs:
           git commit -m "Tee times $(date -u +%Y-%m-%dT%H:%M)"
           git pull --rebase -X theirs origin main || git rebase --abort
           git push
+      - name: Configure Firebase in the Pages artifact only
+        if: steps.tee.outputs.changed == 'true'
+        env:
+          FIREBASE_WEB_API_KEY: ${{ secrets.FIREBASE_WEB_API_KEY }}
+        run: |
+          python - <<'PY'
+          import os, re
+          from pathlib import Path
+          key = os.environ.get("FIREBASE_WEB_API_KEY", "").strip()
+          if not re.fullmatch(r"AIza[A-Za-z0-9_-]{35}", key):
+              raise SystemExit("Missing or invalid FIREBASE_WEB_API_KEY. Keeping the live dashboard unchanged.")
+          page = Path("dist/index.html")
+          html = page.read_text(encoding="utf-8")
+          marker = "__GOLF_FIREBASE_BROWSER_KEY__"
+          if html.count(marker) != 1:
+              raise SystemExit("Expected exactly one Firebase key placeholder. Stopping publication.")
+          page.write_text(html.replace(marker, key), encoding="utf-8")
+          PY
       - name: Has the page changed?
         id: changed
         if: steps.tee.outputs.changed == 'true'
