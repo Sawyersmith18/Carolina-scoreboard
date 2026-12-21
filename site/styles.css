@@ -913,3 +913,26 @@ table.bh td:first-child{min-width:160px}
 .arch-cards .s b{font:inherit;font-weight:700}
 .arch-table{max-height:440px;overflow:auto}
 .arch-table th{position:sticky;top:0;background:var(--plate);z-index:1}
+
+/* architect lollipop chart */
+.arch-ctl{margin-top:14px}
+.arch-ctl label .chips{margin-top:2px}
+.arch-ctl .chip{min-height:34px;padding:5px 11px}
+.fig.arch-fig{min-height:0}
+.fig.arch-fig>svg{position:static;display:block;width:100%;height:auto}
+.arch-fig .arow{fill:transparent}
+.arch-fig .arow.odd{fill:color-mix(in srgb,var(--ink) 4%,transparent)}
+.arch-fig .aname{fill:var(--ink);font:500 12px var(--sans)}
+.arch-fig .lab.ink{fill:var(--ink);font-weight:600}
+.arch-fig .zero.ref{opacity:.8}
+.arch-fig .axis .domain,.arch-fig .axis line{stroke:var(--rule)}
+.arch-fig .stem{stroke-width:2;stroke-opacity:.6}
+.arch-fig .stem.good{stroke:var(--under)}
+.arch-fig .stem.bad{stroke:var(--muted)}
+.arch-fig .adot{stroke:var(--plate);stroke-width:2;cursor:pointer}
+.arch-fig .adot.good{fill:var(--under)}
+.arch-fig .adot.bad{fill:var(--muted)}
+.arch-fig .faint{opacity:.35}
+.arch-fig .adot:hover,.arch-fig .adot:focus-visible{stroke:var(--ink);outline:none}
+.arch-fig .aval{fill:var(--muted);font:600 11px var(--sans);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round}
+.arch-fig .aval.good{fill:var(--under)}

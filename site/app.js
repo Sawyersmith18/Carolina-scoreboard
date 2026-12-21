@@ -3404,6 +3404,46 @@ function archDialog(who) {
   archDlg.querySelectorAll('tr[data-course]').forEach((tr) => { tr.addEventListener('click', (e) => { const m = e.target.closest('.ev-more'); if (m) { e.stopPropagation(); tr.querySelectorAll('.ev.more').forEach((x) => { x.hidden = false; }); m.remove(); return; } if (!e.target.closest('a')) go(tr); }); tr.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); go(tr); } }); });
   archDlg.showModal();
 }
+let archMeasure = 'sg', archShow = 'all', archMin = 6;
+const ARCH_M = {
+  tp: { k: 'To par', lower: true, ref: 'Her average', axis: 'Strokes to par a round' },
+  sg: { k: 'Against the field', lower: false, ref: 'Her average', axis: 'Strokes a round better (+) than the field' },
+  adj: { k: 'Against her normal', lower: false, ref: 'Her normal', axis: 'Strokes a round better (+) than her normal against the field' },
+};
+function drawArchChart(fig, rows, avg, field) {
+  const M = ARCH_M[archMeasure], W = fig.clientWidth || 700, small = W < 560, rowH = 30;
+  const m = { t: 44, r: small ? 46 : 64, b: 34, l: Math.min(small ? 120 : 210, W * 0.36) };
+  const H = m.t + m.b + rows.length * rowH;
+  fig.style.height = H + 'px';
+  const ext = d3.extent([...rows.map((d) => d.v), avg, ...(field != null ? [field] : [])]);
+  const pad = (ext[1] - ext[0]) * 0.06 || 0.5;
+  const x = d3.scaleLinear().domain([ext[0] - pad, ext[1] + pad]).nice().range([m.l, W - m.r]);
+  const y = d3.scaleBand().domain(rows.map((d) => d.name)).range([m.t, H - m.b]).padding(0.2);
+  const r = d3.scaleSqrt().domain([0, d3.max(rows, (d) => d.n) || 1]).range([4, small ? 10 : 13]);
+  const better = (d) => (M.lower ? d.v <= avg : d.v >= avg);
+  const cy = (d) => y(d.name) + y.bandwidth() / 2;
+  const svg = d3.create('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', `Architects by ${M.k.toLowerCase()} against her average`);
+  // light row stripes so a dot is easy to follow back to its name
+  svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', 0).attr('width', W).attr('y', (d) => y(d.name) - y.step() * y.paddingInner() / 2).attr('height', y.step()).attr('class', (d, i) => 'arow' + (i % 2 ? ' odd' : ''));
+  svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(small ? 4 : 7).tickFormat((v) => signed(v, Math.abs(x.domain()[1] - x.domain()[0]) < 4 ? 1 : 0)));
+  svg.append('text').attr('class', 'lab').attr('x', (m.l + W - m.r) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(small ? M.axis.replace(' than the field', '').replace(' against the field', '') : M.axis);
+  if (field != null) {
+    svg.append('line').attr('class', 'zero').attr('x1', x(field)).attr('x2', x(field)).attr('y1', m.t - 8).attr('y2', H - m.b);
+    const near = Math.abs(x(field) - x(avg)) < 90;
+    svg.append('text').attr('class', 'lab').attr('x', x(field) + (near && field < avg ? -4 : near ? 4 : 0)).attr('y', m.t - 26).attr('text-anchor', near ? (field < avg ? 'end' : 'start') : 'middle').text('Field');
+  }
+  svg.append('line').attr('class', 'zero dash ref').attr('x1', x(avg)).attr('x2', x(avg)).attr('y1', m.t - 8).attr('y2', H - m.b);
+  svg.append('text').attr('class', 'lab ink').attr('x', x(avg)).attr('y', m.t - 12).attr('text-anchor', 'middle').text(`${M.ref} ${signed(avg, 2)}`);
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'aname').attr('x', m.l - 12).attr('y', (d) => cy(d) + 4).attr('text-anchor', 'end').text((d) => (small && d.name.length > 18 ? d.name.slice(0, 17) + '…' : d.name));
+  svg.append('g').selectAll('line').data(rows).join('line').attr('class', (d) => 'stem ' + (better(d) ? 'good' : 'bad') + (d.faint ? ' faint' : '')).attr('x1', x(avg)).attr('x2', (d) => x(d.v)).attr('y1', cy).attr('y2', cy);
+  const dots = svg.append('g').selectAll('circle').data(rows).join('circle').attr('class', (d) => 'adot ' + (better(d) ? 'good' : 'bad') + (d.faint ? ' faint' : '')).attr('cx', (d) => x(d.v)).attr('cy', cy).attr('r', (d) => r(d.n)).attr('tabindex', 0).attr('role', 'button').attr('aria-label', (d) => `${d.name}: ${signed(d.v, 2)}, ${d.n} rounds`);
+  const rightSide = (d) => d.v >= avg || x(d.v) - r(d.n) - 46 < m.l;   // no room on the left: put the number on the right
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', (d) => 'aval' + (better(d) ? ' good' : '')).attr('x', (d) => (rightSide(d) ? x(d.v) + r(d.n) + 5 : x(d.v) - r(d.n) - 5)).attr('text-anchor', (d) => (rightSide(d) ? 'start' : 'end')).attr('y', (d) => cy(d) + 4).text((d) => signed(d.v, 2));
+  dots.on('pointermove', (ev, d) => tipShow(fig, ev, `<b>${esc(d.name)}</b><span>${signed(d.v, 2)} ${M.k === 'To par' ? 'to par' : ''} a round · ${signed(d.v - avg, 2)} vs ${M.ref.toLowerCase()}</span><br>${d.n} round${d.n === 1 ? '' : 's'} on ${d.courses.length} course${d.courses.length === 1 ? '' : 's'}${d.se != null ? ` · ±${d.se.toFixed(2)}` : ''}<br><span>${esc(d.courses.slice(0, 5).join(', '))}${d.courses.length > 5 ? ` and ${d.courses.length - 5} more` : ''}</span>${d.faint ? `<br><span>Small sample: under ${archMin} rounds</span>` : ''}<br><span>Click for the courses</span>`))
+    .on('pointerleave', () => tipHide(fig)).on('click', (ev, d) => { tipHide(fig); archDialog(d.name); })
+    .on('keydown', (ev, d) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); archDialog(d.name); } });
+  fig.replaceChildren(svg.node());
+}
 function renderArchitects() {
   const box = $('#arch-out'); if (!box) return;
   const A = D.architects || {};
@@ -3415,30 +3455,61 @@ function renderArchitects() {
   const eraMean = Object.fromEntries(d3.rollups(all.filter((x) => x.sg != null), (v) => d3.mean(v, (x) => x.sg), (x) => x.e.era));
   const sgCell = (v, nf) => (v != null ? `<span class="${v > 0 ? 'u' : ''}">${signed(v)}</span> <span class="sub">(${nf})</span>` : '–');
   const per = rs.flatMap((x) => (x.a.all || [x.a.a]).map((who) => ({ ...x, who })));
-  // adj: strokes against the field relative to her normal level in that stage of her career, so a designer whose
-  // courses she met mostly in college isn't flattered by weaker college fields
-  const g = d3.rollups(per, (v) => { const f = v.filter((x) => x.sg != null), adj = f.map((x) => x.sg - (eraMean[x.e.era] ?? 0)); return { n: v.length, tp: d3.mean(v, (x) => x.r.tp), sg: f.length >= 3 ? d3.mean(f, (x) => x.sg) : null, nf: f.length, adj: adj.length ? d3.mean(adj) : null, se: adj.length >= 2 ? d3.deviation(adj) / Math.sqrt(adj.length) : null, courses: new Set(v.map((x) => x.e.course)).size }; }, (x) => x.who).sort((a, b) => b[1].n - a[1].n || d3.ascending(a[0], b[0]));
-  // the picture at the top: designers with enough rounds against a stored field, against her normal
-  const MINR = 6;
-  const fit = g.filter(([, v]) => v.nf >= MINR && v.adj != null).sort((a, b) => b[1].adj - a[1].adj);
-  const chartRows = fit.length > 14 ? [...fit.slice(0, 7), ...fit.slice(-7)] : fit;
-  const lim = chartRows.length ? Math.max(1, d3.max(chartRows, ([, v]) => Math.abs(v.adj) + (v.se || 0))) * 1.05 : 1;
-  const most = g[0], best = fit[0], worst = fit.length > 1 ? fit[fit.length - 1] : null;
-  const card = (k, name, val, sub) => `<div><span class="k">${k}</span><b class="arch-name">${name ? `<button type="button" class="linkbtn" data-arch="${esc(name)}">${esc(name)}</button>` : '–'}</b><span class="s">${val}${sub ? ' · ' + sub : ''}</span></div>`;
+  // hole-by-hole shape on each designer's courses, where the cards are stored
+  const ids = new Set(cur.ev.map((e) => e.id));
+  const hs = buildHoles().filter((h) => ids.has(h.id) && h.e && A[h.e.course]);
+  const hBy = d3.group(hs.flatMap((h) => (A[h.e.course].all || [A[h.e.course].a]).map((who) => ({ h, who }))), (x) => x.who);
+  const g = d3.rollups(per, (v) => { const f = v.filter((x) => x.sg != null), adj = f.map((x) => x.sg - (eraMean[x.e.era] ?? 0)), sd = (a) => (a.length >= 2 ? d3.deviation(a) / Math.sqrt(a.length) : null);
+    return { n: v.length, tp: d3.mean(v, (x) => x.r.tp), tpSe: sd(v.map((x) => x.r.tp)), sg: f.length ? d3.mean(f, (x) => x.sg) : null, sgSe: sd(f.map((x) => x.sg)), nf: f.length, adj: adj.length ? d3.mean(adj) : null, se: sd(adj), courses: [...new Set(v.map((x) => x.e.course))] }; }, (x) => x.who)
+    .map(([k, v]) => { const H = (hBy.get(k) || []).map((x) => x.h), bp = (p) => { const z = H.filter((h) => h.par === p); return z.length >= 9 ? d3.mean(z, (h) => h.d) : null; }; return [k, { ...v, holes: H.length, bird: H.length >= 18 ? H.filter((h) => h.d < 0).length / H.length : null, bog: H.length >= 18 ? H.filter((h) => h.d > 0).length / H.length : null, p3: bp(3), p4: bp(4), p5: bp(5) }]; })
+    .sort((a, b) => b[1].n - a[1].n || d3.ascending(a[0], b[0]));
+  const val = (v) => (archMeasure === 'tp' ? v.tp : archMeasure === 'sg' ? v.sg : v.adj);
+  const cnt = (v) => (archMeasure === 'tp' ? v.n : v.nf);
+  const seOf = (v) => (archMeasure === 'tp' ? v.tpSe : archMeasure === 'sg' ? v.sgSe : v.se);
+  // her average across every round that has an architect, in the same measure, is the reference line
+  const fAll = rs.filter((x) => x.sg != null);
+  const avg = archMeasure === 'tp' ? d3.mean(rs, (x) => x.r.tp) : archMeasure === 'sg' ? d3.mean(fAll, (x) => x.sg) : d3.mean(fAll, (x) => x.sg - (eraMean[x.e.era] ?? 0));
+  const M = ARCH_M[archMeasure];
+  let pts = g.filter(([, v]) => val(v) != null && cnt(v) >= 1).map(([k, v]) => ({ name: k, v: val(v), n: cnt(v), se: seOf(v), courses: v.courses, faint: cnt(v) < archMin }));
+  if (archMin > 1) pts = pts.filter((d) => !d.faint);
+  pts.sort((a, b) => (M.lower ? a.v - b.v : b.v - a.v));
+  const total = pts.length;
+  const shown = archShow === 'ends' && pts.length > 16 ? [...pts.slice(0, 8), ...pts.slice(-8)] : pts;
+  // summary cards
+  const fitBy = g.filter(([, v]) => v.nf >= archMin && v.adj != null).sort((a, b) => b[1].adj - a[1].adj);
+  const most = g[0], best = fitBy[0], worst = fitBy.length > 1 ? fitBy[fitBy.length - 1] : null;
+  const card = (k, name, v, sub) => `<div><span class="k">${k}</span><b class="arch-name">${name ? `<button type="button" class="linkbtn" data-arch="${esc(name)}">${esc(name)}</button>` : '–'}</b><span class="s">${v}${sub ? ' · ' + sub : ''}</span></div>`;
   const cards = `<div class="ministats arch-cards">
-    ${card('Most played', most[0], `${most[1].n} rounds`, `${most[1].courses} course${most[1].courses === 1 ? '' : 's'}`)}
+    ${card('Most played', most[0], `${most[1].n} rounds`, `${most[1].courses.length} course${most[1].courses.length === 1 ? '' : 's'}`)}
     ${best ? card('Best fit', best[0], `<b class="u">${signed(best[1].adj)}</b> a round vs her normal`, `${best[1].nf} rounds`) : ''}
-    ${worst && worst[1].adj < (best ? best[1].adj : 0) ? card('Toughest', worst[0], `<b>${signed(worst[1].adj)}</b> a round vs her normal`, `${worst[1].nf} rounds`) : ''}
+    ${worst && worst[1].adj < best[1].adj ? card('Toughest', worst[0], `<b>${signed(worst[1].adj)}</b> a round vs her normal`, `${worst[1].nf} rounds`) : ''}
     <div><span class="k">Designers she has played</span><b>${g.length}</b><span class="s">on ${new Set(rs.map((x) => x.e.course)).size} courses</span></div></div>`;
-  const chart = chartRows.length >= 2 ? `<h3 class="mt">Which designers suit her${fit.length > 14 ? ` <span class="sub">best and worst 7 of ${fit.length}</span>` : ''}</h3>
-    <div class="arch-fit">${seBar(chartRows.map(([k, v]) => ({ label: k, v: v.adj, se: v.se, n: v.nf })), lim)}</div>
-    <p class="hint">Strokes a round better (+) or worse (−) than her normal level against the field, on each designer's courses (designers with at least ${MINR} rounds against a stored field). Her normal is her average against the field for that stage of her career (junior, college, amateur, pro) in this filter, so easy junior fields don't flatter the designers she met as a junior. Click a name below to see the courses.</p>` : '';
-  const rowsHtml = g.map(([k, v]) => `<tr class="grass-row" data-arch="${esc(k)}" tabindex="0" role="button" aria-haspopup="dialog" title="Show the courses"><td><b>${esc(k)}</b> <span class="sub caret">↗</span></td><td class="n">${v.n}</td><td class="n">${v.courses}</td><td class="n"><span class="${v.tp < 0 ? 'u' : ''}">${signed(v.tp)}</span></td><td class="n">${sgCell(v.sg, v.nf)}</td></tr>`).join('');
-  box.innerHTML = `${cards}${chart}<h3 class="mt">Every designer</h3><div class="scroll arch-table"><table class="mini-t grass-t"><thead><tr><th>Architect</th><th class="n">Rounds</th><th class="n">Courses</th><th class="n">To par a round</th><th class="n">Vs field a round</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
-    <p class="hint">Her scoring on each architect's courses, from ${rs.length} rounds on ${new Set(rs.map((x) => x.e.course)).size} courses${missing ? `; ${missing} more rounds are on courses whose architect hasn't been looked up yet` : ''}. Click an architect to see the courses and when she played them. A course counts fully for every architect credited on it: co-designers, the original architect of a course later redesigned, and anyone who redesigned, renovated or restored it before she played. So the rows add up to more than her total. Vs field is strokes a round better (plus) than the field, where the field's scores are stored. Each course shows its source; "listed" means one directory had it, "confirmed" the club or two sources.</p>`;
+  const chip = (grp, k, l, on) => `<button type="button" class="chip" data-${grp}="${k}" aria-pressed="${on}">${l}</button>`;
+  const controls = `<div class="scbar sp arch-ctl">
+    <label>Measure<span class="chips" role="group">${Object.entries(ARCH_M).map(([k, v]) => chip('am', k, v.k, archMeasure === k)).join('')}</span></label>
+    <label>Show<span class="chips" role="group">${chip('as', 'all', `All ${total}`, archShow === 'all')}${chip('as', 'ends', 'Best and worst 8', archShow === 'ends')}</span></label>
+    <label>Sample<span class="chips" role="group">${chip('amin', 6, '6+ rounds', archMin === 6)}${chip('amin', 1, 'Every architect', archMin === 1)}</span></label></div>`;
+  const chartHint = { tp: 'Each dot is her average score to par a round on that architect\'s courses; the dashed line is her average over every round with an architect. Lower is better.', sg: 'Each dot is how many strokes a round she beat (+) or trailed (−) the field on that architect\'s courses, where the field\'s scores are stored; the solid line is the field, the dashed line her own average.', adj: 'Like Against the field, but each round is measured against her normal for that stage of her career (junior, college, amateur, pro), so easy junior fields or tough pro fields don\'t flatter or punish a designer.' }[archMeasure];
+  const chart = shown.length ? `<div class="fig arch-fig" id="arch-fig"></div><p class="hint">${chartHint} Bigger dots are more rounds${archMin === 1 ? `; faded dots have under 6` : ''}. Hover a dot for the courses, click it to open them.${archShow === 'ends' && total > 16 ? ` Showing the best and worst 8 of ${total}.` : ''}</p>` : `<div class="empty">No architects with ${archMin}+ rounds ${archMeasure === 'tp' ? '' : 'against a stored field '}in this filter.</div>`;
+  const pct = (v) => (v == null ? '–' : pc(v));
+  const avgC = (v) => (v == null ? '–' : `<span class="${v < 0 ? 'u' : ''}">${signed(v, 2)}</span>`);
+  const rowsHtml = g.map(([k, v]) => `<tr class="grass-row" data-arch="${esc(k)}" tabindex="0" role="button" aria-haspopup="dialog" title="Show the courses"><td><b>${esc(k)}</b> <span class="sub caret">↗</span></td><td class="n">${v.n}</td><td class="n">${v.courses.length}</td><td class="n"><span class="${v.tp < 0 ? 'u' : ''}">${signed(v.tp)}</span></td><td class="n">${sgCell(v.nf >= 3 ? v.sg : null, v.nf)}</td><td class="n">${pct(v.bird)}</td><td class="n">${pct(v.bog)}</td><td class="n">${avgC(v.p3)}</td><td class="n">${avgC(v.p4)}</td><td class="n">${avgC(v.p5)}</td></tr>`).join('');
+  box.innerHTML = `${cards}${controls}${chart}<h3 class="mt">Every designer</h3><div class="scroll arch-table"><table class="mini-t grass-t"><thead><tr><th>Architect</th><th class="n">Rounds</th><th class="n">Courses</th><th class="n">To par a round</th><th class="n">Vs field a round</th><th class="n">Birdie or better</th><th class="n">Bogey or worse</th><th class="n">Par 3s</th><th class="n">Par 4s</th><th class="n">Par 5s</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+    <p class="hint">Her scoring on each architect's courses, from ${rs.length} rounds on ${new Set(rs.map((x) => x.e.course)).size} courses${missing ? `; ${missing} more rounds are on courses whose architect hasn't been looked up yet` : ''}. Click an architect to see the courses and when she played them. A course counts fully for every architect credited on it: co-designers, the original architect of a course later redesigned, and anyone who redesigned, renovated or restored it before she played. So the rows add up to more than her total. Vs field is strokes a round better (plus) than the field, where the field's scores are stored. Birdie, bogey and par-type columns come from hole-by-hole cards (par-type averages need 9 holes). Each course shows its source; "listed" means one directory had it, "confirmed" the club or two sources.</p>`;
+  const fig = box.querySelector('#arch-fig');
+  if (fig) {
+    const fieldLine = archMeasure === 'tp' ? null : 0;
+    const draw = () => drawArchChart(fig, shown, avg, fieldLine);
+    draw();
+    if (typeof ResizeObserver === 'function') { let w = fig.clientWidth; const ro = new ResizeObserver(() => { if (!fig.isConnected) { ro.disconnect(); return; } if (fig.clientWidth !== w) { w = fig.clientWidth; draw(); } }); ro.observe(fig); }
+  }
   if (!box.dataset.wired) {
     box.dataset.wired = '1';
-    box.addEventListener('click', (ev) => { const r = ev.target.closest('[data-arch]'); if (r) archDialog(r.dataset.arch); });
+    box.addEventListener('click', (ev) => {
+      const c = ev.target.closest('[data-am],[data-as],[data-amin]');
+      if (c) { if (c.dataset.am) archMeasure = c.dataset.am; if (c.dataset.as) archShow = c.dataset.as; if (c.dataset.amin) archMin = +c.dataset.amin; renderArchitects(); return; }
+      const r = ev.target.closest('tr[data-arch], .arch-cards [data-arch]'); if (r) archDialog(r.dataset.arch);
+    });
     box.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { const t = ev.target.closest('tr[data-arch]'); if (t) { ev.preventDefault(); archDialog(t.dataset.arch); } } });
   }
 }
