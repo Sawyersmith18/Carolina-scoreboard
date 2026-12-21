@@ -20,12 +20,21 @@ def load():
     return json.load(open(p, encoding="utf-8")).get("courses", {}) if os.path.exists(p) else {}
 
 
+FIRMS = {"Coore & Crenshaw"}   # partnerships that work as one name
+
+
+def designers(a):
+    """Every designer credited on a course: 'Pete Dye & P.B. Dye' -> ['Pete Dye', 'P.B. Dye'], firms kept whole."""
+    out = []
+    for part in re.split(r"\s*;\s*", a or ""):
+        if part in FIRMS: out.append(part); continue
+        out += [x.strip() for x in re.split(r"\s*(?:&|,| and )\s*", part) if x.strip()]
+    return list(dict.fromkeys(out))
+
+
 def lead(a):
-    """The designer a course is grouped under: the first name of a partnership ('Pete Dye & P.B. Dye' -> 'Pete Dye'),
-    except two-name firms that work as one ('Coore & Crenshaw', 'Hurdzan, Fry & Whitten')."""
-    if re.fullmatch(r"Coore & Crenshaw", a or ""):
-        return a
-    return re.split(r"\s*(?:&|,| and | with )\s*", a or "")[0].strip() or a
+    d = designers(a)
+    return d[0] if d else a
 
 
 def for_events(events):
@@ -35,7 +44,7 @@ def for_events(events):
         c = (e.get("course") or "").strip()
         if not c or c in out or not (known.get(c) or {}).get("architect"): continue
         k = known[c]
-        out[c] = {"a": k["architect"], "lead": lead(k["architect"]), "note": k.get("note", ""), "conf": k.get("conf", "likely"), "src": k.get("src", "")}
+        out[c] = {"a": k["architect"], "all": designers(k["architect"]), "note": k.get("note", ""), "conf": k.get("conf", "likely"), "src": k.get("src", "")}
     return out
 
 
