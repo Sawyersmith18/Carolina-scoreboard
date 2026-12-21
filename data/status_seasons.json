@@ -1,0 +1,131 @@
+{
+ "2026": {
+  "as_of": "2026-11-30",
+  "final": true,
+  "tours": {
+   "LET": {
+    "lines": [
+     {
+      "k": "Order of Merit",
+      "s": "2026 season · as last seen on the LET site",
+      "url": "https://ladieseuropeantour.com/player/?player=912803",
+      "v": "52nd"
+     },
+     {
+      "k": "Money list",
+      "s": "€91,660.72 official money",
+      "url": "https://ladieseuropeantour.com/player/?player=912803",
+      "v": "74th"
+     },
+     {
+      "k": "Rookie of the Year",
+      "s": "523.14 points",
+      "url": "https://ladieseuropeantour.com/player/?player=912803",
+      "v": "6th"
+     }
+    ]
+   },
+   "LPGA": {
+    "lines": [
+     {
+      "k": "Race to the CME Globe",
+      "s": "50.63 points · final 2026 (top 100 keep full cards)",
+      "url": "https://www.alba.co.jp/tour/players/18152/stats/",
+      "v": "144th"
+     },
+     {
+      "k": "Money list",
+      "s": "$75,824 in 17 starts",
+      "url": "https://www.alba.co.jp/tour/players/18152/stats/",
+      "v": "137th"
+     },
+     {
+      "k": "Rookie of the Year",
+      "s": "20 points",
+      "url": "https://www.alba.co.jp/tour/players/18152/stats/",
+      "v": "26th"
+     }
+    ]
+   }
+  }
+ },
+ "2027": {
+  "as_of": "2026-12-21",
+  "final": false,
+  "tours": {
+   "Epson": {
+    "live": null,
+    "reshuffle": "Reshuffles re-rank players by points earned this season, and those with points move up into Categories G and I, ahead of Category C. In 2026 she went from No. 86 in January to No. 94 by late August, so a quiet start can push her number down while good early finishes push it up.",
+    "route": "list",
+    "text": "No. 128 on the newest 2027 Epson Tour priority list (Nov 30, 2026, draft), Category C, 49th of 73. The final list comes out in mid-January.",
+    "viz": {
+     "cat": "C",
+     "cat_rank": 49,
+     "cat_size": 73,
+     "history": [
+      {
+       "n": 128,
+       "when": "Nov 30, 2026"
+      }
+     ],
+     "n": 128,
+     "shallowest": 186,
+     "type": "list",
+     "typical": 223
+    }
+   },
+   "LET": {
+    "live": "LET member list: category 3: Current Season Wins.",
+    "reshuffle": null,
+    "route": "exempt",
+    "text": "Exempt for 2027 as a 2026 LET winner (Hulencourt Women's Open).",
+    "viz": {
+     "category": "3: Current Season Wins",
+     "oom": null,
+     "type": "exempt"
+    }
+   },
+   "LPGA": {
+    "live": "Reshuffle tracker: 0 points so far this season. At each reshuffle, members in categories 15-20 who have points are re-ranked by points into one category, ahead of the Q-Series and 101-125 players. In 2025, the first reshuffle came after the Black Desert Championship presented by Greater Zion (May 1 - 4); share of full fields those members then got into until the second: 1-24 points: 75%; 25-49 points: 75%; 50+ points: 100%. After the second (AIG Women's Open): 1-24 points: 20%; 25-49 points: 80%; 50+ points: 100%. For scale, 15th place is worth about 51 points, 30th about 23, 10th about 65.",
+    "reshuffle": null,
+    "route": "conditional",
+    "text": "Category 19 (Points #126-150) on the 2027 LPGA priority list, provisional until the LPGA publishes it: she finished 144th on the 2026 points list. That is near the bottom of the list, so early-season starts come through Monday qualifiers, where LPGA members get places ahead of Epson players, or sponsor invitations.",
+    "viz": {
+     "bands": [
+      {
+       "players": 14,
+       "points": "1-24",
+       "share": 0.75
+      },
+      {
+       "players": 10,
+       "points": "25-49",
+       "share": 0.75
+      },
+      {
+       "players": 15,
+       "points": "50+",
+       "share": 1.0
+      }
+     ],
+     "per_finish": {
+      "1": 500,
+      "10": 65,
+      "15": 51,
+      "20": 39,
+      "30": 23,
+      "40": 13,
+      "5": 102,
+      "50": 7,
+      "65": 3
+     },
+     "pts": 0,
+     "r1": "2027-05-04",
+     "r2": "2027-08-01",
+     "ref": 2025,
+     "type": "points"
+    }
+   }
+  }
+ }
+}

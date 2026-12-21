@@ -240,7 +240,25 @@ def compute(root, planner, log=print):
             if 1 <= gap <= 8 and ev.get("type") not in ("major", "team"):
                 o = {"p": 1.0, "b": "in", "why": f"Top-10 finish at the {t10['name']} ({t10['pos']}): non-members in the top 10 get into the next week's event."}
         if o: out[ev["key"]] = o
-    summary = [{"tour": k, "route": v.get("route"), "text": v.get("text"), "reshuffle": v.get("reshuffle"), "live": notes.get(k)} for k, v in tours.items() if v.get("text")]
+    viz = {}
+    if (tours.get("LPGA") or {}).get("route") == "conditional":
+        viz["LPGA"] = {"type": "points", "pts": round(pts_now, 1), "bands": (rs.get("first") or {}).get("bands"), "r1": r1_d, "r2": r2_d,
+                       "ref": rs.get("season"), "per_finish": rs.get("points_by_finish")}
+    e_ = tours.get("Epson") or {}
+    if e_.get("route") == "list" and ep26:
+        import statistics as _st
+        p90 = [x["p90"] for x in ep26]
+        viz["Epson"] = {"type": "list", "n": e_.get("n"), "cat": e_.get("cat"), "cat_rank": e_.get("cat_rank"), "cat_size": e_.get("cat_size"),
+                        "shallowest": min(p90), "typical": round(_st.median(p90)), "history": [{"n": h["n"], "when": nice_stamp(h.get("stamp")) or h["seen"]} for h in ((live.get("epson_history") or {}).get(who) or [])]}
+    l_ = tours.get("LET") or {}
+    if l_.get("route") == "cat16" and let26:
+        import statistics as _st
+        deep = [x["c16_deepest"] for x in let26 if x.get("c16_in", 0) >= 5]
+        viz["LET"] = {"type": "cat", "rank": l_.get("rank"), "size": l_.get("size"), "typical": round(_st.median(deep)) if deep else None,
+                      "oom": (lrec.get("oom") or {}).get("pos"), "category": cat}
+    elif l_.get("route") == "exempt" and (cat or lrec.get("oom")):
+        viz["LET"] = {"type": "exempt", "category": cat, "oom": (lrec.get("oom") or {}).get("pos")}
+    summary = [{"tour": k, "route": v.get("route"), "text": v.get("text"), "reshuffle": v.get("reshuffle"), "live": notes.get(k), "viz": viz.get(k)} for k, v in tours.items() if v.get("text")]
     log(f"entry odds: {len(out)} events" + (f"; local-qualifier chance {lq:.1%}" if lq is not None else ""))
-    return {"as_of": live.get("checked") or st.get("as_of"), "status": summary, "events": out, "lq": lq,
+    return {"as_of": live.get("checked") or st.get("as_of"), "season": season, "status": summary, "events": out, "lq": lq,
             "sources": {"epson_lists": (depth.get("epson_2026") or {}).get("urls"), "let": "LET scoring feed, 2026 fields; 2025 Q-School order"}}

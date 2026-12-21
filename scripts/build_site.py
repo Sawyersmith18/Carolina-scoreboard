@@ -204,6 +204,27 @@ try:
     payload["entry"] = __import__("entry_odds").compute(ROOT, payload.get("planner"))
 except Exception as _ex:   # noqa: BLE001
     print(f"entry odds: skipped ({_ex})"); payload["entry"] = None
+# Tour status by season: each season's status is kept in data/status_seasons.json, so past years stay viewable
+try:
+    _sp = os.path.join(ROOT, "data", "status_seasons.json")
+    _ss = json.load(open(_sp, encoding="utf-8")) if os.path.exists(_sp) else {}
+    _stand = payload.get("standings") or {}
+    if _stand.get("items"):   # the hand-copied season-end standings (with the LPGA stats) belong to their season
+        _y = str(_stand.get("season") or (_stand.get("as_of") or "")[:4])
+        _ss[_y] = {"as_of": _stand.get("as_of"), "final": True, "tours": {}}
+        for it in _stand["items"]:
+            _ss[_y]["tours"].setdefault(it["tour"], {"lines": []})["lines"].append({k: it.get(k) for k in ("k", "v", "s", "url")})
+    _en = payload.get("entry")
+    if _en and _en.get("status"):
+        _y = str(_en.get("season"))
+        _ss[_y] = {"as_of": _en.get("as_of"), "final": False,
+                   "tours": {x["tour"]: {k: x.get(k) for k in ("route", "text", "live", "reshuffle", "viz")} for x in _en["status"]}}
+    if _ss:
+        os.makedirs(os.path.dirname(_sp), exist_ok=True)
+        with open(_sp, "w", encoding="utf-8") as _f: json.dump(_ss, _f, ensure_ascii=False, indent=1, sort_keys=True)
+    payload["status_seasons"] = _ss
+except Exception as _ex:   # noqa: BLE001
+    print(f"status seasons: skipped ({_ex})"); payload["status_seasons"] = {}
 # "Updated" moves only when the content does, so a run with nothing new rebuilds an identical page (and skips deploying)
 import hashlib
 _stamp_p = os.path.join(ROOT, "data", "build_stamp.json")

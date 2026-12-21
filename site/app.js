@@ -1106,26 +1106,68 @@ function drawField() {
 }
 
 /* ---------- 7. tour status & LPGA season stats ---------- */
+// One card per season and tour. The current season comes from the entry data (her category, list number, Order of
+// of Merit place and the reshuffle tracker, refreshed by the Entry data workflow); finished seasons keep what they ended on.
+let statusSel = null;
+const fmtDate = (d) => { const x = new Date(`${String(d).slice(0, 10)}T12:00:00`); return isNaN(x) ? String(d || '') : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
 function renderStatus() {
-  const st = D.standings || {}, ls = st.lpga_stats;
-  const cme = (st.items || []).find((x) => /CME/.test(x.k));
-  const rank = cme ? parseInt(cme.v, 10) : null;
-  let html = `<div class="ministats">${(st.status || []).map((x) => `<div><span class="k">${esc(x.k)}</span><b>${esc(x.v)}</b><span class="s">${esc(x.s)}</span></div>`).join('')}</div>`;
-  if (rank) {
-    const max = Math.max(160, rank + 10), at = (v) => `${(100 * (v - 1)) / (max - 1)}%`;
-    html += `<div class="ladderbar" role="img" aria-label="Race to the CME Globe position ${rank}">
+  const SS = D.status_seasons || {}, st = D.standings || {}, ls = st.lpga_stats;
+  const years = Object.keys(SS).filter((y) => Object.keys(SS[y].tours || {}).length).sort().reverse();
+  if (!years.length) { $('#status-body').innerHTML = '<div class="empty">No tour status yet.</div>'; return; }
+  const TOUR_ORDER = ['LPGA', 'LET', 'Epson', 'LETAS', 'WAPT', 'NXXT', 'USWOQ'];
+  if (!statusSel || !SS[statusSel.y]) statusSel = { y: years[0], t: null };
+  const S = SS[statusSel.y], rk = (t) => (S.tours[t].route === 'none' ? 50 : 0) + ((TOUR_ORDER.indexOf(t) + 99) % 99);   // tours where she has no status go last
+  const tours = Object.keys(S.tours).sort((a, b) => rk(a) - rk(b));
+  if (!statusSel.t || !S.tours[statusSel.t]) statusSel.t = tours[0];
+  const T_ = S.tours[statusSel.t], v = T_.viz || null;
+  const tname = (t) => ({ LPGA: 'LPGA Tour', LET: 'Ladies European Tour', Epson: 'Epson Tour', USWOQ: 'U.S. Women\'s Open qualifying' })[t] || t;
+  let html = `<div class="st-bar"><label class="visually" for="st-year">Season</label><select id="st-year" aria-label="Season">${years.map((y) => `<option value="${y}"${y === statusSel.y ? ' selected' : ''}>${y}${SS[y].final ? '' : ' · now'}</option>`).join('')}</select>
+    <div class="chips" role="tablist" aria-label="Tour">${tours.map((t) => `<button type="button" class="chip${t === statusSel.t ? ' on' : ''}" data-st="${esc(t)}" aria-pressed="${t === statusSel.t}">${esc(t)}</button>`).join('')}</div></div>`;
+  html += `<h3 class="st-h">${esc(tname(statusSel.t))} · ${esc(statusSel.y)}${S.as_of ? ` <span class="sub">${S.final ? 'as of' : 'checked'} ${esc(fmtDate(S.as_of))}</span>` : ''}</h3>`;
+  if (T_.lines && T_.lines.length) html += `<div class="ministats">${T_.lines.map((x) => `<div><span class="k">${esc(x.k)}</span><b>${esc(x.v)}</b><span class="s">${esc(x.s || '')}</span></div>`).join('')}</div>`;
+  if (T_.text) html += `<p class="st-text">${esc(T_.text)}</p>`;
+  if (T_.live && !(v && v.type === 'points')) html += `<p class="st-live">${esc(T_.live)}</p>`;   // the points tracker below says the same
+  // pictures: where she stands against the line that matters
+  const ladder = (max, zones, me, label) => { const at = (x) => `${(100 * Math.max(0, Math.min(max, x))) / max}%`; return `<div class="ladderbar" role="img" aria-label="${esc(label)}">${zones.map(([a, b, cls, txt]) => `<span class="zone ${cls}" style="left:${at(a)};width:calc(${at(b)} - ${at(a)})">${esc(txt)}</span>`).join('')}<span class="me" style="left:${at(me)}"><b>${esc(String(Math.round(me)))}</b></span></div>`; };
+  if (v && v.type === 'points') {
+    const max = Math.max(100, (v.pts || 0) * 1.15);
+    html += ladder(max, [[0, 25, 'z3', 'Few points'], [25, 50, 'z2', '25–49 · most full fields'], [50, max, 'z1', '50+ · nearly every full field']], v.pts || 0, `Season points ${v.pts}`);
+    html += `<p class="hint">Her points this season against what conditional members needed at the first reshuffle in ${esc(v.ref || '')} (${(v.bands || []).map((b) => `${b.points}: ${Math.round(100 * b.share)}% of full fields`).join(' · ')}). Reshuffles this year: around ${esc(fmtDate(v.r1))} and after ${esc(fmtDate(v.r2))}.${v.per_finish ? ` A 10th place is worth about ${v.per_finish['10']} points, 15th about ${v.per_finish['15']}, 30th about ${v.per_finish['30']}.` : ''}</p>`;
+  }
+  if (v && v.type === 'list' && v.n) {
+    const max = Math.max(300, v.n + 20);
+    html += ladder(max, [[0, v.shallowest, 'z1', `In every 2026 field (to No. ${v.shallowest})`], [v.shallowest, v.typical, 'z2', `Most fields (to No. ${v.typical})`], [v.typical, max, 'z3', 'Deeper than most fields']], v.n, `Priority list number ${v.n}`);
+    html += `<p class="hint">Her number on the priority list against how far 2026 fields went down the January list. Category ${esc(v.cat || '')}: ${ordinal(v.cat_rank)} of ${v.cat_size}.${(v.history || []).length > 1 ? ` List by list: ${v.history.map((h) => `No. ${h.n} (${esc(h.when)})`).join(' → ')}.` : ''}</p>`;
+  }
+  if (v && v.type === 'cat' && v.rank) {
+    const max = v.size || 32;
+    html += ladder(max, [[0, Math.min(max, v.typical || 0), 'z1', `Usually in (most fields reached ${ordinal(v.typical || 0)})`], [Math.min(max, v.typical || 0), max, 'z3', 'Reserve list in most events']], v.rank, `Place in category ${v.rank}`);
+    html += `<p class="hint">Her place in Q-School Category 16 against how far into it regular 2026 LET fields went.${v.oom ? ` Order of Merit: ${esc(String(v.oom))}.` : ''}${v.category ? ` Member list: ${esc(v.category)}.` : ''}</p>`;
+  }
+  if (T_.reshuffle) html += `<p class="hint">${esc(T_.reshuffle)}</p>`;
+  // finished LPGA season: the points ladder and her season stats
+  if (S.final && statusSel.t === 'LPGA') {
+    const cme = (T_.lines || []).find((x) => /CME/.test(x.k)); const rank = cme ? parseInt(cme.v, 10) : null;
+    if (rank) {
+      const max = Math.max(160, rank + 10), at = (x) => `${(100 * (x - 1)) / (max - 1)}%`;
+      html += `<div class="ladderbar" role="img" aria-label="Race to the CME Globe position ${rank}">
       <span class="zone z1" style="left:0;width:${at(60)}">Top 60 · Tour Championship</span>
       <span class="zone z2" style="left:${at(60)};width:calc(${at(80)} - ${at(60)})">61–80 · priority</span>
       <span class="zone z3" style="left:${at(80)};width:calc(${at(100)} - ${at(80)})">81–100 · card</span>
-      <span class="me" style="left:${at(rank)}"><b>${rank}</b></span></div><p class="hint">Final 2026 Race to the CME Globe position against the LPGA's status lines (top 100 keep full membership for 2027).</p>`;
+      <span class="zone z4" style="left:${at(126)};width:calc(${at(150)} - ${at(126)})">126–150 · conditional</span>
+      <span class="me" style="left:${at(rank)}"><b>${rank}</b></span></div><p class="hint">Final ${esc(statusSel.y)} Race to the CME Globe position against the LPGA's status lines: the top 100 keep full membership; 101–150 keep conditional status.</p>`;
+    }
+    if (ls && String(ls.season) === String(statusSel.y)) {
+      const lim = Math.max(0.8, d3.max(ls.sg, (d) => Math.abs(d[1]))) * 1.1;
+      html += `<div class="grid2 tight"><div><h3>LPGA strokes gained ${esc(ls.season)}</h3><div class="bars">${ls.sg.map(([l, x, r]) => { const w = (Math.abs(x) / lim) * 50; return `<div class="bar"><span class="lbl">${esc(l)}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${x < 0 ? 50 - w : 50}%;width:${w}%;background:${x > 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num"><b class="${x > 0 ? 'u' : ''}">${signed(x)}</b> · ${ordinal(r)}</span></div>`; }).join('')}</div></div>
+      <div><h3>LPGA season stats</h3><table class="mini-t"><thead><tr><th>Stat</th><th class="n">Value</th><th class="n">Rank</th></tr></thead><tbody>${ls.rows.map(([k, x, r]) => `<tr><td>${esc(k)}</td><td class="n"><b>${esc(x)}</b></td><td class="n">${ordinal(r)}</td></tr>`).join('')}</tbody></table></div></div>
+      <p class="hint">${esc(st.note || '')} Sources: ${(ls.urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i ? 'ALBA' : 'LPGA.com'}</a>`).join(', ')}.</p>`;
+    }
   }
-  if (ls) {
-    const lim = Math.max(0.8, d3.max(ls.sg, (d) => Math.abs(d[1]))) * 1.1;
-    html += `<div class="grid2 tight"><div><h3>LPGA strokes gained ${esc(ls.season)}</h3><div class="bars">${ls.sg.map(([l, v, r]) => { const w = (Math.abs(v) / lim) * 50; return `<div class="bar"><span class="lbl">${esc(l)}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${v < 0 ? 50 - w : 50}%;width:${w}%;background:${v > 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num"><b class="${v > 0 ? 'u' : ''}">${signed(v)}</b> · ${ordinal(r)}</span></div>`; }).join('')}</div></div>
-      <div><h3>LPGA season stats</h3><table class="mini-t"><thead><tr><th>Stat</th><th class="n">Value</th><th class="n">Rank</th></tr></thead><tbody>${ls.rows.map(([k, v, r]) => `<tr><td>${esc(k)}</td><td class="n"><b>${esc(v)}</b></td><td class="n">${ordinal(r)}</td></tr>`).join('')}</tbody></table></div></div>
-      <p class="hint">${esc(st.note || '')} Sources: ${(ls.urls || []).map((u, i) => `<a href="${esc(u)}" target="_blank" rel="noopener">${i ? 'ALBA' : 'LPGA.com'}</a>`).join(', ')}. As of ${esc(st.as_of || '')}.</p>`;
-  }
-  $('#status-body').innerHTML = html;
+  if (!S.final) html += `<p class="hint">This season's status refreshes on Mondays, Wednesdays and Fridays from the tours' own lists (priority lists, the LET member list and entry lists). When the season ends it stays here under its year.</p>`;
+  const box = $('#status-body'); box.innerHTML = html;
+  $('#st-year').onchange = (e) => { statusSel = { y: e.target.value, t: statusSel.t }; renderStatus(); };
+  box.querySelectorAll('[data-st]').forEach((b) => { b.onclick = () => { statusSel.t = b.dataset.st; renderStatus(); }; });
 }
 
 /* ---------- 6. live cut-line tracker ---------- */
