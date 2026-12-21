@@ -1,0 +1,38 @@
+# Entry history for the planner's "Will she get in?" badges: LET fields, Epson priority lists and fields.
+# Runs on demand and early each Monday (cheap: a few dozen requests, about two minutes).
+name: Entry data
+on:
+  workflow_dispatch:
+    inputs:
+      probe:
+        description: "Print what the Epson endpoints answer"
+        type: boolean
+        default: false
+  schedule:
+    - cron: "37 9 * * 1"
+permissions:
+  contents: write
+concurrency:
+  group: entry-data
+  cancel-in-progress: false
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: sudo apt-get install -y -q poppler-utils > /dev/null
+      - name: Fetch
+        run: python scripts/entry_history.py ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
+      - name: Commit
+        run: |
+          git config user.name "results-bot"
+          git config user.email "results-bot@users.noreply.github.com"
+          git add raw/entry 2>/dev/null || true
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Entry data $(date -u +%F) [skip ci]"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
