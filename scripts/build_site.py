@@ -199,6 +199,11 @@ payload = {"leaderboards": __import__("leaderboards").build(ROOT, events, CFG) i
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {}),
            "grass": __import__("grass").for_events(rows("events.csv")), "maps": __import__("hole_maps").for_page(ROOT, rows("events.csv"), rows("holes.csv"), rows("rounds.csv"))}
+# the planner's "Will she get in?" badges: her status on each tour against how deep 2026 fields went
+try:
+    payload["entry"] = __import__("entry_odds").compute(ROOT, payload.get("planner"))
+except Exception as _ex:   # noqa: BLE001
+    print(f"entry odds: skipped ({_ex})"); payload["entry"] = None
 # "Updated" moves only when the content does, so a run with nothing new rebuilds an identical page (and skips deploying)
 import hashlib
 _stamp_p = os.path.join(ROOT, "data", "build_stamp.json")

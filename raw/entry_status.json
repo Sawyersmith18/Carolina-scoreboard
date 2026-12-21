@@ -1,0 +1,30 @@
+{
+ "_about": "Her 2027 status on each tour, for the season planner's entry badges (scripts/entry_odds.py). Update when a new priority list or category list comes out. Routes: exempt (in every open field), list (a number on a priority list), cat16 (LET Q-School Category 16), lq (LPGA local / Monday qualifying only), qualifier (open qualifying), open (open entry), none (no way in).",
+ "who": "Carolina López-Chacarra",
+ "as_of": "2026-12-21",
+ "tours": {
+  "LET": {
+   "route": "exempt",
+   "text": "Exempt for 2027 as a 2026 LET winner (Hulencourt Women's Open)."
+  },
+  "Epson": {
+   "route": "list",
+   "n": 128,
+   "cat": "C",
+   "cat_rank": 49,
+   "cat_size": 73,
+   "list": "2027-draft",
+   "list_date": "2026-11-30",
+   "final_list": "2027-01-18",
+   "text": "No. 128 on the 2027 Epson Tour priority list (draft of Nov 30), Category C (Q-Series Final Qualifying finishers), 49th of 73. The final list comes out on January 18.",
+   "reshuffle": "Reshuffles re-rank players by points earned this season, and those with points move up into Categories G and I, ahead of Category C. In 2026 she went from No. 86 in January to No. 94 by late August, so a quiet start can push her number down while good early finishes push it up."
+  },
+  "LPGA": {
+   "route": "lq",
+   "text": "No 2027 LPGA status after missing the cut at Q-Series Final Qualifying. LPGA starts come through local (Monday) qualifying, sponsor invitations or a major's own criteria."
+  },
+  "USWOQ": {
+   "route": "qualifier"
+  }
+ }
+}

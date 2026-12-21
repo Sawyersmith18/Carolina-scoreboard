@@ -1,5 +1,6 @@
 # Entry history for the planner's "Will she get in?" badges: LET fields, Epson priority lists and fields.
-# Runs on demand and early each Monday (cheap: a few dozen requests, about two minutes).
+# Runs on demand and Monday/Wednesday/Friday mornings (cheap: a few dozen requests, about two minutes).
+# When a player's status changes it republishes Carolina's dashboard; Caroline's picks it up at her next build.
 name: Entry data
 on:
   workflow_dispatch:
@@ -8,10 +9,12 @@ on:
         description: "Print what the Epson endpoints answer"
         type: boolean
         default: false
+
   schedule:
-    - cron: "37 9 * * 1"
+    - cron: "37 9 * * 1,3,5"   # Mon/Wed/Fri: new priority lists, entry lists and reserve moves
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: entry-data
   cancel-in-progress: false
@@ -27,12 +30,15 @@ jobs:
       - name: Tools
         run: sudo apt-get install -y -q poppler-utils > /dev/null
       - name: Fetch
-        run: python scripts/entry_history.py ${{ hashFiles('raw/entry/let_fields_2026.json') != '' && '--skip-let' || '' }} ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
+        run: python scripts/entry_history.py ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
       - name: Commit
         run: |
           git config user.name "results-bot"
           git config user.email "results-bot@users.noreply.github.com"
-          git add raw/entry 2>/dev/null || true
+          git add raw/entry scripts/entry_depth.json scripts/entry_live.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "No changes"; exit 0; fi
           git commit -m "Entry data $(date -u +%F) [skip ci]"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then gh workflow run publish-dashboard-ui.yml --ref main || true; fi
+        env:
+          GH_TOKEN: ${{ github.token }}

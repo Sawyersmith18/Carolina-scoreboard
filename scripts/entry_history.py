@@ -7,7 +7,10 @@ Collects what decides how deep a field goes, so scripts/entry_odds.py can turn a
      and every 2026 Epson field, so each field's depth can be read as "everyone down to No. X got in".
 Run in GitHub Actions (the tour sites are not reachable from every machine):
   python scripts/entry_history.py [--probe]
---probe prints what the Epson endpoints answer, to find the results feed."""
+--probe prints what the Epson endpoints answer, to find the results feed.
+--summarize only rebuilds scripts/entry_depth.json (the small summary the dashboards read) from raw/entry/.
+--live only refreshes scripts/entry_live.json: the newest Epson priority list (her number and category), her LET
+exemption category, Order of Merit place and entry status at each LET event."""
 import argparse, gzip, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from common import ROOT, RAW, get_json, get_text, load_json, log
 
@@ -130,6 +133,11 @@ def epson_fields(year=2026):
 
 
 def probe():
+    try:
+        for ev in lpga_field_names("2026-11-12"):
+            log(f"PROBE ESPN LPGA {ev['date']} {ev['name']}: {len(ev['names'])} names, e.g. {ev['names'][:4]}")
+    except Exception as ex:   # noqa: BLE001
+        log(f"PROBE ESPN LPGA: {ex}")
     tries = [f"{EPSON}/-/statistics/tournamentSelect?year=2026",
              f"{EPSON}/-/tournaments/schedule?year=2026",
              f"{EPSON}/-/tournaments/list?year=2026",
@@ -146,22 +154,198 @@ def probe():
         time.sleep(PAUSE)
 
 
+# ---------------------------------------------------------------- summary for the build (scripts/entry_depth.json)
+def nkey(n):
+    import unicodedata
+    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"\((a|am)\)", " ", n)
+    t = re.sub(r"[^a-z ]", " ", t).split()
+    return f"{t[0][0]} {t[-1]}" if len(t) > 1 else " ".join(t)
+
+
+def summarize():
+    """How deep each 2026 field went: LET into Q-School Category 16, Epson down the January priority list."""
+    out = {"note": "Built by scripts/entry_history.py --summarize from raw/entry/. LET: how far into Q-School Category 16 (2025 Q-School 21-50, in finishing order) each 2026 field went. Epson: how far down the January 2026 priority list each 2026 field went (90th percentile of the list numbers of the players who teed up)."}
+    qs_path = os.path.join(RAW, "field", "2025-let-qschool.json.gz")
+    lf = load_json(os.path.join("entry", "let_fields_2026.json"), None)
+    if lf and os.path.exists(qs_path):
+        with gzip.open(qs_path, "rt", encoding="utf-8") as g: qs = json.load(g)
+        pn = lambda p: int(re.sub(r"\D", "", str(p.get("pos") or "999")) or 999)
+        back = lambda p: [p["rounds"][k]["score"] for k in sorted(p["rounds"], key=int)][::-1]
+        c16 = [nkey(p["name"]) for p in sorted((p for p in qs["players"] if 21 <= pn(p) <= 50), key=lambda p: (pn(p), back(p)))]
+        c12 = {nkey(p["name"]) for p in qs["players"] if pn(p) <= 20}
+        ev = []
+        for e in sorted(lf["events"].values(), key=lambda e: e["d"]):
+            ks = {nkey(n) for n in e["names"]}
+            ranks = [i + 1 for i, k in enumerate(c16) if k in ks]
+            ev.append({"ev": e["ev"], "d": e["d"], "starters": len(e["names"]), "c16_in": len(ranks), "c16_deepest": max(ranks) if ranks else 0,
+                       "c16_ranks": ranks, "c12_in": sum(1 for k in c12 if k in ks)})
+        out["let_2026"] = {"c16_size": len(c16), "c12_size": len(c12), "events": ev}
+    el = load_json(os.path.join("entry", "epson_priority_lists.json"), None)
+    ef = load_json(os.path.join("entry", "epson_fields_2026.json"), None)
+    if el and ef and el.get("2026-start"):
+        jan = {nkey(p["name"]): p for p in el["2026-start"]["players"]}
+        ev = []
+        for code, e in ef["events"].items():
+            ns = sorted(jan[k]["n"] for k in map(nkey, e["names"]) if k in jan)
+            if not ns: continue
+            ev.append({"ev": e["ev"], "dates": e["dates"], "code": code, "starters": len(e["names"]), "p90": ns[int(0.9 * (len(ns) - 1))],
+                       "c_in": sum(1 for k in map(nkey, e["names"]) if k in jan and jan[k]["cat"] == "C"), "off_list": sum(1 for k in map(nkey, e["names"]) if k not in jan)})
+        cats = lambda rows: {c: sum(1 for r in rows if r["cat"] == c) for c in sorted({r["cat"] for r in rows if r["cat"]})}
+        out["epson_2026"] = {"events": ev, "list_sizes": {k: len(v["players"]) for k, v in el.items()}, "categories": {k: cats(v["players"]) for k, v in el.items()},
+                             "urls": {k: v["url"] for k, v in el.items()}}
+        out["epson_lists"] = {k: {nkey(p["name"]): [p["n"], p["cat"]] for p in v["players"]} for k, v in el.items()}
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry_depth.json")
+    with open(path, "w", encoding="utf-8") as f: json.dump(out, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    log(f"entry: wrote scripts/entry_depth.json ({len(out.get('let_2026', {}).get('events', []))} LET, {len(out.get('epson_2026', {}).get('events', []))} Epson events)")
+
+
+def words_of(s):
+    return {w for w in re.sub(r"[^a-z ]", " ", (s or "").lower()).split() if len(w) > 3 and w not in ("lpga", "championship", "classic", "open", "presented", "women")}
+
+
+def _plan_events():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "planner_2027.json"), encoding="utf-8") as f: return json.load(f)["events"]
+    except (FileNotFoundError, ValueError, KeyError):
+        return []
+
+
+# ---------------------------------------------------------------- live status (scripts/entry_live.json), refreshed every run
+TRACK = [{"who": "Carolina López-Chacarra", "let": "912803", "epson": "Carolina Chacarra"},
+         {"who": "Caroline Smith", "let": "913275", "epson": "Caroline Smith"}]
+LIVE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry_live.json")
+
+
+def newest_epson_list(year):
+    """The newest priority list the Epson Tour links from its players page: (url, label)."""
+    html = get_text(f"{EPSON}/players", tries=2)
+    paths = sorted(set(re.findall(r"/-/media/files/[^\"'\s>]*?priority-list[^\"'\s>]*?\.pdf", html, re.I)))
+    def rank(u):
+        y = re.search(r"/(20\d\d)/", u); v = re.search(r"_v(\d+)", u); d = re.search(r"(\d\d)-(\d\d)-(\d\d)\.pdf$", u)
+        return (int(y.group(1)) if y else 0, int(v.group(1)) if v else -1, d.groups() if d else ())
+    paths = [u for u in paths if rank(u)[0] >= year] or paths
+    if not paths: return None, None
+    u = max(paths, key=rank)
+    return EPSON + u if u.startswith("/") else u, os.path.basename(u)
+
+
+ESPN_SB = "https://site.api.espn.com/apis/site/v2/sports/golf/lpga/scoreboard"
+
+
+def lpga_field_names(day_iso):
+    """Players in the LPGA field of the event starting around this date (ESPN posts the field before play)."""
+    js = get_json(f"{ESPN_SB}?dates={day_iso.replace('-', '')}", tries=2)
+    out = []
+    for ev in js.get("events") or []:
+        names = [((c.get("athlete") or {}).get("displayName") or "") for comp in ev.get("competitions") or [] for c in comp.get("competitors") or []]
+        out.append({"name": ev.get("name"), "date": (ev.get("date") or "")[:10], "names": [n for n in names if n]})
+    return out
+
+
+def live_status():
+    old = {}
+    try: old = json.load(open(LIVE, encoding="utf-8"))
+    except (FileNotFoundError, ValueError): pass   # noqa: E701
+    from datetime import date
+    today = date.today(); season = today.year + (1 if today.month == 12 else 0)
+    out = {"checked": today.isoformat(), "season": season, "epson": old.get("epson") or {}, "epson_history": old.get("epson_history") or {},
+           "let": old.get("let") or {}, "let_history": old.get("let_history") or {}}
+    # Epson: the newest list and where each tracked player sits on it
+    try:
+        url, label = newest_epson_list(season)
+        if url and url != (out["epson"] or {}).get("url"):
+            txt = pdf_text(url); rows = parse_priority_list(txt)
+            when = re.search(r"([A-Z]{3})[-/](\d\d)[-/](20\d\d)|(\d\d)/([A-Z]{3})/(20\d\d)", txt)
+            stamp = "-".join(x for x in (when.groups() if when else ()) if x)
+            by = {nkey(r["name"]): r for r in rows}
+            pls = {}
+            for t in TRACK:
+                r = by.get(nkey(t["epson"]))
+                if not r: continue
+                same = [x["n"] for x in rows if x["cat"] == r["cat"]]   # numbers run on within a category, so a row the PDF text garbles doesn't shift her place
+                pls[t["who"]] = {"n": r["n"], "cat": r["cat"], "cat_rank": r["n"] - min(same) + 1, "cat_size": max(same) - min(same) + 1}
+                h = out["epson_history"].setdefault(t["who"], [])
+                if not h or h[-1]["url"] != url: h.append({"url": url, "label": label, "stamp": stamp, "seen": today.isoformat(), **pls[t["who"]]})
+            out["epson"] = {"url": url, "label": label, "stamp": stamp, "seen": today.isoformat(), "players": pls, "size": len(rows)}
+            log(f"entry live: Epson list {label} ({stamp}): " + ", ".join(f"{k} No. {v['n']} ({v['cat']})" for k, v in pls.items()))
+        else:
+            log(f"entry live: Epson list unchanged ({label})")
+    except Exception as ex:   # noqa: BLE001
+        log(f"entry live: Epson list not readable ({ex})")
+    time.sleep(PAUSE)
+    # LET: exemption category from the member list; entries and Order of Merit from each player's season feed
+    try:
+        mem = {p.get("REFNO"): p for p in ((get_json(f"{OCS}/profiles/index_LET", tries=2, referer="https://ladieseuropeantour.com/players").get("MEMBERS") or {}).get("PLAYER") or [])}
+    except Exception as ex:   # noqa: BLE001
+        mem = {}; log(f"entry live: LET member list not readable ({ex})")
+    for t in TRACK:
+        mid = t["let"]; rec = dict(out["let"].get(mid) or {}); m = mem.get(mid)
+        if m:
+            rec["category"] = (m.get("EXEMPT_DESC") or "").strip() or None
+            h = out["let_history"].setdefault(t["who"], [])
+            if rec["category"] and (not h or h[-1]["category"] != rec["category"]): h.append({"category": rec["category"], "seen": today.isoformat()})
+        entries, oom = [], None
+        for yr in sorted({today.year, season}):
+            try:
+                f = get_json(f"{OCS}/{yr}/{yr}-players-{mid}", tries=2, referer="https://ladieseuropeantour.com/")
+            except Exception:   # noqa: BLE001
+                continue
+            for e in ((f.get("tourns") or {}).get("tourn_details") or []):
+                if isinstance(e, dict) and e.get("tourn_code"):
+                    entries.append({k: e.get(k) for k in ("tourn_code", "tourn_name", "tourn_start", "entry_code", "entry_text", "result_found", "final_pos")})
+            for o in (((f.get("ooms") or {}).get("tourn_details")) or []):
+                if isinstance(o, dict) and o.get("tour") == "LET" and str(yr) == str(season): oom = {"name": o.get("oom_name"), "pos": o.get("pos"), "points": o.get("points"), "cash": o.get("cash")}
+            time.sleep(PAUSE)
+        rec.update({"who": t["who"], "entries": entries, "oom": oom, "checked": today.isoformat()})
+        out["let"][mid] = rec
+        log(f"entry live: LET {t['who']}: {rec.get('category')}; {len(entries)} entries" + (f"; Order of Merit {oom['pos']}" if oom else ""))
+    # LPGA: the posted field of each event in the next ten days (a qualifier or an invitation puts her in it)
+    from datetime import timedelta
+    pl = _plan_events()
+    soon = [e for e in pl if e["tour"] == "LPGA" and today <= date.fromisoformat(e["d"]) <= today + timedelta(days=10)]
+    out["lpga_fields"] = {}
+    for e in soon:
+        try:
+            evs = lpga_field_names(e["d"])
+        except Exception as ex:   # noqa: BLE001
+            log(f"entry live: LPGA field for {e['ev']} not readable ({ex})"); continue
+        best = max(evs, key=lambda x: len(words_of(x["name"]) & words_of(e["ev"])), default=None)
+        if best and best["names"]:
+            ks = {nkey(n) for n in best["names"]}
+            out["lpga_fields"][e["key"]] = {"n": len(best["names"]), "espn_name": best["name"], "checked": today.isoformat(),
+                                            "in": {t["who"]: nkey(t["epson"]) in ks or nkey(t["who"]) in ks for t in TRACK}}
+            log(f"entry live: LPGA {e['ev']}: field of {len(best['names'])}; " + ", ".join(f"{k} {'in' if v else 'not in'}" for k, v in out["lpga_fields"][e["key"]]["in"].items()))
+        time.sleep(PAUSE)
+    with open(LIVE, "w", encoding="utf-8") as f: json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True)
+
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--probe", action="store_true")
-    ap.add_argument("--skip-let", action="store_true", help="keep the stored LET fields")
+    ap.add_argument("--summarize", action="store_true", help="only rebuild scripts/entry_depth.json")
+    ap.add_argument("--live", action="store_true", help="only refresh scripts/entry_live.json (the players' current status)")
+    ap.add_argument("--history", action="store_true", help="fetch the 2026 history again (otherwise only what is missing)")
     a = ap.parse_args()
+    if a.summarize: summarize(); return
+    if a.live: live_status(); return
     if a.probe: probe()
-    if not a.skip_let:
+    have = lambda n: os.path.exists(os.path.join(OUT, n))
+    if a.history or not have("let_fields_2026.json"):
         lf = let_fields(2026)
         if sum(1 for e in lf["events"].values() if e["names"]) >= 5: save("let_fields_2026.json", lf)
-    el = epson_lists()
-    if el: save("epson_priority_lists.json", el)
-    try:
-        ef = epson_fields(2026)
-        if sum(1 for e in ef["events"].values() if e["names"]) >= 5: save("epson_fields_2026.json", ef)
-    except Exception as ex:   # noqa: BLE001
-        log(f"entry: Epson fields not readable ({ex})")
+    if a.history or not have("epson_priority_lists.json"):
+        el = epson_lists()
+        if el: save("epson_priority_lists.json", el)
+    if a.history or not have("epson_fields_2026.json"):
+        try:
+            ef = epson_fields(2026)
+            if sum(1 for e in ef["events"].values() if e["names"]) >= 5: save("epson_fields_2026.json", ef)
+        except Exception as ex:   # noqa: BLE001
+            log(f"entry: Epson fields not readable ({ex})")
+    summarize()
+    live_status()
 
 
 if __name__ == "__main__":

@@ -500,6 +500,27 @@ details.fold{list-style:none}
 .pl-n .sub{margin:0}
 .pl-warn{font-size:12px;color:var(--gold-ink);margin-top:2px}
 .pl-warn::before{content:"⚠ "}
+/* will she get in? */
+.pl-entry{--e:#5d5650;align-self:flex-start;margin-top:3px;padding:2px 6px;border:1px solid color-mix(in srgb,var(--e) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--e) 12%,transparent);color:var(--e);font:600 11px/1.2 var(--cond);letter-spacing:.04em;white-space:nowrap;cursor:help}
+.pl-entry.e-in,.pl-entry.e-entered{--e:light-dark(#1e7a3c,#6fd393)}
+.pl-entry.e-entered{font-weight:700}
+.pl-entry.e-reserve{--e:light-dark(#8a6100,#f1bf00)}
+.pl-entry.e-withdrawn{--e:light-dark(#6b645e,#a9a29b)}
+.pl-live{display:block;font-size:13px;margin-top:2px;color:var(--ink);font-weight:500}
+.pl-entry.e-likely{--e:light-dark(#2f7d73,#78cfc3)}
+.pl-entry.e-bubble{--e:light-dark(#8a6100,#f1bf00)}
+.pl-entry.e-unlikely,.pl-entry.e-none{--e:light-dark(#9a3b32,#f0958a)}
+.pl-entry.e-mq{--e:light-dark(#5a3b8c,#b9a1ea)}
+.pl-entry.e-criteria,.pl-entry.e-qualifier,.pl-entry.e-points{--e:light-dark(#3d5a80,#9fb9da)}
+.pl-why{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.35}
+.pl-alt{font-size:12px;margin-top:2px;color:var(--ink)}
+.pl-alt::before{content:"↳ "}
+.pl-strip{border:1px solid var(--rule);border-radius:6px;padding:8px 12px;margin:0 0 14px}
+.pl-strip summary{cursor:pointer;font:600 14px/1.3 var(--cond);letter-spacing:.04em;text-transform:uppercase}
+.pl-strip ul{list-style:none;margin:8px 0 6px;padding:0;display:grid;gap:8px}
+.pl-strip li{font-size:14px;line-height:1.4}
+.pl-strip li .pl-tour{margin-right:4px}
+.pl-exp{margin:4px 0;font-size:14px}
 .pl-st{min-height:34px;font-size:14px;padding:4px 6px}
 .pl-del{width:30px;height:30px;border:0;background:transparent;color:var(--muted);font-size:20px;line-height:1;cursor:pointer;border-radius:4px}
 .pl-del:hover{color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}

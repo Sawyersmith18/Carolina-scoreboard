@@ -1,0 +1,131 @@
+{
+ "checked": "2026-12-21",
+ "epson": {
+  "label": "2027_epson-tour_priority-list_v00_start-of-season_draft.pdf",
+  "players": {
+   "Carolina López-Chacarra": {
+    "cat": "C",
+    "cat_rank": 49,
+    "cat_size": 73,
+    "n": 128
+   }
+  },
+  "seen": "2026-12-21",
+  "size": 291,
+  "stamp": "NOV-30-2026",
+  "url": "https://www.epsontour.com/-/media/files/epson-tour/priority-list/2027/2027_epson-tour_priority-list_v00_start-of-season_draft.pdf"
+ },
+ "epson_history": {
+  "Carolina López-Chacarra": [
+   {
+    "cat": "C",
+    "cat_rank": 49,
+    "cat_size": 73,
+    "label": "2027_epson-tour_priority-list_v00_start-of-season_draft.pdf",
+    "n": 128,
+    "seen": "2026-12-21",
+    "stamp": "NOV-30-2026",
+    "url": "https://www.epsontour.com/-/media/files/epson-tour/priority-list/2027/2027_epson-tour_priority-list_v00_start-of-season_draft.pdf"
+   }
+  ]
+ },
+ "let": {
+  "912803": {
+   "category": "3: Current Season Wins",
+   "checked": "2026-12-21",
+   "entries": [
+    {
+     "entry_code": "E",
+     "entry_text": "Entered for tournament",
+     "final_pos": "29=",
+     "result_found": "Y",
+     "tourn_code": "2016",
+     "tourn_name": "PIF Saudi Ladies International",
+     "tourn_start": "11/02/26"
+    },
+    {
+     "entry_code": "W",
+     "entry_text": "Withdrawn",
+     "final_pos": null,
+     "result_found": null,
+     "tourn_code": "2022",
+     "tourn_name": "Women's Australian Open",
+     "tourn_start": "12/03/26"
+    },
+    {
+     "entry_code": "E",
+     "entry_text": "Entered for tournament",
+     "final_pos": "1",
+     "result_found": "Y",
+     "tourn_code": "2024",
+     "tourn_name": "Hulencourt Women's Open",
+     "tourn_start": "02/07/26"
+    },
+    {
+     "entry_code": "E",
+     "entry_text": "Entered for tournament",
+     "final_pos": "66=",
+     "result_found": "Y",
+     "tourn_code": "1913",
+     "tourn_name": "ISPS HANDA Scottish Open",
+     "tourn_start": "23/07/26"
+    },
+    {
+     "entry_code": "E",
+     "entry_text": "Entered for tournament",
+     "final_pos": "113=",
+     "result_found": "Y",
+     "tourn_code": "1912",
+     "tourn_name": "AIG Women's Open",
+     "tourn_start": "30/07/26"
+    },
+    {
+     "entry_code": "W",
+     "entry_text": "Withdrawn",
+     "final_pos": null,
+     "result_found": null,
+     "tourn_code": "2014",
+     "tourn_name": "PIF London Championship",
+     "tourn_start": "06/08/26"
+    }
+   ],
+   "oom": null,
+   "who": "Carolina López-Chacarra"
+  },
+  "913275": {
+   "checked": "2026-12-21",
+   "entries": [
+    {
+     "entry_code": "E",
+     "entry_text": "Entered for tournament",
+     "final_pos": "3=",
+     "result_found": "Y",
+     "tourn_code": "QE24",
+     "tourn_name": "PQ Samanah - Lalla Aicha QS",
+     "tourn_start": "10/12/26"
+    },
+    {
+     "entry_code": "Q",
+     "entry_text": "Entered (qualifier played)",
+     "final_pos": "27=",
+     "result_found": "Y",
+     "tourn_code": "QB24",
+     "tourn_name": "Lalla Aicha Q School FS",
+     "tourn_start": "16/12/26"
+    }
+   ],
+   "oom": null,
+   "who": "Caroline Smith"
+  }
+ },
+ "let_history": {
+  "Carolina López-Chacarra": [
+   {
+    "category": "3: Current Season Wins",
+    "seen": "2026-12-21"
+   }
+  ]
+ },
+ "lpga_fields": {},
+ "season": 2027
+}
