@@ -871,3 +871,9 @@ table.bh td:first-child{min-width:160px}
 .grass-detail tr[data-course]{cursor:pointer}
 .grass-detail tr[data-course]:hover b{text-decoration:underline}
 .grass-detail td{vertical-align:top}
+
+.h2h-min{display:flex;flex-direction:column;gap:4px}
+.h2h-min .cap{font:500 11px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.h2h-min .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.h2h-min .or{font-size:13px;color:var(--muted)}
+.scbar.sp .h2h-min input[type=number]{width:4.4em;text-align:right;font-variant-numeric:tabular-nums}
