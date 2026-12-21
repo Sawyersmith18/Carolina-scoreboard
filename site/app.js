@@ -2,10 +2,11 @@
    Data: window.CC_DATA (scripts/build_site.py). Map: window.CC_GEO (world-atlas + us-atlas).
    Every widget reads the same filtered set: era · year · month · tournament text. */
 {
-const D = window.CC_DATA, G = window.CC_GEO;
+let D = window.CC_DATA, G = window.CC_GEO;
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ERAS = ['Pro tours', 'College', 'Amateur', 'Junior', 'National team'];
+let activeEras=ERAS;
 const EK = { 'Pro tours': 'pro', College: 'col', Amateur: 'ama', Junior: 'jun', 'National team': 'nat' };
 const col = (era) => `var(--era-${EK[era] || 'ama'})`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -13,15 +14,15 @@ const pD = d3.utcParse('%Y-%m-%d'), fD = d3.utcFormat('%b %-d, %Y'), fMY = d3.ut
 const tp = (v) => (v == null || v === '' ? '' : +v === 0 ? 'E' : +v > 0 ? '+' + v : '−' + Math.abs(+v));
 const uCls = (v) => (v != null && v !== '' && +v < 0 ? 'u' : '');
 const fmtN = d3.format(',');
-const byId = new Map(D.events.map((e) => [e.id, e]));
-const roundsBy = d3.group(D.rounds, (r) => r.id);
+let byId = new Map(D.events.map((e) => [e.id, e]));
+let roundsBy = d3.group(D.rounds, (r) => r.id);
 const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
 const ISO_NAME = { 826: 'United Kingdom' };
 const indiv = (r) => !r.team;
 const hasCard = (e) => e.lvl === 'Hole-by-hole' && (roundsBy.get(e.id) || []).some((r) => r.s);
 
 /* ---------------- filters ---------------- */
-const F = { era: 'All', year: 'All', month: 'All', q: '', tq: [] };   // tq: picked tournaments {k: 'ev', v: name} and search words {k: 'text', v}
+let F = { era: 'All', year: 'All', month: 'All', q: '', tq: [] };   // tq: picked tournaments {k: 'ev', v: name} and search words {k: 'text', v}
 const qHay = (e) => `${e.ev} ${e.course} ${e.loc} ${e.tour}`.toLowerCase();
 const qMatch = (e) => !F.tq.length || F.tq.some((x) => (x.k === 'ev' ? e.ev === x.v : x.k === 'course' ? e.course === x.v : qHay(e).includes(x.v)));
 let cur = { ev: [], rs: [], ms: [] };
@@ -40,7 +41,7 @@ const matchesFilter = (e, ignoreEra) =>
 
 function initFilters() {
   const chips = $('#era-chips');
-  chips.innerHTML = ['All', ...ERAS].map((e) => `<button class="chip" type="button" data-era="${esc(e)}" aria-pressed="${e === 'All'}">${e === 'All' ? '' : `<i style="background:${col(e)}"></i>`}${esc(e === 'All' ? 'All eras' : e)}</button>`).join('');
+  chips.innerHTML = ['All', ...activeEras].map((e) => `<button class="chip" type="button" data-era="${esc(e)}" aria-pressed="${e === 'All'}">${e === 'All' ? '' : `<i style="background:${col(e)}"></i>`}${esc(e === 'All' ? 'All eras' : e)}</button>`).join('');
   chips.addEventListener('click', (ev) => { const b = ev.target.closest('button'); if (b) toggleEra(b.dataset.era); });
   const years = [...new Set(D.events.map((e) => e.d.slice(0, 4)))].sort().reverse();
   $('#f-year').innerHTML = '<option value="All">All</option>' + years.map((y) => `<option>${y}</option>`).join('');
@@ -127,7 +128,7 @@ function initTQ() {
 function setEra(era) { F.era = era === 'All' ? 'All' : [era]; eraChips(); render(); }
 function toggleEra(era) {
   if (era === 'All') F.era = 'All';
-  else { const on = F.era === 'All' ? [] : F.era.slice(); const i = on.indexOf(era); if (i >= 0) on.splice(i, 1); else on.push(era); F.era = !on.length || on.length === ERAS.length ? 'All' : ERAS.filter((x) => on.includes(x)); }
+  else { const on = F.era === 'All' ? [] : F.era.slice(); const i = on.indexOf(era); if (i >= 0) on.splice(i, 1); else on.push(era); F.era = !on.length || on.length === activeEras.length ? 'All' : activeEras.filter((x) => on.includes(x)); }
   eraChips(); render();
 }
 function eraChips() { document.querySelectorAll('#era-chips .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.era === 'All' ? F.era === 'All' : F.era !== 'All' && F.era.includes(b.dataset.era)))); }
@@ -183,7 +184,7 @@ function renderPlates() {
 
 /* ---------------- shared chart helpers ---------------- */
 function legend(el, extra = '') {
-  el.innerHTML = ERAS.filter((e) => cur.ev.some((x) => x.era === e)).map((e) => `<span><i style="background:${col(e)}"></i>${esc(e)}</span>`).join('') + extra;
+  el.innerHTML = activeEras.filter((e) => cur.ev.some((x) => x.era === e)).map((e) => `<span><i style="background:${col(e)}"></i>${esc(e)}</span>`).join('') + extra;
 }
 function tipShow(fig, ev, html) {
   let t = fig.querySelector('.tip');
@@ -316,6 +317,7 @@ function courseGroups(ev, project) {
   }).filter(Boolean);
 }
 function drawMap() {
+  ['world','europe','asia','us'].forEach(k=>$('#mv-'+k).setAttribute('aria-pressed',String(mapView===k)));
   const fig = $('#fig-map');
   const W = fig.clientWidth, H = fig.clientHeight || 340;
   const ev = cur.ev.filter(inView);
@@ -515,7 +517,7 @@ function renderScorecard() {
     (nt ? `<div class="wxline"><b>Note</b> ${esc(nt.text)}${nt.url ? ` (<a href="${esc(nt.url)}" target="_blank" rel="noopener">${esc(nt.src)}</a>)` : ''}</div>` : '') +
     (rs.some((r) => r.fw || r.gi || r.pu) ? '<div class="wxline"><b>Shot detail</b> Fairway and green rows: ● hit, ○ missed. Shot-by-shot tracking (ShotLink-style) is not published for her events; these per-hole stats are the finest level available.</div>' : '');
   meta.innerHTML = extra + `<b>${esc(e.ev)}</b> · ${esc([e.course, e.loc].filter(Boolean).join(' · '))} · finish <b>${esc(e.pos || '—')}</b>${e.note ? ' · ' + esc(e.note) : ''} · source: ${/^https?:/.test(e.url || '') ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(rs[0].src || e.src)}</a>` : esc(rs[0].src || e.src)}`;
-  const hasP = rs.some((r) => r.putts != null), hasSG = rs.some((r) => r.sg_total != null);
+  const hasP = rs.some((r) => r.putts != null || r.gir != null || r.fairways != null), hasSG = rs.some((r) => r.sg_total != null);
   const head = ['Round', 'Score', 'To par', 'Birdies+', 'Bogeys+'].concat(hasP ? ['Putts', 'Greens', 'Fairways'] : []).concat(hasSG ? ['SG total', 'SG tee', 'SG approach', 'SG short game', 'SG putting'] : []);
   const sg = (v) => (v == null ? '—' : `<span class="${uCls(-v)}">${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(2)}</span>`);
   st.innerHTML = `<table class="stack"><thead><tr>${head.map((h, i) => `<th class="${i ? 'n' : ''}">${h}</th>`).join('')}</tr></thead><tbody>` + rs.map((r) => {
@@ -540,7 +542,7 @@ function renderMatches() {
 let sortK = 'd', sortDir = -1;
 function renderTabs() {
   const base = D.events.filter((e) => matchesFilter(e, true));
-  $('#res-tabs').innerHTML = ['All', ...ERAS].map((e) => `<button type="button" role="tab" data-era="${esc(e)}" aria-selected="${e === 'All' ? F.era === 'All' : F.era !== 'All' && F.era.length === 1 && F.era[0] === e}">${esc(e === 'All' ? 'All' : e)}<small>${e === 'All' ? base.length : base.filter((x) => x.era === e).length}</small></button>`).join('');
+  $('#res-tabs').innerHTML = ['All', ...activeEras].map((e) => `<button type="button" role="tab" data-era="${esc(e)}" aria-selected="${e === 'All' ? F.era === 'All' : F.era !== 'All' && F.era.length === 1 && F.era[0] === e}">${esc(e === 'All' ? 'All' : e)}<small>${e === 'All' ? base.length : base.filter((x) => x.era === e).length}</small></button>`).join('');
 }
 function renderResults() {
   const ev = cur.ev.slice().sort((a, b) => {
@@ -564,7 +566,7 @@ function renderResults() {
 
 /* ---------------- coverage ---------------- */
 function renderCoverage() {
-  const rows = ERAS.map((era) => {
+  const rows = activeEras.map((era) => {
     const es = cur.ev.filter((e) => e.era === era);
     return [era, es.length, es.filter((e) => e.lvl === 'Hole-by-hole').length, es.filter((e) => e.lvl === 'Round scores').length, es.filter((e) => e.lvl === 'Match results').length, es.filter((e) => !['Hole-by-hole', 'Round scores', 'Match results'].includes(e.lvl)).length];
   }).filter((r) => r[1] > 0);
@@ -574,6 +576,7 @@ function renderCoverage() {
 
 /* ---------------- interactions ---------------- */
 function focusEvent(e) {
+  if (curView==='practice' && !personal.analytics) $('#pg-analytics').click();
   if (hasCard(e)) {
     scSel = e.id; renderScSelect();
     $('#scorecards').scrollIntoView({ behavior: 'smooth' });
@@ -607,6 +610,14 @@ function render() {
   const ids = new Set(ev.map((e) => e.id));
   cur = { ev, rs: D.rounds.filter((r) => ids.has(r.id)), ms: D.matches.filter((m) => ids.has(m.event_id)) };
   curIds = filtOn() ? ids : null;
+  if(curView==='practice'){
+    window.Personal.filters(D,F,cur);
+    renderTabs(); renderCalendar(); drawRounds(); renderResults(); renderScSelect();
+    renderProfile(); renderScoring(); renderSplits(); renderMixSplit(); renderNextHole(); renderBestHoles(); renderRecords();
+    renderCourses(); drawMap(); renderPanel();
+    if(personal.scope==='official'){drawEvents();renderMatches();renderMoney();renderMilestones();renderTravel();}
+    return;
+  }
   $('#f-count').textContent = `Showing ${ev.length} of ${D.events.length} events`;
   if (mapSel && !ev.some((e) => (mapSel.type === 'k' ? e.ll && e.ll.join(',') === mapSel.id : inSel(e)))) mapSel = null;
   renderPlates(); renderTabs(); drawEvents(); drawRounds(); drawMap(); renderPanel(); renderScoring(); renderScSelect(); renderMatches(); renderResults(); renderCoverage(); renderWidgets(); renderWidgets2(); renderSplits(); renderField(); renderFieldWidgets(); renderDec();
@@ -772,11 +783,16 @@ const AXES = [
 function renderProfile() {
   const mine = profileOf(cur.rs), all = profileOf(D.rounds);
   const fig = $('#radar');
+  const pg=curView==='practice';
+  const note=$('#profile > .note');
+  if(!note.dataset.original)note.dataset.original=note.textContent;
+  note.textContent=pg?'The radar compares this filter with all scorecards in the selected source. Missing stats are excluded.':note.dataset.original;
+  $('#radar-tab').replaceChildren();
   if (!mine) { fig.innerHTML = '<div class="empty">No scorecards in this filter.</div>'; } else {
     const W = 460, R = 150, cx = W / 2, cy = 200, n = AXES.length;
     const ang = (i) => -Math.PI / 2 + (2 * Math.PI * i) / n;
     const nv = (a, v) => Math.max(0, Math.min(1, (v - a.dom[0]) / (a.dom[1] - a.dom[0])));
-    const pts = (p) => AXES.map((a, i) => { const r = 0.08 * R + 0.92 * R * nv(a, p[a.k]); return [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))]; });
+    const pts = (p) => AXES.map((a, i) => { const r = 0.08 * R + 0.92 * R * (p[a.k]==null?0:nv(a, p[a.k])); return [cx + r * Math.cos(ang(i)), cy + r * Math.sin(ang(i))]; });
     const poly = (p) => pts(p).map((q) => q.map((x) => x.toFixed(1)).join(',')).join(' ');
     let svg = `<svg viewBox="-80 10 ${W + 160} 385" role="img" aria-label="Stats profile radar">`;
     [0.25, 0.5, 0.75, 1].forEach((t) => { svg += `<polygon class="rg" points="${AXES.map((_, i) => [cx + t * R * Math.cos(ang(i)), cy + t * R * Math.sin(ang(i))].join(',')).join(' ')}"/>`; });
@@ -788,12 +804,12 @@ function renderProfile() {
     svg += `<polygon class="rc-all" points="${poly(all)}"/><polygon class="rc-me" points="${poly(mine)}"/>`;
     pts(mine).forEach(([x, y]) => { svg += `<circle class="rc-dot" cx="${x}" cy="${y}" r="3.5"/>`; });
     fig.innerHTML = svg + '</svg>';
-    $('#radar-tab').innerHTML = `<table class="mini-t"><thead><tr><th>Measure</th><th class="n">This filter</th><th class="n">Career</th></tr></thead><tbody>${AXES.map((a) => `<tr><td>${a.l}</td><td class="n"><b>${a.f(mine[a.k])}</b></td><td class="n">${a.f(all[a.k])}</td></tr>`).join('')}</tbody></table><p class="hint">${fmtN(mine.n)} holes from ${mine.rounds} scorecard rounds in this filter. Outer edge is better on every spoke. Par-type and closing rows are strokes to par per hole; bounce-back is a birdie or better straight after a bogey or worse.</p>`;
+    $('#radar-tab').innerHTML = `<table class="mini-t"><thead><tr><th>Measure</th><th class="n">This filter</th><th class="n">${pg?"All selected":"Career"}</th></tr></thead><tbody>${AXES.map((a) => `<tr><td>${a.l}</td><td class="n"><b>${a.f(mine[a.k])}</b></td><td class="n">${a.f(all[a.k])}</td></tr>`).join('')}</tbody></table><p class="hint">${fmtN(mine.n)} holes from ${mine.rounds} scorecard rounds in this filter. Outer edge is better on every spoke. Par-type and closing rows are strokes to par per hole; bounce-back is a birdie or better straight after a bogey or worse.</p>`;
   }
   // strokes gained and ball-striking (LET-measured rounds)
   let sgR = cur.rs.filter((r) => r.sg_total != null), scope = 'in this filter';
   let stR = cur.rs.filter((r) => r.putts != null);
-  if (!stR.length) { stR = D.rounds.filter((r) => r.putts != null); sgR = D.rounds.filter((r) => r.sg_total != null); scope = 'career (none in this filter)'; }
+  if (!pg && !stR.length) { stR = D.rounds.filter((r) => r.putts != null); sgR = D.rounds.filter((r) => r.sg_total != null); scope = 'career (none in this filter)'; }
   const sgK = [['sg_ott', 'Off the tee'], ['sg_app', 'Approach'], ['sg_arg', 'Around the green'], ['sg_putt', 'Putting'], ['sg_total', 'Total']];
   const sgv = sgK.map(([k, l]) => ({ l, v: sgR.length ? d3.mean(sgR, (r) => r[k]) : null }));
   const lim = Math.max(0.5, d3.max(sgv, (d) => Math.abs(d.v || 0))) * 1.1;
@@ -802,8 +818,8 @@ function renderProfile() {
     const w = (Math.abs(d.v) / lim) * 50;
     return `<div class="bar"><span class="lbl">${d.l}</span><span class="trk"><span class="mid"></span><span class="fil" style="left:${d.v < 0 ? 50 - w : 50}%;width:${w}%;background:${d.v > 0 ? 'var(--under)' : 'var(--ink)'}"></span></span><span class="num"><b class="${d.v > 0 ? 'u' : ''}">${signed(d.v)}</b></span></div>`;
   }).join('') + `<p class="hint">Strokes gained per round against the LET field, ${sgR.length} rounds ${scope}: ${esc(evs.join(', '))}. Right of centre is better than the field.</p>` : '<div class="empty">No strokes-gained rounds.</div>') +
-    `<div class="ministats"><div><span class="k">Putts / round</span><b>${d3.mean(stR, (r) => r.putts).toFixed(1)}</b></div><div><span class="k">Greens in reg.</span><b>${pct(d3.sum(stR, (r) => r.gir), 18 * stR.filter((r) => r.gir != null).length)}</b></div><div><span class="k">Fairways</span><b>${pct(d3.sum(stR, (r) => r.fairways || 0), d3.sum(stR, (r) => r.fairways_possible || 0))}</b></div></div>
-    <p class="hint">${stR.length} rounds with putts, greens and fairways (LET cards, including the co-sanctioned Scottish and British Opens). LPGA-only, college and amateur feeds publish hole scores but not these.</p>`;
+    `<div class="ministats"><div><span class="k">Putts / round</span>${stR.length?`<b>${d3.mean(stR, (r) => r.putts).toFixed(1)}</b>`:'<b>—</b>'}</div><div><span class="k">Greens in reg.</span><b>${pct(d3.sum(pg?cur.rs:stR, (r) => r.gir), 18 * (pg?cur.rs:stR).filter((r) => r.gir != null).length)}</b></div><div><span class="k">Fairways</span><b>${pct(d3.sum(pg?cur.rs:stR, (r) => r.fairways || 0), d3.sum(pg?cur.rs:stR, (r) => r.fairways==null?0:r.fairways_possible || 0))}</b></div></div>
+    <p class="hint">${pg?'Each stat uses only rounds where it was recorded. Strokes gained requires measured field data.':stR.length+' rounds with putts, greens and fairways (LET cards, including the co-sanctioned Scottish and British Opens). LPGA-only, college and amateur feeds publish hole scores but not these.'}</p>`;
 }
 
 /* ---------- pressure ---------- */
@@ -896,7 +912,7 @@ let courseSel = null;
 function renderCourses() {
   const g = d3.groups(cur.ev.filter((e) => e.course), (e) => e.course).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const sel = $('#course-sel');
-  if (!g.length) { sel.innerHTML = ''; $('#course-card').innerHTML = '<div class="empty">No courses in this filter.</div>'; return; }
+  if (!g.length) { $('#cmap-out')?.replaceChildren(); sel.innerHTML = ''; $('#course-card').innerHTML = '<div class="empty">No courses in this filter.</div>'; return; }
   if (!g.some(([c]) => c === courseSel)) {
     // start on the course she has the most hole-by-hole scores at (the most events breaks ties)
     const ids = new Set(cur.ev.map((e) => e.id)), byC = d3.rollup(buildHoles().filter((h) => ids.has(h.id)), (v) => v.length, (h) => h.e.course);
@@ -1086,7 +1102,7 @@ function drawField() {
   const by = d3.rollups(ev, (v) => ({ n: v.length, med: d3.median(v, pct), big: v.filter((e) => e.field >= 100).length }), (e) => e.era);
   const noField = cur.ev.filter((e) => e.pn && !e.field).length;
   const nCut = ev.filter((e) => e.cut36).length;
-  $('#field-sum').innerHTML = (nCut ? `<p class="hint" style="grid-column:1/-1">Open circles are missed cuts, placed by where she stood after 36 holes (${nCut} in this filter).</p>` : '') + (noField ? `<p class="hint" style="grid-column:1/-1">${noField} events with a finish but no field size are left out.</p>` : '') + by.sort((a, b) => ERAS.indexOf(a[0]) - ERAS.indexOf(b[0])).map(([k, v]) => `<div><span class="k"><i class="dot" style="background:${col(k)}"></i>${esc(k)}</span><b>${Math.round(v.med)}%</b><span class="s">median share beaten · ${v.n} events</span></div>`).join('');
+  $('#field-sum').innerHTML = (nCut ? `<p class="hint" style="grid-column:1/-1">Open circles are missed cuts, placed by where she stood after 36 holes (${nCut} in this filter).</p>` : '') + (noField ? `<p class="hint" style="grid-column:1/-1">${noField} events with a finish but no field size are left out.</p>` : '') + by.sort((a, b) => activeEras.indexOf(a[0]) - activeEras.indexOf(b[0])).map(([k, v]) => `<div><span class="k"><i class="dot" style="background:${col(k)}"></i>${esc(k)}</span><b>${Math.round(v.med)}%</b><span class="s">median share beaten · ${v.n} events</span></div>`).join('');
 }
 
 /* ---------- 7. tour status & LPGA season stats ---------- */
@@ -1331,7 +1347,7 @@ function buildHoles() {
 const DIMS = {
   par: { label: 'Hole par', f: (h) => `Par ${h.par}`, order: ['Par 3', 'Par 4', 'Par 5'] },
   hlen: { label: 'Hole length (for its par)', f: (h) => { if (!h.yd) return 'Yardage not published'; const c = LEN_CUT[h.par]; if (!c) return 'Other'; return h.yd < c[0] ? `Short (par ${h.par} < ${c[0]})` : h.yd < c[1] ? `Medium` : `Long (par ${h.par} ${c[1]}+)`; } },
-  tier: { label: 'Tour / level', f: (h) => TIER_LABEL[TIER_OF(h.e)], order: Object.values(TIER_LABEL) },
+  tier: { label: 'Tour / level', f: (h) => h.e.personal ? h.e.era : TIER_LABEL[TIER_OF(h.e)], order: Object.values(TIER_LABEL) },
   turf: { label: 'Turf (estimated)', f: (h) => TURF_LABEL[(M && M.turf_by_event[h.id]) || 'cool'], order: Object.values(TURF_LABEL) },
   round: { label: 'Round of the event', f: (h) => `Round ${h.rn}` },
   stretch: { label: 'Hole number', f: (h) => { const a = Math.floor((h.hole - 1) / 3) * 3 + 1; return `Holes ${a}–${a + 2}`; } },
@@ -2400,7 +2416,7 @@ const VIEWS = {
   predict: ['predict', 'simfield', 'danger', 'fit', 'finder'],
   cards: ['scorecards'],
   plan: ['planner'],
-  about: ['team', 'coverage', 'next', 'rolexsave'],
+  about: ['dashboard-settings', 'team', 'coverage', 'next', 'rolexsave'],
 };
 if (!(D.planner && D.planner.events)) { delete VIEWS.plan; ['planner'].forEach((id) => { const s_ = document.getElementById(id); if (s_) s_.remove(); }); const b_ = document.querySelector('.viewtabs [data-view="plan"]'); if (b_) b_.remove(); }
 if (!(D.skill && D.skill.partners)) { VIEWS.field = VIEWS.field.filter((x) => x !== 'partners'); const ps = document.getElementById('partners'); if (ps) ps.remove(); }
@@ -2408,6 +2424,10 @@ const viewOf = (id) => Object.keys(VIEWS).find((k) => VIEWS[k].includes(id)) || 
 let curView = 'overview';
 function showTab(t, keepScroll) {
   if (t === 'career') t = 'overview';
+  if (t === 'practice' && !VIEWS.practice) t='about';
+  const leaving = curView === 'practice' && t !== 'practice';
+  if (leaving) restoreOfficial();
+  if (t === 'practice' && curView !== t) loadPersonal();
   const riv = t === 'riv';
   curView = t;
   document.querySelectorAll('body > section.hero, body > nav.rail, body > main, body > footer').forEach((el) => { el.hidden = riv; });
@@ -2417,8 +2437,10 @@ function showTab(t, keepScroll) {
     document.querySelectorAll('main > section.sec').forEach((sec) => { sec.hidden = !order.includes(sec.id); sec.style.order = order.indexOf(sec.id); });
   }
   $('#rivalry').hidden = !riv;
-  { const ri = document.querySelector('.rail-in'); if (ri) ri.style.display = t === 'plan' ? 'none' : ''; }   // the era/year filters don't apply to the planner
+  { const ri = document.querySelector('.rail-in'); if (ri) ri.style.display = (t === 'plan' || t === 'practice') ? 'none' : ''; }   // the era/year filters don't apply to the planner
   document.querySelectorAll('.viewtabs [data-view]').forEach((b) => b.setAttribute('aria-selected', b.dataset.view === t));
+  if (leaving) { eraChips(); $('#f-year').value=F.year; $('#f-month').value=F.month; render(); }
+  if (t==='practice') render();
   if (riv) renderRivalry(); else renderJump();
   if (!keepScroll) window.scrollTo(0, 0);
   syncHash();
@@ -2434,7 +2456,7 @@ function showTab(t, keepScroll) {
 }
 
 /* ---------- jump bar: the widgets in the current view, plus a finder for every widget ---------- */
-const VIEW_LABEL = { overview: 'Overview', results: 'Results', stats: 'Stats', field: 'Vs the field', predict: 'Predictor', cards: 'Scorecards', plan: 'Season planner', about: 'About the data' };
+const VIEW_LABEL = { practice:'Practice & Fun Golf', overview: 'Overview', results: 'Results', stats: 'Stats', field: 'Vs the field', predict: 'Predictor', cards: 'Scorecards', plan: 'Season planner', about: 'About the data' };
 function secTitle(id) { const h = document.querySelector(`#${id} > h2`); return h ? h.textContent.trim() : id; }
 function renderJump() {
   const box = $('#jump'); if (!box) return;
@@ -3316,7 +3338,7 @@ function fq() {
   return s ? '?' + s : '';
 }
 function syncHash() {
-  const v = curView === 'riv' ? 'cc-vs-sawyer' : curView, q = curView === 'riv' ? '' : fq();
+  const v = curView === 'riv' ? 'cc-vs-sawyer' : curView, q = ['riv','practice'].includes(curView) ? '' : fq();
   const h = v === 'overview' && !q ? location.pathname + location.search : '#' + v + q;
   try { history.replaceState(null, '', h); } catch (e) { /* not allowed in this viewer */ }
   const b = $('#f-link'); if (b) b.hidden = !q;
@@ -3324,7 +3346,7 @@ function syncHash() {
 function readHashFilters() {
   const q = location.hash.slice(1).split('?')[1]; if (!q) return;
   const p = new URLSearchParams(q);
-  const era = (p.get('era') || '').split(',').filter((e) => ERAS.includes(e));
+  const era = (p.get('era') || '').split(',').filter((e) => activeEras.includes(e));
   if (era.length) { F.era = era; eraChips(); }
   const y = p.get('y'); if (y && [...$('#f-year').options].some((o) => o.value === y)) { F.year = y; $('#f-year').value = y; }
   const m = p.get('m'); if (m && +m >= 1 && +m <= 12) { F.month = String(+m); $('#f-month').value = String(+m); }
@@ -4001,5 +4023,47 @@ Object.assign(ES, {
 initFilters(); readHashFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initDec(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang(); booted = true;
 // the few page helpers the add-on scripts (planner.js) use; everything else here stays private to this block
 document.addEventListener('cc-units', () => renderTravel());
-window.CC_APP = { D, esc, ES, applyLang, saveFile, signed, planSim, tipShow, tipHide, byId, focusEvent, refresh: () => showTab(curView, true), units: { get: unitGet, set: unitSet }, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, watch: (ev) => renderWatch({ ev }), get LANG() { return LANG; } };
+// A separate set of source indexes and filters drives the same chart DOM.
+const official=D;
+let personal, saved;
+function restoreOfficial(){
+  ({D,activeEras,F,byId,roundsBy,mapView,mapSel,courseSel,scSel,cmRound,cmHole,cmPart,sortK,sortDir}=saved);
+  $('#fig-rounds')._zoom=saved.zoom;
+  allHoles=null; saved=null;
+}
+function loadPersonal(){
+  if(!saved){
+    saved={D,activeEras,F,byId,roundsBy,mapView,mapSel,courseSel,scSel,cmRound,cmHole,cmPart,sortK,sortDir,zoom:$('#fig-rounds')._zoom};
+    F={era:'All',year:'All',month:'All',q:'',tq:[]};
+  }
+  const {scope,records}=personal;
+  const pairs=scope==='official'?[]:CC_PRACTICE.adapt(records,official.events);
+  const only=scope==='personal';
+  D={...official,events:[...(only?[]:official.events),...pairs.map(x=>x.event)],
+    rounds:[...(only?[]:official.rounds),...pairs.map(x=>x.round).filter(Boolean)]};
+  byId=new Map(D.events.map(e=>[e.id,e])); roundsBy=d3.group(D.rounds,r=>r.id);
+  activeEras=[...(only?[]:saved.activeEras),...(scope==='official'?[]:['Practice','Casual'])];
+  allHoles=mapSel=scSel=courseSel=cmHole=null; cmPart=cmRound=''; mapView='world';
+  $('#fig-rounds')._zoom=null;
+}
+function setPersonal(state, reset){
+  personal=state;
+  $('.viewtabs [data-view="practice"]').hidden=!state;
+  if(!state){
+    delete VIEWS.practice;
+    if(curView==='practice') showTab('about');
+  }else{
+    const tournaments=state.scope==='official';
+    VIEWS.practice=['practice-home',...(state.analytics?[
+      ...VIEWS.results.filter(id=>id!=='map' && (tournaments || ['calendar','rounds','results'].includes(id))),
+      'profile','scoring','splits','bestholes','records','scorecards']:[]),
+      ...(state.travel?['map','courses',...(tournaments?['travel']:[])]:[])];
+    if(curView==='practice'){
+      if(reset) F={era:'All',year:'All',month:'All',q:'',tq:[]};
+      loadPersonal(); showTab('practice',true);
+    }
+  }
+  renderJump();
+}
+window.CC_APP = { D, setPersonal, jumpTo, esc, ES, applyLang, saveFile, signed, planSim, tipShow, tipHide, byId, focusEvent, refresh: () => showTab(curView, true), units: { get: unitGet, set: unitSet }, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, watch: (ev) => renderWatch({ ev }), get LANG() { return LANG; } };
 }
