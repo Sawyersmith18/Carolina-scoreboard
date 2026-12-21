@@ -938,3 +938,4 @@ table.bh td:first-child{min-width:160px}
 .arch-fig .adot:hover,.arch-fig .adot:focus-visible{stroke:var(--ink);outline:none}
 .arch-fig .aval{fill:var(--muted);font:600 11px var(--sans);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round}
 .arch-fig .aval.good{fill:var(--under)}
+.arch-ctl input[type=search]{min-width:min(240px,70vw)}

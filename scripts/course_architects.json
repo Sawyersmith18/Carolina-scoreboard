@@ -866,12 +866,10 @@
    ]
   },
   "Maple Meadows GC": {
-   "note": "18-hole course opened 1991; GolfLink lists only a Greg Martin renovation, and no original designer was found",
-   "conf": "unknown",
-   "src": "https://www.golfpass.com/travel-advisor/courses/25652",
-   "also": [
-    "Greg Martin"
-   ]
+   "architect": "Larry Packard",
+   "note": "Only one listing: golfn credits Larry Packard (1976) for the West course; other directories list no designer. Greg Martin's renovation started in late 2025, after she played",
+   "conf": "listed",
+   "src": "https://www.golfn.com/courses/united-states-of-america/illinois/maple-meadows-golf-course-west"
   },
   "Medinah CC": {
    "architect": "Tom Doak",
@@ -1751,6 +1749,511 @@
    "note": "Opened early 2000s",
    "conf": "confirmed",
    "src": "https://www.golflink.com/golf-courses/il/barrington/makray-memorial-golf-club"
+  },
+  "Lake Nona G&CC": {
+   "architect": "Tom Fazio",
+   "note": "Opened 1986",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Lake_Nona_Golf_%26_Country_Club"
+  },
+  "Siam CC": {
+   "architect": "Lee Schmidt & Brian Curley",
+   "also": [
+    "Ichisuke Izumi"
+   ],
+   "note": "Old Course. Schmidt-Curley redesign, reopened 2007, of Izumi's 1971 course",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Siam_Country_Club"
+  },
+  "Sentosa GC": {
+   "architect": "Andrew Johnston & Matt Swanson",
+   "also": [
+    "Frank Pennink",
+    "Max Wexler",
+    "Chris Pitman",
+    "Gene Bates"
+   ],
+   "note": "Tanjong Course, per the LPGA schedule. Completely redesigned 2016; Pennink original from the 1970s, updates by Wexler and Pitman (1993) and Bates (2006)",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/sentosa-tanjong"
+  },
+  "Clearwater Bay G&CC": {
+   "architect": "T. Sawai & A. Furukawa",
+   "also": [
+    "Peter Thomson",
+    "Ross Perrett",
+    "Harley Kruse"
+   ],
+   "note": "Thomson and Perrett remodel 2006 (nines reversed, bunkers rebuilt); Kruse was appointed in 2021 to renovate the bunkers. GolfPass credits the remodel team instead",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Clearwater_Bay_Golf_%26_Country_Club"
+  },
+  "Nanea Golf Club": {
+   "architect": "David McLay Kidd",
+   "note": "Opened 2003",
+   "conf": "confirmed",
+   "src": "https://golf.com/courses/nanea/"
+  },
+  "Plantation Course at Kapalua": {
+   "architect": "Coore & Crenshaw",
+   "note": "Opened 1991; Coore & Crenshaw refined it themselves in 2019",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/kapalua-plantation"
+  },
+  "Wilshire Country Club": {
+   "architect": "Norman Macbeth",
+   "also": [
+    "Kyle Phillips"
+   ],
+   "note": "Opened 1920; Phillips restoration began 2008",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Wilshire_Country_Club"
+  },
+  "Memorial Park Golf Course": {
+   "architect": "Tom Doak",
+   "also": [
+    "John Bredemus",
+    "Finger Dye Spann"
+   ],
+   "note": "Doak rebuilt it in 2019 with Brooks Koepka consulting. Bredemus original 1936; Finger Dye Spann renovation mid-1990s",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content2/doak-says-focus-on-excitement-was-key-for-memorial-park"
+  },
+  "Mountain Ridge Country Club": {
+   "architect": "Donald Ross",
+   "also": [
+    "Ron Prichard",
+    "Andrew Green"
+   ],
+   "note": "Ross 1930; Prichard restoration in stages from 1998; Green took over as consulting architect in 2022",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content2/mountain-ridge-appoints-andrew-green-to-advise-on-future-work"
+  },
+  "Corning Country Club": {
+   "architect": "Tom Winton",
+   "also": [
+    "Ron Forse",
+    "Jim Nagle"
+   ],
+   "note": "Opened 1919; GolfPass lists later work by Forse and Nagle, undated",
+   "conf": "confirmed",
+   "src": "https://nysga.org/communications-news/the-classic-comes-back-to-corning-cc"
+  },
+  "Congressional Country Club": {
+   "architect": "Andrew Green",
+   "also": [
+    "Devereux Emmet",
+    "Robert Trent Jones Sr.",
+    "Rees Jones"
+   ],
+   "note": "Blue Course. Green's complete overhaul reopened 2021. Emmet original 1924, Jones Sr. work 1957, Rees Jones 1989 and 2006",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content/congressional-change"
+  },
+  "Royal Ottawa Golf Club": {
+   "architect": "Willie Park Jr.",
+   "also": [
+    "Tom Bendelow",
+    "Neil Haworth"
+   ],
+   "note": "Bendelow original, redesigned a few years later by Park; Nelson & Haworth (Haworth) added a new par 3 and rebuilt holes from 2017",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Royal_Ottawa_Golf_Club"
+  },
+  "Lake Merced Golf Club": {
+   "architect": "Gil Hanse",
+   "also": [
+    "Willie Locke",
+    "Alister MacKenzie",
+    "Robert Muir Graves",
+    "Rees Jones"
+   ],
+   "note": "Hanse and Jim Wagner rerouted and rebuilt it, reopened 2022, in the spirit of MacKenzie's 1929 version. Locke original 1922; Graves changes 1960s; Rees Jones 1996",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content/lake-merced-to-reopen-restored-course-in-october"
+  },
+  "TBD": {
+   "architect": "Robin Nelson & Neil Haworth",
+   "note": "The LPGA's 2027 schedule names Sheshan International Golf Club for this event. Nelson & Haworth design, opened 2004",
+   "conf": "confirmed",
+   "src": "https://planetgolf.com/courses/china/sheshan-international-golf-club"
+  },
+  "Kuala Lumpur Golf and Country Club": {
+   "architect": "Ted Parslow & Jason Winter",
+   "also": [
+    "Robin Nelson",
+    "Neil Haworth",
+    "Rodney Wright"
+   ],
+   "note": "West Course, which the LPGA lists for this event. Parslow & Winter rebuild 2008 and update 2018; Nelson & Haworth original 1991. GolfPass credits Geoff Parslow alongside Ted, not Winter",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/kuala-lumpur-west"
+  },
+  "Taiheiyo Club": {
+   "architect": "Shunji Kurakami",
+   "also": [
+    "Norio Honma"
+   ],
+   "note": "Minori Course, per the LPGA schedule; remodeled by Honma. GolfPass dates the original to 1993 and the remodel to 2002",
+   "conf": "confirmed",
+   "src": "https://www.taiheiyoclub.co.jp/en/course/minori/information.html"
+  },
+  "Pelican Golf Club": {
+   "architect": "Beau Welling",
+   "also": [
+    "Donald Ross"
+   ],
+   "note": "Welling 2018 rebuild in the style of Ross's 1925 course (formerly Belleview Biltmore)",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content/golden-age-feel-to-restoration-work-at-pelican-golf-club"
+  },
+  "Tiburon Golf Club": {
+   "architect": "Greg Norman",
+   "note": "Gold Course, opened 1998. The schedule names only the club; the Gold is assumed",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Tibur%C3%B3n_Golf_Club"
+  },
+  "Atlantic Beach Country Club": {
+   "architect": "Erik Larsen",
+   "also": [
+    "Ernie Smith",
+    "Ed Seay",
+    "Bobby Weed"
+   ],
+   "note": "Larsen's 2014 redesign of the former Selva Marina course; Smith original 1958. GolfLink lists earlier work by Seay and Weed",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content/erik-larsen-readies-atlantic-beach-for-webcom-tour"
+  },
+  "Grasslands Golf & Country Club": {
+   "architect": "Bob Cupp & Jerry Pate",
+   "also": [
+    "Ron Garl"
+   ],
+   "note": "Opened about 1990-91. The club says Garl led a 2024-26 restoration, finished in time for the 2026 Orlando Health Championship",
+   "conf": "confirmed",
+   "src": "https://www.grasslandsgcc.com/Golf"
+  },
+  "Morongo Golf Club at Tukwet Canyon (Champions)": {
+   "architect": "Lee Schmidt & Brian Curley",
+   "note": "Champions Course, opened 2000",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/21826-morongo-golf-club-at-tukwet-canyon-champions-course"
+  },
+  "Spanish Trail Country Club": {
+   "architect": "Robert Trent Jones Jr.",
+   "also": [
+    "Finger Dye Spann"
+   ],
+   "note": "27 holes, opened 1984; the nines used aren't known. Finger Dye Spann renovation about 2007",
+   "conf": "confirmed",
+   "src": "https://www.golflink.com/golf-courses/nv/las-vegas/spanish-trail-golf-country-club"
+  },
+  "Evansville Country Club": {
+   "architect": "William Diddel",
+   "also": [
+    "Tom Bendelow",
+    "Gary Kern",
+    "Ron Kern",
+    "Beau Welling"
+   ],
+   "note": "Welling's 2022-23 renovation added five new holes and rebuilt seven greens. GolfLink also credits Bendelow; GolfPass lists earlier work by the Kerns",
+   "conf": "confirmed",
+   "src": "https://www.golflink.com/golf-courses/in/evansville/evansville-country-club"
+  },
+  "The Medalist Golf Club": {
+   "architect": "Bill Newcomb",
+   "note": "Opened 1996",
+   "conf": "confirmed",
+   "src": "https://www.golflink.com/golf-courses/mi/marshall/the-medalist-golf-club"
+  },
+  "Grand Traverse Resort – The Bear": {
+   "architect": "Jack Nicklaus",
+   "note": "The Bear, opened 1985",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/grand-traverse-the-bear"
+  },
+  "Sweetgrass Golf Club": {
+   "architect": "Paul Albanese & Chris Lutzke",
+   "note": "Opened 2008",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/sweetgrass"
+  },
+  "The Fortress Golf Course": {
+   "architect": "Dick Nugent",
+   "note": "Opened 1992",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/809-the-fortress-golf-course"
+  },
+  "Golf Club of Avon": {
+   "architect": "Robert J. Ross",
+   "also": [
+    "Geoffrey Cornish",
+    "A.W. Tillinghast"
+   ],
+   "note": "27 holes, opened 1920s; the nines used aren't known. PrivateIQ also credits Cornish, and GolfPass lists Tillinghast work in 1937",
+   "conf": "confirmed",
+   "src": "https://www.golflink.com/golf-courses/ct/avon/golf-club-of-avon"
+  },
+  "Highland Meadows Golf Club": {
+   "architect": "Sandy Alves",
+   "also": [
+    "Hills Forrest Smith"
+   ],
+   "note": "Opened 1925; Hills Forrest Smith (Arthur Hills's firm) bunker renovation and two redesigned holes, 2010s",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/topics/renovation2/hills-forrest-smith-approaches-completion-of-highlands-meadows-renovation"
+  },
+  "South Bend Country Club": {
+   "architect": "George O'Neil",
+   "also": [
+    "Tim Liddy"
+   ],
+   "note": "Opened 1916; Liddy was hired for a restoration master plan, and how much was built is not confirmed",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/topics/renovation2/south-bend-club-hires-liddy-for-restoration-masterplanning-exercise"
+  },
+  "Green Meadow Country Club": {
+   "architect": "William Langford",
+   "also": [
+    "Jerry Lemons"
+   ],
+   "note": "The club credits Langford with the back nine (GolfPass: 1958); designer of the 1920s front nine not found. GolfPass lists Lemons work in 2018, and PrivateIQ credits Alfred Tull instead",
+   "conf": "listed",
+   "src": "https://www.greenmeadowcc.com/single-post/original-practice-course"
+  },
+  "Wildhorse Golf Course": {
+   "architect": "John Steidel",
+   "note": "Opened 1997",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Wildhorse_Resort_%26_Casino"
+  },
+  "Mystic Creek Golf Club": {
+   "architect": "Ken Dye",
+   "note": "Finger Dye Spann design, opened 2013",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/mystic-creek"
+  },
+  "Indian Wells Golf Resort – Players Course": {
+   "architect": "John Fought",
+   "note": "Players Course, opened 2007; Fought renovated it in 2025, with three redesigned holes",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content/indian-wells-reopens-players-course-following-refresh-by-john-fought"
+  },
+  "Sanctuary Cove Golf and Country Club": {
+   "architect": "Ross Watson",
+   "also": [
+    "Fred Bolton"
+   ],
+   "note": "The Palms, confirmed for 2027. Watson rebuilt Bolton's late-1980s course; it reopened about 2011",
+   "conf": "confirmed",
+   "src": "https://planetgolf.com/courses/australia/sanctuary-cove-golf-club/palms-course"
+  },
+  "The Royal Adelaide Golf Club": {
+   "architect": "Alister MacKenzie",
+   "also": [
+    "Cargie Rymill",
+    "C.L. Gardner",
+    "Dan Soutar",
+    "Peter Thomson",
+    "Tom Doak"
+   ],
+   "note": "MacKenzie's 1926 plan, building on earlier work by Rymill and Gardner; Thomson changes 1998; Doak's firm restoration work in the 2010s",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Royal_Adelaide_Golf_Club"
+  },
+  "Wainui Golf Club": {
+   "architect": "Sid Puddicombe & Grant Puddicombe",
+   "note": "Puddicombe Golf design, opened 2016",
+   "conf": "confirmed",
+   "src": "https://www.planetgolf.com/courses/new-zealand/wainui-golf-club"
+  },
+  "Royal Golf Dar Es Salam": {
+   "architect": "Robert Trent Jones Sr.",
+   "also": [
+    "Cabell B. Robinson"
+   ],
+   "note": "Blue Course, which hosts the Lalla Meryem Cup; Robinson renovation 2018",
+   "conf": "confirmed",
+   "src": "https://hassan2golftrophy.com/?p=12253"
+  },
+  "Randpark Golf Club": {
+   "architect": "Sid Brews",
+   "also": [
+    "Koos de Beer",
+    "Mark Muller",
+    "Sean Quinn"
+   ],
+   "note": "Assumes the Firethorn Course. Brews original 1971, with Koos de Beer; Muller greens 1990; Golf Data (Quinn) redesign about 2014-15",
+   "conf": "confirmed",
+   "src": "https://www.planetgolf.com/courses/south-africa/randpark-golf-club/firethorn-course"
+  },
+  "Erinvale Golf Estate": {
+   "architect": "Gary Player",
+   "also": [
+    "Phil Jacobs"
+   ],
+   "note": "Opened 1995; Top100 also credits Jacobs",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/erinvale"
+  },
+  "The Legend Course at Constance Belle Mare Plage": {
+   "architect": "Hugh Baiocchi",
+   "also": [
+    "Rodney Wright"
+   ],
+   "note": "Opened 1994; Wright renovation 2016",
+   "conf": "confirmed",
+   "src": "https://www.constancehotels.com/en/experiences/golf/legend/"
+  },
+  "Royal Beroun Golf Club": {
+   "architect": "Les Furber",
+   "note": "Opened 2009",
+   "conf": "confirmed",
+   "src": "https://www.where2golf.com/czech-republic/royal-beroun-golf-club"
+  },
+  "Green Eagle Golf Courses": {
+   "architect": "Michael Blesch",
+   "also": [
+    "European Golf Design"
+   ],
+   "note": "Assumes the North (Porsche Nord) Course. Blesch, the club's co-founder, designed it; European Golf Design renovation 2017",
+   "conf": "listed",
+   "src": "https://newsroom.porsche.com/en/2021/sports-society/porsche-nord-course-european-open-2021-golf--24663.html"
+  },
+  "Dun Laoghaire Golf Club": {
+   "architect": "Martin Hawtree",
+   "also": [
+    "Marc Westenborg"
+   ],
+   "note": "27 holes, opened 2007, with Westenborg as associate; the nines used aren't known",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content/dun-laoghaire-golf-club"
+  },
+  "Migros Golfpark Holzhäusern": {
+   "architect": "Mario Verdieri & Erich Steiner",
+   "also": [
+    "Jeff Lynch"
+   ],
+   "note": "18-hole Zugersee Course; Lynch alterations 2015",
+   "conf": "confirmed",
+   "src": "https://www.greengolf.ch/golfplaetze-golfclubs-schweiz/golfpark-holzhaeusern/"
+  },
+  "Sunrise Golf and Country Club": {
+   "architect": "Robert Trent Jones Jr.",
+   "note": "Opened 1992",
+   "conf": "confirmed",
+   "src": "https://www.rtj2.com/portfolio/sunrise-golf-country-club"
+  },
+  "DLF Golf and Country Club": {
+   "architect": "Gary Player",
+   "also": [
+    "Arnold Palmer"
+   ],
+   "note": "Gary Player Course, about 2015; Palmer designed the club's original course",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/DLF_Golf_and_Country_Club"
+  },
+  "Mount Prospect Golf Club": {
+   "architect": "David Esler",
+   "note": "Opened 1927-29 with no architect of record; Esler Design renovation reopened August 2014, before she played it (2019), in a Seth Raynor template style",
+   "conf": "confirmed",
+   "src": "https://www.golfcoursearchitecture.net/content/mt-prospect-golf-club-to-undergo-extensive-renovation-project"
+  },
+  "Bonnie Brook Golf Course": {
+   "architect": "James Foulis",
+   "also": [
+    "Bob Lohmann"
+   ],
+   "note": "Opened 1926-28; later work by Bob Lohmann",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/5584"
+  },
+  "Fox Run Golf Links": {
+   "architect": "Bill Newcomb",
+   "also": [
+    "Greg Martin",
+    "Bob Lohmann"
+   ],
+   "note": "Opened 1983-84; Greg Martin renovation 2011-12, before she played it; GolfPass also lists Bob Lohmann",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/5177-fox-run-golf-links"
+  },
+  "Midlothian Country Club": {
+   "architect": "Herbert J. Tweedie",
+   "also": [
+    "Donald Ross",
+    "Ken Killian",
+    "Dick Nugent",
+    "Bob Lohmann"
+   ],
+   "note": "Opened 1898; Ross redesign; Killian, Nugent and Lohmann update 2003. Ray Hearn's 2021-22 renovation came after she played",
+   "conf": "confirmed",
+   "src": "https://en.wikipedia.org/wiki/Midlothian_Country_Club"
+  },
+  "Palatine Hills Golf Course": {
+   "architect": "Larry Packard",
+   "also": [
+    "Bob Lohmann"
+   ],
+   "note": "Opened 1968; later work by Bob Lohmann",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/courses/5435-palatine-hills-golf-course/"
+  },
+  "Arboretum Golf Club": {
+   "architect": "Dick Nugent",
+   "also": [
+    "David Whelchel"
+   ],
+   "note": "Opened 1990; GolfPass credits David Whelchel alongside Nugent",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/5070-arboretum-golf-club"
+  },
+  "Conway Farms Golf Club": {
+   "architect": "Tom Fazio",
+   "also": [
+    "Andy Banfield",
+    "Dennis Wise"
+   ],
+   "note": "Opened 1991 (Fazio, with Andy Banfield; Dennis Wise among the founders credited). Jackson Kahn's 2023 renovation came after she played (2019)",
+   "conf": "confirmed",
+   "src": "https://www.cdga.org/clubs.asp?cid=87"
+  },
+  "Highland Woods Golf Course": {
+   "architect": "William J. Spear",
+   "note": "Opened 1976 (Cook County forest preserve course)",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/courses/5263-highland-woods-golf-course/"
+  },
+  "Chevy Chase Country Club": {
+   "architect": "Tom Bendelow",
+   "also": [
+    "Bob Lohmann",
+    "Dick Nugent",
+    "Todd Quitno"
+   ],
+   "note": "Opened 1925; major 2002 renovation by Lohmann with Quitno, and Nugent work, all before she played",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/5599-chevy-chase-country-club"
+  },
+  "Chevy Chase Golf Course": {
+   "architect": "Tom Bendelow",
+   "also": [
+    "Bob Lohmann",
+    "Dick Nugent",
+    "Todd Quitno"
+   ],
+   "note": "Same Wheeling course as Chevy Chase Country Club: Bendelow 1925, 2002 renovation",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/5599-chevy-chase-country-club"
+  },
+  "Schaumburg Golf Club": {
+   "architect": "William Langford & Theodore Moreau",
+   "also": [
+    "Bob Lohmann"
+   ],
+   "note": "27 holes: Langford & Moreau 1928, Lohmann 1989 work. The 2018-20 Lohmann/Quitno renovation of all three nines came after she played (2016)",
+   "conf": "listed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/5526-schaumburg-golf-club-players-baer-course"
   }
  }
 }
