@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'site/app.js'
+      - 'scripts/field_stats.py'
+      - 'tests/test_field_comparison.py'
       - 'site/styles.css'
       - 'site/leaderboards.js'
       - 'scripts/leaderboards.py'
@@ -25,8 +28,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
+      - name: Validate field comparisons
+        run: python tests/test_field_comparison.py
       - name: Build from existing results (no data refresh)
-        run: python scripts/build_site.py .
+        run: |
+          python scripts/field_stats.py
+          python scripts/build_site.py .
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
