@@ -7,7 +7,8 @@ Collects what decides how deep a field goes, so scripts/entry_odds.py can turn a
      and every 2026 Epson field, so each field's depth can be read as "everyone down to No. X got in".
 Run in GitHub Actions (the tour sites are not reachable from every machine):
   python scripts/entry_history.py [--probe]
---probe prints what the Epson endpoints answer, to find the results feed."""
+--probe prints what the Epson endpoints answer, to find the results feed.
+--summarize only rebuilds scripts/entry_depth.json (the small summary the dashboards read) from raw/entry/."""
 import argparse, gzip, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from common import ROOT, RAW, get_json, get_text, load_json, log
 
@@ -146,11 +147,59 @@ def probe():
         time.sleep(PAUSE)
 
 
+# ---------------------------------------------------------------- summary for the build (scripts/entry_depth.json)
+def nkey(n):
+    import unicodedata
+    n = unicodedata.normalize("NFKD", n or "").encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"\((a|am)\)", " ", n)
+    t = re.sub(r"[^a-z ]", " ", t).split()
+    return f"{t[0][0]} {t[-1]}" if len(t) > 1 else " ".join(t)
+
+
+def summarize():
+    """How deep each 2026 field went: LET into Q-School Category 16, Epson down the January priority list."""
+    out = {"note": "Built by scripts/entry_history.py --summarize from raw/entry/. LET: how far into Q-School Category 16 (2025 Q-School 21-50, in finishing order) each 2026 field went. Epson: how far down the January 2026 priority list each 2026 field went (90th percentile of the list numbers of the players who teed up)."}
+    qs_path = os.path.join(RAW, "field", "2025-let-qschool.json.gz")
+    lf = load_json(os.path.join("entry", "let_fields_2026.json"), None)
+    if lf and os.path.exists(qs_path):
+        with gzip.open(qs_path, "rt", encoding="utf-8") as g: qs = json.load(g)
+        pn = lambda p: int(re.sub(r"\D", "", str(p.get("pos") or "999")) or 999)
+        back = lambda p: [p["rounds"][k]["score"] for k in sorted(p["rounds"], key=int)][::-1]
+        c16 = [nkey(p["name"]) for p in sorted((p for p in qs["players"] if 21 <= pn(p) <= 50), key=lambda p: (pn(p), back(p)))]
+        c12 = {nkey(p["name"]) for p in qs["players"] if pn(p) <= 20}
+        ev = []
+        for e in sorted(lf["events"].values(), key=lambda e: e["d"]):
+            ks = {nkey(n) for n in e["names"]}
+            ranks = [i + 1 for i, k in enumerate(c16) if k in ks]
+            ev.append({"ev": e["ev"], "d": e["d"], "starters": len(e["names"]), "c16_in": len(ranks), "c16_deepest": max(ranks) if ranks else 0,
+                       "c16_ranks": ranks, "c12_in": sum(1 for k in c12 if k in ks)})
+        out["let_2026"] = {"c16_size": len(c16), "c12_size": len(c12), "events": ev}
+    el = load_json(os.path.join("entry", "epson_priority_lists.json"), None)
+    ef = load_json(os.path.join("entry", "epson_fields_2026.json"), None)
+    if el and ef and el.get("2026-start"):
+        jan = {nkey(p["name"]): p for p in el["2026-start"]["players"]}
+        ev = []
+        for code, e in ef["events"].items():
+            ns = sorted(jan[k]["n"] for k in map(nkey, e["names"]) if k in jan)
+            if not ns: continue
+            ev.append({"ev": e["ev"], "dates": e["dates"], "code": code, "starters": len(e["names"]), "p90": ns[int(0.9 * (len(ns) - 1))],
+                       "c_in": sum(1 for k in map(nkey, e["names"]) if k in jan and jan[k]["cat"] == "C"), "off_list": sum(1 for k in map(nkey, e["names"]) if k not in jan)})
+        cats = lambda rows: {c: sum(1 for r in rows if r["cat"] == c) for c in sorted({r["cat"] for r in rows if r["cat"]})}
+        out["epson_2026"] = {"events": ev, "list_sizes": {k: len(v["players"]) for k, v in el.items()}, "categories": {k: cats(v["players"]) for k, v in el.items()},
+                             "urls": {k: v["url"] for k, v in el.items()}}
+        out["epson_lists"] = {k: {nkey(p["name"]): [p["n"], p["cat"]] for p in v["players"]} for k, v in el.items()}
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry_depth.json")
+    with open(path, "w", encoding="utf-8") as f: json.dump(out, f, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    log(f"entry: wrote scripts/entry_depth.json ({len(out.get('let_2026', {}).get('events', []))} LET, {len(out.get('epson_2026', {}).get('events', []))} Epson events)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--probe", action="store_true")
+    ap.add_argument("--summarize", action="store_true", help="only rebuild scripts/entry_depth.json")
     ap.add_argument("--skip-let", action="store_true", help="keep the stored LET fields")
     a = ap.parse_args()
+    if a.summarize: summarize(); return
     if a.probe: probe()
     if not a.skip_let:
         lf = let_fields(2026)
@@ -162,6 +211,7 @@ def main():
         if sum(1 for e in ef["events"].values() if e["names"]) >= 5: save("epson_fields_2026.json", ef)
     except Exception as ex:   # noqa: BLE001
         log(f"entry: Epson fields not readable ({ex})")
+    summarize()
 
 
 if __name__ == "__main__":
