@@ -133,6 +133,11 @@ def epson_fields(year=2026):
 
 
 def probe():
+    try:
+        for ev in lpga_field_names("2026-11-12"):
+            log(f"PROBE ESPN LPGA {ev['date']} {ev['name']}: {len(ev['names'])} names, e.g. {ev['names'][:4]}")
+    except Exception as ex:   # noqa: BLE001
+        log(f"PROBE ESPN LPGA: {ex}")
     tries = [f"{EPSON}/-/statistics/tournamentSelect?year=2026",
              f"{EPSON}/-/tournaments/schedule?year=2026",
              f"{EPSON}/-/tournaments/list?year=2026",
@@ -195,6 +200,17 @@ def summarize():
     log(f"entry: wrote scripts/entry_depth.json ({len(out.get('let_2026', {}).get('events', []))} LET, {len(out.get('epson_2026', {}).get('events', []))} Epson events)")
 
 
+def words_of(s):
+    return {w for w in re.sub(r"[^a-z ]", " ", (s or "").lower()).split() if len(w) > 3 and w not in ("lpga", "championship", "classic", "open", "presented", "women")}
+
+
+def _plan_events():
+    try:
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "planner_2027.json"), encoding="utf-8") as f: return json.load(f)["events"]
+    except (FileNotFoundError, ValueError, KeyError):
+        return []
+
+
 # ---------------------------------------------------------------- live status (scripts/entry_live.json), refreshed every run
 TRACK = [{"who": "Carolina López-Chacarra", "let": "912803", "epson": "Carolina Chacarra"},
          {"who": "Caroline Smith", "let": "913275", "epson": "Caroline Smith"}]
@@ -212,6 +228,19 @@ def newest_epson_list(year):
     if not paths: return None, None
     u = max(paths, key=rank)
     return EPSON + u if u.startswith("/") else u, os.path.basename(u)
+
+
+ESPN_SB = "https://site.api.espn.com/apis/site/v2/sports/golf/lpga/scoreboard"
+
+
+def lpga_field_names(day_iso):
+    """Players in the LPGA field of the event starting around this date (ESPN posts the field before play)."""
+    js = get_json(f"{ESPN_SB}?dates={day_iso.replace('-', '')}", tries=2)
+    out = []
+    for ev in js.get("events") or []:
+        names = [((c.get("athlete") or {}).get("displayName") or "") for comp in ev.get("competitions") or [] for c in comp.get("competitors") or []]
+        out.append({"name": ev.get("name"), "date": (ev.get("date") or "")[:10], "names": [n for n in names if n]})
+    return out
 
 
 def live_status():
@@ -234,8 +263,8 @@ def live_status():
             for t in TRACK:
                 r = by.get(nkey(t["epson"]))
                 if not r: continue
-                same = [x for x in rows if x["cat"] == r["cat"]]
-                pls[t["who"]] = {"n": r["n"], "cat": r["cat"], "cat_rank": 1 + sum(1 for x in same if x["n"] < r["n"]), "cat_size": len(same)}
+                same = [x["n"] for x in rows if x["cat"] == r["cat"]]   # numbers run on within a category, so a row the PDF text garbles doesn't shift her place
+                pls[t["who"]] = {"n": r["n"], "cat": r["cat"], "cat_rank": r["n"] - min(same) + 1, "cat_size": max(same) - min(same) + 1}
                 h = out["epson_history"].setdefault(t["who"], [])
                 if not h or h[-1]["url"] != url: h.append({"url": url, "label": label, "stamp": stamp, "seen": today.isoformat(), **pls[t["who"]]})
             out["epson"] = {"url": url, "label": label, "stamp": stamp, "seen": today.isoformat(), "players": pls, "size": len(rows)}
@@ -271,6 +300,23 @@ def live_status():
         rec.update({"who": t["who"], "entries": entries, "oom": oom, "checked": today.isoformat()})
         out["let"][mid] = rec
         log(f"entry live: LET {t['who']}: {rec.get('category')}; {len(entries)} entries" + (f"; Order of Merit {oom['pos']}" if oom else ""))
+    # LPGA: the posted field of each event in the next ten days (a qualifier or an invitation puts her in it)
+    from datetime import timedelta
+    pl = _plan_events()
+    soon = [e for e in pl if e["tour"] == "LPGA" and today <= date.fromisoformat(e["d"]) <= today + timedelta(days=10)]
+    out["lpga_fields"] = {}
+    for e in soon:
+        try:
+            evs = lpga_field_names(e["d"])
+        except Exception as ex:   # noqa: BLE001
+            log(f"entry live: LPGA field for {e['ev']} not readable ({ex})"); continue
+        best = max(evs, key=lambda x: len(words_of(x["name"]) & words_of(e["ev"])), default=None)
+        if best and best["names"]:
+            ks = {nkey(n) for n in best["names"]}
+            out["lpga_fields"][e["key"]] = {"n": len(best["names"]), "espn_name": best["name"], "checked": today.isoformat(),
+                                            "in": {t["who"]: nkey(t["epson"]) in ks or nkey(t["who"]) in ks for t in TRACK}}
+            log(f"entry live: LPGA {e['ev']}: field of {len(best['names'])}; " + ", ".join(f"{k} {'in' if v else 'not in'}" for k, v in out["lpga_fields"][e["key"]]["in"].items()))
+        time.sleep(PAUSE)
     with open(LIVE, "w", encoding="utf-8") as f: json.dump(out, f, ensure_ascii=False, indent=1, sort_keys=True)
 
 

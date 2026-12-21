@@ -502,7 +502,11 @@ details.fold{list-style:none}
 .pl-warn::before{content:"⚠ "}
 /* will she get in? */
 .pl-entry{--e:#5d5650;align-self:flex-start;margin-top:3px;padding:2px 6px;border:1px solid color-mix(in srgb,var(--e) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--e) 12%,transparent);color:var(--e);font:600 11px/1.2 var(--cond);letter-spacing:.04em;white-space:nowrap;cursor:help}
-.pl-entry.e-in{--e:light-dark(#1e7a3c,#6fd393)}
+.pl-entry.e-in,.pl-entry.e-entered{--e:light-dark(#1e7a3c,#6fd393)}
+.pl-entry.e-entered{font-weight:700}
+.pl-entry.e-reserve{--e:light-dark(#8a6100,#f1bf00)}
+.pl-entry.e-withdrawn{--e:light-dark(#6b645e,#a9a29b)}
+.pl-live{display:block;font-size:13px;margin-top:2px;color:var(--ink);font-weight:500}
 .pl-entry.e-likely{--e:light-dark(#2f7d73,#78cfc3)}
 .pl-entry.e-bubble{--e:light-dark(#8a6100,#f1bf00)}
 .pl-entry.e-unlikely,.pl-entry.e-none{--e:light-dark(#9a3b32,#f0958a)}

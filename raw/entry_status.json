@@ -1,5 +1,6 @@
 {
  "_about": "Her 2027 status on each tour, for the season planner's entry badges (scripts/entry_odds.py). Update when a new priority list or category list comes out. Routes: exempt (in every open field), list (a number on a priority list), cat16 (LET Q-School Category 16), lq (LPGA local / Monday qualifying only), qualifier (open qualifying), open (open entry), none (no way in).",
+ "who": "Carolina López-Chacarra",
  "as_of": "2026-12-21",
  "tours": {
   "LET": {
