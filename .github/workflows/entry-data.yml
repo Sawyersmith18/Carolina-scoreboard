@@ -27,7 +27,7 @@ jobs:
       - name: Tools
         run: sudo apt-get install -y -q poppler-utils > /dev/null
       - name: Fetch
-        run: python scripts/entry_history.py ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
+        run: python scripts/entry_history.py ${{ hashFiles('raw/entry/let_fields_2026.json') != '' && '--skip-let' || '' }} ${{ github.event.inputs.probe == 'true' && '--probe' || '' }}
       - name: Commit
         run: |
           git config user.name "results-bot"

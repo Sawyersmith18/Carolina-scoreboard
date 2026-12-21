@@ -100,9 +100,33 @@ def epson_events(year=2026):
     return [{"id": t["value"], "name": t.get("text", "")} for t in js.get("result") or [] if t.get("value")]
 
 
-def epson_field(code, year):
-    res = get_json(f"{EPSON}/-/tournaments/results?code={code}&year={year}", tries=2, referer=f"{EPSON}/")["result"]
-    return res
+def epson_fields(year=2026):
+    """Every Epson field of the season: who teed up (round-1 starters) and how they got in, where the feed says."""
+    lst = get_json(f"{EPSON}/-/tournaments/list?year={year}", tries=2, referer=f"{EPSON}/tournaments")["result"]
+    evs = [t for m in lst.get("months", []) for t in m.get("list", []) if t.get("tournamentCode")]
+    out = {}
+    for t in evs:
+        code = t["tournamentCode"]
+        try:
+            res = get_json(f"{EPSON}/-/tournaments/results?code={code}&year={year}", tries=2, referer=f"{EPSON}/")["result"] or {}
+        except Exception as ex:   # noqa: BLE001
+            log(f"  epson {code}: no results ({ex})"); time.sleep(PAUSE); continue
+        names, kinds = [], {}
+        for en in res.get("entries", []) or []:
+            pl = en.get("player") or {}
+            n = " ".join(x for x in (pl.get("firstName"), pl.get("lastName")) if x) or pl.get("name", "")
+            sc = [x for x in en.get("scores") or [] if str(x).isdigit()]
+            if n and sc: names.append(n)
+            for k in ("entryType", "exemptCategory", "category", "qualifier", "status"):
+                if en.get(k) not in (None, ""): kinds[k] = kinds.get(k, 0) + 1
+        tour = res.get("tournament") or {}
+        out[code] = {"ev": t.get("name"), "dates": t.get("dateRange"), "start": tour.get("startDate") or tour.get("tournamentStartDate"), "names": names}
+        log(f"  epson {code} {t.get('name')} {t.get('dateRange')}: {len(names)} starters" + (f"; entry fields {kinds}" if kinds else "") + ("" if names or not res else f"; result keys {list(res)[:12]}"))
+        if not out.get("_shown") and res.get("entries"):
+            out["_shown"] = True; log("  sample entry: " + json.dumps(res["entries"][0])[:700])
+        time.sleep(PAUSE)
+    out.pop("_shown", None)
+    return {"season": year, "source": "epsontour.com results", "events": out}
 
 
 def probe():
@@ -125,7 +149,7 @@ def probe():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--probe", action="store_true")
-    ap.add_argument("--skip-let", action="store_true")
+    ap.add_argument("--skip-let", action="store_true", help="keep the stored LET fields")
     a = ap.parse_args()
     if a.probe: probe()
     if not a.skip_let:
@@ -133,6 +157,11 @@ def main():
         if sum(1 for e in lf["events"].values() if e["names"]) >= 5: save("let_fields_2026.json", lf)
     el = epson_lists()
     if el: save("epson_priority_lists.json", el)
+    try:
+        ef = epson_fields(2026)
+        if sum(1 for e in ef["events"].values() if e["names"]) >= 5: save("epson_fields_2026.json", ef)
+    except Exception as ex:   # noqa: BLE001
+        log(f"entry: Epson fields not readable ({ex})")
 
 
 if __name__ == "__main__":
