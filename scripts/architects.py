@@ -23,7 +23,7 @@ def load():
 def lead(a):
     """The designer a course is grouped under: the first name of a partnership ('Pete Dye & P.B. Dye' -> 'Pete Dye'),
     except two-name firms that work as one ('Coore & Crenshaw', 'Hurdzan, Fry & Whitten')."""
-    if re.fullmatch(r"Coore & Crenshaw|Hurdzan, Fry & Whitten|Bob Cupp & Jerry Pate|Phil Ritson & David Harman", a or ""):
+    if re.fullmatch(r"Coore & Crenshaw", a or ""):
         return a
     return re.split(r"\s*(?:&|,| and | with )\s*", a or "")[0].strip() or a
 
@@ -33,7 +33,7 @@ def for_events(events):
     known, out = load(), {}
     for e in events:
         c = (e.get("course") or "").strip()
-        if not c or c in out or c not in known: continue
+        if not c or c in out or not (known.get(c) or {}).get("architect"): continue
         k = known[c]
         out[c] = {"a": k["architect"], "lead": lead(k["architect"]), "note": k.get("note", ""), "conf": k.get("conf", "likely"), "src": k.get("src", "")}
     return out
