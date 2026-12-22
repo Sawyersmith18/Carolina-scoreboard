@@ -434,6 +434,7 @@ def live_status():
                 if isinstance(o, dict) and o.get("tour") == "LET" and str(yr) == str(season): oom = {"name": o.get("oom_name"), "pos": o.get("pos"), "points": o.get("points"), "cash": o.get("cash")}
             time.sleep(PAUSE)
         pl = let_place(mid, list(mem.values()), oomt) if today.year == season and mem else None
+        if pl and today.month < 5 and sum(1 for m in mem.values() if (m.get("EXEMPT_DESC") or "").startswith("14:")) > 20: pl = None   # category 14 only fills at the first re-rank, so this is still last season's list
         if pl:
             out["let_place"][t["who"]] = {**pl, "season": season, "checked": today.isoformat()}
             h = [x for x in out["let_place_history"].get(t["who"], []) if x.get("season") == season]
