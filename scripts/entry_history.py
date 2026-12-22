@@ -134,6 +134,16 @@ def epson_fields(year=2026):
 
 def probe():
     try:
+        ms = (get_json(f"{OCS}/profiles/index_LET", tries=2, referer="https://ladieseuropeantour.com/players").get("MEMBERS") or {}).get("PLAYER") or []
+        from collections import Counter
+        log(f"PROBE LET members: {len(ms)}; keys {sorted({k for m in ms for k in m})}")
+        for t in ("912803", "913275"): log("  " + json.dumps(next((m for m in ms if m.get("REFNO") == t), None), ensure_ascii=False))
+        for k in ("EXEMPT_DESC", "EXEMPT", "EXEMPT_CODE", "STATUS", "MEMBER"):
+            c = Counter(str(m.get(k)) for m in ms if k in m)
+            if c: log(f"  {k}: " + json.dumps(sorted(c.items()), ensure_ascii=False)[:5000])
+    except Exception as ex:   # noqa: BLE001
+        log(f"PROBE LET members: {ex}")
+    try:
         for ev in lpga_field_names("2026-11-12"):
             log(f"PROBE ESPN LPGA {ev['date']} {ev['name']}: {len(ev['names'])} names, e.g. {ev['names'][:4]}")
     except Exception as ex:   # noqa: BLE001
