@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'site/app.js'
+      - 'site/spanish.js'
       - 'scripts/field_stats.py'
       - 'tests/test_field_comparison.py'
       - 'site/styles.css'

@@ -88,7 +88,7 @@
   $('history').onclick=async e=>{
     const k=e.target.dataset.action;if(!k||!api)return;
     const r=state.records.find(v=>v.id===e.target.closest('article').dataset.id);
-    if(k==='delete'){if(confirm('Delete this round for everyone?'))try{await api.remove(r.id);status('Round deleted.');}catch{status('Delete failed.');}}
+    if(k==='delete'){if(confirm(CC_APP.tr('Delete this round for everyone?')))try{await api.remove(r.id);status('Round deleted.');}catch{status('Delete failed.');}}
     else edit(r,k==='again');
   };
   function log(){

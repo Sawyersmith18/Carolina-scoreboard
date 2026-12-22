@@ -152,8 +152,8 @@
     }
     if(a.isSignInWithEmailLink(auth,link)){
       open();
-      const email=prompt('Confirm the email address that received this sign-in link');
-      if(email)try{await a.signInWithEmailLink(auth,email.trim(),link);}catch(e){alert('Link expired or email did not match. Request a new link.');}
+      const email=prompt(CC_APP.tr('Confirm the email address that received this sign-in link'));
+      if(email)try{await a.signInWithEmailLink(auth,email.trim(),link);}catch(e){alert(CC_APP.tr('Link expired or email did not match. Request a new link.'));}
     }
     a.onAuthStateChanged(auth,u=>session(u).catch(fail));
   }catch(err){status('Sign-in unavailable. Reload to retry. Public tools remain available.');}

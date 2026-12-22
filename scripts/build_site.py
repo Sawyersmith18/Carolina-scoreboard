@@ -229,7 +229,7 @@ except Exception as _ex:   # noqa: BLE001
 import hashlib
 _stamp_p = os.path.join(ROOT, "data", "build_stamp.json")
 _h = hashlib.sha256(json.dumps({**payload, "built": ""}, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-_site_h = hashlib.sha256("".join(site_file(f) for f in ("index.html", "app.js", "styles.css", "planner.js", "practice.js", "personal.js", "account.js")).encode()).hexdigest()
+_site_h = hashlib.sha256("".join(site_file(f) for f in ("index.html", "app.js", "spanish.js", "styles.css", "planner.js", "practice.js", "personal.js", "account.js")).encode()).hexdigest()
 _old = json.load(open(_stamp_p)) if os.path.exists(_stamp_p) else {}
 if _old.get("data") == _h and _old.get("site") == _site_h and _old.get("built"):
     payload["built"] = _old["built"]

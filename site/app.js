@@ -177,7 +177,7 @@ function renderPlates() {
     { k: 'Under-par rounds', v: withPar.length ? `<span class="u">${withPar.filter((r) => r.tp < 0).length}</span>` : '—', s: withPar.length ? `${Math.round((100 * withPar.filter((r) => r.tp < 0).length) / withPar.length)}% of rounds with a par` : '', raw: true },
     { k: 'Match record', v: ms.length ? `${W}-${L}-${H}` : '—', s: ms.length ? 'won-lost-halved' : 'no matches in filter' },
   ];
-  $('#plates').innerHTML = plates.map((p) => `<div class="plate"><div class="k">${esc(p.k)}</div><div class="v">${p.raw ? p.v : esc(p.v)}</div><div class="s">${esc(p.s)}</div></div>`).join('');
+  $('#plates').innerHTML = plates.map((p) => `<div class="plate"><div class="k">${esc(p.k)}</div><div class="v${String(p.raw ? '' : p.v).length > 6 ? ' long' : ''}">${p.raw ? p.v : esc(p.v)}</div><div class="s">${esc(p.s)}</div></div>`).join('');
   const scope = [F.era === 'All' ? 'All eras' : F.era.join(' + '), F.year === 'All' ? '' : F.year, F.month === 'All' ? '' : MONTHS[+F.month - 1], F.tq.length ? F.tq.map((x) => (x.k === 'text' ? `“${x.v}”` : x.v)).join(', ') : ''].filter(Boolean).join(' · ');
   $('#board-scope').textContent = `Scoreboard · ${scope}`;
 }
@@ -1251,19 +1251,19 @@ function shareCard() {
   x.font = '700 58px "Playfair Display", Georgia, serif';
   const title = e.ev.length > 34 ? e.ev.slice(0, 33) + '…' : e.ev; x.fillText(title, 60, 170);
   x.font = '400 28px Inter, Arial, sans-serif'; x.fillText(`${[e.course, e.loc].filter(Boolean).join(' · ').slice(0, 70)}`, 60, 215);
-  x.fillText(fD(pD(e.d)), 60, 255);
+  x.fillText(tr_(fD(pD(e.d))), 60, 255);
   x.font = '600 150px Oswald, Arial Narrow, sans-serif'; x.fillText(e.pos || '—', 60, 440);
-  x.font = '500 26px Oswald, Arial Narrow, sans-serif'; x.fillText('FINISH', 64, 475);
+  x.font = '500 26px Oswald, Arial Narrow, sans-serif'; x.fillText(tr_('FINISH'), 64, 475);
   x.textAlign = 'right';
   x.font = '600 64px Oswald, Arial Narrow, sans-serif';
   x.fillText(e.r.length ? e.r.join(' · ') : '', 1140, 360);
-  x.font = '500 26px Oswald, Arial Narrow, sans-serif'; x.fillText(e.r.length ? 'ROUNDS' : '', 1140, 395);
+  x.font = '500 26px Oswald, Arial Narrow, sans-serif'; x.fillText(e.r.length ? tr_('ROUNDS') : '', 1140, 395);
   x.font = '600 90px Oswald, Arial Narrow, sans-serif';
   x.fillText(e.tot ? `${e.tot}${e.tp != null ? ' (' + (e.tp === 0 ? 'E' : tp(e.tp).replace('−', '-')) + ')' : ''}` : '', 1140, 480);
   const birdies = rs.filter((r) => r.s).flatMap(holeRows).filter((h) => h.d < 0).length;
   x.textAlign = 'left'; x.font = '500 26px Inter, Arial, sans-serif'; x.fillStyle = '#fff';
-  x.fillText(`${e.tour} · ${e.era}${birdies ? ` · ${birdies} birdies or better` : ''}`, 60, 590);
-  x.textAlign = 'right'; x.fillText('Career scoreboard', 1140, 590);
+  x.fillText(tr_(`${e.tour} · ${e.era}${birdies ? ` · ${birdies} birdies or better` : ''}`), 60, 590);
+  x.textAlign = 'right'; x.fillText(tr_('Career scoreboard'), 1140, 590);
   const url = c.toDataURL('image/png');
   const dlg = $('#share-dlg');
   dlg.querySelector('img').src = url;
@@ -2343,7 +2343,9 @@ ES_RX.push([/^· she was better in (\d+) of their (\d+) rounds in the same field
 ES_RX.push([/^Fitted (\d{4}-\d{2}-\d{2}) on ([\d,]+) rounds by ([\d,]+) players in (\d+) events, by scripts\/skill\.py\.$/, 'Ajustado el $1 con $2 vueltas de $3 jugadoras en $4 torneos, con scripts/skill.py.']);
 const ES_ATTR = ['aria-label', 'title', 'placeholder', 'label'];
 
-let LANG = 'en'; const orig = new WeakMap(); let mo = null;
+// opens in Spanish; the last choice made with the EN / ES buttons is remembered in this browser. A dashboard whose
+// player.json hides the buttons stays in English (both sites share one browser storage, so it must not read the choice).
+let LANG = (() => { const box = $('.lang'); if (!box || getComputedStyle(box).display === 'none') return 'en'; try { return localStorage.getItem('cc-language') === 'en' ? 'en' : 'es'; } catch (e) { return 'es'; } })(); const orig = new WeakMap(); let mo = null;
 // distance units for the travel widgets (planner, flight map): remembered in this browser; English defaults to miles, Spanish to km
 let unitMem = null;
 const unitGet = () => { if (unitMem) return unitMem; try { const v = localStorage.getItem('cc-units'); if (v === 'km' || v === 'mi') return (unitMem = v); } catch (e) { /* storage unavailable */ } return LANG === 'es' ? 'km' : 'mi'; };
@@ -2355,20 +2357,59 @@ Object.assign(ES, {"Season in flight": "La temporada en vuelo", "Replay her trav
 ES_RX.push([/^(\d+) flights$/, '$1 vuelos'], [/^about (\d+) hours in the air · (\d+) drives$/, 'unas $1 horas de vuelo · $2 en coche'], [/^(\d+) flights · about (\d+) hours in the air$/, '$1 vuelos · unas $2 horas de vuelo']);
 Object.assign(ES, {"Flights": "Vuelos", "Under 310 mi": "Menos de 310 mi", "310–1,860 mi": "310–1.860 mi", "1,860–4,350 mi": "1.860–4.350 mi", "Over 4,350 mi": "Más de 4.350 mi", "Miles": "Millas", "Distance units": "Unidades de distancia"});
 function trNode(n) {
+  if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) return;   // the page's own code and data are never translated
   const raw = orig.has(n) ? orig.get(n) : n.nodeValue; const s = raw.trim(); if (!s) return;
-  const t = trStr(s);
-  if (t != null && t !== s) { if (!orig.has(n)) orig.set(n, raw); n.nodeValue = raw.replace(s, t); }
+  let t = trStr(s);
+  if (t == null && STES[s] && n.parentElement && n.parentElement.closest('#map-panel')) t = STES[s];   // US states only on the map: elsewhere the same words are universities
+  if (t != null && t !== s) { if (!orig.has(n)) orig.set(n, raw); n.nodeValue = raw.replace(s, () => t); }
 }
+/* newer widgets: site/spanish.js ([english, spanish] pairs, # = number, * = text) */
+const ES2 = window.CC_ES || { t: [], places: {}, states: {} }, STES = ES2.states, ES_T = Object.create(null);
+const MES3 = { Jan: 'ene', Feb: 'feb', Mar: 'mar', Apr: 'abr', May: 'may', Jun: 'jun', Jul: 'jul', Aug: 'ago', Sep: 'sept', Oct: 'oct', Nov: 'nov', Dec: 'dic' }, DIA3 = { Mon: 'lun', Tue: 'mar', Wed: 'mié', Thu: 'jue', Fri: 'vie', Sat: 'sáb', Sun: 'dom' };
+ES2.t.forEach(([en, es]) => {
+  if (!/[#*]/.test(en)) { if (ES[en] == null) ES[en] = es; return; }
+  const src = en.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '(.+?)').replace(/#/g, '([+−-]?\\d(?:[\\d.,]*\\d)?)');
+  const k = /^[^#*]{3}/.test(en) ? en.slice(0, 3) : ''; if (!ES_T[k]) ES_T[k] = []; ES_T[k].push([new RegExp('^' + src + '$'), es, (en.match(/\*/g) || []).length, en.length]);   // filed under their first letters, so most text checks only a few
+});
+Object.assign(ES, { 'Vs field': 'Vs field', 'Vs field a round': 'Vs field por vuelta' });
+Object.entries(ES2.places).forEach(([k, v]) => { if (ES[k] == null) ES[k] = v; });
+Object.values(ES_T).forEach((L) => L.sort((a, b) => a[2] - b[2] || b[3] - a[3]));   // most specific first
+const placeES = (x) => ES2.places[x] || STES[x] || x, MRX = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+ES_RX.push(
+  [new RegExp(`^(${MRX}) (\\d\\d?)$`), (m, mo, d) => `${+d} ${MES3[mo]}`], [new RegExp(`^(${MRX}) ('\\d\\d)$`), (m, mo, y) => `${MES3[mo]} ${y}`], [/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) (\d\d?)$/, (m, w, d) => `${DIA3[w]} ${+d}`],
+  [/^in (\d+) states and countries: (.+?)(…?)$/, (m, n, l, e) => `en ${n} estados y países: ${l.split(', ').map(placeES).join(', ')}${e}`],
+  [new RegExp(`^in (${[...Object.keys(ES2.places), ...Object.keys(STES)].join('|')}|[A-Z][a-z]+)$`), (m, p) => `en ${placeES(p)}`],
+  [/^U\.S\. states$/, 'Estados de EE. UU.'], [/^(.+), draft$/, '$1, borrador'], [/^(\d+) rounds with (.+)$/, '$1 vueltas con $2'],
+);
+const PLACE_RX = new RegExp(`, (${Object.keys(ES2.places).join('|')})(?=$|[ ·)(;])`, 'g');
+ES_PH.push([/\beagle or better\b/g, 'eagle o mejor'], [/\bSources: /g, 'Fuentes: '], [PLACE_RX, (m, p) => `, ${ES2.places[p]}`]);
+const trMemo = new Map();
 function trStr(s) {
-  let t = ES[s]; if (t != null) return t;
-  for (const [rx, rep] of ES_RX) if (rx.test(s)) { let r = s.replace(rx, rep); for (const [px, pr] of ES_PH) r = r.replace(px, pr); return r; }
-  let u = s; for (const [rx, rep] of ES_PH) u = u.replace(rx, rep);
-  return u !== s ? u : null;
+  if (!/[A-Za-z]{2}/.test(s) && ES[s] == null && !/\d(st|nd|rd|th)\b/.test(s)) return null;
+  if (trMemo.has(s)) return trMemo.get(s);
+  const t = trStr1(s); if (trMemo.size > 40000) trMemo.clear(); trMemo.set(s, t); return t;
 }
+// paragraphs are cut at . ! ? first, then at ; and last at : (but not after "No.", "U.S.", initials or "Jr.")
+const SENT = [/(?<=[.!?…])(?<!\b(?:No|Jr|Sr|St|pres|vs|e\.g)\.)(?<!(?<!Category )\b[A-Z]\.) (?=[A-Z0-9("±+−-])/, /(?<=;) /, /(?<=:) (?=[A-Z0-9(+−-])/];
+function trStr1(s) {
+  let t = ES[s]; if (t != null) return t;
+  for (const L of [ES_T[s.slice(0, 3)], ES_T['']]) for (const [rx, es] of L || []) { const m = rx.exec(s); if (!m) continue;
+    return es.replace(/\$(\d)/g, (_, i) => { const x = m[+i]; if (x == null) return ''; return /^[+−-]?[\d.,]+$/.test(x) ? x : (trStr(x) ?? x); }).replace(/(\d[\d.,]*)( )\{([^|}]+)\|([^}]+)\}/g, (_, n, sp, one, many) => n + sp + (n === '1' ? one : many)); }
+  for (const [rx, rep] of ES_RX) if (rx.test(s)) { let r = s.replace(rx, rep); for (const [px, pr] of ES_PH) r = r.replace(px, pr); return r; }
+  const s0 = s; s = s.replace(ES_PH[0][0], ES_PH[0][1]);   // whole notes about an event first, before the text is cut into pieces
+  if (s.includes('·')) { const parts = s.split(/(\s*·\s*)/); if (parts.length > 1) { const out = parts.map((p, i) => (i % 2 || !p ? p : trStr(p) ?? p)).join(''); return out !== s0 ? out : null; } }
+  for (const cut of SENT) { const sen = s.split(cut); if (sen.length < 2) continue; const out = sen.map((p) => trStr(p) ?? p).join(' '); if (out !== s0) return out; }
+  let u = s; for (const [rx, rep] of ES_PH) u = u.replace(rx, rep);
+  return u !== s0 ? u : null;
+}
+const tr_ = (s) => (LANG === 'es' ? trStr(s) ?? s : s);   // for text that never enters the page: confirm boxes, the share image
 const origAttr = new WeakMap();
+const MO_OPTS = { childList: true, subtree: true, attributes: true, attributeFilter: ES_ATTR };
 function trAttrs(root) {
   const els = root.querySelectorAll ? [...(root.matches && root.matches('[aria-label],[title],[placeholder],optgroup[label]') ? [root] : []), ...root.querySelectorAll('[aria-label],[title],[placeholder],optgroup[label]')] : [];
-  els.forEach((el) => {
+  els.forEach(trAttrs1);
+}
+function trAttrs1(el) {
     const o = origAttr.get(el) || {};
     ES_ATTR.forEach((a) => {
       const v = el.getAttribute(a); if (!v) return;
@@ -2376,27 +2417,26 @@ function trAttrs(root) {
       else if (a in o) { el.setAttribute(a, o[a]); delete o[a]; }
     });
     origAttr.set(el, o);
-  });
 }
 function applyLang(root = document.body) {
+  if (/^(SCRIPT|STYLE)$/.test(root.nodeName)) return;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; const nodes = []; while ((n = w.nextNode())) nodes.push(n);
   if (LANG === 'es') nodes.forEach(trNode); else nodes.forEach((x) => { if (orig.has(x)) { x.nodeValue = orig.get(x); orig.delete(x); } });
-  root.querySelectorAll?.('[placeholder]').forEach((el) => { if (LANG === 'es' && el.placeholder.startsWith('Type a player')) el.placeholder = 'Escribe una jugadora o universidad, p. ej. Woad o Stanford'; });
   trAttrs(root);
 }
-function setLang(l) {
+function setLang(l, first = false) {   // first: the page was just drawn, no need to draw it again
   LANG = l; document.documentElement.lang = l;
   $('#lang-en').setAttribute('aria-pressed', l === 'en'); $('#lang-es').setAttribute('aria-pressed', l === 'es');
-  try { localStorage.setItem('cc-lang', l); } catch (e) { /* storage unavailable */ }
+  document.title = l === 'es' ? document.title.replace('Career Scoreboard', 'Marcador de su carrera') : document.title.replace('Marcador de su carrera', 'Career Scoreboard');
+  try { localStorage.setItem('cc-language', l); } catch (e) { /* storage unavailable */ }
   if (mo) { mo.disconnect(); mo = null; }
-  if (l === 'es') render(); applyLang();
-  if (l === 'es') { mo = new MutationObserver((ms) => { mo.disconnect(); ms.forEach((m) => m.addedNodes.forEach((a) => (a.nodeType === 3 ? trNode(a) : a.nodeType === 1 && applyLang(a)))); mo.observe(document.body, { childList: true, subtree: true }); }); mo.observe(document.body, { childList: true, subtree: true }); }
-  else render();
+  if (l === 'es' && !first) render(); applyLang();
+  if (l === 'es') { mo = new MutationObserver((ms) => { mo.disconnect(); ms.forEach((m) => { if (m.type === 'attributes') { const a = m.attributeName, o = origAttr.get(m.target); if (o && a in o && m.target.getAttribute(a) !== trStr(o[a].trim())) delete o[a]; trAttrs1(m.target); } else m.addedNodes.forEach((a) => (a.nodeType === 3 ? trNode(a) : a.nodeType === 1 && applyLang(a))); }); mo.observe(document.body, MO_OPTS); }); mo.observe(document.body, MO_OPTS); }
+  else { render(); tqChips(); }
 }
 function initLang() {
   $('#lang-en').addEventListener('click', () => setLang('en')); $('#lang-es').addEventListener('click', () => setLang('es'));
-  let l = 'en'; try { l = localStorage.getItem('cc-lang') || (navigator.language || '').startsWith('es') && 'es' || 'en'; } catch (e) { /* storage unavailable */ }
-  if (l === 'es') setLang('es');
+  if (LANG === 'es') setLang('es', true);
 }
 
 /* ---------- estimate her Rolex ranking from her points ---------- */
@@ -4368,5 +4408,5 @@ function setPersonal(state, reset){
   }
   renderJump();
 }
-window.CC_APP = { D, setPersonal, jumpTo, esc, ES, applyLang, saveFile, signed, planSim, tipShow, tipHide, byId, focusEvent, refresh: () => showTab(curView, true), units: { get: unitGet, set: unitSet }, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, watch: (ev) => renderWatch({ ev }), get LANG() { return LANG; } };
+window.CC_APP = { D, tr: tr_, setPersonal, jumpTo, esc, ES, applyLang, saveFile, signed, planSim, tipShow, tipHide, byId, focusEvent, refresh: () => showTab(curView, true), units: { get: unitGet, set: unitSet }, planReady: () => !!(RT && RT.events && RT.her && herLvl('LPGA') != null), PLAN_N, travelByTz: (IN && IN.travel_by_tz) || null, watch: (ev) => renderWatch({ ev }), get LANG() { return LANG; } };
 }

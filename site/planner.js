@@ -275,7 +275,7 @@
   function wire(p) {
     document.getElementById('pl-save')?.addEventListener('click',()=>save(p));
     document.getElementById('pl-import')?.addEventListener('click',async()=>{
-      if(!confirm('Move plans from this browser to this dashboard for all approved members and remove the local copies?'))return;
+      if(!confirm(A_.tr('Move plans from this browser to this dashboard for all approved members and remove the local copies?')))return;
       try{
         for(const x of old()){
           if(!/^p[a-z0-9-]+$/i.test(x.id)||!Array.isArray(x.items))throw Error();

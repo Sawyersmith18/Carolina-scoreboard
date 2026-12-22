@@ -71,6 +71,8 @@ h1{font:700 clamp(28px,3.6vw,44px)/1.08 var(--serif);margin:0 0 10px;text-wrap:b
 .plate{padding:14px 12px 12px;min-width:0;border-right:1px solid var(--rule);border-top:1px solid var(--rule);margin:0 -1px -1px 0}
 .plate .k{font:500 12px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 .plate .v{font:600 clamp(22px,2.2vw,34px)/1.05 var(--cond);letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin-top:6px;white-space:nowrap}
+.plate .v.long{font-size:clamp(20px,1.7vw,28px)}
+#course-card{overflow-x:auto}
 .plate .s{font-size:13px;color:var(--muted);margin-top:2px}
 .u{color:var(--under)}
 
