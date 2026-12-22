@@ -143,24 +143,10 @@ def probe():
             if c: log(f"  {k}: " + json.dumps(sorted(c.items()), ensure_ascii=False)[:5000])
     except Exception as ex:   # noqa: BLE001
         log(f"PROBE LET members: {ex}")
-    ref = "https://ladieseuropeantour.com/"
-    for pg in ("2026/2026-ooms", "2026/2026-oom", "2026/2026-oom-PT", "2026/2026-ooms-PT", "2026/2026-oom_PT", "2026/2026-oom-rank-PT", "2026/2026-ooms-list", "ooms/2026-PT", "2026/2026-players-912803", "2026/2026-reports-oom-PT"):
-        try:
-            t = get_text(f"{OCS}/{pg}", tries=1, headers={"Referer": ref})
-            i = t.find('"oom'); log(f"PROBE OOM {pg}: {len(t)} chars; {t[max(0, i - 50):i + 700]!r}")
-        except Exception as ex:   # noqa: BLE001
-            log(f"PROBE OOM {pg}: {str(ex)[:80]}")
-        time.sleep(PAUSE)
     try:
-        t = get_text("https://ladieseuropeantour.com/", tries=1)
-        js_ = sorted(set(re.findall(r'src="([^"]+\.js[^"]*)"', t)))
-        log(f"PROBE LET scripts {js_}")
-        for u in js_:
-            u = u if u.startswith("http") else "https://ladieseuropeantour.com/" + u.lstrip("/")
-            if "ladieseuropeantour" not in u: continue
-            b = get_text(u, tries=1); log(f"  {u}: {len(b)}; " + " | ".join(sorted({b[max(0, m.start() - 90):m.end() + 90] for m in re.finditer(r"-oom|ooms?/|/oom|xemption-?[cC]ateg|ategoryList", b)}))[:3500])
+        rows = let_oom(2026); log(f"PROBE LET Order of Merit: {len(rows)} rows, {rows[:3]}")
     except Exception as ex:   # noqa: BLE001
-        log(f"PROBE LET scripts: {ex}")
+        log(f"PROBE LET Order of Merit: {ex}")
     try:
         for ev in lpga_field_names("2026-11-12"):
             log(f"PROBE ESPN LPGA {ev['date']} {ev['name']}: {len(ev['names'])} names, e.g. {ev['names'][:4]}")
@@ -317,6 +303,55 @@ def lpga_field_names(day_iso):
     return out
 
 
+def let_oom(season):
+    """The LET Order of Merit: [{ref, name, pos, pts}]."""
+    js = get_json(f"{OCS}/{season}/{season}-ooms-oom-PT.json", tries=2, referer="https://ladieseuropeantour.com/order-of-merit")
+    best = []
+    def walk(o):   # the player rows are the longest list of records in the feed
+        nonlocal best
+        if isinstance(o, list):
+            if len(o) > len(best) and all(isinstance(x, dict) for x in o): best = o
+            for x in o: walk(x)
+        elif isinstance(o, dict):
+            for x in o.values(): walk(x)
+    walk(js)
+    if best and "pos" not in best[0]: log(f"entry live: Order of Merit row keys {sorted(best[0])}: {json.dumps(best[0])[:500]}")
+    out = []
+    for r in best:
+        pos = re.sub(r"\D", "", str(r.get("pos") or r.get("position") or ""))
+        ref = str(r.get("member_no") or r.get("ref_no") or r.get("refno") or r.get("player_no") or r.get("id") or r.get("REFNO") or "")
+        pts = re.sub(r"[^\d.]", "", str(r.get("total") or r.get("points") or r.get("value_1") or r.get("money") or "0")) or "0"
+        if pos: out.append({"ref": ref, "name": r.get("name") or r.get("full_name") or "", "pos": int(pos), "pts": float(pts)})
+    return out
+
+
+def let_place(ref, members, oom):
+    """Where a member stands on the LET's own order of entry. The tour fills its fields category by category (1 to 20),
+    so her overall place is everyone in a higher category plus her place inside her own.
+    Categories 10 and 14 are in Order of Merit order; in the others only the number ahead and the size are known here.
+    'rerank' is the same count if the tour re-ranked today: the top 70 on the Order of Merit go to category 10 and
+    everyone else in 14 to 20 with points goes to 14 in Order of Merit order. Categories 1 to 9 and 11 to 13 don't move."""
+    cn = lambda m: int((re.match(r"(\d+)", m.get("EXEMPT_DESC") or "") or [0, 0])[1] or 0)
+    cats = {str(m.get("REFNO")): cn(m) for m in members if cn(m)}
+    pos = {r["ref"]: r["pos"] for r in oom if r["pts"] > 0}
+    mine = cats.get(str(ref))
+    if not mine: return None
+    size = lambda f: sum(1 for c in cats.values() if f(c))
+    out = {"cat": mine, "ahead": size(lambda c: c < mine), "size": size(lambda c: c == mine), "members": len(cats), "oom": pos.get(str(ref))}
+    if mine in (10, 14) and out["oom"]:
+        out["rank"] = 1 + sum(1 for r, c in cats.items() if c == mine and pos.get(r, 10**6) < out["oom"]); out["overall"] = out["ahead"] + out["rank"]
+    me = out["oom"]
+    if me and mine >= 10 and mine not in (11, 12, 13):
+        up = {r for r, c in cats.items() if (c == 10 or c >= 14) and pos.get(r, 999) <= 70}
+        if me <= 70: n, ahead = 10, size(lambda c: c < 10); group = up
+        else:
+            n = 14; group = {r for r, c in cats.items() if (c == 10 or c >= 14) and r in pos and r not in up}
+            ahead = size(lambda c: c < 10 or c in (11, 12, 13)) + len(up)
+        rank = 1 + sum(1 for r in group if pos[r] < me)
+        out["rerank"] = {"cat": n, "rank": rank, "size": len(group), "overall": ahead + rank}
+    return out
+
+
 def live_status():
     old = {}
     try: old = json.load(open(LIVE, encoding="utf-8"))
@@ -371,6 +406,11 @@ def live_status():
         mem = {p.get("REFNO"): p for p in ((get_json(f"{OCS}/profiles/index_LET", tries=2, referer="https://ladieseuropeantour.com/players").get("MEMBERS") or {}).get("PLAYER") or [])}
     except Exception as ex:   # noqa: BLE001
         mem = {}; log(f"entry live: LET member list not readable ({ex})")
+    oomt = []
+    if today.year == season:   # in December the feed still has last season's list and points
+        try: oomt = let_oom(season)
+        except Exception as ex: log(f"entry live: LET Order of Merit not readable ({ex})")   # noqa: BLE001,E701
+    out["let_place"] = old.get("let_place") or {}; out["let_place_history"] = old.get("let_place_history") or {}
     for t in TRACK:
         mid = t["let"]; rec = dict(out["let"].get(mid) or {}); m = mem.get(mid)
         if m:
@@ -389,6 +429,14 @@ def live_status():
             for o in (((f.get("ooms") or {}).get("tourn_details")) or []):
                 if isinstance(o, dict) and o.get("tour") == "LET" and str(yr) == str(season): oom = {"name": o.get("oom_name"), "pos": o.get("pos"), "points": o.get("points"), "cash": o.get("cash")}
             time.sleep(PAUSE)
+        pl = let_place(mid, list(mem.values()), oomt) if today.year == season and mem else None
+        if pl:
+            out["let_place"][t["who"]] = {**pl, "season": season, "checked": today.isoformat()}
+            h = [x for x in out["let_place_history"].get(t["who"], []) if x.get("season") == season]
+            row = {**{k: pl.get(k) for k in ("cat", "ahead", "size", "rank", "overall", "oom", "rerank")}, "season": season}
+            if not h or {k: v for k, v in h[-1].items() if k != "seen"} != row: h.append({**row, "seen": today.isoformat()})
+            out["let_place_history"][t["who"]] = h[-40:]
+            log(f"entry live: LET place {t['who']}: category {pl['cat']}, {pl['ahead']} ahead in higher categories, re-rank today {pl.get('rerank')}")
         rec.update({"who": t["who"], "entries": entries, "oom": oom, "checked": today.isoformat()})
         out["let"][mid] = rec
         log(f"entry live: LET {t['who']}: {rec.get('category')}; {len(entries)} entries" + (f"; Order of Merit {oom['pos']}" if oom else ""))
