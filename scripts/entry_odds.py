@@ -116,7 +116,7 @@ def compute(root, planner, log=print):
         bits = [f"LET member list: category {cat}."]
         if lrec.get("oom") and lrec["oom"].get("pos"): bits.append(f"{lrec['oom'].get('name') or 'Order of Merit'}: {lrec['oom']['pos']}.")
         notes["LET"] = " ".join(bits)
-        if tours["LET"].get("route") == "cat16" and catn and catn < 16:
+        if tours["LET"].get("route") == "cat16" and catn and catn < 16 and catn != 14:
             tours["LET"].update({"route": "exempt", "p": 0.97, "text": f"LET category {cat} (moved up from Category 16)."})
     let_entries = []
     for e in lrec.get("entries") or []:
@@ -254,8 +254,19 @@ def compute(root, planner, log=print):
     if l_.get("route") == "cat16" and let26:
         import statistics as _st
         deep = [x["c16_deepest"] for x in let26 if x.get("c16_in", 0) >= 5]
-        viz["LET"] = {"type": "cat", "rank": l_.get("rank"), "size": l_.get("size"), "typical": round(_st.median(deep)) if deep else None,
-                      "oom": (lrec.get("oom") or {}).get("pos"), "category": cat}
+        typ = round(_st.median(deep)) if deep else None
+        # overall place on the LET's order of entry: everyone in a higher category plus her place in her own.
+        # Counted from the tour's member list (entry_history.let_place) once it carries her category; until then the estimate in entry_status.json
+        lp_ = (live.get("let_place") or {}).get(who) or {}; lp_ = lp_ if lp_.get("season") == season else {}
+        def step(x):   # one row of the tracker
+            rk = x.get("rank") or (l_.get("rank") if x.get("cat") == 16 else None)
+            return {"when": x.get("seen") or x.get("checked"), "cat": x.get("cat"), "rank": rk, "size": x.get("size"), "overall": x.get("overall") or (x["ahead"] + rk if rk and x.get("ahead") else None), "oom": x.get("oom")}
+        est = {"when": st.get("as_of"), "cat": 16, "rank": l_.get("rank"), "size": l_.get("size"), "overall": (l_["ahead"] + l_["rank"]) if l_.get("ahead") and l_.get("rank") else None, "est": True}
+        now = step(lp_) if lp_ else est
+        hist = [est] + [step(x) for x in (live.get("let_place_history") or {}).get(who) or [] if x.get("season") == season]
+        viz["LET"] = {"type": "cat", "rank": now["rank"], "size": now["size"], "cat": now["cat"], "overall": now["overall"], "est": bool(now.get("est")),
+                      "ahead": lp_.get("ahead") or l_.get("ahead"), "members": lp_.get("members") or l_.get("members"), "typical": typ,
+                      "oom": now.get("oom") or (lrec.get("oom") or {}).get("pos"), "rerank": lp_.get("rerank"), "history": hist, "ref": l_.get("rerank_ref"), "category": cat}
     elif l_.get("route") == "exempt" and (cat or lrec.get("oom")):
         viz["LET"] = {"type": "exempt", "category": cat, "oom": (lrec.get("oom") or {}).get("pos")}
     summary = [{"tour": k, "route": v.get("route"), "text": v.get("text"), "reshuffle": v.get("reshuffle"), "live": notes.get(k), "viz": viz.get(k)} for k, v in tours.items() if v.get("text")]

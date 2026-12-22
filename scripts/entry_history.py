@@ -145,6 +145,10 @@ def probe():
         log(f"PROBE LET members: {ex}")
     try:
         rows = let_oom(2026); log(f"PROBE LET Order of Merit: {len(rows)} rows, {rows[:3]}")
+        by = {}
+        for m in ms: by.setdefault(m.get("EXEMPT_DESC"), []).append(m)
+        for k in ("10: Top 70 Reshuffle", "14: Re-Ranking", "16: #21-50 Qualifying-School"):
+            for m in (by.get(k) or [])[:4]: log(f"PROBE place {m.get('FULL_NAME')} [{k}]: {json.dumps(let_place(m.get('REFNO'), ms, rows))}")
     except Exception as ex:   # noqa: BLE001
         log(f"PROBE LET Order of Merit: {ex}")
     try:
@@ -315,12 +319,12 @@ def let_oom(season):
         elif isinstance(o, dict):
             for x in o.values(): walk(x)
     walk(js)
-    if best and not any(k in best[0] for k in ("member_no", "ref_no", "refno", "player_no", "id", "REFNO")): log(f"entry live: Order of Merit row keys {sorted(best[0])}: {json.dumps(best[0])[:500]}")
+    if best and "playerno" not in best[0]: log(f"entry live: Order of Merit row keys {sorted(best[0])}: {json.dumps(best[0])[:500]}")
     out = []
     for r in best:
         pos = re.sub(r"\D", "", str(r.get("pos") or r.get("position") or ""))
-        ref = str(r.get("member_no") or r.get("ref_no") or r.get("refno") or r.get("player_no") or r.get("id") or r.get("REFNO") or "")
-        pts = re.sub(r"[^\d.]", "", str(r.get("total") or r.get("points") or r.get("value_1") or r.get("money") or "0")) or "0"
+        ref = str(r.get("playerno") or "")
+        pts = re.sub(r"[^\d.]", "", str(r.get("oom_value") or "0")) or "0"
         if pos: out.append({"ref": ref, "name": r.get("name") or r.get("full_name") or "", "pos": int(pos), "pts": float(pts)})
     return out
 

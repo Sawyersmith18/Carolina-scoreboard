@@ -331,6 +331,7 @@ h3.mt{margin-top:18px}
 .st-h .sub{font-weight:400;font-size:13px;color:var(--muted);text-transform:none;letter-spacing:0}
 .st-text{margin:10px 0 4px;font-size:14px;line-height:1.45}
 .st-live{margin:4px 0;font-size:14px;line-height:1.45;font-weight:500}
+.ladderbar .zr{text-align:right}.ladderbar .zone+.zone{border-left:1px solid var(--muted)}
 .ladderbar .me{position:absolute;top:-8px;bottom:-8px;width:3px;background:var(--red,#aa151b);transform:translateX(-1px)}
 .ladderbar .me b{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font:600 14px/1 var(--cond);color:var(--red,#aa151b)}
 .grid2.tight{gap:24px;margin-top:8px}

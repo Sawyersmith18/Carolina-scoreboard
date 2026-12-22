@@ -1140,9 +1140,18 @@ function renderStatus() {
     html += `<p class="hint">Her number on the priority list against how far 2026 fields went down the January list. Category ${esc(v.cat || '')}: ${ordinal(v.cat_rank)} of ${v.cat_size}.${(v.history || []).length > 1 ? ` List by list: ${v.history.map((h) => `No. ${h.n} (${esc(h.when)})`).join(' → ')}.` : ''}</p>`;
   }
   if (v && v.type === 'cat' && v.rank) {
-    const max = v.size || 32;
-    html += ladder(max, [[0, Math.min(max, v.typical || 0), 'z1', `Usually in (most fields reached ${ordinal(v.typical || 0)})`], [Math.min(max, v.typical || 0), max, 'z3', 'Reserve list in most events']], v.rank, `Place in category ${v.rank}`);
-    html += `<p class="hint">Her place in Q-School Category 16 against how far into it regular 2026 LET fields went.${v.oom ? ` Order of Merit: ${esc(String(v.oom))}.` : ''}${v.category ? ` Member list: ${esc(v.category)}.` : ''}</p>`;
+    const ab = v.est ? 'about ' : '', stat = (k, b, s_) => `<div><span class="k">${esc(k)}</span><b>${esc(b)}</b><span class="s">${esc(s_)}</span></div>`;
+    html += `<div class="ministats">${v.overall ? stat('Overall on the LET list', `${v.est ? '~' : ''}${ordinal(v.overall)}`, v.est ? 'estimate until the 2027 list is out' : v.members ? `of ${v.members} members` : '') : ''}
+      ${stat(`In Category ${v.cat || 16}`, ordinal(v.rank), v.size ? `of ${v.size}` : '')}
+      ${stat('Order of Merit', v.oom ? ordinal(v.oom) : '–', v.oom ? 'this season' : 'no points yet')}
+      ${stat('If re-ranked today', v.rerank ? ordinal(v.rerank.overall) : '–', v.rerank ? `${ordinal(v.rerank.rank)} in Category ${v.rerank.cat}` : 'needs points first')}</div>`;
+    if (v.overall && v.ahead && (v.cat || 16) === 16) {
+      const reach = v.ahead + (v.typical || 0), max = Math.max(200, reach + 35);
+      html += ladder(max, [[0, v.ahead, 'z2', `Categories 1–15 · ${ab}${v.ahead} players ahead of her category`], [v.ahead, reach, 'z1 zr', 'Gets in'], [reach, max, 'z3', 'Reserve list']], v.overall, `Overall place ${v.overall}`);
+      html += `<p class="hint">Her overall place on the list the LET fills its fields from. Most regular 2026 fields went ${ordinal(v.typical)} deep into Category 16, ${ab}${ordinal(reach)} overall, because many players ahead of her don't enter every week.</p>`;
+    }
+    if (v.ref) html += `<h3 class="mt">What moves her</h3><div class="scroll"><table class="mini-t"><thead><tr><th>Her points at a re-rank</th><th>Goes to</th><th class="n">Overall</th></tr></thead><tbody>${v.ref.rows.map((r) => `<tr><td>${esc(r.when)}</td><td>${esc(r.to)}</td><td class="n">${esc(r.overall)}</td></tr>`).join('')}</tbody></table></div><p class="hint">${esc(v.ref.note)}</p>`;
+    if ((v.history || []).length > 1) html += `<h3 class="mt">Her place through the season</h3><div class="scroll"><table class="mini-t"><thead><tr><th>Date</th><th class="n">Overall</th><th class="n">Category</th><th class="n">In category</th><th class="n">Order of Merit</th></tr></thead><tbody>${v.history.slice().reverse().map((h) => `<tr><td>${esc(fmtDate(h.when))}</td><td class="n"><b>${h.overall ? (h.est ? '~' : '') + ordinal(h.overall) : '–'}</b></td><td class="n">${h.cat || '–'}</td><td class="n">${h.rank ? ordinal(h.rank) + (h.size ? ` of ${h.size}` : '') : '–'}</td><td class="n">${h.oom ? ordinal(h.oom) : '–'}</td></tr>`).join('')}</tbody></table></div>`;
   }
   if (T_.reshuffle) html += `<p class="hint">${esc(T_.reshuffle)}</p>`;
   // finished LPGA season: the points ladder and her season stats
