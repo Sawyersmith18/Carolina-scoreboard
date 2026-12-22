@@ -143,6 +143,19 @@ def probe():
             if c: log(f"  {k}: " + json.dumps(sorted(c.items()), ensure_ascii=False)[:5000])
     except Exception as ex:   # noqa: BLE001
         log(f"PROBE LET members: {ex}")
+    for pg in ("https://ladieseuropeantour.com/players", "https://ladieseuropeantour.com/", "https://ladieseuropeantour.com/order-of-merit", "https://ladieseuropeantour.com/tour-information", "https://ladieseuropeantour.com/wp-json/wp/v2/media?search=category&per_page=50", "https://ladieseuropeantour.com/wp-json/wp/v2/search?search=category+list&per_page=30"):
+        try:
+            t = get_text(pg, tries=1, headers={"Referer": "https://ladieseuropeantour.com/"})
+            log(f"PROBE {pg}: {len(t)} chars; " + " ".join(sorted(set(re.findall(r"https?:[^\"'\s<>]*?(?:ategor|xempt|e-?[rR]ank)[^\"'\s<>]*", t)))[:30]))
+        except Exception as ex:   # noqa: BLE001
+            log(f"PROBE {pg}: {ex}")
+        time.sleep(PAUSE)
+    import itertools
+    B = "https://ocs-sport.ams3.cdn.digitaloceanspaces.com/let_new"
+    for u in [f"{B}/{ym}/{y}LETExemptionCategoryList{x}.pdf" for (ym, y), x in itertools.product((("2026/01", 2026), ("2026/02", 2026), ("2025/12", 2026), ("2026/12", 2027)), ("", "_StartofSeason", "_Start-of-Season", "_StartOfSeason", "_SeasonStart"))] + [f"{B}/{ym}/2026LETExemptionCategoryList_SecondReRank.pdf" for ym in ("2026/08", "2026/09")]:
+        try: t = pdf_text(u); log(f"PROBE PDF ok {u}: {len(t)}\n{t[:200]}")
+        except Exception as ex: log(f"PROBE PDF no {u.rsplit('/', 3)[1:]}: {str(ex)[:60]}")   # noqa: BLE001,E701
+        time.sleep(PAUSE)
     try:
         for ev in lpga_field_names("2026-11-12"):
             log(f"PROBE ESPN LPGA {ev['date']} {ev['name']}: {len(ev['names'])} names, e.g. {ev['names'][:4]}")
