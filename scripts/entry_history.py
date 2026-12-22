@@ -315,7 +315,7 @@ def let_oom(season):
         elif isinstance(o, dict):
             for x in o.values(): walk(x)
     walk(js)
-    if best and "pos" not in best[0]: log(f"entry live: Order of Merit row keys {sorted(best[0])}: {json.dumps(best[0])[:500]}")
+    if best and not any(k in best[0] for k in ("member_no", "ref_no", "refno", "player_no", "id", "REFNO")): log(f"entry live: Order of Merit row keys {sorted(best[0])}: {json.dumps(best[0])[:500]}")
     out = []
     for r in best:
         pos = re.sub(r"\D", "", str(r.get("pos") or r.get("position") or ""))
