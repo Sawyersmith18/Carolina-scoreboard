@@ -19,6 +19,7 @@ Blythefield Country Club,ok,,0.89,18,,way/290070926,Blythefield Country Club,nam
 Midland Country Club,ok,,1.0,18,,way/93415738,Midland Country Club,name,1.0,2.2,18,139,,
 Jian Lake Blue Bay Golf Course,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
 Riyadh Golf Club,ok,,0.89,18,,way/37558221,Riyadh Golf Course,name search,1.0,15.3,18,29,,
+Royal Golf Marrakech,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
 La Sella Golf Resort,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
 Bandon Dunes Golf Resort (Bandon Dunes),ok,,0.61,18,,way/362513477,Bandon Dunes Golf Resort,special: Bandon Dunes (the course) has no boundary in OpenStreetMap; used the resort area minus its other named courses,1,1.1,18,250,,"routing chosen by her scorecard; area holds 2 routings that OpenStreetMap does not name; used routing A (holes chained green to tee), so it may be the wrong course of the resort"
 Erin Hills,ok,,1.0,18,,way/172725497,Erin Hills,name,1.0,2.6,18,263,,
@@ -87,7 +88,6 @@ El Camaleón Golf Course at Mayakoba,ok,,1.0,18,,relation/11502206,El Camaleón 
 El Caballero Country Club,ok,,0.67,18,,way/326190902,El Caballero Country Club,name,1.0,1.8,18,180,,
 Whirlwind Golf Club at Wild Horse Pass,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
 Sharon Heights Golf and Country Club,ok,,0.78,18,,relation/2222742,Sharon Heights Golf Course,name,1.0,1.9,18,187,,
-Royal Golf Marrakech,none,no golf course area found near the coordinates or by name search,,,,,,,,,,,,
 Mistwood Golf Club,ok,,0.89,18,,way/44660498,Mistwood Golf Course,name,1.0,5.2,18,218,,
 Forest Hills Golf Club,ok,,0.89,18,,way/834919416,Forest Hills Golf Club,name,1.0,1.9,18,117,,
 Lancaster Country Club,none,"course area found, but no holes are drawn in OpenStreetMap",,0,,relation/3292974,Lancaster Country Club,name,1.0,4.6,0,0,,
