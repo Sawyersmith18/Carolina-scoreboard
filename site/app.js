@@ -625,6 +625,15 @@ function render() {
 }
 // widgets built from the weekly update's per-event lists; they follow the filters too (first drawn at start-up below)
 let booted = false;
+// the simulations (Predictor tab and the season tracker) take longest and start out of sight, so they are drawn, in this order,
+// just after the page appears; opening the Predictor sooner draws them at once
+const later = [initPredictor, renderFit, initStatus2027, initFieldSim];
+function drawLater() { while (later.length) later.shift()(); }
+function drawNext() { if (later.length) setTimeout(() => { try { if (later.length) later.shift()(); } finally { drawNext(); } }, 0); }
+function reveal() {
+  const go = () => { document.documentElement.classList.remove('loading'); setTimeout(drawNext, 60); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();   // after the add-on scripts below have drawn too
+}
 function renderFiltered() { renderStrength(); renderSituations(); renderTravel(); renderCondField(); renderPartners(); renderH2HLadder(); }
 
 /* =====================================================================
@@ -2547,6 +2556,7 @@ function showTab(t, keepScroll) {
   const leaving = curView === 'practice' && t !== 'practice';
   if (leaving) restoreOfficial();
   if (t === 'practice' && curView !== t) loadPersonal();
+  if (t === 'predict') drawLater();
   const riv = t === 'riv';
   curView = t;
   document.querySelectorAll('body > section.hero, body > nav.rail, body > main, body > footer').forEach((el) => { el.hidden = riv; });
@@ -3174,7 +3184,6 @@ async function renderWeek() {
   const box = $('#wk-out'); if (!box || !M) return;
   const nx = nextEvent(); if (!nx) { box.innerHTML = '<div class="empty">No upcoming event stored.</div>'; return; }
   const ev = nx.ev, tour = ev.tour || 'LPGA';
-  if (!fitRows.length) renderFit();
   const fr = fitRowsFor([{ ...ev, tier: ev.tier || tour.toLowerCase() }])[0];
   let S = null;
   if (RT && RT.events) {
@@ -4372,7 +4381,7 @@ Object.assign(ES, {
   'Her scores': 'Sus resultados', 'not played': 'sin jugar', 'no hole data': 'sin datos por hoyo', 'Round': 'Vuelta',
 });
 
-initFilters(); readHashFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initDec(); initPredictor(); renderModelCard(); render(); renderFit(); initStatus2027(); initLetTracker(); renderOlympics(); initRivalry(); initFieldSim(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang(); booted = true;
+initFilters(); readHashFilters(); initMasthead(); bind(); bindWidgets(); bindWidgets2(); initSplits(); initDec(); renderModelCard(); render(); initLetTracker(); renderOlympics(); initRivalry(); renderSkillTrend(); renderStrength(); renderPartGame(); renderSituations(); renderTravel(); initFinder(); renderCondField(); renderDanger(); renderWeek(); renderH2HLadder(); renderPartners(); wrapOlympics(); initLang(); booted = true; reveal();
 // the few page helpers the add-on scripts (planner.js) use; everything else here stays private to this block
 document.addEventListener('cc-units', () => renderTravel());
 // A separate set of source indexes and filters drives the same chart DOM.

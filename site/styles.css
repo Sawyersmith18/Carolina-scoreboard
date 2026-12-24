@@ -46,6 +46,9 @@ button,select,input{font:inherit;color:inherit}
 /* ---------- masthead ---------- */
 .mast{background:linear-gradient(180deg,var(--red) 0%,var(--red-deep) 100%);color:#fff;position:relative}
 .mast::after{content:"";display:block;height:6px;background:var(--gold)}
+/* while the page is being drawn: header only. visibility (not display) keeps the widths the charts measure */
+.loading body > :not(.mast),.loading .ticker,.loading .lang{visibility:hidden}
+@media (prefers-reduced-motion:no-preference){.loading .mast::after{animation:load-pulse .7s ease-in-out .4s infinite alternate}@keyframes load-pulse{to{opacity:.35}}}
 .mast-in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(14px,2vw,28px) clamp(16px,3vw,40px);align-items:center;padding-block:clamp(18px,3vw,30px)}
 .bug{display:flex;align-items:stretch;background:#fff;color:#17130f;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.28);overflow:hidden}
 .bug img{width:clamp(150px,17vw,236px);aspect-ratio:1600/1136;object-fit:cover;display:block;border-right:4px solid var(--gold)}
