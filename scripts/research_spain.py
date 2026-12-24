@@ -110,4 +110,35 @@ def rfeg():
         if k % 100 == 0: print("  ", k, "hits", len(hits)); save("rfeg_news", hits)
         time.sleep(0.6)
     save("rfeg_news", hits); print("DONE", len(hits))
+
+def extra():
+    out = {}
+    def keep(u, raw):
+        if raw[:4] == b"%PDF":
+            pg = pdf(raw); P = [[n, t[:16000]] for n, t in enumerate(pg) if HER.search(t)]; out[u] = {"n": len(pg), "pages": P}; print("pdf", u[-90:], len(pg), "with name", len(P))
+        else:
+            t = text(raw.decode("utf-8", "replace")); out[u] = {"text": t[:60000]}; print("html", u[-90:], len(t), "name", bool(HER.search(t)))
+        save("extra", out)
+    U = ["https://rfegolf.es/ArtculosDocumento/Comité Profesionales/2026/2026 Pro Spain Team - DOSSIER.pdf", "https://www.europeangolfrankings.com/players/18524", "https://fedgolfmadrid.com/transparencia/lista", "https://fedgolfmadrid.com/publicaciones",
+         "https://www.realclublamoraleja.com/robots.txt", "https://www.golfcv.com/?s=chacarra", "https://golfcv.com/?s=lopez-chacarra", "https://www.fvgolf.com/es/?s=lopez-chacarra", "https://www.andaluciagolf.com/?s=lopez-chacarra", "https://www.holegolf.com/robots.txt", "https://www.golfgalicia.org/robots.txt", "https://www.fcgolf.cat/robots.txt", "https://www.golfcastillalamancha.com/robots.txt", "https://www.fgpa.es/robots.txt"]
+    for u in U:
+        try: keep(u, get(u, raw=True))
+        except Exception as e: print("ERR", u, str(e)[:100])
+        time.sleep(1)
+    h = get("https://fedgolfmadrid.com/noticia/lista"); M = sorted(set(re.findall(r'href="([^"]*(?:memoria|transparen|publicac|competicion|resultado)[^"]*)"', h, re.I))); print("menu", M[:60])
+    allm = set()
+    for m in M[:25]:
+        try:
+            x = get(m if m.startswith("http") else "https://fedgolfmadrid.com" + m); L = re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', x, re.S)
+            for href, t in L:
+                t = text(t)
+                if re.search(r"memoria|resultad|ranking", t, re.I) or re.search("memoria", href, re.I): allm.add((t[:80], href))
+        except Exception as e: print("ERR", m, str(e)[:80])
+        time.sleep(1)
+    print("memorias", sorted(allm)[:80])
+    for t, href in sorted(allm):
+        if not re.search(r"memoria.*(201[0-9]|202[01])", t + " " + href, re.I): continue
+        try: keep(href if href.startswith("http") else "https://fedgolfmadrid.com" + href, get(href if href.startswith("http") else "https://fedgolfmadrid.com" + href, raw=True)); print("   ^", t)
+        except Exception as e: print("ERR", t, str(e)[:80])
+        time.sleep(1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
