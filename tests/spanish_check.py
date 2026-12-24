@@ -21,6 +21,10 @@ async def run():
                 await pg.wait_for_timeout(1500); out |= set(await pg.evaluate(TEXT))
             return out
         await pg.goto(PAGE); await pg.wait_for_timeout(3000)
+        if await pg.locator("#tab-riv").count():   # CC vs Sawyer must not show the tab that was open before it
+            await pg.click('.viewtabs [data-view="stats"]'); await pg.click("#tab-riv")
+            assert not await pg.locator("main.wrap").is_visible(), "the previous tab still shows under CC vs Sawyer"
+            await pg.click('.viewtabs [data-view="overview"]'); assert await pg.locator("main.wrap").is_visible()
         assert await pg.evaluate("document.documentElement.lang") == "es", "should open in Spanish"
         es = await texts(); await pg.click("#lang-en"); await pg.wait_for_timeout(1500); en = await texts()
         left = sorted(s for s in es & en if EN.search(s.replace("Race to the CME", ""))); stuck = sorted(s for s in en & es if ES.search(s))

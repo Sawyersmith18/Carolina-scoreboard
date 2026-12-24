@@ -400,6 +400,7 @@ table.oly td.n input{width:70px;text-align:right}
 table.rivt td .ov{color:var(--muted)} .rivcard summary{font-size:11px;text-transform:none;letter-spacing:0;color:var(--red,#aa151b)} .rivcard td{padding:2px 4px;font-size:12px}
 /* view tabs (Nov 2026): the page is split into views; sections keep their own order inside a view */
 main.wrap{display:flex;flex-direction:column}
+main.wrap[hidden]{display:none}   /* CC vs Sawyer hides the whole page area; the flex rule above would otherwise keep the last tab showing */
 main.wrap > section.sec{min-width:0}
 .viewtabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
 .viewtabs button{white-space:nowrap;flex:0 0 auto}
