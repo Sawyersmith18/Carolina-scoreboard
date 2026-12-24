@@ -189,4 +189,41 @@ def robots():
             print("==", s, "ERR", str(e)[:70]); continue
         groups = re.split(r"(?im)^(?=user-agent:)", r); mine = [g for g in groups if re.match(r"(?i)user-agent:\s*(\*|.*(claude|anthropic|gptbot|ccbot))", g)]
         print("==", s, "|", " ".join(" ".join(mine).split())[:500])
+WP = ["golfcv.com", "www.andaluciagolf.com", "www.fgclm.es", "fgolfcyl.org", "rshecc.es", "www.golfinone.es", "federacioncantabradegolf.com", "fnavarragolf.com", "www.golfindustria.es", "fbgolf.com", "ten-golf.com", "gfgolf.com", "www.fvgolf.com", "www.fggolf.com", "www.aragongolf.com", "www.golfconfidencial.com", "gacetinmadrid.com", "www.visibilitas.com"]
+def sites():
+    """Each site's own search for her name, then the matching pages dated up to early 2021 (robots.txt allows these)."""
+    def one(site):
+        got, urls, log = [], {}, []
+        for q in ("chacarra",):
+            for n in range(1, 13):
+                u = f"https://{site}/" + (f"page/{n}/" if n > 1 else "") + f"?s={q}"
+                try: h = get(u, tries=1)
+                except Exception as e: log.append(f"{n}:{str(e)[:40]}"); break
+                L = {html.unescape(x) for x in re.findall(r'href="(https?://[^"#?]+)"', h) if site.replace("www.", "") in x and not re.search(r"/(page|tag|category|categoria|author|wp-|feed|etiqueta)(/|-)|\.(css|js|png|jpg|webp|xml|ico|svg)", x)}
+                new = [x for x in L if x not in urls]
+                for x in new: urls[x] = n
+                time.sleep(1.2)
+                if not new: break
+        # links that appear on every page of results are menus; keep long slugs only
+        C = [x for x in urls if len(x.rstrip("/").split("/")[-1]) > 18 or x.endswith(".pdf")]
+        for x in C[:260]:
+            try: b = get(x, tries=1, raw=True)
+            except Exception: continue
+            if b[:4] == b"%PDF":
+                pg = pdf(b); P = [[n, t[:14000]] for n, t in enumerate(pg) if HER.search(t)]
+                if P: got.append({"url": x, "pages": P, "text": ""})
+            else:
+                t = text(b.decode("utf-8", "replace")); pd = re.findall(r'href="([^"]+\.pdf)"', b.decode("utf-8", "replace"))
+                if HER.search(t) and re.search("carolina", t, re.I): d = re.search(r'"datePublished":"([^"]+)"|article:published_time" content="([^"]+)"', b.decode("utf-8", "replace")); got.append({"url": x, "date": d and (d.group(1) or d.group(2)), "text": t[:14000], "pages": [], "pdf": pd[:12]})
+            time.sleep(1.2)
+        return site, len(urls), len(C), got, log
+    allg = []
+    with cf.ThreadPoolExecutor(8) as ex:
+        for site, a, b, got, log in ex.map(one, WP):
+            print("SITE", site, "links", a, "read", b, "with her", len(got), log); allg += got; save("sites", allg)
+    showsites(allg)
+def showsites(allg):
+    for x in sorted(allg, key=lambda x: str(x.get("date"))):
+        if x.get("date") and x["date"][:4] > "2021": print("later:", x["date"][:10], x["url"].rstrip("/").split("/")[-1][:90]); continue
+        print("\n#", x.get("date"), x["url"]); print(near(x["text"], 1, 1500)); [print("p", n, near(t, 2, 1500)) for n, t in x["pages"] if re.search("carolina", t, re.I)]; print("  pdf", x.get("pdf"))
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
