@@ -141,4 +141,43 @@ def extra():
         try: keep(href if href.startswith("http") else "https://fedgolfmadrid.com" + href, get(href if href.startswith("http") else "https://fedgolfmadrid.com" + href, raw=True)); print("   ^", t)
         except Exception as e: print("ERR", t, str(e)[:80])
         time.sleep(1)
+
+def near(t, w=2, cap=2600):
+    L = [x.rstrip() for x in t.split("\n") if x.strip()]; keep_ = set()
+    for k, x in enumerate(L):
+        if HER.search(x): keep_ |= set(range(max(0, k - w), min(len(L), k + w + 1)))
+    out, last = [], None
+    for k in sorted(keep_):
+        if last is not None and k > last + 1: out.append("..")
+        out.append(re.sub(r"\s{3,}", "  ", L[k])[:420]); last = k
+    return "\n".join(out)[:cap]
+def show(name, a="0", b="100000"):
+    for f in sorted(os.listdir("prev")):
+        if not f.startswith(name): continue
+        J = json.load(open("prev/" + f)); print("@@@", f, len(J))
+        if f == "fgm_articles.json":
+            for x in J[int(a):int(b)]:
+                L = [l for l in x["text"].split("\n") if l.strip()]; print("\n#", x["id"], x["url"].split("/")[-2][:150]); print("  |", " ".join(L[:7])[:260]); print(near(x["text"], 1, 1500)); print("  files", [z for z in x["files"] if "RFNKdlBW" not in z][:8])
+        elif f in ("fgm_pdf.json", "rfeg_mags.json"):
+            for x in J[int(a):int(b)]:
+                print("\n#", x.get("file") or x.get("url"), "articles", x.get("articles")); print("  |", " ".join((x.get("head") or "").split())[:300])
+                for n, t in x["pages"]:
+                    if re.search("carolina", t, re.I): print("  p", n, "::", " ".join(t.split())[:160]); print(near(t, 1, 1500))
+        elif f == "rfeg_news.json":
+            for x in J[int(a):int(b)]:
+                L = [l for l in x["text"].split("\n") if l.strip()]; d = re.search(r"\d\d?/\d\d?/20\d\d|\d\d? \w+,? 20\d\d", x["text"]); print("\n#", x["url"].split("/")[-1][:150], d and d.group(0)); print(near(x["text"], 1, 1700))
+        elif f == "extra.json":
+            for u, x in J.items(): print("\n#", u); print((x.get("text") or "")[:3000] if "robots" not in u else ""); [print("p", n, near(t, 3, 3000)) for n, t in x.get("pages", [])]
+def stats():
+    h = get("https://fedgolfmadrid.com/transparencia/estadistica"); L = [(text(t)[:90], html.unescape(u)) for u, t in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', h, re.S)]
+    L = [x for x in L if re.search(r"memoria|/resource/|upload", x[0] + x[1], re.I)]; print("LIST", L)
+    for t, u in L:
+        if not re.search(r"20(1[0-9]|2[01])", t): continue
+        try: b = get(u if u.startswith("http") else "https://fedgolfmadrid.com" + u, raw=True)
+        except Exception as e: print("ERR", t, e); continue
+        if b[:4] != b"%PDF": print("not pdf", t); continue
+        pg = pdf(b); print("\n#### ", t, len(pg))
+        for n, x in enumerate(pg):
+            if re.search(r"carolina", x, re.I) and HER.search(x) or re.search(r"chacarra\s+coto,?\s*carolina", x, re.I): print("  p", n, "::", " ".join(x.split())[:200]); print(near(x, 2, 3500))
+        time.sleep(1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
