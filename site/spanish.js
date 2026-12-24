@@ -127,6 +127,7 @@ t: [
 ['In # the first reshuffle came after the *; share of full fields those members then got into until the second:','En $1, el primer reshuffle llegó tras el $2; porcentaje de fields completos en los que entraron esas socias hasta el segundo:'], ['In #, the first reshuffle came after the *; share of full fields those members then got into until the second:','En $1, el primer reshuffle llegó tras el $2; porcentaje de fields completos en los que entraron esas socias hasta el segundo:'], ['#-# points: #%','$1-$2 puntos: $3%'], ['#-# points:','$1-$2 puntos:'],
 ['* #: # v # (# rds)','$1 $2: $3 v $4 ($5 vueltas)'], ['* #: # v # (# rd)','$1 $2: $3 v $4 ($5 vuelta)'],
 ['Show all #', 'Ver los $1'], ['Average to par per round', 'Media al par por vuelta'], ['Her score to par', 'Su resultado al par'], ['Strokes a round better than the field', 'Golpes por vuelta mejor que el field'], ['Strokes better than the field', 'Golpes mejor que el field'],
+['Manage rounds', 'Gestionar vueltas'], ['Done', 'Listo'], ['Only the owner of this page and its editors can add or delete rounds.', 'Solo la persona propietaria de esta página y sus editores pueden añadir o borrar vueltas.'],
 /* share image */
 ['FINISH', 'PUESTO'], ['ROUNDS', 'VUELTAS'], ['# birdies or better', '$1 birdies o mejor'], ['Career scoreboard', 'Marcador de su carrera'],
 ],

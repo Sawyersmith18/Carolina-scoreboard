@@ -2563,6 +2563,9 @@ function renderOlympics() {
 
 /* ---------- CC vs Sawyer: a separate, living rivalry tab ---------- */
 let rivDb = null, rivRounds = (D.rivalry && D.rivalry.rounds) || [], rivLive = false;
+// rivEdit: signed in to Claude as this page's owner or one of its editors. Only they can add or delete rounds; the page's
+// database refuses everyone else (rule on "rivalry"). Delete buttons stay out of sight until they press "Manage rounds".
+let rivEdit = false, rivManage = false;
 const VIEWS = {
   overview: ['now', 'week', 'season', 'status', 'tracker', 'ranking', 'olympics'],
   results: ['map', 'calendar', 'events', 'rounds', 'results', 'matchplay', 'earnings', 'milestones'],
@@ -2681,14 +2684,17 @@ function renderRivalry() {
     fig.innerHTML = svg + '</svg><p class="hint">Scores scaled to 18 holes; hollow dots are 9 or 11-hole rounds.</p>';
   } else fig.innerHTML = '';
   const resTxt = (r) => { const x = rivWinner(r); if (x) return x === 'cc' ? '<b class="u">CC</b>' : x === 'sawyer' ? '<b>Sawyer</b>' : 'Halved'; return esc(r.result || ''); };
-  $('#riv-list').innerHTML = rs.length ? `<div class="scroll"><table class="mini-t rivt"><thead><tr><th>Date</th><th>Course</th><th class="n">CC</th><th class="n">Sawyer</th><th>Result</th><th>Notes</th>${rivLive ? '<th></th>' : ''}</tr></thead><tbody>${rs.slice().reverse().map((r) => `<tr><td class="sub">${r.date ? esc(r.date) : '<b>date?</b>'}</td><td><b>${esc(r.course || '')}</b><div class="sub">${r.holes ? esc(String(r.holes)) + ' holes · ' : ''}${esc(RIV_FMT[r.format || 'stroke'] || '')}${r.tees ? ' · ' + esc(r.tees) + ' tees' : ''}${r.par ? ' · par ' + esc(String(r.par)) : ''}</div>${rivCard(r)}</td><td class="n big ${rivWinner(r) === 'cc' ? 'u' : ''}">${esc(String(r.cc ?? '–'))}</td><td class="n big">${esc(String(r.sawyer ?? '–'))}</td><td>${resTxt(r)}${r.margin ? ' ' + esc(r.margin) : ''}</td><td class="sub">${esc(r.notes || '')}</td>${rivLive ? `<td><button type="button" class="linkbtn" data-rdel="${esc(r.id)}">delete</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
+  $('#riv-list').innerHTML = rs.length ? `<div class="scroll"><table class="mini-t rivt"><thead><tr><th>Date</th><th>Course</th><th class="n">CC</th><th class="n">Sawyer</th><th>Result</th><th>Notes</th>${rivManage ? '<th></th>' : ''}</tr></thead><tbody>${rs.slice().reverse().map((r) => `<tr><td class="sub">${r.date ? esc(r.date) : '<b>date?</b>'}</td><td><b>${esc(r.course || '')}</b><div class="sub">${r.holes ? esc(String(r.holes)) + ' holes · ' : ''}${esc(RIV_FMT[r.format || 'stroke'] || '')}${r.tees ? ' · ' + esc(r.tees) + ' tees' : ''}${r.par ? ' · par ' + esc(String(r.par)) : ''}</div>${rivCard(r)}</td><td class="n big ${rivWinner(r) === 'cc' ? 'u' : ''}">${esc(String(r.cc ?? '–'))}</td><td class="n big">${esc(String(r.sawyer ?? '–'))}</td><td>${resTxt(r)}${r.margin ? ' ' + esc(r.margin) : ''}</td><td class="sub">${esc(r.notes || '')}</td>${rivManage ? `<td><button type="button" class="linkbtn" data-rdel="${esc(r.id)}">delete</button></td>` : ''}</tr>`).join('')}</tbody></table></div>`
     : '<div class="empty">No rounds yet. Add the first one below.</div>';
   $('#riv-list').querySelectorAll('button[data-rdel]').forEach((b) => b.addEventListener('click', async () => {
     if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'confirm delete'; return; }
     try { await rivDb.collection('rivalry').doc(b.dataset.rdel).delete(); } catch (e) { $('#riv-msg').textContent = 'Could not delete: you may not have permission to change this page.'; }
   }));
-  $('#riv-mode').textContent = rivLive ? 'Saved to this page: everyone you share it with sees the same rounds.' : 'This copy is read-only. Add rounds in the Claude artifact, or send them to Claude.';
-  $('#riv-form').hidden = !rivLive;
+  $('#riv-mode').textContent = rivLive ? (rivEdit ? 'Saved to this page: everyone you share it with sees the same rounds.' : 'Only the owner of this page and its editors can add or delete rounds.') : 'This copy is read-only. Add rounds in the Claude artifact, or send them to Claude.';
+  $('#riv-form').hidden = !rivEdit;
+  let mb = $('#riv-manage');
+  if (rivEdit && !mb) { mb = document.createElement('button'); mb.type = 'button'; mb.id = 'riv-manage'; mb.className = 'chip'; $('#riv-list').before(mb); mb.addEventListener('click', () => { rivManage = !rivManage; renderRivalry(); }); }
+  if (mb) { mb.hidden = !rivEdit; mb.textContent = rivManage ? 'Done' : 'Manage rounds'; mb.setAttribute('aria-pressed', rivManage); }
 }
 async function initRivalry() {
   document.querySelectorAll('.viewtabs [data-view]').forEach((b) => b.addEventListener('click', () => showTab(b.dataset.view)));
@@ -2714,6 +2720,8 @@ async function initRivalry() {
     const db = window.claude && window.claude.use ? await window.claude.use('db') : null;
     if (!db) return;
     rivDb = db; rivLive = true;
+    const me = await window.claude.use('user').catch(() => null);
+    rivEdit = me ? !!(await me.isOwner().catch(() => false) || await me.canEdit().catch(() => false)) : false;
     const timer = setTimeout(() => { $('#riv-msg').textContent = 'Still loading rounds…'; }, 10000);
     db.collection('rivalry').onSnapshot((snap) => {
       clearTimeout(timer);
