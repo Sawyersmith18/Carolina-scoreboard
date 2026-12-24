@@ -24,7 +24,8 @@ async def run():
         assert not await pg.evaluate("document.documentElement.classList.contains('loading')"), "the page never finished loading"
         p2 = await b.new_page(); p2.on("pageerror", lambda e: errs.append(str(e)))   # a link straight to the Predictor, whose widgets are normally drawn later
         await p2.goto(PAGE + "#predict"); await p2.wait_for_timeout(2500)
-        assert await p2.locator("#fit-out table").is_visible() and await p2.evaluate("document.querySelector('#pr-course').options.length > 1"), "Predictor is empty when opened from a link"
+        assert await p2.locator("#fit-out table").is_visible() and await p2.evaluate("document.querySelector('#pr-course').options.length > 1"), "a link to the Predictor should open it"
+        await p2.reload(); await p2.wait_for_timeout(2500); assert await p2.locator("#fit-out table").is_visible(), "refreshing should stay on the same tab"
         await p2.close()
         if await pg.locator("#tab-riv").count():   # CC vs Sawyer must not show the tab that was open before it
             await pg.click('.viewtabs [data-view="stats"]'); await pg.click("#tab-riv")

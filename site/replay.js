@@ -101,7 +101,7 @@
   function drawMargins() {
     const fig = s2.querySelector('#mg-fig'), sum = s2.querySelector('#mg-sum');
     const ev = EV.filter((e) => mSeason === 'all' || e.season === mSeason);
-    const lanes = [['cut', t('Cut line', 'Línea de corte')], ['top10', t('Top 10', 'Top 10')], ['win', t('Winning score', 'Resultado ganador')]];
+    const lanes = [['cut', t('Cut line', 'Línea de corte')], ['top10', t('Top 10', 'Top 10')], ['win', t('Winning score', 'Ganadora')]];
     const W = fig.clientWidth || 900, lh = 70, m = { l: 120, r: 20, t: 22, b: 30 }, H = m.t + lanes.length * lh + m.b, lim = 10;
     const x = d3.scaleLinear().domain([-lim, lim]).range([m.l, W - m.r]);
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${h(t('Strokes inside or outside the cut line, the top 10 and the winning score at each event', 'Golpes dentro o fuera del corte, del top 10 y del resultado ganador en cada torneo'))}">`;

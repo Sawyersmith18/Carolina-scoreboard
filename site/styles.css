@@ -69,7 +69,7 @@ h1{font:700 clamp(28px,3.6vw,44px)/1.08 var(--serif);margin:0 0 10px;text-wrap:b
 .lede{color:var(--muted);max-width:68ch;margin:0}
 .board{margin-top:22px;border:1px solid var(--rule);border-radius:6px;overflow:hidden;background:var(--plate)}
 .board-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--red);color:#fff;padding:8px 14px;font:600 14px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.12em}
-.board-head span:last-child{color:var(--gold);letter-spacing:.06em}
+.board-head span:last-child{color:light-dark(var(--gold),#ffe694);letter-spacing:.06em}
 .plates{display:grid;grid-template-columns:repeat(9,minmax(0,1fr))}
 .plate{padding:14px 12px 12px;min-width:0;border-right:1px solid var(--rule);border-top:1px solid var(--rule);margin:0 -1px -1px 0}
 .plate .k{font:500 12px/1.1 var(--cond);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
@@ -372,7 +372,7 @@ table.sc.pr input{width:38px;text-align:center;font:500 14px/1 var(--cond);borde
 table.ph tr.atk td:first-child{box-shadow:inset 3px 0 var(--under,#aa151b)}
 table.ph tr.wch td:first-child{box-shadow:inset 3px 0 var(--ink)}
 .tag{font:600 11px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em;padding:4px 6px;border-radius:3px}
-.tag.atk{background:var(--under,#aa151b);color:#fff}.tag.wch{background:var(--ink);color:#fff}
+.tag.atk{background:var(--under,#aa151b);color:light-dark(#fff,#17130f)}.tag.wch{background:var(--ink);color:var(--bg)}
 details summary{cursor:pointer;font:500 13px/1.3 var(--cond);text-transform:uppercase;letter-spacing:.06em}
 .scbar.sp[hidden]{display:none}
 /* fourth pass */
@@ -390,7 +390,7 @@ table.fit tr.limited,table.fit tr.team{opacity:.7}
 .tabs{display:flex;gap:4px;padding-top:12px}
 .tabs button{font:600 13px/1 var(--cond);text-transform:uppercase;letter-spacing:.06em;padding:10px 14px;border:1px solid var(--line,#ccc);background:var(--card,#fff);color:var(--ink);cursor:pointer;border-radius:4px 4px 0 0}
 .tabs button[aria-selected="true"]{background:var(--red,#aa151b);color:#fff;border-color:var(--red,#aa151b)}
-.rivalry{padding:20px 0 48px}.rivalry h1{margin:8px 0 4px}
+.rivalry{padding-block:20px 48px}.rivalry h1{margin:8px 0 4px}
 .rivalry .wide input{width:min(420px,80vw)}
 .olybar{position:relative;height:44px;background:var(--paper);border-radius:4px;margin:26px 0 30px}
 .olybar .zone{position:absolute;top:0;bottom:0;background:rgba(241,191,0,.45);font:500 11px/1.2 var(--cond);text-transform:uppercase;padding:6px;overflow:hidden}
@@ -400,7 +400,7 @@ table.fit tr.limited,table.fit tr.team{opacity:.7}
 .olybar .pin.me{background:var(--red,#aa151b);width:3px;opacity:1}.olybar .pin.me b{top:auto;bottom:-18px;color:var(--red,#aa151b);font-size:13px}
 table.oly input{width:100%;min-width:60px;padding:4px 6px;border:1px solid var(--line,#ccc);border-radius:3px;background:var(--card,#fff);color:var(--ink)}
 table.oly td.n input{width:70px;text-align:right}
-table.rivt td .ov{color:var(--muted)} .rivcard summary{font-size:11px;text-transform:none;letter-spacing:0;color:var(--red,#aa151b)} .rivcard td{padding:2px 4px;font-size:12px}
+table.rivt td .ov{color:var(--muted)} .rivcard summary{font-size:11px;text-transform:none;letter-spacing:0;color:var(--red-text)} .rivcard td{padding:2px 4px;font-size:12px}
 /* view tabs (Nov 2026): the page is split into views; sections keep their own order inside a view */
 main.wrap{display:flex;flex-direction:column}
 main.wrap[hidden]{display:none}   /* CC vs Sawyer hides the whole page area; the flex rule above would otherwise keep the last tab showing */
@@ -946,3 +946,22 @@ table.bh td:first-child{min-width:160px}
 .arch-fig .aval{fill:var(--muted);font:600 11px var(--sans);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--plate);stroke-width:4px;stroke-linejoin:round}
 .arch-fig .aval.good{fill:var(--under)}
 .arch-ctl input[type=search]{min-width:min(240px,70vw)}
+
+/* ---------- Dec 24 2026 clean-up ---------- */
+main.wrap > details.src{order:99}   /* always last, whatever the tab */
+tr[hidden]{display:none!important}
+.more-rows{align-self:start}
+/* EN/ES sits in the header's top corner */
+.bug{grid-area:1 / 1}
+.lang{grid-column:-2 / -1;grid-row:1;justify-self:end;align-self:start;margin:0}
+@media (max-width:860px){.lang{margin:8px 8px 0 0;z-index:1;padding:3px;border-radius:5px;background:rgba(0,0,0,.5)}}
+/* the widget finder is always in full view; only the shortcuts scroll */
+.jump-pills{display:contents}
+@media (min-width:861px){.jump{overflow:visible}.jump-pills{display:flex;gap:6px;min-width:0;overflow-x:auto;scrollbar-width:thin;padding-right:22px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}}
+.olybar .pin.lft b{left:auto;right:0;transform:none}.olybar .pin.rgt b{left:0;transform:none}   /* two close labels read outwards from their pins */
+@media (max-width:600px){table.oly th:nth-child(3),table.oly td:nth-child(3){display:none}table.oly td.n input{width:52px;min-width:0}.ladderbar .zone{padding:5px 4px;font-size:10px}}
+.ms-ok .sub{white-space:normal}
+/* small red (or blue) text: lighter in dark mode so it can be read */
+:root{--red-text:light-dark(var(--red),color-mix(in srgb,var(--red) 65%,#fff))}
+.linkbtn,.reset,.ms-ok b,.rcard .ic,.count-d b,.jump button:hover,.jump button[aria-current=true],.ladderbar .me b,.olybar .pin.me b,.fl-card .r.top10,table.cal th[scope=row].on{color:var(--red-text)}
+@media (max-width:600px){.stack td::before{white-space:normal}.stack td.n{min-height:1.9em}table.stack.mini-t td.big{font:600 14px/1.5 var(--sans);padding-inline-start:110px;white-space:normal}table.stack.mini-t td.big::before{margin-inline-start:-93px;line-height:1.35}}

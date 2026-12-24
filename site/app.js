@@ -207,7 +207,7 @@ function drawEvents() {
   legend($('#lg-events'), '<span><i class="ring"></i>Missed cut (ranked)</span><span><svg viewBox="-9 -7 18 14" width="16" height="12" aria-hidden="true"><path d="' + CROWN + '" style="fill:var(--ink);stroke:var(--ink);stroke-linejoin:round"/></svg>Title</span>');
   if (!ev.length) return emptyFig(fig, 'No events match these filters.');
   const W = fig.clientWidth, H = fig.clientHeight || 400, narrow = W < 520;
-  const m = { t: 26, r: 14, b: 26, l: narrow ? 74 : 112 }, band = 24, plotB = H - m.b - band * 2 - 10;
+  const m = { t: 26, r: 14, b: 26, l: LANG === 'es' ? (narrow ? 96 : 150) : narrow ? 92 : 112 }, band = 24, plotB = H - m.b - band * 2 - 10;
   const pts = ev.map((e) => ({ e, x: pD(e.d), kind: e.pn ? (e.mc === 'N' ? 'rmc' : 'fin') : e.pos === 'MC' ? 'mc' : 'oth' }));
   let [x0, x1] = d3.extent(pts, (p) => p.x);
   if (+x0 === +x1) { x0 = d3.utcDay.offset(x0, -60); x1 = d3.utcDay.offset(x1, 60); }
@@ -536,10 +536,24 @@ function renderMatches() {
   const word = { W: 'Won', L: 'Lost', H: 'Halved', NC: 'Not completed' };
   const ms = cur.ms.slice().sort((a, b) => b.date.localeCompare(a.date) || a.match_id.localeCompare(b.match_id));
   $('#t-matches tbody').innerHTML = ms.length ? ms.map((m) => `<tr><td>${esc(fD(pD(m.date)))}</td><td class="ev">${esc(m.event)}</td><td>${esc(m.match_round)}</td><td>${esc(m.opponent)}${m.opponent_team ? `<div class="sub" style="color:var(--muted);font-size:13px">${esc(m.opponent_team)}</div>` : ''}</td><td>${esc(m.result)}</td><td><b class="${m.outcome === 'W' ? 'u' : ''}">${esc(word[m.outcome] || m.outcome)}</b></td><td>${m.team_result ? esc(m.team_result + ' ' + m.team_score) : '—'}</td><td>${/^https?:/.test(m.source_url) ? `<a href="${esc(m.source_url)}" target="_blank" rel="noopener">${esc(m.source)}</a>` : esc(m.source)}</td></tr>`).join('') : '<tr><td colspan="8" class="empty">No matches in this filter.</td></tr>';
+  limitRows($('#t-matches'), 'matches', 15);
 }
 
 /* ---------------- results ---------------- */
 let sortK = 'd', sortDir = -1;
+// long tables open with their first rows and a "Show all" button; the other rows stay in the page, only hidden
+const moreOpen = new Set();
+function limitRows(table, key, n) {
+  const rows = table && table.tBodies[0] ? [...table.tBodies[0].rows] : []; if (!table) return;
+  const host = table.closest('.scroll') || table, open = moreOpen.has(key);
+  let b = host.nextElementSibling; if (!b || !b.matches('[data-more]')) b = null;
+  const all = rows.length <= n + 3;   // not worth a button for a few more rows
+  rows.forEach((r, i) => { r.hidden = !all && !open && i >= n; });
+  if (all) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.type = 'button'; b.className = 'btn mt more-rows'; b.dataset.more = key; host.after(b);
+    b.addEventListener('click', () => { const was = moreOpen.has(key); if (was) moreOpen.delete(key); else moreOpen.add(key); limitRows(table, key, n); if (was && host.getBoundingClientRect().top < 0) host.scrollIntoView({ block: 'start' }); }); }
+  b.textContent = open ? 'Show less' : `Show all ${rows.length}`; b.setAttribute('aria-expanded', open);
+}
 function renderTabs() {
   const base = D.events.filter((e) => matchesFilter(e, true));
   $('#res-tabs').innerHTML = ['All', ...activeEras].map((e) => `<button type="button" role="tab" data-era="${esc(e)}" aria-selected="${e === 'All' ? F.era === 'All' : F.era !== 'All' && F.era.length === 1 && F.era[0] === e}">${esc(e === 'All' ? 'All' : e)}<small>${e === 'All' ? base.length : base.filter((x) => x.era === e).length}</small></button>`).join('');
@@ -562,6 +576,7 @@ function renderResults() {
       `<td class="n"><span class="${uCls(e.tp)}">${tp(e.tp)}</span></td><td><span class="pill ${lvl}">${esc(e.lvl)}</span></td>` +
       `<td>${/^https?:/.test(e.url || '') ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.src)}</a>` : esc(e.src)}</td></tr>`;
   }).join('') : '<tr><td colspan="10" class="empty">No events match these filters.</td></tr>';
+  limitRows($('#t-results'), 'results', 20);
 }
 
 /* ---------------- coverage ---------------- */
@@ -582,6 +597,7 @@ function focusEvent(e) {
     $('#scorecards').scrollIntoView({ behavior: 'smooth' });
   } else {
     const tr = document.querySelector(`#t-results tr[data-id="${CSS.escape(e.id)}"]`);
+    if (tr && tr.hidden) { moreOpen.add('results'); limitRows($('#t-results'), 'results', 20); }
     if (tr) { tr.scrollIntoView({ behavior: 'smooth', block: 'center' }); tr.classList.remove('flash'); void tr.offsetWidth; tr.classList.add('flash'); }
   }
 }
@@ -624,6 +640,7 @@ function render() {
   if (booted) renderFiltered();
 }
 // widgets built from the weekly update's per-event lists; they follow the filters too (first drawn at start-up below)
+const startView = location.hash.slice(1).split('?')[0];   // read before the first draw, which rewrites the address
 let booted = false;
 // the simulations (Predictor tab and the season tracker) take longest and start out of sight, so they are drawn, in this order,
 // just after the page appears; opening the Predictor sooner draws them at once
@@ -958,8 +975,9 @@ function renderH2H() {
   const g = d3.groups(cur.ms.filter((m) => m.opponent && (!q || `${m.opponent} ${m.opponent_team}`.toLowerCase().includes(q))), (m) => norm(m.opponent))
     .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
   const rec = (ms) => `${ms.filter((m) => m.outcome === 'W').length}-${ms.filter((m) => m.outcome === 'L').length}-${ms.filter((m) => m.outcome === 'H').length}`;
-  $('#h2h-out').innerHTML = g.length ? `<table class="mini-t"><thead><tr><th>Opponent</th><th class="n">W-L-H</th><th>Matches</th></tr></thead><tbody>${g.map(([o, ms]) => `<tr><td><b>${esc(o)}</b><div class="sub">${esc([...new Set(ms.map((m) => m.opponent_team).filter(Boolean))].join(', '))}</div></td><td class="n big">${rec(ms)}</td><td>${ms.sort((a, b) => a.date.localeCompare(b.date)).map((m) => `<div class="sub"><b class="${m.outcome === 'W' ? 'u' : ''}">${m.outcome === 'W' ? 'Won' : m.outcome === 'L' ? 'Lost' : m.outcome === 'H' ? 'Halved' : 'Unfinished'}</b> ${m.result === 'margin n/a' ? '' : esc(m.result)} · ${esc(m.event)} ${esc(m.date.slice(0, 4))}, ${esc(m.match_round)}</div>`).join('')}</td></tr>`).join('')}</tbody></table>`
+  $('#h2h-out').innerHTML = g.length ? `<table class="mini-t stack"><thead><tr><th>Opponent</th><th class="n">W-L-H</th><th>Matches</th></tr></thead><tbody>${g.map(([o, ms]) => `<tr><td><b>${esc(o)}</b><div class="sub">${esc([...new Set(ms.map((m) => m.opponent_team).filter(Boolean))].join(', '))}</div></td><td class="n big">${rec(ms)}</td><td>${ms.sort((a, b) => a.date.localeCompare(b.date)).map((m) => `<div class="sub"><b class="${m.outcome === 'W' ? 'u' : ''}">${m.outcome === 'W' ? 'Won' : m.outcome === 'L' ? 'Lost' : m.outcome === 'H' ? 'Halved' : 'Unfinished'}</b> ${m.result === 'margin n/a' ? '' : esc(m.result)} · ${esc(m.event)} ${esc(m.date.slice(0, 4))}, ${esc(m.match_round)}</div>`).join('')}</td></tr>`).join('')}</tbody></table>`
     : `<div class="empty">${q ? 'No match against that name in this filter.' : 'No matches in this filter.'}</div>`;
+  if (g.length) limitRows($('#h2h-out table'), 'h2h', 12);
   $('#h2h-out').insertAdjacentHTML('afterbegin', '<h3>Match play</h3>');
   $('#h2h-out').insertAdjacentHTML('beforeend', strokeH2H(h2hQ));
   const sn = (FD.h2h || []).map(([n]) => n);
@@ -1737,7 +1755,7 @@ function strokeH2H(q) {
   const ql = q.toLowerCase();
   const list = (ql ? opp.filter((o) => o.name.toLowerCase().includes(ql)) : opp).sort((a, b) => b.rounds - a.rounds).slice(0, ql ? 25 : 12);
   if (!list.length) return `<h3 class="mt">Stroke play</h3><div class="empty">No stroke-play rounds with that name in this filter.</div>`;
-  return `<h3 class="mt">Stroke play${ql ? '' : ': the players she has shared the most rounds with'}</h3><table class="mini-t"><thead><tr><th>Player</th><th class="n">Rounds</th><th class="n">Her rounds better–worse–same</th><th class="n">Strokes a round</th><th>Events</th></tr></thead><tbody>${list.map((o) => {
+  return `<h3 class="mt">Stroke play${ql ? '' : ': the players she has shared the most rounds with'}</h3><table class="mini-t stack"><thead><tr><th>Player</th><th class="n">Rounds</th><th class="n">Her rounds better–worse–same</th><th class="n">Strokes a round</th><th>Events</th></tr></thead><tbody>${list.map((o) => {
     const diff = (o.opp - o.her) / o.rounds;
     return `<tr><td><b>${esc(o.name)}</b></td><td class="n">${o.rounds}</td><td class="n big">${o.w}–${o.l}–${o.rounds - o.w - o.l}</td><td class="n"><b class="${diff > 0 ? 'u' : ''}">${signed(diff)}</b></td><td>${o.ev.map((x) => [byId.get(x[0]), x]).filter(([e]) => e).sort((a, b) => b[0].d.localeCompare(a[0].d)).map(([e, x], i) => `<div class="sub"${i >= 5 ? ' hidden' : ''}>${esc(e.ev)} ${e.d.slice(0, 4)}: ${x[2]} v ${x[3]}${x[1] > 1 ? ` (${x[1]} rds)` : ''}</div>`).join('')}${o.ev.length > 5 ? `<button type="button" class="linkbtn" onclick="this.parentElement.querySelectorAll('[hidden]').forEach((d) => { d.hidden = false; }); this.remove();">+ ${o.ev.length - 5} more</button>` : ''}</td></tr>`;
   }).join('')}</tbody></table><p class="hint">Strokes a round: positive means she averaged fewer strokes than that player in the rounds they both played.</p>`;
@@ -2016,11 +2034,20 @@ function renderRankings() {
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="World ranking history">`;
   [1, 10, 50, 100, 500, 1000].forEach((t) => { svg += `<line class="gl" x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`; });
   x.ticks(W < 520 ? 4 : 8).forEach((t) => { svg += `<text x="${x(t)}" y="${H - 8}" text-anchor="middle">${t.getUTCFullYear()}</text>`; });
+  // labels stay inside the chart and off the line: the first sits left of its dot, the best above, the latest right of its dot or, with no room there, under the line
+  const place = (p, ps, best, t) => {
+    const px = x(pD(p.date)), w = t.length * 7.2, room = px + 8 + w < W, last = p === ps[ps.length - 1];
+    let ax = px + 8, ay = y(p.rank) + 4, end = false;
+    if (ps.length > 1 && p === best) { ay = y(p.rank) - 10; if (!room) { ax = px + 6; end = true; } }
+    else if (ps.length > 1 && p === ps[0]) { if (px - 8 - w > m.l) { ax = px - 8; end = true; } else ay = y(p.rank) - 10; }
+    else if (!room && last) { ax = px + 6; end = true; ay = Math.max(...ps.filter((q) => px - x(pD(q.date)) < w + 10).map((q) => y(q.rank))) + 18; }
+    return `<text x="${ax}" y="${ay}" class="lab"${end ? ' style="text-anchor:end"' : ''}>${esc(t)}</text>`;
+  };
   d3.groups(pts, (p) => p.system).forEach(([sys, ps]) => {
     if (ps.length > 1) svg += `<path d="${d3.line().x((p) => x(pD(p.date))).y((p) => y(p.rank))(ps)}" fill="none" stroke="${color[sys] || 'var(--ink)'}" stroke-width="2"/>`;
     const best = ps.reduce((a, b) => (b.rank < a.rank ? b : a), ps[0]);
     const lab = new Set([ps[0], ps[ps.length - 1], best]);
-    ps.forEach((p) => { svg += `<circle cx="${x(pD(p.date))}" cy="${y(p.rank)}" r="${lab.has(p) ? 5 : 2.5}" fill="${color[sys] || 'var(--ink)'}"><title>${esc(sys)} ${p.rank} · ${esc(p.date)}</title></circle>${lab.has(p) ? `<text x="${x(pD(p.date)) + 8}" y="${y(p.rank) + (p === best && p !== ps[ps.length - 1] ? -8 : 4)}" class="lab">${esc(sys)} ${p.rank}${p === best && ps.length > 2 ? ' (best)' : ''}</text>` : ''}`; });
+    ps.forEach((p) => { svg += `<circle cx="${x(pD(p.date))}" cy="${y(p.rank)}" r="${lab.has(p) ? 5 : 2.5}" fill="${color[sys] || 'var(--ink)'}"><title>${esc(sys)} ${p.rank} · ${esc(p.date)}</title></circle>${lab.has(p) ? place(p, ps, best, `${sys} ${p.rank}${p === best && ps.length > 2 ? ' (best)' : ''}`) : ''}`; });
   });
   fig.innerHTML = svg + '</svg>';
   box.innerHTML = `<p class="hint">Lower is better (log scale): gold is the World Amateur Golf Ranking, red the Rolex Women's World Golf Rankings. ${(R.peaks || []).map((p) => `Peak elsewhere: ${esc(p.system)} No. ${p.rank} (<a href="${esc(p.url)}" target="_blank" rel="noopener">source</a>).`).join(' ')} Sources: ${[...new Map(pts.map((p) => [p.url, p])).values()].map((p) => `<a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.src)}</a>`).join(' · ')}. The weekly update adds each new Rolex week.</p>`;
@@ -2514,7 +2541,7 @@ function renderOlympics() {
     ${est ? `<div class="olyest"><h3>Where the ranking comes from</h3><p>Her world ranking is her average points per event over two years, with a minimum divisor of 35. Today that is <b>${est.total.toFixed(2)} points ÷ ${est.div} = ${est.avg.toFixed(3)}</b>, which puts her around <b>${ordinal(est.rank)}</b>${est.rankLo !== est.rankHi ? ` (likely ${est.rankLo}–${est.rankHi})` : ''}. The Hulencourt win is worth ${(9.8 * est.w('2026-07-05')).toFixed(1)} of those points today.</p>
       <p><b>The catch:</b> points fade after 13 weeks and are gone after two years. On 5 June 2028, when the Olympic list is set, the win will be worth just ${(9.8 * fin.w('2026-07-05')).toFixed(2)} points. If she earned nothing more, her ranking then would be about ${fin.rank ? ordinal(fin.rank) : 'unranked'}. To sit around ${ordinal(O.paris.last_rolex)} then, she needs an average near ${(est.avgFor(O.paris.last_rolex) || 0.3).toFixed(2)}: about ${Math.round((est.avgFor(O.paris.last_rolex) || 0.3) * 40)} fresh points over the 2027–28 window if she plays around 40 events (a win plus a handful of top-20s on the LET, or several top-25s on the LPGA).</p></div>` : ''}
     <div class="olybar" role="img" aria-label="World ranking scale with Olympic benchmarks"><span class="zone" style="left:0;width:${at(O.top_n)}">Top ${O.top_n}</span><span class="zone z2" style="left:${at(O.top_n)};width:calc(${at(bench)} - ${at(O.top_n)})">Likely qualifying range</span>
-      ${sp.map((p, i) => `<span class="pin${p.me ? ' me' : ''}" style="left:${at(p.rk)}" title="${esc(p.name)} ${p.rk}">${p.me || i < slots ? `<b>${p.me ? 'CC ' : esc(p.name.split(' ').slice(-1)[0]) + ' '}${p.rk}</b>` : ''}</span>`).join('')}</div>
+      ${sp.map((p, i) => `<span class="pin${p.me ? ' me' : i < slots ? ((q) => (q && !q.me && (i % 2 || i + 1 < slots) && Math.abs(parseFloat(at(p.rk)) - parseFloat(at(q.rk))) < 24 ? (i % 2 ? ' rgt' : ' lft') : ''))(sp[i % 2 ? i - 1 : i + 1]) : ''}" style="left:${at(p.rk)}" title="${esc(p.name)} ${p.rk}">${p.me || i < slots ? `<b>${p.me ? 'CC ' : esc(p.name.split(' ').slice(-1)[0]) + ' '}${p.rk}</b>` : ''}</span>`).join('')}</div>
     <div class="grid2 tight"><div><h3>Spanish contenders (Rolex ranking)</h3><table class="mini-t oly"><thead><tr><th>Player</th><th class="n">Rolex</th><th>As of</th><th></th></tr></thead><tbody>
       <tr class="me"><td><b>Carolina López-Chacarra</b></td><td class="n"><input id="oly-her" inputmode="numeric" value="${her || ''}" aria-label="Her Rolex ranking"></td><td class="sub">${esc(O.her?.as_of || '')}</td><td></td></tr>
       ${st.rivals.map((r, i) => `<tr><td><input data-i="${i}" data-k="name" value="${esc(r.name || '')}" aria-label="Player name"></td><td class="n"><input data-i="${i}" data-k="rolex" inputmode="numeric" value="${esc(String(r.rolex || ''))}" aria-label="Rolex ranking"></td><td class="sub">${esc(r.as_of || 'you')}</td><td><button type="button" class="linkbtn" data-del="${i}">remove</button></td></tr>`).join('')}
@@ -2591,7 +2618,7 @@ function renderJump() {
   const box = $('#jump'); if (!box) return;
   const ids = VIEWS[curView] || [];
   const opts = Object.keys(VIEWS).map((v) => `<optgroup label="${esc(VIEW_LABEL[v])}">${VIEWS[v].map((id) => `<option value="${id}">${esc(secTitle(id))}</option>`).join('')}</optgroup>`).join('');
-  box.innerHTML = `<span class="jl">Jump to</span>${ids.map((id) => `<button type="button" data-jump="${id}">${esc(secTitle(id))}</button>`).join('')}<select aria-label="Find any widget"><option value="">Find any widget…</option>${opts}</select>`;
+  box.innerHTML = `<span class="jl">Jump to</span><span class="jump-pills">${ids.map((id) => `<button type="button" data-jump="${id}">${esc(secTitle(id))}</button>`).join('')}</span><select aria-label="Find any widget"><option value="">Find any widget…</option>${opts}</select>`;
   if (LANG === 'es') applyLang(box);
 }
 function jumpTo(id) {
@@ -2676,8 +2703,7 @@ async function initRivalry() {
     try { const id = `${r.date}-${Math.random().toString(36).slice(2, 8)}`; await rivDb.collection('rivalry').doc(id).set(r); ev.target.reset(); msg.textContent = 'Saved.'; }
     catch (e) { msg.textContent = 'Could not save: you may not have permission to add to this page.'; }
   });
-  const h = location.hash.slice(1).split('?')[0];
-  showTab(h === 'cc-vs-sawyer' ? 'riv' : VIEWS[h] ? h : 'overview', true);
+  showTab(startView === 'cc-vs-sawyer' && !document.querySelector('#tab-riv').hidden ? 'riv' : VIEWS[startView] ? startView : 'overview', true);
   renderRivalry();
   $('#riv-dl').addEventListener('click', () => {
     const rounds = rivRounds.map(({ added, ...r }) => r).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
@@ -3526,7 +3552,7 @@ function drawArchChart(fig, rows, avg, field) {
   }
   svg.append('line').attr('class', 'zero dash ref').attr('x1', x(avg)).attr('x2', x(avg)).attr('y1', m.t - 8).attr('y2', H - m.b);
   svg.append('text').attr('class', 'lab ink').attr('x', x(avg)).attr('y', m.t - 12).attr('text-anchor', 'middle').text(`${M.ref} ${fmtV(avg)}`);
-  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'aname').attr('x', m.l - 12).attr('y', (d) => cy(d) + 4).attr('text-anchor', 'end').text((d) => (small && d.name.length > 18 ? d.name.slice(0, 17) + '…' : d.name));
+  svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'aname').attr('x', m.l - 12).attr('y', (d) => cy(d) + 4).attr('text-anchor', 'end').text((d) => (small && d.name.length > 16 ? d.name.slice(0, 15).trim() + '…' : d.name));
   svg.append('g').selectAll('line').data(rows).join('line').attr('class', (d) => 'stem ' + (better(d) ? 'good' : 'bad') + (d.faint ? ' faint' : '')).attr('x1', x(avg)).attr('x2', (d) => x(d.v)).attr('y1', cy).attr('y2', cy);
   const dots = svg.append('g').selectAll('circle').data(rows).join('circle').attr('class', (d) => 'adot ' + (better(d) ? 'good' : 'bad') + (d.faint ? ' faint' : '')).attr('cx', (d) => x(d.v)).attr('cy', cy).attr('r', (d) => r(d.n)).attr('tabindex', 0).attr('role', 'button').attr('aria-label', (d) => `${d.name}: ${fmtV(d.v)}, ${d.n} ${M.pct ? 'events' : 'rounds'}`);
   const rightSide = (d) => d.v >= avg || x(d.v) - r(d.n) - 46 < m.l;   // no room on the left: put the number on the right
@@ -3649,7 +3675,7 @@ function stkFitRow(trk) {
     const em = sg.firstElementChild; if (!em) return;
     sg.classList.toggle('tight', !sg.clientWidth || em.scrollWidth + 4 > sg.clientWidth);
     const bg = getComputedStyle(sg).backgroundColor;
-    if (!stkInk.has(bg)) { const c = d3.color(bg), L = c ? (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255 : 0; stkInk.set(bg, L > 0.55 ? '#17130f' : '#fff'); }
+    if (!stkInk.has(bg)) { const c = d3.color(bg), ch = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }, L = c ? 0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b) : 0; stkInk.set(bg, (L + 0.05) / 0.056 > 1.05 / (L + 0.05) ? '#17130f' : '#fff'); }
     sg.style.color = stkInk.get(bg);
   });
 }
@@ -3909,6 +3935,7 @@ function scatter(fig, o) {
   const W = fig.clientWidth || 800, narrow = W < 560, H = narrow ? 320 : 400;
   fig.style.height = fig.style.minHeight = H + 'px';
   const m = { t: 14, r: 18, b: 44, l: 54 };
+  if (narrow) o = { ...o, yLab: o.yLab.replace(/ \(.*\)$/, '') };   // the part in brackets doesn't fit on a phone
   const z = fig._zoom;
   const xs = o.pts.map(o.x), ys = o.pts.map(o.y);
   const padE = (e, f) => { const d = (e[1] - e[0]) || Math.abs(e[0]) || 1; return [e[0] - d * f, e[1] + d * f]; };

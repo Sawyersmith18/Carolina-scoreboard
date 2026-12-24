@@ -269,7 +269,7 @@
       s += `<text x="${m.l - 6}" y="${y + 12}" text-anchor="end" class="pl-ax">${esc(tshort(t))}</text>`;
       items.filter((it) => it.tour === t).forEach((it) => { const a = x(day(it.d)), b = x(day(it.end || it.d) + 864e5); s += `<rect x="${a}" y="${y}" width="${Math.max(3, b - a)}" height="${lh}" rx="2" fill="${TCOL[t]}"${it.status === 'longshot' || it.status === 'alternate' ? ' fill-opacity=".45"' : ''}><title>${esc((it.name || it.ev) + ' · ' + range(it.d, it.end))}</title></rect>`; });
     });
-    if (!lanes.length) s += `<text x="${(m.l + W) / 2}" y="${m.t + 12}" text-anchor="middle" class="pl-ax">${esc(T('Picked events show here across the year', 'Los torneos elegidos aparecen aquí a lo largo del año'))}</text>`;
+    if (!lanes.length) s += `<text x="${(m.l + W) / 2}" y="${m.t + 12}" text-anchor="middle" class="pl-ax">${esc(T('Picked events show here across the year', 'Aquí se verán los torneos elegidos'))}</text>`;
     fig.innerHTML = s + '</svg>';
   }
   function wire(p) {
