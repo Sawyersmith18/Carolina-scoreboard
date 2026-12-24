@@ -180,4 +180,13 @@ def stats():
         for n, x in enumerate(pg):
             if re.search(r"carolina", x, re.I) and HER.search(x) or re.search(r"chacarra\s+coto,?\s*carolina", x, re.I): print("  p", n, "::", " ".join(x.split())[:200]); print(near(x, 2, 3500))
         time.sleep(1)
+SITES = ["golfcv.com", "www.golfcv.com", "www.fmgolf.es", "www.fga.org", "rfga.org", "golfandalucia.com", "portal.golfandalucia.com", "www.rfga.org", "www.andaluciagolf.com", "www.catgolf.com", "www.fcgolf.cat", "www.fvgolf.com", "fvgolf.com", "www.fgolfasturias.com", "www.fedegolfasturias.com", "www.fgalicia.golf", "www.fggolf.com", "www.federaciongallegadegolf.com", "www.golfcastillalamancha.com", "www.fgclm.es", "www.fgolfclm.com", "www.fedgolfcyl.com", "www.fgolfcyl.org", "www.federacioncanariadegolf.com", "www.fbgolf.com", "www.fnavarragolf.com", "www.fcantabragolf.com", "www.federacioncantabradegolf.com", "www.aragongolf.com", "www.fedexgolf.org", "www.realclublamoraleja.com", "www.golflamoraleja.com", "www.rshecc.es", "www.clubcampovilla.com", "www.clublasencinas.com", "www.golfescorpion.com", "www.lacostepromesas.com", "www.tengolf.es", "golfinone.es", "www.golfconfidencial.com", "www.crosswater.es", "www.golfindustria.es", "www.noticiasdegolf.com", "www.madridgolf.es", "www.uskidsgolf.com", "tournaments.uskidsgolf.com", "www.ffgolf.org", "www.evianchampionship.com", "www.englandgolf.org", "www.ega-golf.ch"]
+def robots():
+    import socket
+    for s in SITES:
+        try: r = get(f"https://{s}/robots.txt", tries=1); r = r if "<html" not in r.lower() else "(no robots file)"
+        except Exception as e:
+            print("==", s, "ERR", str(e)[:70]); continue
+        groups = re.split(r"(?im)^(?=user-agent:)", r); mine = [g for g in groups if re.match(r"(?i)user-agent:\s*(\*|.*(claude|anthropic|gptbot|ccbot))", g)]
+        print("==", s, "|", " ".join(" ".join(mine).split())[:500])
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
