@@ -23,4 +23,91 @@ def probe():
             print(text(t)[:1500] if "robots" in u else text(t)[:1200]); print("LINKS", [x for x in L if re.search(r"noticia|lista|comite|resource|upload|pdf|result", x)][:60])
         except Exception as e: print("=====", u, "ERR", e)
         time.sleep(1.2)
+
+HER = re.compile(r"chacarra", re.I)
+def pdf(b):
+    import io, pypdf
+    r = pypdf.PdfReader(io.BytesIO(b)); out = []
+    for pg in r.pages:
+        try: out.append(pg.extract_text(extraction_mode="layout") or "")
+        except Exception: out.append(pg.extract_text() or "")
+    return out
+def save(name, obj): json.dump(obj, open(f"out/{name}.json", "w"), ensure_ascii=False, indent=0)
+def body(h, a="Más noticias", b="Tel:"):
+    t = text(h); i = t.find(a); t = t[i + len(a):] if i >= 0 else t; j = t.rfind("\nCompeticiones\nServicios\nClubes"); return t[:j] if j > 0 else t
+def fgm():
+    """Madrid federation: every article of the youth, women's and high-performance committees up to 2021, and the result files they link to."""
+    B = "https://fedgolfmadrid.com"; arts = {}
+    def lists(path):
+        first = get(f"{B}{path}/1"); last = max([int(x) for x in re.findall(re.escape(path) + r"/(\d+)", first)] or [1])
+        print("list", path, "pages", last); n = last; seen_pages = 0
+        while n >= 1:
+            try: h = get(f"{B}{path}/{n}")
+            except Exception as e: print("  list", n, e); n -= 1; continue
+            new = 0
+            for u, i in re.findall(r'href="(/noticia/[^"]+/(\d+))"', h):
+                if i not in arts: arts[i] = u; new += 1
+            ids = sorted(int(i) for i in re.findall(r'href="/noticia/[^"]+/(\d+)"', h)); seen_pages += 1
+            print("  page", n, len(h), "ids", ids[:1], ids[-2:], "new", new); time.sleep(1)
+            if len(h) > 600000 and new > 60: n = max(1, n - 8) if n > 1 else 0   # these pages carry many earlier ones too
+            else: n -= 1
+            if seen_pages > 260: break
+    for c in ("juvenil", "amateur-femenino", "amateur-femenino-competicion", "alta-competicion"):
+        try: lists(f"/noticia/lista/comite/{c}")
+        except Exception as e: print("list", c, "ERR", e)
+    todo = sorted((int(i), u) for i, u in arts.items() if int(i) < 14600)
+    print("articles", len(todo)); found, files, titles = [], {}, []
+    for k, (i, u) in enumerate(todo):
+        try: h = get(B + u)
+        except Exception as e: print("  art", i, e); continue
+        t = body(h); titles.append([i, u, t[:160]])
+        L = sorted(set(html.unescape(x) for x in re.findall(r'href="([^"]+)"', h) if re.search(r"\.(pdf|xlsx?|docx?|html?)(\?|$)|/resource/|/upload/", x, re.I)))
+        for f in L: files.setdefault(f, []).append(i)
+        if HER.search(t): found.append({"id": i, "url": B + u, "text": t[:9000], "files": L})
+        if k % 100 == 0: print("  ", k, i, "found", len(found), "files", len(files)); save("fgm_articles", found); save("fgm_files", files); save("fgm_titles", titles)
+        time.sleep(0.8)
+    common = {f for f, a in files.items() if len(a) > 40}
+    save("fgm_articles", found); save("fgm_files", files); save("fgm_titles", titles)
+    F = [f for f in files if f not in common and re.search(r"\.pdf|/resource/", f, re.I)]; print("files", len(F)); hits = []; big = 0
+    for k, f in enumerate(F):
+        try:
+            b = get(f if f.startswith("http") else B + "/" + f.lstrip("/"), raw=True)
+            if b[:4] == b"%PDF":
+                pg = pdf(b); P = [(n, t) for n, t in enumerate(pg) if HER.search(t)]
+                if any(re.search(r"carolina", t, re.I) for _, t in P): hits.append({"file": f, "articles": files[f], "n": len(pg), "head": pg[0][:700], "pages": [[n, t[:14000]] for n, t in P[:12]]})
+        except Exception as e: print("  file", f[:90], str(e)[:80])
+        if k % 100 == 0: print("  file", k, "hits", len(hits)); save("fgm_pdf", hits)
+        time.sleep(0.8)
+    save("fgm_pdf", hits); print("DONE articles", len(found), "pdf hits", len(hits))
+def rfeg():
+    """Spanish federation: youth-related news and the youth committee's magazine."""
+    hits, mags = [], []
+    for n in range(50, 93):
+        y = 2013 + (n - 57) // 4; ok = False
+        for yy in (y, y + 1, y - 1):
+            for nm in (f"MRG{n}.pdf", f"MRG {n}.pdf", f"mrg{n}.pdf", f"MRG_{n}.pdf", f"MRG{n}_web.pdf"):
+                u = f"https://rfegolf.es/ArtculosDocumento/MI REVISTA DE GOLF/Mi Revista de Golf {yy}/{nm}"
+                try: b = get(u, tries=1, raw=True)
+                except Exception: time.sleep(0.4); continue
+                if b[:4] != b"%PDF": continue
+                ok = True; pg = pdf(b); P = [[i, t] for i, t in enumerate(pg) if HER.search(t)]
+                mags.append({"n": n, "url": u, "pages": P, "size": len(pg)}); print("mag", n, yy, nm, len(pg), "pages with name", len(P)); save("rfeg_mags", mags); break
+            if ok: break
+        if not ok: print("mag", n, "not found")
+    ix = get("https://rfegolf.es/sitemap_index.xml"); maps = re.findall(r"<loc>([^<]+)</loc>", ix); print("sitemaps", maps[:80])
+    urls = []
+    for m in maps:
+        if not re.search(r"noticia|post", m) or "categoria" in m: continue
+        try: urls += re.findall(r"<loc>([^<]+)</loc>", get(m)); time.sleep(0.8)
+        except Exception as e: print(m, e)
+    urls = sorted(set(urls)); print("news urls", len(urls))
+    rx = re.compile(r"chacarra|infantil|alevin|benjamin|cadete|sub-?1[2468]|juvenil|puntuable|evian|junior|girls|young-masters|cuadrangular|interautonomic|autonomicas|match-|esmond|duke-of-york|cantera|promesas|u21|u18|european?-?girls|europeo-sub|orange-bowl|vagliano|copa-de-s-?-?m-la-reina|copa-de-la-reina|amateur-femenin|campeonato-de-espana-(individual-)?femen", re.I)
+    T = [u for u in urls if "/noticia/" in u and rx.search(u) and not re.search(r"20(2[3-7])", u)]; print("to read", len(T)); save("rfeg_urls", urls)
+    for k, u in enumerate(T):
+        try: t = text(get(u))
+        except Exception as e: print("  ", u[-70:], str(e)[:60]); time.sleep(0.6); continue
+        if HER.search(t) and re.search("carolina", t, re.I): hits.append({"url": u, "text": t[:14000]})
+        if k % 100 == 0: print("  ", k, "hits", len(hits)); save("rfeg_news", hits)
+        time.sleep(0.6)
+    save("rfeg_news", hits); print("DONE", len(hits))
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
