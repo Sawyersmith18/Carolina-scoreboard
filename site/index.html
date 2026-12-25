@@ -76,9 +76,14 @@
     <div class="field"><label for="f-year">Year</label><select id="f-year"></select></div>
     <div class="field"><label for="f-month">Month</label><select id="f-month"></select></div>
     <div class="field"><label for="f-q">Tournament</label><div class="tq" id="tq"><span class="tq-chips" id="tq-chips"></span><input id="f-q" type="text" role="combobox" aria-expanded="false" aria-controls="tq-list" aria-autocomplete="list" aria-haspopup="listbox" placeholder="Tournament or course, e.g. ANNIKA, Pelican" autocomplete="off" spellcheck="false"><ul class="tq-list" id="tq-list" role="listbox" aria-label="Tournaments" aria-multiselectable="true" hidden></ul></div></div>
+    <button class="chip" id="f-adv" type="button" aria-expanded="false" aria-controls="adv"><span>Advanced filters</span><b id="f-adv-n"></b></button>
     <button class="reset" id="f-reset" type="button">Reset</button>
     <button class="reset" id="f-link" type="button" hidden title="Copy a link to the page with these filters on">Copy link</button>
     <span class="count" id="f-count"></span>
+  </div>
+  <div class="wrap" id="adv-wrap">
+    <div class="tq-chips adv-chips" id="adv-chips" role="group" aria-label="Advanced filters in use" hidden></div>
+    <div id="adv" role="region" aria-label="Advanced filters" hidden></div>
   </div>
   <div class="wrap jump" id="jump" aria-label="Jump to a widget"></div>
 </nav>
@@ -135,7 +140,7 @@
 
   <section class="sec" id="season">
     <h2>Season report card</h2>
-    <p class="note">One season at a time, inside the era and tournament filters. Arrows compare it with the season before.</p>
+    <p class="note">One season at a time, inside every filter except month. Arrows compare it with the season before.</p>
     <div class="card"><div class="scbar"><label for="season-year" class="visually">Season</label><select id="season-year" aria-label="Season"></select></div><div id="season-card"></div><div id="season-recap"></div></div>
   </section>
 

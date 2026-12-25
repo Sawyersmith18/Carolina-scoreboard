@@ -46,8 +46,10 @@
     return out;
   }
   const homePt = (b, d, start) => ({ kind: 'home', name: b.name, place: b.name.split(',')[0], lat: b.lat, lon: b.lon, tz: b.tz, ctry: b.ctry, d, end: d, start: !!start });
+  // the events the page's filters keep, offered as a route of their own while a filter is on
+  const filtered = () => (A_.filtOn && A_.filtOn() ? A_.curEvents().filter((e) => located.includes(e)).sort((a, b) => a.d.localeCompare(b.d)) : []);
   function sources() {
-    const out = years.map((y, i) => ({ v: 'y' + y, t: i === 0 ? `${y} ${T('(latest)', '(la más reciente)')}` : y, g: 'season' }));
+    const out = (filtered().length >= 2 ? [{ v: 'f', t: T('Events in the filters above', 'Torneos de los filtros de arriba'), g: 'season' }] : []).concat(years.map((y, i) => ({ v: 'y' + y, t: i === 0 ? `${y} ${T('(latest)', '(la más reciente)')}` : y, g: 'season' })));
     if (located.length >= 2 && years.length > 1) out.push({ v: 'all', t: T('Whole career', 'Toda la carrera'), g: 'season' });
     const P = window.CC_PLANNER;
     if (P) P.plans().forEach((p) => out.push({ v: 'p' + p.id, t: `${p.name}${p.star ? ' ★' : ''}`, g: 'plan' }));
@@ -55,6 +57,7 @@
   }
   function routeFor(v) {
     const P = window.CC_PLANNER;
+    if (v === 'f') { const L = filtered(); return withRoutes(L.map(ptOfEvent), L); }
     if (v === 'all') return withRoutes(located.map(ptOfEvent), located);
     if (v[0] === 'y') {
       const y = v.slice(1), evY = located.filter((e) => e.d.startsWith(y)), pts = withRoutes(evY.map(ptOfEvent), evY);
@@ -400,6 +403,15 @@
     if (playing) return;
     const keepT = t; TL = timeline(routeFor(src)); render(); drawAt(Math.min(keepT, TL.total));
   });
+  // the page's filters changed: show the trips between the events they keep, and go back to the seasons when they are cleared
+  let fKey = '', before = null;
+  const follows = () => {
+    const L = filtered(), key = L.map((e) => e.id).join(); if (key === fKey) return; fKey = key;
+    if (playing) pause();
+    if (L.length >= 2) { if (src !== 'f') before = src; src = 'f'; } else if (src === 'f') src = before || (years.length ? 'y' + years[0] : 'all');
+    TL = timeline(routeFor(src)); t = 0; render(); drawAt(0);
+  };
+  document.addEventListener('cc-filters', follows);
   // "Fly this plan" in the Season planner
   document.addEventListener('cc-fly', (e) => {
     const id = e.detail && e.detail.plan; if (!id) return;
@@ -412,6 +424,6 @@
   let rw = 0;
   if (window.ResizeObserver) new ResizeObserver(() => { const w = box.clientWidth; if (w && Math.abs(w - rw) > 8 && box.offsetParent) { rw = w; build(); } }).observe(box);
   // first draw (and redraw when the Stats tab opens, since the box has no width while hidden)
-  render();
+  render(); follows();
   document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.viewtabs [data-view="stats"]')) setTimeout(() => { if (Math.abs(box.clientWidth - W) > 8) build(); }, 30); });
 })();

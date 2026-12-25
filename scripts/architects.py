@@ -20,7 +20,7 @@ def load():
     return json.load(open(p, encoding="utf-8")).get("courses", {}) if os.path.exists(p) else {}
 
 
-FIRMS = {"Coore & Crenshaw"}   # partnerships that work as one name
+FIRMS = {"Coore & Crenshaw", "Mackenzie & Ebert"}   # partnerships that work as one name
 
 
 def designers(a):
