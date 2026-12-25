@@ -506,4 +506,30 @@ def arch2():
                 if "429" in str(e): print("STOP"); return
                 time.sleep(20)
         time.sleep(6)
+def pull(a="0", b="400"):
+    """Read archived result files and keep those that name her; one at a time, slowing down when asked."""
+    L = [l.split("\t") for l in open("docs2.tsv", encoding="utf-8").read().split("\n")][int(a):int(b)]; bad = 0; t0 = time.time()
+    for k, (p, ts, u) in enumerate(L):
+        if time.time() - t0 > 9600: print("TIME", k); break
+        v = f"https://web.archive.org/web/{ts}id_/{u}"; d = None
+        for w in (0, 25, 60):
+            time.sleep(w)
+            try: d = get(v, raw=True, tries=1); bad = 0; break
+            except Exception as e:
+                if "429" in str(e): print("SLOW", k); time.sleep(90)
+                if "404" in str(e) or "403" in str(e): break
+                bad += 1
+        if bad > 24: print("STOP", k); break
+        if d is None: print("MISS|" + u[-110:]); continue
+        try:
+            if d[:4] == b"%PDF": x = ptext(d)
+            else:
+                h = d.decode("utf-8", "replace"); x = html.unescape(re.sub(r"[ \t]+", " ", re.sub(r"<[^>]+>", " ", re.sub(r'(?i)<a [^>]*href="([^"]*(?:ficha|jugador)/[^"]*)"[^>]*>', r" [\\1] ", re.sub(r"(?i)</(tr|div|li|h\d|p)>", "\n", re.sub(r"(?i)</t[dh]>", " ; ", re.sub(r"(?is)<(script|style).*?</\\1>", " ", h)))))))
+        except Exception as e: print("BAD|" + u[-90:] + "|" + str(e)[:50]); continue
+        hit = re.search("chacarra", x, re.I); live = "live" in u and "clasificacion" in u
+        print("OK|" + ("HER" if hit else "-") + "|" + str(len(x.strip())) + "|" + ts + "|" + u)
+        if hit or live:
+            q = [l.rstrip()[:420] for l in x.split("\n") if l.strip()]
+            for l in (q[:700] if hit else q[:12]): print("T|" + re.sub(r" {4,}", "    ", l))
+        time.sleep(1.6)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
