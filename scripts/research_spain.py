@@ -392,4 +392,20 @@ def body2(ids):
         for l in W[k + 1:]:
             if l not in s: s.append(l)
         print("\n## ", i, " / ".join(s)[:2300]); time.sleep(1)
+def links(ids):
+    """Every results link in each article (label, address, whether it still opens). Nextcaddy, GolfDirecto and rfegolf are only listed, never opened."""
+    for i in ids.split(","):
+        try: h = get(f"https://fedgolfmadrid.com/noticia/x/{i}")
+        except Exception as e: print("ERR", i, e); continue
+        k = h.find("Compartir en"); h = h[:k] if k > 0 else h; seen = set()
+        for u, l in re.findall(r'<a[^>]+href="([^"]+)"[^>]*>(.*?)</a>', h, re.S):
+            l = text(l).replace("\n", " "); u = html.unescape(u)
+            if u in seen or not re.search(r"(?i)ver |clasific|resultad|horario|cuadro|aqu", l): continue
+            seen.add(u); st = ""
+            if re.search(r"fedgolfmadrid\.com|^/", u):
+                try: b = get(u if u.startswith("http") else "https://fedgolfmadrid.com/" + u.lstrip("/"), tries=1, raw=True); st = "PDF" if b[:4] == b"%PDF" else "html"
+                except Exception as e: st = str(e)[:30]
+                time.sleep(0.8)
+            print("LK|" + "|".join([i, l[:60], u, st]))
+        time.sleep(1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
