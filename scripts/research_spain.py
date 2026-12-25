@@ -226,4 +226,24 @@ def showsites(allg):
     for x in sorted(allg, key=lambda x: str(x.get("date"))):
         if x.get("date") and x["date"][:4] > "2021": print("later:", x["date"][:10], x["url"].rstrip("/").split("/")[-1][:90]); continue
         print("\n#", x.get("date"), x["url"]); print(near(x["text"], 1, 1500)); [print("p", n, near(t, 2, 1500)) for n, t in x["pages"] if re.search("carolina", t, re.I)]; print("  pdf", x.get("pdf"))
+def fetch(fn="urls.txt", w="2"):
+    out = []
+    for u in open(fn).read().split("\n"):
+        u = u.strip()
+        if not u: continue
+        if "%" in u: u = urllib.parse.unquote(u)
+        try: b = get(u, tries=1, raw=True)
+        except Exception as e:
+            if "www.rfegolf.es" in u:
+                try: b = get(u.replace("http://www.", "https://"), tries=1, raw=True)
+                except Exception as e2: print("ERR", str(e2)[:60], u[-100:]); time.sleep(1); continue
+            else: print("ERR", str(e)[:60], u[-100:]); time.sleep(1); continue
+        if b[:4] == b"%PDF":
+            pg = pdf(b); print("\n### PDF", len(pg), u); hit = 0
+            for n, x in enumerate(pg):
+                if re.search(r"carolina", x, re.I) and HER.search(x) or re.search(r"chacarra\s+coto,?\s*carol", x, re.I): hit = 1; print(" p", n, "::", " ".join(x.split())[:260]); print(near(x, int(w), 3000))
+            if not hit: print("  not named;", " ".join(pg[0].split())[:160] if pg else "")
+        else:
+            x = text(b.decode("utf-8", "replace")); print("\n### HTML", len(x), u); print(near(x, int(w), 5000))
+        time.sleep(1.1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
