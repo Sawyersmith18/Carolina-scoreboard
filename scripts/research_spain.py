@@ -301,4 +301,9 @@ def pdfs():
             for j, l in enumerate(L):
                 if re.search(r"chacarra[^\n]*carolina|carolina[^\n]*chacarra", l, re.I): print("    ", " ".join(L[j - 1].split())[:210] if j else ""); print("   *", re.sub(r"\s{3,}", "  ", l.strip())[:330])
     print("DONE")
+def lists2():
+    for u in ["/noticia/lista", "/noticia/lista/1", "/noticia/lista/2", "/noticia/lista/300", "/noticia/lista/600", "/noticia/lista/800", "/noticia/x/3000", "/noticia/x/2000", "/noticia/x/1200", "/noticia/x/3500", "/noticia/x/4500", "/noticia/x/5500", "/noticia/x/6200", "/noticia/x/6600"]:
+        try: h = get("https://fedgolfmadrid.com" + u, tries=1)
+        except Exception as e: print(u, "ERR", e); continue
+        ids = [int(i) for i in re.findall(r'href="/noticia/[^"]+/(\d+)"', h)]; print(u, len(h), "ids", ids[:3], ids[-3:], "pages", re.findall(r'/noticia/lista/(\d+)"', h)[-3:]); print("   ", body(h)[:260].replace("\n", " / ") if "/x/" in u else ""); time.sleep(1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
