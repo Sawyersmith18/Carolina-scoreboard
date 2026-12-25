@@ -1,0 +1,34 @@
+course,status,gp_id,gpname,parmatch,note
+Golf Jardín de Aranjuez,none,,,,GolfPass lists the club but has no hole layout for it
+Club de Golf Retamares,none,,,,GolfPass lists the club (marked CLOSED) with an empty layout
+Real Automóvil Club de España (RACE),found,23383,Club de Golf del RACE,0,GolfPass page is named Jarama R.A.C.E. Club; no card
+Club de Golf Sojuela,found,23361,Club De Golf Sojuela,0,Only course; no card
+Salamanca Golf (Zarapicos),found,23222,Campo de Golf de Salamanca,0,Zarapicos course; no card
+Lauro Golf,found,23494,1-9 / 10-18,0,No card; 27-hole club. Assumed holes 1-18 (first + second nine); the nines she played are not confirmed
+Costa Ballena Ocean Golf,found,23270,Olivos/Palmeras,0,No card; 27-hole club. Assumed Los Olivos + Las Palmeras; the nines she played are not confirmed
+Pula Golf,found,23535,Pula Golf Resort,0,Only course; no card
+El Encín Golf,found,30640,El Encín Golf Hotel,0,GolfPass page is named South Course; it is the 18-hole von Hagge course. No card
+Club de Golf Larrabea,found,23333,Club de Golf Larrabea,0,Only course; no card
+Sherry Golf Jerez,found,23571,Sherry Golf Jerez,0,Only course; no card
+Real Club de Golf de Cerdanya,found,23542,Verde,0,"Verde, the Arana 18; GolfPass also has Rosa. No card"
+Centro Nacional de Golf,found,35957,Centro Nacional de Golf de Madrid,0,Championship course; no card
+El Plantío Golf,found,23296,Club De Golf El Plantio,0,Championship course; no card
+Club de Golf La Dehesa,found,23315,Club de Golf La Dehesa,0,Only course; no card
+Real Novo Sancti Petri,found,23523,Mar & Pinos,0,"No card; Mar & Pinos course used (hand-off: either course). Her results row has par 71, both GolfPass layouts are par 72"
+Preston Golf Club,found,33828,Preston Golf Club,0,Only course; no card
+Panorámica Golf,found,23410,Golf and Country Club Panoramica,0,"Only 18-hole course; no card. Holes sit 5.7 km from the rounded request coordinates, next to Urbanització Panoràmica as expected"
+Las Rejas Golf,found,23492,Forus Golf Las Rejas,0,"Nine holes; GolfPass repeats them as 10-18, so only 1-9 kept. No card"
+León Club de Golf,found,23497,León Club de Golf,0,Only course; no card
+Golf Campo de Layos,found,23414,Golf Campo de Layos,0,Only course; no card
+Castillo de Gorraiz Golf,found,23268,Castillo de Gorraiz Club de Golf ,0,Only course; no card
+Real Club de Golf La Peñaza,found,23326,Club de Golf La Penaza,0,Only course; no card
+Real Guadalhorce Club de Golf,found,23459,Guadalhorce Club De Golf,0,Main 18 holes; no card
+Golf Señorío de Illescas,found,23570,Señorío de Illescas Golf & Padel Club,0,"Nine holes; GolfPass repeats them as 10-18, so only 1-9 kept. No card"
+Club de Golf Aranjuez,found,23257,Club de Golf Aranjuez,0,"Nine holes; GolfPass repeats them as 10-18, so only 1-9 kept. No card"
+Golf Valdeluz,none,,,,Not on GolfPass
+Real Club La Moraleja (Course 2),found,23324,Moraleja 2,0,"Course 2, as asked; no card"
+Club de Golf Somosaguas,none,,,,Skipped as asked: GolfPass only has the rebuilt LaFinca course
+Barberán y Collar,found,23245,C.D.S.C.E.A. Barberán y Collar,0,"Nine holes; GolfPass repeats them as 10-18, so only 1-9 kept. No card"
+Nuevo Club de Golf de Madrid,found,23525,Real Club de Golf Las Rozas de Madrid,0,Renamed Real Club de Golf Las Rozas de Madrid in 2022; no card
+Golf Olivar de la Hinojosa,found,23352,Course Number 1,0,18-hole course; no card
+El Robledal Golf,found,23398,"Yellow, Red Tees",0,"No card; layout pars add up to 71, GolfPass course page says 72"
