@@ -23,7 +23,7 @@ jobs:
       - if: inputs.season_prev != ''
         env: {GH_TOKEN: '${{ github.token }}'}
         run: gh run download ${{ inputs.season_prev }} -R ${{ github.repository }} -n out -D prev
-      - run: pip install -q pypdf && python -u scripts/research_spain.py ${{ inputs.lpga_year }}
+      - run: (sudo apt-get install -y -qq poppler-utils >/dev/null 2>&1 || true) && pip install -q pypdf && python -u scripts/research_spain.py ${{ inputs.lpga_year }}
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: out, path: out, if-no-files-found: ignore}

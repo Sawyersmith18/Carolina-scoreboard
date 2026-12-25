@@ -246,4 +246,24 @@ def fetch(fn="urls.txt", w="2"):
         else:
             x = text(b.decode("utf-8", "replace")); print("\n### HTML", len(x), u); print(near(x, int(w), 5000))
         time.sleep(1.1)
+def ptext(b):
+    import subprocess
+    open("/tmp/x.pdf", "wb").write(b); r = subprocess.run(["pdftotext", "-layout", "/tmp/x.pdf", "-"], capture_output=True, text=True, timeout=60).stdout
+    if len(r.strip()) < 80: r = subprocess.run(["pdftotext", "/tmp/x.pdf", "-"], capture_output=True, text=True, timeout=60).stdout
+    return r
+def deep(ids="", w="1"):
+    B = "https://fedgolfmadrid.com"; seen = set()
+    for i in ids.split(","):
+        try: h = get(f"{B}/noticia/x/{i}")
+        except Exception as e: print("ERR", i, str(e)[:80]); continue
+        t = body(h); L = [html.unescape(x) for x in re.findall(r'href="([^"]+)"', h)]; F = sorted({x for x in L if re.search(r"/upload/|/sites/default/files|\\.pdf|/resource/", x) and not re.search(r"\\.(css|js|png|jpe?g|gif|svg|ico|webp)(\\?|$)", x, re.I)})
+        print("\n#### ", i, "|", t[:2600].replace("\n", " / ")); print("  FILES", len(F))
+        for f in F[:14]:
+            if f in seen: continue
+            seen.add(f)
+            try: b = get(f if f.startswith("http") else B + "/" + f.lstrip("/"), raw=True)
+            except Exception as e: print("   ERR", str(e)[:50], f[-90:]); continue
+            if b[:4] != b"%PDF": print("   not pdf", f[-90:]); continue
+            x = ptext(b); print("   --", f[-110:], len(x), "::", " ".join(x.split())[:170]); print(near(x, int(w), 1500)); time.sleep(0.8)
+        time.sleep(1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
