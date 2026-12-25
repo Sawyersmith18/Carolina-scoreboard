@@ -1514,6 +1514,7 @@ function initPredictor() {
   const up = (D.upcoming || []).filter((u) => u.course);
   $('#pr-course').innerHTML = `<option value="__new">New course (type the card in)…</option>${up.map((u, i) => `<option value="__up${i}">Next start: ${esc(u.ev)} (${esc(u.course)})</option>`).join('')}<optgroup label="Courses she has played">${cs.map(([k, c]) => `<option value="${esc(k)}">${esc(c.name)} · ${esc(c.loc || '')}</option>`).join('')}</optgroup>${schOpts()}`;
   $('#pr-course').value = cs.length ? cs[0][0] : '__new';
+  if (M.mini) { const o = $('#pr-tier option[value=team]'); o.value = 'mini'; o.textContent = 'Mini tour (WAPT, NXXT) / LPGA pre-qualifying'; }
   const d0 = new Date(); d0.setUTCDate(d0.getUTCDate() + 3); $('#pr-date').value = d0.toISOString().slice(0, 10);
   $('#pr-course').addEventListener('change', loadCourse);
   ['#pr-tier', '#pr-turf', '#pr-rounds', '#pr-date'].forEach((s) => $(s).addEventListener('change', () => { if (s === '#pr-rounds') drawWxInputs(); runPredict(); }));
@@ -1523,14 +1524,15 @@ function initPredictor() {
 
 /* 2027 schedule courses in the predictor: one click, with the date, tour, turf and (LET) the real card filled in */
 function schList() {
-  const out = [];
-  ((D.schedule || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schL${i}`, tour: 'LPGA', tier: 'lpga' }));
-  ((D.schedule_let || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schE${i}`, tour: 'LET', tier: 'let' }));
-  ((D.schedule_epson || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schP${i}`, tour: 'Epson', tier: 'lpga' }));   // Epson set-ups are pro set-ups: the LPGA tier is the nearest the models know
+  const out = [], S_ = D.predict_schedule || D;   // a page with only the predictor carries its schedules under their own key
+  ((S_.schedule || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schL${i}`, tour: 'LPGA', tier: 'lpga' }));
+  ((S_.schedule_let || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schE${i}`, tour: 'LET', tier: 'let' }));
+  ((S_.schedule_epson || {}).events || []).forEach((ev, i) => out.push({ ...ev, val: `__schP${i}`, tour: 'Epson', tier: 'lpga' }));   // Epson set-ups are pro set-ups: the LPGA tier is the nearest the models know
   return out;
 }
 function schOpts() {
   const L = schList(), g = (t, lab) => `<optgroup label="${lab}">${L.filter((x) => x.tour === t).map((x) => `<option value="${x.val}">${esc(fD(pD(x.d)).replace(/, \d{4}$/, ''))} · ${esc(x.ev)} (${esc(x.course)})${M.courses[ckeyJS(x.course)] ? '' : ' · new to her'}</option>`).join('')}</optgroup>`;
+  if (D.predict_schedule) return ['LET', 'Epson', 'LPGA'].filter((t) => L.some((x) => x.tour === t)).map((t) => g(t, `2027 ${t === 'Epson' ? 'Epson Tour' : t} schedule`)).join('');   // her own tour first
   return g('LPGA', '2027 LPGA schedule') + g('LET', '2027 LET schedule') + (((D.schedule_epson || {}).events || []).length ? g('Epson', '2027 Epson Tour schedule') : '');
 }
 function loadCourse() {
@@ -1624,7 +1626,7 @@ function runPredict() {
     const tour = tier === 'let' ? 'LET' : 'LPGA', evN = { ev: pred.ev || pred.name || '', type: pred.type, rounds: n };
     const pc_ = herCutChance(evN, tour, courseFitRel({ pars: pred.pars, yards: pred.yards, tier, turf, key: pred.key }) + prAv, 1500);
     cutHtml = pc_ == null ? (cutRule(evN.ev, tour, pred.type) ? '' : '<div><span class="k">Chance to make the cut</span><b>no cut</b><span class="s">everyone plays every round</span></div>') : `<div><span class="k">Chance to make the cut</span><b>${Math.round(100 * pc_)}%</b><span class="s">simulated against a typical field for that event</span></div>`;
-  } else if (M.cut && (tier === 'lpga' || tier === 'let') && n >= 2) {
+  } else if (M.cut && (tier === 'lpga' || tier === 'let' || tier === 'mini') && n >= 2) {
     const mu = rt[0] + rt[1], s2 = sd * Math.SQRT2; let p = 0, wsum = 0;
     for (let k = -40; k <= 40; k++) { const x = mu + (k / 10) * s2, w = Math.exp(-((k / 10) ** 2) / 2); p += w * sigm(M.cut.b0 + M.cut.b1 * x); wsum += w; }
     cutHtml = `<div><span class="k">Chance to make the cut</span><b>${Math.round((100 * p) / wsum)}%</b><span class="s">rough: from her ${M.cut.n} pro cuts (made ${M.cut.made}) against her 36-hole score</span></div>`;
@@ -1632,7 +1634,7 @@ function runPredict() {
   const attack = new Set(avgH.slice().sort((a, b) => b.bir - b.bog - (a.bir - a.bog)).slice(0, 4).map((h) => h.i));
   const watch = new Set(avgH.slice().sort((a, b) => b.bog - b.bir - (a.bog - a.bir)).slice(0, 4).map((h) => h.i));
   const maxP = d3.max(avgH, (h) => Math.max(h.bir, h.bog));
-  const wxNote = wxs.some(Boolean) ? (M.weather_active ? 'Weather is in the model.' : `Weather entered, but it doesn't move the numbers yet: the model needs ${M.min_weather_holes} holes with weather to learn her wind, rain and heat effects (it has ${M.weather_holes}). The weekly update fills it and refits.`) : '';
+  const wxNote = wxs.some(Boolean) ? ((M.off || []).includes('weather') ? (SK ? 'Weather moves the field engine half of the prediction, not her hole-by-hole model.' : 'Weather entered, but her model does not use it.') : M.weather_active ? 'Weather is in the model.' : `Weather entered, but it doesn't move the numbers yet: the model needs ${M.min_weather_holes} holes with weather to learn her wind, rain and heat effects (it has ${M.weather_holes}). The weekly update fills it and refits.`) : '';
   $('#pred-out').innerHTML = `<div class="ministats">
       ${rt.map((v, i) => `<div><span class="k">Round ${i + 1}</span><b>${Math.round(par + v)}</b><span class="s">${fmtTP(v)} · 80% range ${Math.round(par + v - z * sd)}–${Math.round(par + v + z * sd)}</span></div>`).join('')}
       <div><span class="k">${n} rounds</span><b>${Math.round(par * n + total)}</b><span class="s">${fmtTP(total)} · 80% range ${Math.round(par * n + total - z * sdT)}–${Math.round(par * n + total + z * sdT)}</span></div>${cutHtml}</div>
@@ -1644,6 +1646,14 @@ function runPredict() {
       <td class="n">${h.hist ? `${signed(h.hist.s / h.hist.n)} <span class="sub">in ${h.hist.n} · ${h.hist.b} birdies, ${h.hist.bo} bogeys</span>` : '<span class="sub">not played</span>'}</td>
       <td>${attack.has(h.i) ? '<span class="tag atk">Attack</span>' : watch.has(h.i) ? '<span class="tag wch">Watch out</span>' : ''}</td></tr>`).join('')}
     </tbody></table></div>`;
+}
+// how the half-and-half mix did in the back-tests against each half alone: said as it is, whichever way it went
+const mixBest = () => !D.predictor_only;
+function mixText() {
+  if (mixBest()) return 'The two are averaged: in the 2025 and 2026 back-tests the average missed by less than either one alone.';
+  const T = SK.backtest.her_topar || [], n = d3.sum(T, (r) => r.rounds); if (!n) return 'The two are averaged.';
+  const w = (k) => (d3.sum(T, (r) => r[k] * r.rounds) / n).toFixed(1);
+  return `The two are averaged. In the ${T.map((r) => r.season).join(' and ')} back-tests the average missed by ${w('mae_mix')} strokes a round, her hole-by-hole model alone by ${w('mae_old')} and the field engine alone by ${w('mae_new')}. The engine keeps its half because her own cards hold few LET and LPGA rounds, and it has learned those tours from whole fields.`;
 }
 // why this prediction: the field engine's parts, her hole-by-hole model, and the combination
 function whyHtml(eng, rtOld, rt) {
@@ -1661,11 +1671,11 @@ function whyHtml(eng, rtOld, rt) {
   const lim = Math.max(2, d3.max(rows, (r) => Math.abs(r.v)));
   const bar = (v) => { const w = Math.min(50, (Math.abs(v) / lim) * 50); return `<span class="trk"><span class="mid"></span><span class="fil" style="left:${v < 0 ? 50 - w : 50}%;width:${w}%;background:${v < 0 ? 'var(--under)' : 'var(--ink)'}"></span></span>`; };
   return `<h3 class="mt">Why this prediction</h3><div class="bars se why">${rows.map((r) => `<div class="bar${r.sub ? ' sub' : ''}${r.tot ? ' tot' : ''}${r.tot === 2 ? ' fin' : ''}"><span class="lbl">${esc(r.t)}</span>${bar(r.v)}<span class="num"><b class="${uCls(r.v)}">${signed(r.v, 1)}</b></span></div>`).join('')}</div>
-    <p class="hint">Strokes to par in an average round; minus is good. The field engine starts from how hard the course plays for the average player in an LPGA field (learned from every player's rounds in the stored fields), takes off her current level against that player, then her own adjustments. Her hole-by-hole model predicts each hole from her own scorecards. The two are averaged: in the 2025 and 2026 back-tests the average missed by less than either one alone.</p>`;
+    <p class="hint">Strokes to par in an average round; minus is good. The field engine starts from how hard the course plays for the average player in an LPGA field (learned from every player's rounds in the stored fields), takes off her current level against that player, then her own adjustments. Her hole-by-hole model predicts each hole from her own scorecards. ${mixText()}</p>`;
 }
 function renderModelCard() {
   if (!M) return;
-  const names = { par4: 'Par 4 (vs par 3)', par5: 'Par 5 (vs par 3)', yd3: 'Par 3: +25 yards', yd4: 'Par 4: +25 yards', yd5: 'Par 5: +25 yards', lpga: 'LPGA & majors (vs college)', let: 'LET (vs college)', amateur: 'Amateur events (vs college)', team: 'National team (vs college)', links: 'Links course', warm: 'Warm-season turf (vs cool)', transition: 'Transition-zone turf (vs cool)', late: 'Rounds 3–4 (vs 1–2)', fld: 'Field scores +1 on the hole', fld_na: 'No field data for the hole', wind: 'Wind +10 km/h', rain: 'Wet day', heat: '+10°C' };
+  const names = { par4: 'Par 4 (vs par 3)', par5: 'Par 5 (vs par 3)', yd3: 'Par 3: +25 yards', yd4: 'Par 4: +25 yards', yd5: 'Par 5: +25 yards', lpga: 'LPGA & majors (vs college)', let: 'LET (vs college)', amateur: 'Amateur events (vs college)', team: 'National team (vs college)', links: 'Links course', warm: 'Warm-season turf (vs cool)', transition: 'Transition-zone turf (vs cool)', late: 'Rounds 3–4 (vs 1–2)', fld: 'Field scores +1 on the hole', fld_na: 'No field data for the hole', mini: 'Mini tour (vs college)', wind: 'Wind +10 km/h', rain: 'Wet day', heat: '+10°C' };
   const bt = M.backtest;
   $('#model-card').innerHTML = `<div class="grid2 tight"><div><h3>What moves her score (per hole)</h3><table class="mini-t"><thead><tr><th>Factor</th><th class="n">Strokes</th><th class="n">Birdie odds</th></tr></thead><tbody>${M.features.map((f, i) => `<tr><td>${esc(names[f] || f)}</td><td class="n"><b class="${uCls(M.coef.tp[i + 1])}">${signed(M.coef.tp[i + 1])}</b></td><td class="n">×${Math.exp(M.coef.bir[i + 1]).toFixed(2)}</td></tr>`).join('')}</tbody></table><p class="hint">Negative strokes are good. Birdie odds above 1 mean more birdies.</p></div>
   <div><h3>How it was built</h3><ul class="mini plain">
@@ -1673,8 +1683,8 @@ function renderModelCard() {
     <li>Three linked models: strokes to par (ridge regression), and birdie-or-better and bogey-or-worse chances (logistic regression).</li>
     <li>Courses she has played add a course effect and her hole-by-hole record.</li>
     <li>Round-to-round spread: ±${M.sd_round.toFixed(1)} strokes (one standard deviation) inside the data it was fitted on; ±${sdPred().toFixed(1)} on rounds it had not seen (the back-test). The 80% ranges use the wider, out-of-sample figure, so about 8 rounds in 10 should land inside them. On courses new to her the middle of the range is itself less certain.</li>
-    ${bt ? `<li><b>Back-test:</b> trained only on golf before 2026, then asked to predict her ${bt.rounds} rounds in 2026. Typical miss ${bt.mae_model} strokes a round, against ${bt.mae_baseline} for simply using her average (correlation ${bt.corr}). It predicted ${signed(bt.mean_pred)} a round on average; she shot ${signed(bt.mean_actual)}. Birdie rate predicted ${pc(bt.birdie_rate_pred)}, actual ${pc(bt.birdie_rate_actual)}.</li>` : ''}
-    <li>Field data: ${M.field_active ? `on — fitted on ${M.field_holes.toLocaleString()} holes where the whole field's scores are known` : `switches on once ${M.min_field_holes} of her holes have the field's scores (now ${M.field_holes}); the weekly update collects them`}.</li>${D.ratings ? (() => { const E = D.ratings.effect && (D.ratings.effect.pro || D.ratings.effect.all); const clear = E && Math.abs(E.slope) >= 2 * E.se; return clear ? `<li>Field strength: every player in the stored fields is rated (Field strength, in the Field tab). It changes her cut chance, finish and points in the simulator. Her rounds also show she scores a little worse against stronger fields (${signed(-E.slope / 10, 2)} strokes a round per 0.1 stroke of field strength); her ratings already include that, so it is not added to her predicted score a second time.</li>` : '<li>Field strength: every player in the stored fields is rated (Field strength, in the Field tab). It changes her cut chance, finish and points in the simulator, but not her predicted score, because her rounds show no clear effect of field strength on how she scores.</li>'; })() : ''}<li>Not in the model: purse size, grass type (only estimated from climate), weather (${M.weather_active ? 'included' : 'waits for stored weather; refits each Monday/Tuesday'}).</li>
+    ${bt ? `<li><b>Back-test:</b> ${bt.rolling ? `before each 2026 event, trained only on the golf she had played by then and asked to predict it (${bt.rounds} rounds).` : `trained only on golf before 2026, then asked to predict her ${bt.rounds} rounds in 2026.`} Typical miss ${bt.mae_model} strokes a round, against ${bt.mae_baseline} for simply using her average (correlation ${bt.corr}). It predicted ${signed(bt.mean_pred)} a round on average; she shot ${signed(bt.mean_actual)}. Birdie rate predicted ${pc(bt.birdie_rate_pred)}, actual ${pc(bt.birdie_rate_actual)}.</li>` : ''}
+    ${(M.off || []).length ? `<li>Left out, because they made her back-test worse or have too little data: ${[['weather', 'weather'], ['field', 'the field\'s score on each hole'], ['school', 'junior and high school golf']].filter(([k]) => M.off.includes(k)).map(([, l]) => l).join(', ')}.</li>` : `<li>Field data: ${M.field_active ? `on — fitted on ${M.field_holes.toLocaleString()} holes where the whole field's scores are known` : `switches on once ${M.min_field_holes} of her holes have the field's scores (now ${M.field_holes}); the weekly update collects them`}.</li>`}${D.predictor_only ? '' : D.ratings ? (() => { const E = D.ratings.effect && (D.ratings.effect.pro || D.ratings.effect.all); const clear = E && Math.abs(E.slope) >= 2 * E.se; return clear ? `<li>Field strength: every player in the stored fields is rated (Field strength, in the Field tab). It changes her cut chance, finish and points in the simulator. Her rounds also show she scores a little worse against stronger fields (${signed(-E.slope / 10, 2)} strokes a round per 0.1 stroke of field strength); her ratings already include that, so it is not added to her predicted score a second time.</li>` : '<li>Field strength: every player in the stored fields is rated (Field strength, in the Field tab). It changes her cut chance, finish and points in the simulator, but not her predicted score, because her rounds show no clear effect of field strength on how she scores.</li>'; })() : ''}<li>Not in the model: purse size, grass type (only estimated from climate)${(M.off || []).includes('weather') ? '' : `, weather (${M.weather_active ? 'included' : 'waits for stored weather; refits each Monday/Tuesday'})`}.</li>
   </ul><p class="hint">Rebuilt ${esc(M.built)} by scripts/model.py.</p></div></div>${SK ? engineCard() : ''}`;
 }
 function engineCard() {
@@ -1687,7 +1697,7 @@ function engineCard() {
     <li>Extra readings: each LPGA player's season strokes gained from LPGA.com (all her LPGA rounds, not only the ones stored here) and, for today's level, the Rolex Ranking.</li>
     <li>College and amateur fields only connect to pro fields through players who play both, so their scale is lined up using how those players did in their first round after switching.</li>
     <li>How hard a course plays is learned from tour, par and length, turf, weather and round, fitted on every round-by-round field average and checked by leaving each event out in turn.</li>
-    <li>Her own adjustments (tour, turf, length, weather, her record at the course) sit on top and are pulled hard towards zero, so a handful of rounds cannot swing them.</li><li>Course designers: how she has played against the field (beyond her normal for that stage of her career) on the same architects' other courses, pulled towards zero as if each designer had ${ARCH_K} extra average rounds. Co-designers, original architects and pre-visit redesigns all count. In a leave-one-course-out test it cut the error on her rounds against the field by about 2%: small, but it points the right way.</li>
+    <li>Her own adjustments (tour, turf, length, weather, her record at the course) sit on top and are pulled hard towards zero, so a handful of rounds cannot swing them.</li>${D.predictor_only ? '' : `<li>Course designers: how she has played against the field (beyond her normal for that stage of her career) on the same architects' other courses, pulled towards zero as if each designer had ${ARCH_K} extra average rounds. Co-designers, original architects and pre-visit redesigns all count. In a leave-one-course-out test it cut the error on her rounds against the field by about 2%: small, but it points the right way.</li>`}
     <li>Tried and left out: a gradient-boosting model and a ridge regression on recent form, rest, experience, wind and driving distance against course length. ${F.used === 'kalman' ? 'Neither beat the tracked level on its own in every test season, so they are not used.' : 'The ridge regression beat the tracked level alone in every test season, so it is used.'}</li>
   </ul><div class="eng-t"><div>
     <div class="scroll"><table class="mini-t"><thead><tr><th>Back-test: every round, predicted before the event</th>${R_.map((r) => `<th class="n">${r.season}</th>`).join('')}</tr></thead><tbody>
@@ -1709,7 +1719,7 @@ function engineCard() {
       <tr><td>Half of each (used)</td>${T.map((r) => `<td class="n"><b>${f2(r.mae_mix)}</b></td>`).join('')}</tr>
       <tr><td>Rounds</td>${T.map((r) => `<td class="n">${r.rounds}</td>`).join('')}</tr>
     </tbody></table></div>` : ''}
-    <p class="hint">Every number above comes from predictions made with only what was known before each event. Golf rounds are noisy, and most players appear here only in the events she played, so no model picks the better of two players much more than 6 times in 10. The new engine's gains over the old ratings are small but go the same way in every season tested, and for her own score the half-and-half mix was the best of the three overall. Its bigger change is honest uncertainty, which is what the cut, top 10 and win chances rest on.</p>
+    <p class="hint">Every number above comes from predictions made with only what was known before each event. Golf rounds are noisy, and most players appear here only in the events she played, so no model picks the better of two players much more than 6 times in 10. The new engine's gains over the old ratings are small but go the same way in every season tested, ${mixBest() ? 'and for her own score the half-and-half mix was the best of the three overall' : 'and the table shows how each half did on her own score'}. Its bigger change is honest uncertainty, which is what the cut, top 10 and win chances rest on.</p>
     <p class="hint">Fitted ${esc(SK.built)} on ${mth.rounds.toLocaleString()} rounds by ${mth.players.toLocaleString()} players in ${mth.events} events, by scripts/skill.py.</p>
   </div></div></div>`;
 }
@@ -1882,6 +1892,7 @@ function archResiduals() {
 }
 const archKeyOf = (name) => { const A = D.architects || {}; if (!name) return null; if (A[name]) return name; const k = ckeyJS(name); return k ? Object.keys(A).find((c) => ckeyJS(c) === k) || null : null; };
 function archFit(name, k = ARCH_K) {   // strokes a round better (+) than her normal expected from the course's designers
+  if (D.predictor_only) return null;   // tested on Carolina's rounds only
   const course = archKeyOf(name), a = course && D.architects[course];
   if (!a) return null;
   const who = a.all || [a.a], R = archResiduals().filter((x) => x.course !== course);
@@ -2855,7 +2866,7 @@ function rolexTable(tour, name) {
 const PLAN_N = 1200, planCache = new Map();
 let planShift = null;
 function planSim(e) {
-  if (!RT || !RT.events || !RT.her || (e.tour !== 'LPGA' && e.tour !== 'LET')) return null;
+  if (D.predictor_only || !RT || !RT.events || !RT.her || (e.tour !== 'LPGA' && e.tour !== 'LET')) return null;
   const lv = herLvl(e.tour); if (lv == null || !isFinite(lv)) return null;
   if (planCache.has(e.key)) return planCache.get(e.key);
   if (!planShift) {   // one level draw per simulated season, shared by every event, so a season's results hang together
@@ -2967,7 +2978,7 @@ function renderStrength() {
 // her level, tracked round by round (the field engine), with an optional comparison player
 function renderSkillTrend() {
   const card = $('#skill-card'); if (!card) return;
-  if (!SK || !SK.her.series || !SK.her.series.length) { card.remove(); return; }
+  if (D.predictor_only || !SK || !SK.her.series || !SK.her.series.length) { card.remove(); return; }
   const H = SK.her, z = 1.2816;
   $('#skill-stats').innerHTML = `<div><span class="k">Level now</span><b class="${H.mu > 0 ? 'u' : ''}">${signed(H.mu, 2)}</b><span class="s">strokes a round against the average LPGA-field player</span></div>
     <div><span class="k">Likely range</span><b>${signed(H.mu - z * H.sd, 1)} … ${signed(H.mu + z * H.sd, 1)}</b><span class="s">where her true level sits, 8 times in 10</span></div>

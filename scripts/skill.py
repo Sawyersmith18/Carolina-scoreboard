@@ -30,7 +30,7 @@ import csv, glob, gzip, json, math, os, random
 from collections import defaultdict
 from datetime import date, datetime, timezone
 import numpy as np
-from common import ROOT, RAW, log, data_date, field_files
+from common import ROOT, RAW, HER_NAME, SHARED, log, data_date, data_rows, field_files, shared_raw
 import ratings as RTG
 import model as MDL
 
@@ -41,7 +41,7 @@ CLIP = 2.0             # a blow-up round moves a level by at most 2 standard dev
 R_SHRINK = 40          # rounds before a player's own spread counts in full
 TAU_PERSONAL = 0.35    # prior sd of each of her personal adjustments (strokes per unit)
 TAU_COURSE = 0.6       # prior sd of a course-history effect
-TIERS = ["lpga", "let", "college", "amateur", "team"]
+TIERS = ["lpga", "let", "college", "amateur", "team"] + (["mini"] if SHARED else [])   # mini tours: only where a player has them (the joint fit)
 PRO = ("lpga", "let")
 BLEND = 0.5            # her score to par: half the field engine, half her hole-by-hole model (best in the 2025-26 back-tests)
 
@@ -52,14 +52,28 @@ def rows(name):
 
 
 # ---------------------------------------------------------------- data
+def two_course_shift(js):
+    """Events played over two courses the same day (LET Final Qualifier): what to add to a score so that everyone is on her course."""
+    by = defaultdict(list); hers = {}
+    for p in js["players"]:
+        for rn, r in p["rounds"].items():
+            if not r.get("c") or (r.get("score") or 0) < 50: continue
+            by[(int(rn), r["c"])].append(r["score"])
+            if RTG.key(p.get("name")) == "HER": hers[int(rn)] = r["c"]
+    mean = {k: sum(v) / len(v) for k, v in by.items()}
+    return {(rn, c): mean[(rn, hers[rn])] - m for (rn, c), m in mean.items() if rn in hers}
+
+
 def load():
-    ev = {e["event_id"]: e for e in rows("events.csv")}
-    rnd = {(r["event_id"], int(r["round"])): r for r in rows("rounds.csv")}
-    fpar = {(r["event_id"], int(r["round"])): int(float(r["field_par"])) for r in rows("field_rounds.csv") if r.get("field_par")}
-    try: wx = json.load(open(os.path.join(RAW, "weather.json"), encoding="utf-8"))
-    except (FileNotFoundError, ValueError): wx = {}
+    ev = {e["event_id"]: e for e in data_rows("events.csv")}
+    rnd = {(r["event_id"], int(r["round"])): r for r in data_rows("rounds.csv")}
+    fpar = {(r["event_id"], int(r["round"])): int(float(r["field_par"])) for r in data_rows("field_rounds.csv") if r.get("field_par")}
+    wx = {}
+    for folder in ([os.path.join(SHARED, "raw")] if SHARED else []) + [RAW]:
+        try: wx.update(json.load(open(os.path.join(folder, "weather.json"), encoding="utf-8")))
+        except (FileNotFoundError, ValueError): pass
     card = defaultdict(list)
-    for h in rows("holes.csv"):
+    for h in data_rows("holes.csv"):
         if h["team_score"] != "Y": card[(h["event_id"], int(h["round"]))].append(h)
     obs, names, er_meta = [], {}, {}
     for f in field_files(model=True):
@@ -71,6 +85,7 @@ def load():
         for p in js["players"]:
             for rn, r in p["rounds"].items():
                 if 50 <= (r.get("score") or 0): cnt[int(rn)] += 1
+        shift = two_course_shift(js)
         seen = set()
         for p in js["players"]:
             k = RTG.key(p.get("name"))
@@ -82,7 +97,7 @@ def load():
                 seen.add((k, rn))
                 her = rnd.get((eid, rn))
                 day = date.fromisoformat(her["date"]) if her and her.get("date") else date.fromordinal(d0.toordinal() + rn - 1)
-                obs.append({"k": k, "eid": eid, "rn": rn, "s": s, "day": day.toordinal()})
+                obs.append({"k": k, "eid": eid, "rn": rn, "s": s + shift.get((rn, r.get("c")), 0), "day": day.toordinal()})
         for rn in cnt:
             if (eid, rn) in er_meta: continue
             her = rnd.get((eid, rn))
@@ -90,10 +105,10 @@ def load():
             hs = card.get((eid, rn), [])
             yards = sum(int(h["yards"]) for h in hs) if len(hs) == 18 and all(h["yards"] for h in hs) else None
             w = (wx.get(eid) or [])
-            course = (her or {}).get("course") or e["course"]
+            course = MDL.round_course(her, e)
             er_meta[(eid, rn)] = {"par": int(par) if par else None, "yards": yards, "tier": MDL.tier(e), "turf": MDL.turf(e, course),
                                   "wx": w[rn - 1] if len(w) >= rn else None, "rn": rn, "ck": MDL.ckey(course), "date": e["date"]}
-    names["HER"] = "Carolina López-Chacarra"
+    names["HER"] = HER_NAME
     obs.sort(key=lambda o: (o["day"], o["rn"]))
     return ev, obs, names, er_meta
 
@@ -101,7 +116,7 @@ def load():
 def season_stats():
     """LPGA season strokes gained and driving distance for every LPGA player, by season."""
     out = {}
-    for f in sorted(glob.glob(os.path.join(RAW, "lpga_stats", "*.json"))):
+    for f in sorted(glob.glob(os.path.join(shared_raw("lpga_stats"), "*.json"))):
         js = json.load(open(f, encoding="utf-8"))
         T = js.get("tables", {})
         rounds = {RTG.key(n): (v.get("approach_the_green_rounds_played") or 0) for n, v in (T.get("gir") or {}).get("rows", [])}
@@ -309,7 +324,7 @@ class Skill:
 
 
 # ---------------------------------------------------------------- the field model
-D_FEATS = ["let", "college", "amateur", "team", "par", "yd", "yd_na", "warm", "transition", "links", "wind", "rain", "heat", "wx_na", "late"]
+D_FEATS = ["let", "college", "amateur", "team", "par", "yd", "yd_na", "warm", "transition", "links", "wind", "rain", "heat", "wx_na", "late"] + (["mini"] if SHARED else [])
 
 
 def wxv(w):
@@ -504,39 +519,38 @@ def event_backtest(sk, seasons, n_sim=4000):
 
 def her_topar_backtest(sk, season):
     """Her rounds that season, predicted to par before the event: the new engine against the old hole model."""
-    cut = date(season, 1, 1).toordinal()
-    b = difficulty_model(sk, before=cut)
-    hl = her_layer(sk, {}, before=cut)
     ev, holes, fld = MDL.load()
-    n_wx = sum(1 for h in holes if h["wx"]); n_fld = sum(1 for h in holes if h.get("fld") is not None)
-    feats = MDL.FEATS_BASE + (MDL.FEATS_WX if n_wx >= MDL.MIN_WEATHER_HOLES else []) + (MDL.FEATS_FIELD if n_fld >= MDL.MIN_FIELD_HOLES else [])
-    train = [h for h in holes if date.fromisoformat(h["date"]).toordinal() < cut]
-    mt = MDL.fit(train, feats, date.fromordinal(cut))
-    # the field's hole averages as the dashboard would have had them: earlier events at that course only
-    fa = defaultdict(list)
-    for h in train:
-        if h.get("fld") is not None: fa[(h["ck"], h["hole"], h["par"])].append(h["fld"])
+    feats = MDL.features(holes)
     by_round = defaultdict(list)
     for h in holes:
-        if date.fromisoformat(h["date"]).toordinal() >= cut and int(h["date"][:4]) == season: by_round[(h["eid"], h["rn"])].append(h)
+        if int(h["date"][:4]) == season: by_round[(h["eid"], h["rn"])].append(h)
     her_ev = defaultdict(list)
     for i in sk.by_p.get("HER", []): her_ev[sk.obs[i]["eid"]].append(sk.obs[i]["day"])
     act, p_old, p_new = [], [], []
-    for (eid, rn), hs in by_round.items():
-        if len(hs) != 18 or (eid, rn) not in sk.meta or eid not in her_ev: continue
-        m = sk.meta[(eid, rn)]
-        if not m["par"]: continue
-        hs2 = []
-        for h in sorted(hs, key=lambda x: x["hole"]):
-            h = dict(h); v = fa.get((h["ck"], h["hole"], h["par"]))
-            if v: h["fld"] = sum(v) / len(v)
-            else: h.pop("fld", None)
-            hs2.append(h)
-        mu = sk.state_at("HER", min(her_ev[eid]))[0]
-        pers = float(np.array(hfeat(m)) @ np.array(hl["coef"])) + hl["course"].get(m["ck"], [0])[0]
-        p_new.append(float(np.array(dfeat(m)) @ b) - mu - pers)
-        p_old.append(MDL.predict_round(mt, hs2, feats))
-        act.append(sum(h["tp"] for h in hs))
+    test = [hs for (eid, rn), hs in by_round.items() if len(hs) == 18 and (eid, rn) in sk.meta and eid in her_ev and sk.meta[(eid, rn)]["par"]]
+    for cut_d, batch in MDL.backtest_batches(test, date(season, 1, 1)):
+        cut = cut_d.toordinal()
+        b = difficulty_model(sk, before=cut)
+        hl = her_layer(sk, {}, before=cut)
+        train = [h for h in holes if date.fromisoformat(h["date"]).toordinal() < cut]
+        mt = MDL.fit(train, feats, cut_d)
+        # the field's hole averages as the dashboard would have had them: earlier events at that course only
+        fa = defaultdict(list)
+        for h in train:
+            if h.get("fld") is not None: fa[(h["ck"], h["hole"], h["par"])].append(h["fld"])
+        for hs in batch:
+            eid, rn = hs[0]["eid"], hs[0]["rn"]; m = sk.meta[(eid, rn)]
+            hs2 = []
+            for h in sorted(hs, key=lambda x: x["hole"]):
+                h = dict(h); v = fa.get((h["ck"], h["hole"], h["par"]))
+                if v: h["fld"] = sum(v) / len(v)
+                else: h.pop("fld", None)
+                hs2.append(h)
+            mu = sk.state_at("HER", min(her_ev[eid]))[0]
+            pers = float(np.array(hfeat(m)) @ np.array(hl["coef"])) + hl["course"].get(m["ck"], [0])[0]
+            p_new.append(float(np.array(dfeat(m)) @ b) - mu - pers)
+            p_old.append(MDL.predict_round(mt, hs2, feats))
+            act.append(sum(h["tp"] for h in hs))
     if len(act) < 5: return None
     a = np.array(act); p_mix = BLEND * np.array(p_new) + (1 - BLEND) * np.array(p_old)
     mae = lambda p: round(float(np.mean(np.abs(a - np.array(p)))), 2)
@@ -546,7 +560,7 @@ def her_topar_backtest(sk, season):
 
 
 # ---------------------------------------------------------------- her personal layer
-H_FEATS = ["let", "warm", "transition", "links", "yd", "wind", "heat", "rain", "late"]
+H_FEATS = ["let", "warm", "transition", "links", "yd", "wind", "heat", "rain", "late"] + (["mini"] if SHARED else [])
 
 
 def hfeat(m):
@@ -791,7 +805,7 @@ def build_payload(sk, names, ev, dm, hl, cmp, used, coef_raw, bts, evb, tpb, now
         rows_.sort(key=lambda r: -r["mu"])
         upcoming.append({kk: u.get(kk) for kk in ("name", "start", "end", "tour", "field_src")} | {"field": rows_})
 
-    h_mu, h_P, _, h_src = now_state("HER", "Carolina Lopez-Chacarra")
+    h_mu, h_P, _, h_src = now_state("HER", HER_NAME)
     active = [s for k in sk.by_p if k != "HER" and recent(k) >= 12 and any(sk.meta[(sk.obs[i]["eid"], sk.obs[i]["rn"])]["tier"] in PRO for i in sk.by_p[k][-12:]) for s in [now_state(k)]]
     pct = float(np.mean([s[0] < h_mu for s in active])) if active else None
     return {

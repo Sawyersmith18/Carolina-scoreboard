@@ -19,16 +19,18 @@ Weather terms join the model on their own once raw/weather.json covers enough
 holes (scripts/weather.py fills it in the scheduled update). Standard library +
 numpy only. Run: python3 scripts/model.py
 """
-from common import data_date
+from common import SCHOOL, data_date, player_config
 import csv, json, math, os, re
 from collections import defaultdict
 from datetime import date
 import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-HALF_LIFE = 2.0          # years
-RIDGE = 2.0
-COURSE_K = 54            # holes of evidence before a course effect counts in full
+CFG = player_config().get("model", {})   # player.json "model": settings for a player whose golf looks different (see README, Prediction model)
+HALF_LIFE = CFG.get("half_life", 2.0)     # years
+RIDGE = CFG.get("ridge", 2.0)
+COURSE_K = CFG.get("course_k", 54)        # holes of evidence before a course effect counts in full
+ROLLING = CFG.get("rolling_backtest", False)   # refit before every 2026 event instead of once on 1 January
 MIN_WEATHER_HOLES = 300
 LINKS_RE = re.compile(r"Dundonald|Lytham|Portmarnock|Prince's|Hunstanton|County Down|Hillside|Panmure|Bandon|Conwy|St George|Royal Hague|Tralee|Troon|Carnoustie|St Andrews|Kingsbarns", re.I)
 WARM_STATES = {"FL", "TX", "AZ", "LA", "MS", "AL", "GA", "SC", "HI", "NV"}
@@ -42,11 +44,18 @@ def rows(name):
 
 def tier(e):
     c, t = e["category"], e["tour"]
+    if c == "Mini tour" or "pre-qualifying" in e["event"].lower(): return "mini"   # Epson-feeder tours and LPGA pre-qualifying
     if c in ("LPGA", "Major") or "LPGA" in t: return "lpga"
     if c in ("LET", "Q-School"): return "let"
     if c == "College": return "college"
     if c in ("Team / National team", "International"): return "team"
     return "amateur"
+
+
+def round_course(r, e):
+    """The course of a round. Some scorecards name the tee set ("2026 ANNIKA WAPT Tees") instead: then the event's course."""
+    c = (r or {}).get("course") or ""
+    return c if c and not re.search(r"\bWAPT\b|\bANNIKA\b", c) else e["course"]
 
 
 def turf(e, course):
@@ -75,6 +84,17 @@ FEATS_BASE = ["par4", "par5", "yd3", "yd4", "yd5", "lpga", "let", "amateur", "te
 FEATS_WX = ["wind", "rain", "heat"]
 FEATS_FIELD = ["fld", "fld_na"]
 MIN_FIELD_HOLES = 200
+
+
+def features(holes):
+    """Which terms the hole model uses: weather and field averages wait for enough holes (or stay off, if player.json says so)."""
+    n_wx = sum(1 for h in holes if h["wx"]); n_fld = sum(1 for h in holes if h.get("fld") is not None)
+    base = FEATS_BASE
+    if any(h["tier"] == "mini" for h in holes):   # a mini-tour player: that tour instead of the national team
+        base = [f for f in FEATS_BASE if f != "team"] + ["mini"]
+    return (base
+            + (FEATS_WX if n_wx >= MIN_WEATHER_HOLES and CFG.get("weather", True) else [])
+            + (FEATS_FIELD if n_fld >= MIN_FIELD_HOLES and CFG.get("field", True) else []))
 
 
 def featurize(h, feats):
@@ -121,8 +141,10 @@ def load():
     holes = []
     for h in rows("holes.csv"):
         if h["team_score"] == "Y": continue
-        e = ev[h["event_id"]]; r = rnd.get((h["event_id"], h["round"]), {})
-        course = r.get("course") or e["course"]
+        e = ev[h["event_id"]]
+        if not CFG.get("school", True) and e["category"] in SCHOOL: continue
+        r = rnd.get((h["event_id"], h["round"]), {})
+        course = round_course(r, e)
         rn = int(h["round"]); w = (wx.get(h["event_id"]) or [])
         holes.append({"eid": h["event_id"], "rn": rn, "hole": int(h["hole"]), "par": int(h["par"]),
                       "yards": float(h["yards"]) if h["yards"] else None, "tp": int(h["to_par"]),
@@ -158,12 +180,20 @@ def predict_round(m, hs, feats):
     return float((X @ m["tp"]).sum() + sum(m["course"].get(h["ck"], 0) for h in hs))
 
 
+def backtest_batches(rounds, cut):
+    """[(train on golf before this date, rounds to predict)]: once on `cut`, or before every event when ROLLING."""
+    if not ROLLING: return [(cut, rounds)]
+    start = {}
+    for hs in rounds: start[hs[0]["eid"]] = min(start.get(hs[0]["eid"], "9"), hs[0]["date"])
+    return [(date.fromisoformat(d), [hs for hs in rounds if hs[0]["eid"] == e]) for e, d in start.items()]
+
+
 def main():
     ev, holes, fld = load()
     today = data_date()   # weights count back from her latest round, so reruns are identical
     n_wx = sum(1 for h in holes if h["wx"])
     n_fld = sum(1 for h in holes if h.get("fld") is not None)
-    feats = FEATS_BASE + (FEATS_WX if n_wx >= MIN_WEATHER_HOLES else []) + (FEATS_FIELD if n_fld >= MIN_FIELD_HOLES else [])
+    feats = features(holes)
     m = fit(holes, feats, today)
 
     # rounds (complete 18-hole cards)
@@ -182,21 +212,25 @@ def main():
     test = [hs for hs in by_round.values() if date.fromisoformat(hs[0]["date"]) >= cut]
     bt = None
     if train and test:
-        mt = fit(train, feats, cut)
-        wts = np.array([age_w(h["date"], cut) for h in train])
-        base_hole = {p: float(np.average([h["tp"] for h in train if h["par"] == p], weights=[wi for h, wi in zip(train, wts) if h["par"] == p])) for p in (3, 4, 5)}
-        act = [sum(x["tp"] for x in hs) for hs in test]
-        pm = [predict_round(mt, hs, feats) for hs in test]
-        pb = [sum(base_hole[x["par"]] for x in hs) for hs in test]
+        act, pm, pb, pbir = [], [], [], []
+        for c, batch in backtest_batches(test, cut):
+            tr = [h for h in holes if date.fromisoformat(h["date"]) < c]
+            mt = fit(tr, feats, c)
+            wts = np.array([age_w(h["date"], c) for h in tr])
+            base_hole = {p: float(np.average([h["tp"] for h in tr if h["par"] == p], weights=[wi for h, wi in zip(tr, wts) if h["par"] == p])) for p in (3, 4, 5)}
+            act += [sum(x["tp"] for x in hs) for hs in batch]
+            pm += [predict_round(mt, hs, feats) for hs in batch]
+            pb += [sum(base_hole[x["par"]] for x in hs) for hs in batch]
+            pbir.append(1 / (1 + np.exp(-(np.array([featurize(x, feats) for hs in batch for x in hs]) @ mt["bir"]))))
+        pbir = np.concatenate(pbir)
         mae = lambda a, b: float(np.mean(np.abs(np.array(a) - np.array(b))))
-        tst = [x for hs in test for x in hs]
-        Xt = np.array([featurize(h, feats) for h in tst]); yb = np.array([h["tp"] < 0 for h in tst], float)
-        pbir = 1 / (1 + np.exp(-(Xt @ mt["bir"])))
+        yb = np.array([x["tp"] < 0 for hs in test for x in hs], float)
         bt = {"rounds": len(test), "mae_model": round(mae(act, pm), 2), "mae_baseline": round(mae(act, pb), 2),
               "mean_actual": round(float(np.mean(act)), 2), "mean_pred": round(float(np.mean(pm)), 2),
               "corr": round(float(np.corrcoef(act, pm)[0, 1]), 2) if len(test) > 2 else None,
               "birdie_rate_pred": round(float(pbir.mean()), 3), "birdie_rate_actual": round(float(yb.mean()), 3),
               "sd_pred": round(float(np.std(np.array(act) - np.array(pm))), 3)}
+        if ROLLING: bt["rolling"] = True
 
     # hole history and course library
     hist = defaultdict(lambda: {"n": 0, "s": 0, "b": 0, "bo": 0, "r": 0.0, "par": 0})
@@ -243,7 +277,7 @@ def main():
            "course_effect": {k: v for k, v in m["course"].items() if abs(v) > 0.003},
            "sd_round": round(sd_round, 3), "sd_pred": max(round(sd_round, 3), (bt or {}).get("sd_pred", 0)), "holes_used": len(holes), "rounds_used": len(by_round),
            "weather_holes": n_wx, "weather_active": "wind" in feats, "min_weather_holes": MIN_WEATHER_HOLES,
-           "field_holes": n_fld, "field_active": "fld" in feats, "min_field_holes": MIN_FIELD_HOLES, "field_course": field_course,
+           "field_holes": n_fld, "field_active": "fld" in feats, **({"mini": True} if "mini" in feats else {}), **({"off": [k for k in ("weather", "field", "school") if not CFG.get(k, True)]} if CFG else {}), "min_field_holes": MIN_FIELD_HOLES, "field_course": field_course,
            "backtest": bt, "cut": cutm,
            "history": {k: v for k, v in hist.items()}, "courses": lib,
            "turf_by_event": {e["event_id"]: turf(e, e["course"]) for e in ev.values()}}
