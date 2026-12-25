@@ -378,4 +378,18 @@ def raw(spec):
                 for i in k:
                     for l in L[max(0, i - 3):i + (14 if "ganadores" in f else 1)]: print("R|" + l[:900])
         time.sleep(1)
+def dates():
+    A = {int(k): v for k, v in json.load(open("prev/older_ids.json")).items()}
+    for a, b in ((1915, 1948), (2412, 2438), (2925, 2945), (3112, 3130), (3508, 3524), (3608, 3624), (4250, 4258), (5509, 5518), (6262, 6275), (6485, 6492), (6696, 6700)):
+        print("RANGE", a, b)
+        for i in sorted(A):
+            if a <= i <= b: print("N", i, A[i][:140])
+def body2(ids):
+    for i in ids.split(","):
+        try: h = get(f"https://fedgolfmadrid.com/noticia/x/{i}")
+        except Exception as e: print("ERR", i, e); continue
+        t = main_part(body(h)); W = [l for l in t.split("\n") if l.strip()]; k = W.index("Noticias") if "Noticias" in W else 0; s = []
+        for l in W[k + 1:]:
+            if l not in s: s.append(l)
+        print("\n## ", i, " / ".join(s)[:2300]); time.sleep(1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
