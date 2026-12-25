@@ -1233,5 +1233,145 @@
   "players": 23,
   "cards": 0,
   "when": "2026-12-25"
+ },
+ "man-2015-mad-alevin": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/3670",
+  "players": 18,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2015-zonal-2": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/3599",
+  "players": 25,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2015-zonal-1": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/3396",
+  "players": 10,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2014-mad-alevin": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/764",
+  "players": 12,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2014-navidad": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/upload/documentos/2014.12.29-30_fin_rkn_clas_0.pdf",
+  "players": 11,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2015-aranjuez": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/2828",
+  "players": 21,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2015-pitch-putt": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/2964",
+  "players": 20,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2015-aranjuez-2": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/3168",
+  "players": 24,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2015-race": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/4058",
+  "players": 18,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2015-jardin": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/2969",
+  "players": 23,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2014-zonal-1": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/629",
+  "players": 6,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-38591": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/8531",
+  "players": 21,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2014-aranjuez": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/1823",
+  "players": 18,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2014-negralejo": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/2199",
+  "players": 24,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2015-negralejo": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/4349",
+  "players": 29,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2014-somosaguas": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/1088",
+  "players": 19,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2014-colmenar": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/1918",
+  "players": 18,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2019-navidad": {
+  "ok": true,
+  "source": "Madrid federation final sheet (archived copy: https://web.archive.org/web/2020/https://fedgolfmadrid.com/upload/documentos/Clasificaci%C3%B3n%20Final_5e064303cd4a5.pdf)",
+  "players": 13,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2015-jardin-2": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/3370",
+  "players": 13,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "mad-2015-interclubes": {
+  "ok": true,
+  "source": "Madrid federation sheet: https://fedgolfmadrid.com/documentos/ver/3116",
+  "players": 24,
+  "cards": 0,
+  "when": "2026-12-25"
  }
 }

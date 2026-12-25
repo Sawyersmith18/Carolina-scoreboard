@@ -21,12 +21,12 @@ def local_events():
 
 def junior_fields():
     """Local junior days plus the junior championships (Madrid and Spanish, under-10 to under-16): their fields say nothing about pro scoring, so
-    ratings, the skill model and the situation and travel splits leave them out."""
+    ratings, the skill model and the situation and travel splits leave them out. wagr-38591 is the 2017 Madrid junior championship, which WAGR lists itself."""
     import csv
     p = os.path.join(RAW, "manual_events.csv")
     if not os.path.exists(p): return set()
     with open(p, encoding="utf-8") as f:
-        return {r["event_id"] for r in csv.DictReader(f) if r.get("local") == "Y" or (r.get("category") == "Junior" and r.get("tour", "").startswith(("Madrid Golf Federation", "Royal Spanish Golf Federation", "Valencian Golf Federation")))}
+        return {"wagr-38591"} | {r["event_id"] for r in csv.DictReader(f) if r.get("local") == "Y" or (r.get("category") == "Junior" and r.get("tour", "").startswith(("Madrid Golf Federation", "Royal Spanish Golf Federation", "Valencian Golf Federation")))}
 
 
 def field_files(model=False):
