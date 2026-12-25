@@ -467,4 +467,27 @@ def geo(names):
             print("GEO|" + q + "|" + " ## ".join(f"{x['lat']},{x['lon']},{x.get('category')}/{x.get('type')},{x['display_name'][:90]}" for x in r))
         except Exception as e: print("GEO|" + q + "|ERR " + str(e)[:60])
         time.sleep(1.5)
+def last():
+    import subprocess
+    subprocess.run("sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa >/dev/null 2>&1", shell=True)
+    for tag, u in (("8020", "https://fedgolfmadrid.com/documentos/ver/6845"), ("9449", "http://www.fedgolfmadrid.com/upload/documentos/2017.12.23_cls_final_rkn_5a3e976fa4d86.pdf"), ("8606", "http://golfcv.com/uploads/torneo/doc/d5/t1605/V3.pdf")):
+        try: b = get(u, raw=True, tries=1)
+        except Exception as e: print("OC|" + tag + "|ERR " + str(e)[:80]); continue
+        open("/tmp/x.pdf", "wb").write(b); print("OC|" + tag, len(b), b[:4])
+        x = ptext(b)
+        if len(x.strip()) > 300: [print("T|" + l[:200]) for l in x.split("\n") if l.strip()]; continue
+        subprocess.run("rm -f /tmp/pg*; pdftoppm -r 220 -gray -png /tmp/x.pdf /tmp/pg", shell=True)
+        import glob
+        for f in sorted(glob.glob("/tmp/pg*.png")):
+            print("PAGE", f[-6:-4]); o = subprocess.run(["tesseract", f, "-", "-l", "spa", "--psm", "6"], capture_output=True, text=True).stdout
+            [print("T|" + l[:200]) for l in o.split("\n") if l.strip()]
+    for h, path in (("http://rfegolf.livegolfscoring.es", "/torneos/clasificacion/20"), ("http://cyl.livegolfscoring.es", "/torneos/clasificacion/1"), ("http://clm.livegolfscoring.es", "/torneos/strokeplay/1"), ("http://live.fedgolfmadrid.com", "/torneos/clasificacion/17"), ("https://www.livescoring.es", "/torneos.html"), ("http://www.prestongolfclub.com", "/news_sections/latest_news/england_v_spain"), ("http://www.senoriodeillescasgolf.com", "/blog/?p=3379")):
+        try: r = get(h + "/robots.txt", tries=1)[:300].replace("\n", " / ")
+        except Exception as e: r = "ERR " + str(e)[:60]
+        print("LV|" + h + "|robots|" + r); time.sleep(1)
+        if r.startswith("ERR") and "404" not in r: continue
+        if re.search(r"Disallow: /( |$)", r): continue
+        try: x = get(h + path, tries=1); z = html.unescape(re.sub(r"<[^>]+>", " | ", re.sub(r"(?is)<(script|style).*?</\1>", " ", x))); print("LV|" + h + "|" + re.sub(r"(\s*\|\s*)+", " | ", z)[:7000])
+        except Exception as e: print("LV|" + h + "|ERR " + str(e)[:70])
+        time.sleep(1.5)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
