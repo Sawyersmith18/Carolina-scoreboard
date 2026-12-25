@@ -456,8 +456,8 @@ def clubs():
             print("ERR", y, str(e)[:60])
             if "429" in str(e): print("STOP"); return
             continue
-        z = html.unescape(re.sub(r"<[^>]+>", " / ", re.sub(r"(?is)<(script|style).*?</\1>", " ", h))); z = re.sub(r"(\s*/\s*)+", " / ", z); k = z.find("Mapa")
-        print("CLUB|" + y + "|" + re.sub(r"\s+", " ", z[k:k + 200000])[-6000:][:2600]); time.sleep(1.3)
+        z = html.unescape(re.sub(r"<[^>]+>", " / ", re.sub(r"(?is)<(script|style).*?</\1>", " ", h))); z = re.sub(r"(\s*/\s*)+", " / ", z); k = z.find("Contacto")
+        print("CLUB|" + y + "|" + re.sub(r"\s+", " ", z[max(k, 0):])[:4200]); time.sleep(1.3)
 def geo(names):
     """Nominatim, one request a second, with a named client: map point for each course."""
     for q in names.split(","):
