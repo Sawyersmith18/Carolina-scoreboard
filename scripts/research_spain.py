@@ -367,13 +367,15 @@ def raw(spec):
     for s in spec.split(";"):
         part, pages = s.split(":"); U = [f for f in F if part in f]
         for f in U[:1]:
-            b = get(f if f.startswith("http") else "https://fedgolfmadrid.com/" + f.lstrip("/"), raw=True); P = ptext(b).split("\f"); print("\n#### ", f, len(P))
-            for n in (range(len(P)) if pages == "*" else [int(x) for x in pages.split(",")]):
+            try: b = get(f if f.startswith("http") else "https://fedgolfmadrid.com/" + f.lstrip("/"), raw=True)
+            except Exception as e: print("ERR", f, e); continue
+            P = ptext(b).split("\f"); print("\n#### ", f, len(P))
+            for n in (range(len(P)) if pages == "*" else [int(x) for x in pages.split(",") if int(x) < len(P)]):
                 L = [l for l in P[n].split("\n") if l.strip()]; k = [i for i, l in enumerate(L) if re.search("chacarra", l, re.I) and re.search("carolina", l, re.I)]
                 if not k: continue
                 print("---- page", n)
                 for l in L[:min(k[0], 16)]: print("H|" + l[:900])
                 for i in k:
-                    for l in L[max(0, i - 1):i + 12 if "ganadores" in f else i + 1]: print("R|" + l[:900])
+                    for l in L[max(0, i - 3):i + (14 if "ganadores" in f else 1)]: print("R|" + l[:900])
         time.sleep(1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
