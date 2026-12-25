@@ -549,6 +549,15 @@ for e in events:
     elif _st.get(e["event_id"], {}).get("ok") and _st[e["event_id"]].get("starters"): e["field_size"] = _st[e["event_id"]]["starters"]
     elif _st.get(e["event_id"], {}).get("ok") and _st[e["event_id"]].get("players"): e["field_size"] = _st[e["event_id"]]["players"]
 
+# WAGR counts only the players it ranks, so its field size can be far too small (39 for an 88-player Madrid Championship).
+# Where the full field is stored and has more players with a score, use that count.
+import gzip
+for e in events:
+    fp = os.path.join(RAW, "field", f"{e['event_id']}.json.gz")
+    if not e["event_id"].startswith("wagr-") or not e.get("field_size") or not os.path.exists(fp): continue
+    with gzip.open(fp, "rt", encoding="utf-8") as g: n = sum(1 for p in json.load(g)["players"] if p.get("rounds"))
+    if n > int(e["field_size"]): e["field_size"] = n
+
 # round dates: sources often give only the start date; spread rounds over the event's days.
 # ANWA: rounds 1-2 at Champions Retreat (Wed-Thu), practice Friday, final round at Augusta National on Saturday.
 import datetime as _dt
