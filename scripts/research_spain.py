@@ -361,4 +361,19 @@ def slow(slugs):
             if "429" in str(e): return
             continue
         d = re.search(r"\d\d?/\d\d?/20\d\d|\d\d? \w+,? 20\d\d", t); print("\n##", s, d and d.group(0)); print(near(t, 1, 2600)); time.sleep(9)
+def raw(spec):
+    """file-part:page,page;..."""
+    F = json.load(open("prev/fgm_files.json"))
+    for s in spec.split(";"):
+        part, pages = s.split(":"); U = [f for f in F if part in f]
+        for f in U[:1]:
+            b = get(f if f.startswith("http") else "https://fedgolfmadrid.com/" + f.lstrip("/"), raw=True); P = ptext(b).split("\f"); print("\n#### ", f, len(P))
+            for n in (range(len(P)) if pages == "*" else [int(x) for x in pages.split(",")]):
+                L = [l for l in P[n].split("\n") if l.strip()]; k = [i for i, l in enumerate(L) if re.search("chacarra", l, re.I) and re.search("carolina", l, re.I)]
+                if not k: continue
+                print("---- page", n)
+                for l in L[:min(k[0], 16)]: print("H|" + l[:900])
+                for i in k:
+                    for l in L[max(0, i - 1):i + 12 if "ganadores" in f else i + 1]: print("R|" + l[:900])
+        time.sleep(1)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
