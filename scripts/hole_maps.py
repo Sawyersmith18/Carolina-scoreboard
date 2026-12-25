@@ -68,7 +68,7 @@ def _golfpass(d):
     """GolfPass (GolfNow GPS) layouts as {name: (H, F, pars)}: each hole's centre line and green outline."""
     out = {}
     # golfpass.json, then later passes (golfpass_batch_*.json): a later file replaces a course it found again
-    files = [f for f in ['golfpass.json'] + sorted(f for f in os.listdir(d) if f.startswith(('golfpass_batch_', 'golfpass_spain')) and f.endswith('.json'))
+    files = [f for f in ['golfpass.json'] + sorted(f for f in os.listdir(d) if f.startswith('golfpass_batch_') and f.endswith('.json'))
              if os.path.exists(os.path.join(d, f))]
     for c in (c for f in files for c in json.load(open(os.path.join(d, f), encoding='utf-8'))):
         if c.get('status') != 'found': continue

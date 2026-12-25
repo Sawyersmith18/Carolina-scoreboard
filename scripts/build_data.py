@@ -313,6 +313,12 @@ for p in wagr_rows:
             add_round(eid, int(c[2]), s, c[3] or course, split_card(c[4]), split_card(c[5]), yards=yards,
                       source=card_src, url=card_url)
         lvl = "Hole-by-hole"
+        carded = {int(c[2]) for c in cards_for}
+        missing = [i + 1 for i in range(len(rr_list)) if i + 1 not in carded] if wid in WAGR_MANUAL else []
+        for i in missing: add_score_only_round(eid, i, s, course, rr_list[i - 1], "WAGR", WAGR_URL)   # only some rounds have a card
+        if missing:
+            at = [i for i, r in enumerate(rounds) if r["event_id"] == eid]
+            for i, r in zip(at, sorted((rounds[i] for i in at), key=lambda r: r["round"])): rounds[i] = r
         got = [r["score"] for r in rounds if r["event_id"] == eid]
         if not rr_list and wid in gb_meta:   # team championship: only her stroke-play qualifying rounds
             rr_list = [str(x) for x in got]
@@ -329,7 +335,7 @@ for p in wagr_rows:
         for i, sc in enumerate(rr_list):
             add_score_only_round(eid, i + 1, s, course, sc, "WAGR", WAGR_URL)
     to_par = ""
-    if cards_for: to_par = sum(r["to_par"] for r in rounds if r["event_id"] == eid)
+    if cards_for and not missing: to_par = sum(r["to_par"] for r in rounds if r["event_id"] == eid)
     events.append(event_row(event_id=eid, date=s, end=e_, category=cat, tour=org, status="Amateur", event=name,
         course=course, location=loc, position=fin, made_cut=made_cut, win="Y" if fin == "1" else "",
         field_size=field if fin != "Participant" and typ != "Pro" else "", rounds_played=len(rr_list) or "",

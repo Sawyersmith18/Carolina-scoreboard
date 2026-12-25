@@ -65,10 +65,10 @@ event_id,round,date,course,team_score,par,score,to_par,front,back,eagles,birdies
 2025-let-qschool,2,2025-12-17,Al Maaden Golf Marrakech,,73,68,-5,32,36,1,4,12,1,0,,,,,,,,,,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
 2025-let-qschool,3,2025-12-18,Royal Golf Marrakech,,72,70,-2,36,34,0,3,14,1,0,,,,,,,,,,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
 2025-let-qschool,4,2025-12-19,Al Maaden Golf Marrakech,,73,70,-3,34,36,0,5,11,2,0,,,,,,,,,,Y,LET scorecards (OCS),https://ladieseuropeantour.com/player-profiles/912803/
-wagr-262085,1,2025-10-01,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-262085,2,2025-10-02,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-262085,3,2025-10-03,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-262085,4,2025-10-04,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-262085,1,2025-10-01,,,72,71,-1,36,35,0,1,17,0,0,,,,,,,,,,Y,"Golf Genius official results board, Espirito Santo Trophy 2025",https://share-cdn.hpe.golfgenius.com/tournaments2/details/12065219426169928409?round_index=4&player_stats_for_portal=true
+wagr-262085,2,2025-10-02,,,72,71,-1,35,36,0,3,13,2,0,,,,,,,,,,Y,"Golf Genius official results board, Espirito Santo Trophy 2025",https://share-cdn.hpe.golfgenius.com/tournaments2/details/12065219426169928409?round_index=4&player_stats_for_portal=true
+wagr-262085,3,2025-10-03,,,72,71,-1,35,36,0,4,11,3,0,,,,,,,,,,Y,"Golf Genius official results board, Espirito Santo Trophy 2025",https://share-cdn.hpe.golfgenius.com/tournaments2/details/12065219426169928409?round_index=4&player_stats_for_portal=true
+wagr-262085,4,2025-10-04,,,72,71,-1,36,35,0,2,15,1,0,,,,,,,,,,Y,"Golf Genius official results board, Espirito Santo Trophy 2025",https://share-cdn.hpe.golfgenius.com/tournaments2/details/12065219426169928409?round_index=4&player_stats_for_portal=true
 wagr-259647,1,2025-08-04,,,72,70,-2,36,34,0,4,12,2,0,,,,,,,,,,Y,USGA championship scoring,https://championships.usga.org/uswomensamateur/2025/scoring.html
 wagr-259647,2,2025-08-05,,,72,70,-2,36,34,0,3,14,1,0,,,,,,,,,,Y,USGA championship scoring,https://championships.usga.org/uswomensamateur/2025/scoring.html
 wagr-258800,1,2025-07-08,Golf de Chantilly,,70,67,-3,34,33,0,4,13,1,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/5183949/language/2057/
@@ -146,6 +146,8 @@ wagr-224772,4,2023-07-29,Tegelberga GK (Gamla banan),,71,71,0,36,35,0,3,12,3,0,,
 wagr-224376,1,2023-07-11,Tawast Golf & Country Club,,72,74,2,36,38,0,5,7,5,1,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/4083475/language/2057/
 wagr-224376,2,2023-07-12,Tawast Golf & Country Club,,72,69,-3,35,34,0,5,11,2,0,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/4083475/language/2057/
 wagr-223964,1,2023-06-13,,,,85,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-223893,1,2023-05-31,,,72,69,-3,33,36,0,4,13,1,0,,,,,,,,,,Y,"RFEG live scoring, Campeonato de España de FFAA Absoluto Femenino 2023",https://mitarjeta.golf/torneos/hoyoahoyo/207/1
+wagr-223893,2,2023-06-01,,,72,67,-5,34,33,0,7,9,2,0,,,,,,,,,,Y,"RFEG live scoring, Campeonato de España de FFAA Absoluto Femenino 2023",https://mitarjeta.golf/torneos/hoyoahoyo/207/1
 wagr-223469,1,2023-05-19,Grayhawk Golf Club,,72,72,0,39,33,0,4,12,0,2,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26045
 wagr-223469,2,2023-05-20,Grayhawk Golf Club,,72,74,2,37,37,0,2,12,4,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26045
 wagr-223469,3,2023-05-21,Grayhawk Golf Club,,72,73,1,38,35,0,4,9,5,0,,,,,,,,,,Y,Golfstat scorecards,https://results.golfstat.com/public/leaderboards/gsnav.cfm?pg=player&tid=26045
@@ -242,8 +244,8 @@ wagr-66689,2,2021-04-17,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playe
 wagr-66689,3,2021-04-18,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-68359,1,2021-03-31,Champions Retreat GC,,,76,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-68359,2,2021-04-01,Champions Retreat GC,,,78,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-66127,1,2021-03-03,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-66127,2,2021-03-04,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-66127,1,2021-03-03,,,72,74,2,35,39,0,2,12,4,0,,,,,,,,,,Y,"RFEG live scoring, Copa S.M. La Reina 2021, stroke-play qualifying",https://mitarjeta.golf/torneos/hoyoahoyo/84/1
+wagr-66127,2,2021-03-04,,,72,71,-1,35,36,0,2,15,1,0,,,,,,,,,,Y,"RFEG live scoring, Copa S.M. La Reina 2021, stroke-play qualifying",https://mitarjeta.golf/torneos/hoyoahoyo/84/1
 wagr-65829,1,2021-01-09,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-65829,2,2021-01-10,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-65829,3,2021-01-11,,,,68,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
@@ -257,8 +259,8 @@ wagr-60850,4,2020-07-26,Escorpión Golf,,72,73,1,40,33,0,3,11,4,0,,,,,,,,,,Y,RFE
 wagr-59830,1,2020-07-14,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-59830,2,2020-07-15,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-59830,3,2020-07-16,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-59687,1,2020-02-26,,,,68,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-59687,2,2020-02-27,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-59687,1,2020-02-26,,,71,68,-3,33,35,0,4,13,1,0,,,,,,,,,,Y,"RFEG live scoring, Copa S.M. La Reina 2020, stroke-play qualifying",https://mitarjeta.golf/torneos/hoyoahoyo/69/1
+wagr-59687,2,2020-02-27,,,71,73,2,34,39,0,4,9,4,1,,,,,,,,,,Y,"RFEG live scoring, Copa S.M. La Reina 2020, stroke-play qualifying",https://mitarjeta.golf/torneos/hoyoahoyo/69/1
 wagr-59507,1,2020-01-29,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-59507,2,2020-01-30,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-59507,3,2020-01-31,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
@@ -273,6 +275,7 @@ wagr-55176,1,2019-09-24,,,,80,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playe
 wagr-55176,2,2019-09-25,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-55176,3,2019-09-26,,,,76,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-55176,4,2019-09-27,,,,80,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-55706,1,2019-09-03,,,72,71,-1,36,35,0,3,13,2,0,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España de FFAA Sub 18 Femenino 1ª División 2019, stroke play",https://web.archive.org/web/20191213013254/https://rfegolf.livegolfscoring.es/torneos/hoyoahoyo/61
 wagr-54682,1,2019-08-13,,,,79,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54682,2,2019-08-14,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-52911,1,2019-08-01,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
@@ -280,12 +283,14 @@ wagr-57207,1,2019-07-25,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playe
 wagr-57207,2,2019-07-26,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54921,1,2019-07-09,Parador de El Saler,,72,74,2,39,35,0,3,12,2,1,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/2076268/language/2057/
 wagr-54921,2,2019-07-10,Parador de El Saler,,72,79,7,38,41,0,3,7,6,2,,,,,,,,,,Y,GolfBox (EGA live scoring),https://scores.golfbox.dk/Handlers/LeaderboardHandler/GetLeaderboard/CompetitionId/2076268/language/2057/
+wagr-55268,1,2019-06-17,,,,76,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-55268,2,2019-06-18,,,,83,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54822,1,2019-06-11,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54822,2,2019-06-12,,,,78,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-54848,1,2019-05-26,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-54848,2,2019-05-27,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-54848,3,2019-05-28,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-54848,4,2019-05-29,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54848,1,2019-05-26,,,72,73,1,37,36,0,2,13,3,0,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España Individual Femenino 2019, player card",https://web.archive.org/web/20191212232639/https://rfegolf.livegolfscoring.es/ficha/5759
+wagr-54848,2,2019-05-27,,,72,75,3,38,37,0,2,12,3,1,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España Individual Femenino 2019, player card",https://web.archive.org/web/20191212232639/https://rfegolf.livegolfscoring.es/ficha/5759
+wagr-54848,3,2019-05-28,,,72,70,-2,36,34,0,4,12,2,0,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España Individual Femenino 2019, player card",https://web.archive.org/web/20191212232639/https://rfegolf.livegolfscoring.es/ficha/5759
+wagr-54848,4,2019-05-29,,,72,71,-1,36,35,0,4,11,3,0,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España Individual Femenino 2019, player card",https://web.archive.org/web/20191212232639/https://rfegolf.livegolfscoring.es/ficha/5759
 wagr-56362,1,2019-05-10,,,,69,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-56362,2,2019-05-11,,,,68,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-56362,3,2019-05-12,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
@@ -294,20 +299,20 @@ wagr-57294,2,2019-05-03,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playe
 wagr-57294,3,2019-05-04,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54651,1,2019-04-18,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54651,2,2019-04-19,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-57295,1,2019-04-11,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-57295,2,2019-04-12,,,,76,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-57295,3,2019-04-13,,,,80,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-57295,4,2019-04-14,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-57295,1,2019-04-11,,,72,81,9,39,42,0,1,8,8,1,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España Sub 18 Femenino 2019, player card",https://web.archive.org/web/20190824025139/https://rfegolf.livegolfscoring.es/ficha/5510
+wagr-57295,2,2019-04-12,,,72,76,4,40,36,0,4,8,5,1,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España Sub 18 Femenino 2019, player card",https://web.archive.org/web/20190824025139/https://rfegolf.livegolfscoring.es/ficha/5510
+wagr-57295,3,2019-04-13,,,72,80,8,40,40,0,2,9,5,2,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España Sub 18 Femenino 2019, player card",https://web.archive.org/web/20190824025139/https://rfegolf.livegolfscoring.es/ficha/5510
+wagr-57295,4,2019-04-14,,,72,81,9,43,38,0,1,9,7,1,,,,,,,,,,Y,"RFEG live scoring (archived copy), Campeonato de España Sub 18 Femenino 2019, player card",https://web.archive.org/web/20190824025139/https://rfegolf.livegolfscoring.es/ficha/5510
 wagr-54605,1,2019-03-15,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54605,2,2019-03-16,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-54605,3,2019-03-17,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-54605,3,2019-03-17,,,72,75,3,36,39,1,1,11,4,1,,,,,,,,,,Y,"Madrid Golf Federation live scoring (archived copy), Campeonato Abierto de Madrid Individual Femenino 2019",https://web.archive.org/web/20191120204221/http://live.fedgolfmadrid.com/torneos/hoyoahoyo/22
 wagr-54574,1,2019-01-09,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54574,2,2019-01-10,,,,81,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54574,3,2019-01-11,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-54574,4,2019-01-12,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-46995,1,2018-12-07,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-46995,2,2018-12-08,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-46995,3,2018-12-09,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-46995,1,2018-12-07,,,70,73,3,37,36,1,2,8,7,0,,,,,,,,,,Y,"Asturias Golf Federation live scoring (archived copy), Memorial Celia Barquín 2018",https://web.archive.org/web/20190820232954/http://live.fedegolfasturias.com/ficha/252
+wagr-46995,2,2018-12-08,,,70,75,5,39,36,0,4,8,5,1,,,,,,,,,,Y,"Asturias Golf Federation live scoring (archived copy), Memorial Celia Barquín 2018",https://web.archive.org/web/20190820232954/http://live.fedegolfasturias.com/ficha/252
+wagr-46995,3,2018-12-09,,,70,73,3,34,39,0,5,6,6,1,,,,,,,,,,Y,"Asturias Golf Federation live scoring (archived copy), Memorial Celia Barquín 2018",https://web.archive.org/web/20190820232954/http://live.fedegolfasturias.com/ficha/252
 wagr-44839,1,2018-09-04,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-41720,1,2018-07-31,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-41720,2,2018-08-01,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
@@ -316,13 +321,15 @@ wagr-43862,2,2018-07-05,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playe
 wagr-43862,3,2018-07-06,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-43800,1,2018-06-26,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-43800,2,2018-06-27,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-44295,1,2018-06-17,,,,71,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-44295,2,2018-06-18,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-43830,1,2018-05-31,,,,77,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-43830,2,2018-06-01,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-43830,3,2018-06-02,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-43830,4,2018-06-03,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-43568,1,2018-03-16,,,,72,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-43568,2,2018-03-17,,,,73,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
-wagr-43568,3,2018-03-18,,,,75,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
+wagr-43568,1,2018-03-16,,,72,72,0,32,40,1,2,12,2,1,,,,,,,,,,Y,"Madrid Golf Federation live scoring (archived copy), Campeonato Abierto de Madrid Individual Femenino 2018",https://web.archive.org/web/20220525045636/http://live.fedgolfmadrid.com/ficha/1280
+wagr-43568,2,2018-03-17,,,72,73,1,34,39,1,3,8,6,0,,,,,,,,,,Y,"Madrid Golf Federation live scoring (archived copy), Campeonato Abierto de Madrid Individual Femenino 2018",https://web.archive.org/web/20220525045636/http://live.fedgolfmadrid.com/ficha/1280
+wagr-43568,3,2018-03-18,,,72,75,3,38,37,0,1,14,2,1,,,,,,,,,,Y,"Madrid Golf Federation live scoring (archived copy), Campeonato Abierto de Madrid Individual Femenino 2018",https://web.archive.org/web/20220525045636/http://live.fedgolfmadrid.com/ficha/1280
 wagr-38360,1,2017-08-15,,,,78,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-38360,2,2017-08-16,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-38741,1,2017-07-20,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
@@ -341,14 +348,18 @@ man-2016-mad-sub14,2,2016-04-10,Golf Jardín de Aranjuez,,72,86,14,,,,,,,,,,,,,,
 man-2016-esp-infantil,1,2016-06-27,La Manga Club,,73,73,0,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7425
 man-2016-esp-infantil,2,2016-06-28,La Manga Club,,73,75,2,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7425
 man-2016-esp-infantil,3,2016-06-29,La Manga Club,,73,76,3,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7425
+man-2016-evian-junior,1,2016-09-20,Evian Resort Golf Club,,,71,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7787
+man-2016-evian-junior,2,2016-09-21,Evian Resort Golf Club,,,74,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7787
 man-2017-cv-sub16,1,2017-05-19,Panorámica Golf,,,75,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8606
 man-2017-cv-sub16,2,2017-05-20,Panorámica Golf,,,71,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8606
 man-2017-cv-sub16,3,2017-05-21,Panorámica Golf,,,69,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8606
-man-2017-interauto-infantil,1,2017-10-12,Palomarejos Golf,,72,65,-7,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/9245
+man-2017-evian-junior,1,2017-09-19,Evian Resort Golf Club,,,76,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/9132
+man-2017-evian-junior,2,2017-09-20,Evian Resort Golf Club,,,78,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/9132
+man-2017-interauto-infantil,1,2017-10-12,Palomarejos Golf,,72,65,-7,32,33,0,8,9,1,0,,,,,,,,,,Y,"Live scoring (archived copy), Interautonómico Infantil 2017, stroke play",https://web.archive.org/web/20220807153411/http://clm.livegolfscoring.es/torneos/hoyoahoyo/1
 man-2018-puntuable-nacional,1,2018-02-17,El Valle Golf / Hacienda Riquelme Golf,,,77,,,,,,,,,,,,,,,,,,N,Real Club La Moraleja magazine (spring–summer 2018),https://www.realclublamoraleja.com/images/stories/glm/revistas/primavera-verano2018/page_41.html
 man-2018-puntuable-nacional,2,2018-02-18,El Valle Golf / Hacienda Riquelme Golf,,,70,,,,,,,,,,,,,,,,,,N,Real Club La Moraleja magazine (spring–summer 2018),https://www.realclublamoraleja.com/images/stories/glm/revistas/primavera-verano2018/page_41.html
-man-2020-santander-madrid,1,2020-10-27,Golf Santander,,,67,,,,,,,,,,,,,,,,,,N,Wikipedia (Ana Peláez) + FGM Memoria 2020,https://en.wikipedia.org/wiki/Ana_Pel%C3%A1ez
-man-2020-santander-madrid,2,2020-10-28,Golf Santander,,,69,,,,,,,,,,,,,,,,,,N,Wikipedia (Ana Peláez) + FGM Memoria 2020,https://en.wikipedia.org/wiki/Ana_Pel%C3%A1ez
+man-2020-santander-madrid,1,2020-10-27,Golf Santander,,72,67,-5,32,35,0,6,11,1,0,,,,,,,,,,Y,Santander Golf Tour live scoring (Deporte & Business),https://livescoring.deporteandbusiness.com/livescoring2/scoresMedalPROI.asp?cliente=&idTorneo=224&showHoles=1&idRonda=493
+man-2020-santander-madrid,2,2020-10-28,Golf Santander,,72,69,-3,36,33,0,4,13,1,0,,,,,,,,,,Y,Santander Golf Tour live scoring (Deporte & Business),https://livescoring.deporteandbusiness.com/livescoring2/scoresMedalPROI.asp?cliente=&idTorneo=224&showHoles=1&idRonda=494
 man-2015-mad-alevin,1,2015-06-13,Golf Jardín de Aranjuez,,72,75,3,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5960
 man-2015-mad-alevin,2,2015-06-14,Golf Jardín de Aranjuez,,72,71,-1,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5960
 man-2021-esp-absoluto,1,2021-05-31,Real Club de Golf de La Coruña,,72,79,7,38,41,1,1,8,6,2,,,,,,,,,,Y,RFEG live scoring (mitarjeta.golf),https://mitarjeta.golf/ficha/9070
@@ -371,6 +382,7 @@ mad-2014-navidad,1,2014-12-29,Real Club La Moraleja (Course 2),,,88,,,,,,,,,,,,,
 mad-2015-aranjuez,1,2015-02-28,Club de Golf Aranjuez,,,77,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5483
 mad-2015-aranjuez,2,2015-03-01,Club de Golf Aranjuez,,,80,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5483
 man-2015-mad-sub14,1,2015-03-07,El Encín Golf,,,81,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5509
+man-2015-mad-sub14,2,2015-03-08,El Encín Golf,,,82,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5509
 mad-2015-jardin,1,2015-03-14,Golf Jardín de Aranjuez,,72,77,5,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5545
 mad-2015-aranjuez-2,1,2015-04-18,Club de Golf Aranjuez,,,71,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5676
 man-2015-zonal-1,1,2015-05-16,Golf Señorío de Illescas,,,75,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5816
@@ -392,6 +404,7 @@ mad-2016-robledal,1,2016-05-16,El Robledal Golf,,,79,,,,,,,,,,,,,,,,,,N,Madrid G
 mad-2016-somosaguas,1,2016-05-22,Club de Golf Somosaguas,,,77,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7212
 man-2016-zonal-2,1,2016-05-28,Golf Campo de Layos,,,84,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7247
 man-2016-zonal-2,2,2016-05-29,Golf Campo de Layos,,,73,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7247
+man-2016-interauto-sub18,1,2016-09-05,Club de Golf Sojuela,,,80,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7709
 mad-2016-nuevo-club,1,2016-09-24,Nuevo Club de Golf de Madrid,,,74,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7819
 man-2016-interauto-infantil,1,2016-10-13,León Club de Golf,,,75,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7921
 mad-2016-olivar,1,2016-11-06,Golf Olivar de la Hinojosa,,,74,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8007
@@ -400,9 +413,9 @@ mad-2016-navidad,1,2016-12-22,Real Club La Moraleja (Course 2),,,76,,,,,,,,,,,,,
 mad-2016-navidad,2,2016-12-23,Real Club La Moraleja (Course 2),,,79,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8119
 man-2017-puntuable-nacional,1,2017-02-18,El Valle Golf,,,73,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8236
 man-2017-puntuable-nacional,2,2017-02-19,El Valle Golf,,,80,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8236
-man-2017-mad-femenino,1,2017-03-10,Golf Santander,,,75,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8307
-man-2017-mad-femenino,2,2017-03-11,Golf Santander,,,78,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8307
-man-2017-mad-femenino,3,2017-03-12,Golf Santander,,,72,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8307
+man-2017-mad-femenino,1,2017-03-10,Golf Santander,,72,75,3,34,41,0,6,7,2,3,,,,,,,,,,Y,"Madrid Golf Federation live scoring (archived copy), Campeonato Abierto de Madrid Individual Femenino 2017",https://web.archive.org/web/20191208085342/http://live.fedgolfmadrid.com/ficha/1217
+man-2017-mad-femenino,2,2017-03-11,Golf Santander,,72,78,6,41,37,0,3,10,2,3,,,,,,,,,,Y,"Madrid Golf Federation live scoring (archived copy), Campeonato Abierto de Madrid Individual Femenino 2017",https://web.archive.org/web/20191208085342/http://live.fedgolfmadrid.com/ficha/1217
+man-2017-mad-femenino,3,2017-03-12,Golf Santander,,72,72,0,33,39,1,4,7,6,0,,,,,,,,,,Y,"Madrid Golf Federation live scoring (archived copy), Campeonato Abierto de Madrid Individual Femenino 2017",https://web.archive.org/web/20191208085342/http://live.fedgolfmadrid.com/ficha/1217
 man-2017-mad-sub14,1,2017-04-22,Las Rejas Golf,,,69,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8474
 man-2017-mad-sub14,2,2017-04-23,Las Rejas Golf,,,78,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8474
 man-2017-esp-infantil,1,2017-06-26,Real Novo Sancti Petri,,71,68,-3,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8822
@@ -424,6 +437,10 @@ man-2018-retamares,2,2018-07-08,Club de Golf Retamares,,,71,,,,,,,,,,,,,,,,,,N,M
 mad-2018-encin-2,1,2018-10-07,El Encín Golf,,,78,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/10706
 mad-2018-navidad,1,2018-12-27,Real Club La Moraleja (Course 2),,,76,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/10945
 mad-2018-navidad,2,2018-12-28,Real Club La Moraleja (Course 2),,,68,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/10945
+2025-lpga-qs2,1,2025-10-15,Plantation G&CC (Bobcat & Panther),,,70,,,,,,,,,,,,,,,,,,N,LPGA tournament summary,https://www.lpga.com/-/media/files/qualifying-tournament/2025/round-4-tournament-summary---2025-lpga-q-series-qualifying-stage.pdf
+2025-lpga-qs2,2,2025-10-16,Plantation G&CC (Bobcat & Panther),,,72,,,,,,,,,,,,,,,,,,N,LPGA tournament summary,https://www.lpga.com/-/media/files/qualifying-tournament/2025/round-4-tournament-summary---2025-lpga-q-series-qualifying-stage.pdf
+2025-lpga-qs2,3,2025-10-17,Plantation G&CC (Bobcat & Panther),,,69,,,,,,,,,,,,,,,,,,N,LPGA tournament summary,https://www.lpga.com/-/media/files/qualifying-tournament/2025/round-4-tournament-summary---2025-lpga-q-series-qualifying-stage.pdf
+2025-lpga-qs2,4,2025-10-18,Plantation G&CC (Bobcat & Panther),,,70,,,,,,,,,,,,,,,,,,N,LPGA tournament summary,https://www.lpga.com/-/media/files/qualifying-tournament/2025/round-4-tournament-summary---2025-lpga-q-series-qualifying-stage.pdf
 2025-lpga-qsf,1,2025-12-05,RTJ Trail at Magnolia Grove (Crossings & Falls),,,68,,,,,,,,,,,,,,,,,,N,Golf News Net,https://thegolfnewsnet.com/golfnewsnetteam/2025/12/09/2025-lpga-q-series-final-qualifying-final-results-prize-money-payout-leaderboard-who-earned-lpga-status-139834
 2025-lpga-qsf,2,2025-12-06,RTJ Trail at Magnolia Grove (Crossings & Falls),,,72,,,,,,,,,,,,,,,,,,N,Golf News Net,https://thegolfnewsnet.com/golfnewsnetteam/2025/12/09/2025-lpga-q-series-final-qualifying-final-results-prize-money-payout-leaderboard-who-earned-lpga-status-139834
 2025-lpga-qsf,3,2025-12-07,RTJ Trail at Magnolia Grove (Crossings & Falls),,,71,,,,,,,,,,,,,,,,,,N,Golf News Net,https://thegolfnewsnet.com/golfnewsnetteam/2025/12/09/2025-lpga-q-series-final-qualifying-final-results-prize-money-payout-leaderboard-who-earned-lpga-status-139834

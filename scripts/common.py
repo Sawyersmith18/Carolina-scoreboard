@@ -26,7 +26,7 @@ def junior_fields():
     p = os.path.join(RAW, "manual_events.csv")
     if not os.path.exists(p): return set()
     with open(p, encoding="utf-8") as f:
-        return {r["event_id"] for r in csv.DictReader(f) if r.get("local") == "Y" or (r.get("category") == "Junior" and r.get("tour", "").startswith(("Madrid Golf Federation", "Royal Spanish Golf Federation")))}
+        return {r["event_id"] for r in csv.DictReader(f) if r.get("local") == "Y" or (r.get("category") == "Junior" and r.get("tour", "").startswith(("Madrid Golf Federation", "Royal Spanish Golf Federation", "Valencian Golf Federation")))}
 
 
 def field_files(model=False):

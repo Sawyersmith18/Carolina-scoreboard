@@ -34,7 +34,7 @@ W|225856|ANNIKA Intercollegiate Presented by 3M|2023-09-11|2023-09-13|United Sta
 W|224772|European Ladies' Amateur Championship|2023-07-26|2023-07-29|Sweden||European Golf Association|All Ages|Strokeplay|4|0|8|285|70-72-72-71|144
 W|224376|European Ladies' Team Championship|2023-07-11|2023-07-15|Finland||European Golf Association|All Ages|Matchplay|0|0|Participant|0||109
 W|223964|The Womens Amateur Championship|2023-06-13|2023-06-18|England||The R&A|All Ages|Strokeplay/Matchplay|2|0|141|85|85|144
-W|223893|Cto. Espana Federaciones Autonomicas Absoluto|2023-05-31|2023-06-04|Spain||Royal Spanish Golf Federation|All Ages|Matchplay|0|0|Participant|0||37
+W|223893|Cto. Espana Federaciones Autonomicas Absoluto|2023-05-31|2023-06-04|Spain||Royal Spanish Golf Federation|All Ages|Matchplay|0|0|Participant|136|69-67|37
 W|223470|NCAA Womens Match Championship|2023-05-23|2023-05-24|United States||Golfstat|Collegiate|Matchplay|0|0|Participant|0||41
 W|223469|NCAA D1 Women's Championship|2023-05-19|2023-05-22|United States||Golfstat|Collegiate|Strokeplay|4|0|21|287|72-74-73-68|153
 W|229448|NCAA Raleigh Reigional|2023-05-08|2023-05-10|United States||Golfstat|Collegiate|Strokeplay|3|0|14|217|75-68-74|62

@@ -111,3 +111,6 @@ X|wagr-54651|Copa Cartier semifinal|||M. López Echevarría|Spain|1UP|W|fgm 1108
 X|wagr-55268|SF foursomes (w/ B. Fernández)|||M. Corbacho / S. T. Sarrión|Valencia|2&1|W|fgm 11205
 X|wagr-55268|SF singles|||A. Miralles|Valencia|Halved|H|fgm 11205
 X|wagr-55268|Final foursomes (w/ B. Fernández)|||V. Albertazzi / M. López|Andalusia|5&4|W|fgm 11209
+X|wagr-44839|5th place singles|||N. Joyce|Catalonia|3&1|L|fgm 10554
+X|man-2018-esp-fra|Foursomes (w/ N. Aseguinolaza)|||L. Malchirand / L. Lau|France|3&2|W|fgm 10802
+X|man-2018-esp-fra|Singles|||I. Dakiche|France|Halved|H|fgm 10802

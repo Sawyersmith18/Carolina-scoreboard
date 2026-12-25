@@ -300,11 +300,11 @@
   "when": "2026-12-22"
  },
  "2025-lpga-qs2": {
-  "ok": false,
-  "errors": [
-   "ESPN: event not found on ESPN scoreboard"
-  ],
-  "when": "2026-12-15"
+  "ok": true,
+  "source": "LPGA final tournament summary, 2025 Q-Series Qualifying Stage: https://www.lpga.com/-/media/files/qualifying-tournament/2025/round-4-tournament-summary---2025-lpga-q-series-qualifying-stage.pdf",
+  "players": 194,
+  "cards": 0,
+  "when": "2026-12-25"
  },
  "2025-let-lasella": {
   "ok": true,
@@ -736,10 +736,10 @@
  },
  "wagr-54848": {
   "ok": true,
-  "source": "European Golf Rankings (europeangolfrankings.com/events/3665), Spanish Ladies International Strokeplay 2019",
+  "source": "European Golf Rankings (europeangolfrankings.com/events/3665), Spanish Ladies International Strokeplay 2019; hole by hole: RFEG live scoring (archived copy)",
   "players": 116,
-  "cards": 0,
-  "when": "2026-12-22"
+  "cards": 70,
+  "when": "2026-12-25"
  },
  "wagr-55176": {
   "ok": true,
@@ -764,10 +764,10 @@
  },
  "wagr-57295": {
   "ok": true,
-  "source": "European Golf Rankings (europeangolfrankings.com/events/3356), Spanish Girls U18 2019",
+  "source": "European Golf Rankings (europeangolfrankings.com/events/3356), Spanish Girls U18 2019; hole by hole: RFEG live scoring (archived copy)",
   "players": 119,
-  "cards": 0,
-  "when": "2026-12-22"
+  "cards": 59,
+  "when": "2026-12-25"
  },
  "wagr-59507": {
   "ok": true,
@@ -778,10 +778,10 @@
  },
  "wagr-59687": {
   "ok": true,
-  "source": "RFEG live scoring (mitarjeta.golf/torneos/strokeplay/69), Copa S.M. La Reina 2020 stroke-play qualifying",
+  "source": "RFEG live scoring (mitarjeta.golf/torneos/strokeplay/69), Copa S.M. La Reina 2020 stroke-play qualifying; hole by hole: RFEG live scoring",
   "players": 80,
-  "cards": 0,
-  "when": "2026-12-22"
+  "cards": 156,
+  "when": "2026-12-25"
  },
  "wagr-59830": {
   "ok": true,
@@ -806,10 +806,10 @@
  },
  "wagr-66127": {
   "ok": true,
-  "source": "RFEG live scoring (mitarjeta.golf/torneos/strokeplay/84), Copa S.M. La Reina 2021 stroke-play qualifying",
+  "source": "RFEG live scoring (mitarjeta.golf/torneos/strokeplay/84), Copa S.M. La Reina 2021 stroke-play qualifying; hole by hole: RFEG live scoring",
   "players": 90,
-  "cards": 0,
-  "when": "2026-12-22"
+  "cards": 180,
+  "when": "2026-12-25"
  },
  "wagr-66689": {
   "ok": true,
@@ -1063,6 +1063,174 @@
   "ok": true,
   "source": "Spanish Golf Federation score sheet 4595 (Internet Archive)",
   "players": 49,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2020-santander-madrid": {
+  "ok": true,
+  "source": "Santander Golf Tour live scoring (Deporte & Business); hole by hole: Santander Golf Tour live scoring (Deporte & Business); round 2 for everyone",
+  "players": 50,
+  "cards": 51,
+  "when": "2026-12-25"
+ },
+ "wagr-262085": {
+  "ok": true,
+  "source": "Golf Genius official results board, Espirito Santo Trophy individual; hole by hole: Golf Genius official results board",
+  "players": 107,
+  "cards": 428,
+  "when": "2026-12-25"
+ },
+ "wagr-55706": {
+  "ok": true,
+  "source": "RFEG live scoring (archived copy), Campeonato de Espa\u00f1a de FFAA Sub 18 Femenino de 1\u00aa Divisi\u00f3n 2019 stroke play; hole by hole: RFEG live scoring (archived copy)",
+  "players": 48,
+  "cards": 46,
+  "when": "2026-12-25"
+ },
+ "wagr-223893": {
+  "ok": true,
+  "source": "RFEG live scoring, Campeonato de Espa\u00f1a de FFAA Absoluto Femenino 2023 stroke play; hole by hole: RFEG live scoring",
+  "players": 96,
+  "cards": 192,
+  "when": "2026-12-25"
+ },
+ "man-2016-esp-sub16": {
+  "ok": true,
+  "source": "RFEG final sheet (archived copy: https://web.archive.org/web/20160508141847/http://www.rfegolf.es/Lists/Resultados/Attachments/3746/Clasificaci%C3%B3n%20FINAL%20CTO.%20DE%20ESPA%C3%91A%20SUB-16%20FEMENINO%20REALE%202016%20PDF.pdf)",
+  "players": 60,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2016-esp-infantil": {
+  "ok": true,
+  "source": "RFEG final sheet (archived copy: https://web.archive.org/web/20160804020037/http://www.rfegolf.es/Lists/Resultados/Attachments/3901/Clasificaci%C3%B3n%20INFANTIL%20FEMENINO%202016%20%28FINAL%29.pdf)",
+  "players": 49,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2017-puntuable-nacional": {
+  "ok": true,
+  "source": "RFEG final sheet, girls category I (Infantil) re-ranked from the full sheet (archived copy: https://web.archive.org/web/20170329072527/http://www.rfegolf.es/Lists/Resultados/Attachments/4220/CLASIFICACION%20FINAL%20GENERAL.pdf)",
+  "players": 34,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-43830": {
+  "ok": true,
+  "source": "RFEG live scoring (archived copy: https://web.archive.org/web/20211023075057/https://rfegolf.livegolfscoring.es/torneos/clasificacion/43)",
+  "players": 118,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2018-esp-sub16": {
+  "ok": true,
+  "source": "RFEG final sheet (archived copy: https://web.archive.org/web/20250420124317/http://www.rfegolf.es/Lists/Resultados/Attachments/5081/Clasificaci%C3%B3n%20CTO.%20DE%20ESPA%C3%91A%20SUB-16%20FEMENINO%20REALE%202018%20(FINAL).pdf)",
+  "players": 62,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2017-cv-sub16": {
+  "ok": true,
+  "source": "golfcv.com final sheet (archived copy: https://web.archive.org/web/20170702075836/http://golfcv.com/uploads/torneo/doc/d5/t1605/V3.pdf)",
+  "players": 52,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-43568": {
+  "ok": true,
+  "source": "Madrid federation live scoring (archived copy: https://web.archive.org/web/20181229025734/http://live.fedgolfmadrid.com/torneos/clasificacion/17)",
+  "players": 91,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-233739": {
+  "ok": true,
+  "source": "European Golf Rankings, The Women's Amateur Championship 2024 stroke play: https://www.europeangolfrankings.com/events/9729",
+  "players": 142,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-223964": {
+  "ok": true,
+  "source": "European Golf Rankings, The Women's Amateur Championship 2023 stroke play: https://www.europeangolfrankings.com/events/7524",
+  "players": 141,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-52322": {
+  "ok": true,
+  "source": "Asturias Golf Federation final results, II Memorial Celia Barqu\u00edn 2019: https://www.fedegolfasturias.com/documentos/ver/5354",
+  "players": 48,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-52911": {
+  "ok": true,
+  "source": "Basque Golf Federation results sheet, XXXII Copa Federaci\u00f3n Vasca 2019 (page 2, women): https://www.fvgolf.com/wp-content/uploads/2019/08/1564761696-COPAFEDERES119.pdf",
+  "players": 20,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-55268": {
+  "ok": true,
+  "source": "RFEG live scoring (archived copy), Campeonato de Espa\u00f1a de FFAA Absoluto Femenino 2019 stroke play: https://web.archive.org/web/20190923110140/https://rfegolf.livegolfscoring.es/torneos/strokeplay/59",
+  "players": 92,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-46995": {
+  "ok": true,
+  "source": "Asturias Golf Federation final results, I Memorial Celia Barqu\u00edn 2018: https://www.fedegolfasturias.com/documentos/ver/4365",
+  "players": 89,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-41720": {
+  "ok": true,
+  "source": "Basque Golf Federation results sheet, XXXI Copa Federaci\u00f3n Vasca 2018 stroke play, women: https://www.fvgolf.com/wp-content/uploads/2018/08/1533154377-2018.08.01-res-copa-fede-femenina-18.pdf",
+  "players": 29,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-44295": {
+  "ok": true,
+  "source": "RFEG final stroke-play sheet (archived copy), Interauton\u00f3mico Absoluto Femenino 2018: https://web.archive.org/web/20240807070021/http://www.rfegolf.es/Lists/Resultados/Attachments/5228/CLASFINAL_STROKE_INTERFEM.pdf",
+  "players": 96,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2017-evian-junior": {
+  "ok": true,
+  "source": "European Golf Rankings, Evian Championship Junior Cup 2017 individual: https://www.europeangolfrankings.com/events/2607",
+  "players": 34,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2016-evian-junior": {
+  "ok": true,
+  "source": "European Golf Rankings, Evian Championship Junior Cup 2016 individual: https://www.europeangolfrankings.com/events/1751",
+  "players": 34,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2016-interauto-sub18": {
+  "ok": true,
+  "source": "RFEG live scoring, team stroke play (archived copy: https://web.archive.org/web/2020/http://rfegolf.livegolfscoring.es/torneos/strokeplay/20)",
+  "players": 48,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "wagr-44839": {
+  "ok": true,
+  "source": "RFEG live scoring, team stroke play (archived copy: https://web.archive.org/web/2020/http://rfegolf.livegolfscoring.es/torneos/strokeplay/47)",
+  "players": 48,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2015-mad-sub14": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet, 7-8 March 2015 (Internet Archive)",
+  "players": 23,
   "cards": 0,
   "when": "2026-12-25"
  }
