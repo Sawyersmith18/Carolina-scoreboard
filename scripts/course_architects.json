@@ -2254,6 +2254,229 @@
    "note": "27 holes: Langford & Moreau 1928, Lohmann 1989 work. The 2018-20 Lohmann/Quitno renovation of all three nines came after she played (2016)",
    "conf": "listed",
    "src": "https://www.golfpass.com/travel-advisor/courses/5526-schaumburg-golf-club-players-baer-course"
+  },
+  "Golf Park Madrid": {
+   "architect": "Jack Nicklaus Golf Centers",
+   "note": "Nine short holes; her events were played on a par-54 set-up",
+   "conf": "listed",
+   "src": "https://fedgolfmadrid.com/club/CM18"
+  },
+  "Golf Negralejo": {
+   "architect": "Garden Golf",
+   "note": "Par-3 course; 18 short holes since 2014",
+   "conf": "listed",
+   "src": "https://fedgolfmadrid.com/club/CM33"
+  },
+  "Club de Golf La Dehesa": {
+   "architect": "Manuel Piñero",
+   "note": "Opened 1991",
+   "conf": "confirmed",
+   "src": "https://fedgolfmadrid.com/club/CM61"
+  },
+  "Real Club La Moraleja (Course 2)": {
+   "architect": "Jack Nicklaus",
+   "note": "Course 2 opened 1990: Nicklaus Design, directed by Ron Kirby",
+   "conf": "confirmed",
+   "src": "https://fedgolfmadrid.com/club/CM52",
+   "also": [
+    "Ron Kirby"
+   ]
+  },
+  "Golf Valdeluz": {
+   "architect": "Ramón Espinosa",
+   "note": "Opened 2007",
+   "conf": "confirmed",
+   "src": "https://www.allsquaregolf.com/golf-courses/spain/golf-valdeluz"
+  },
+  "Club de Golf Somosaguas": {
+   "architect": "John Harris",
+   "note": "1971, nine holes; closed and rebuilt as LaFinca Golf (2023), after she played",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/23230-somosaguas-golf-course"
+  },
+  "El Encín Golf": {
+   "architect": "Robert von Hagge",
+   "note": "",
+   "conf": "confirmed",
+   "src": "https://fedgolfmadrid.com/club/CMC8"
+  },
+  "Golf Jardín de Aranjuez": {
+   "architect": "Blake Stirling & Marco Martin",
+   "note": "Opened 2005",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/travel-advisor/courses/23433-jardin-de-aranjuez-golf-club"
+  },
+  "Golf Señorío de Illescas": {
+   "architect": "Blake Stirling & Marco Martin",
+   "note": "Nine holes, opened 2009",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/courses/23570-senorio-de-illescas-golf-club/"
+  },
+  "Real Guadalhorce Club de Golf": {
+   "architect": "Kosti Kuronen",
+   "note": "Opened around 1990; redesigned by Jiménez 2007–09",
+   "conf": "confirmed",
+   "src": "https://www.andalucia.com/golf/guadalhorce/home.htm",
+   "also": [
+    "Miguel Ángel Jiménez"
+   ]
+  },
+  "Real Automóvil Club de España (RACE)": {
+   "architect": "Javier Arana",
+   "note": "Opened 1967",
+   "conf": "confirmed",
+   "src": "https://fedgolfmadrid.com/club/CM04"
+  },
+  "Real Club de Golf La Peñaza": {
+   "architect": "Fred Hawtree",
+   "note": "Opened 1973; Olazábal redesign 1999",
+   "conf": "confirmed",
+   "src": "https://www.allsquaregolf.com/golf-courses/spain/real-golf-club-la-penaza",
+   "also": [
+    "José María Olazábal"
+   ]
+  },
+  "El Valle Golf": {
+   "architect": "Jack Nicklaus",
+   "note": "Nicklaus Design",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/el-valle"
+  },
+  "Barberán y Collar": {
+   "architect": "Ramón Espinosa",
+   "note": "Nine holes, opened 1967",
+   "conf": "confirmed",
+   "src": "https://fedgolfmadrid.com/club/CM03"
+  },
+  "Castillo de Gorraiz Golf": {
+   "architect": "Cabell Robinson",
+   "note": "Opened 1995",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/castillo-de-gorraiz/architects"
+  },
+  "El Robledal Golf": {
+   "architect": "Segales Golf",
+   "note": "Design firm named by the Madrid federation",
+   "conf": "listed",
+   "src": "https://fedgolfmadrid.com/club/CM08"
+  },
+  "Golf Campo de Layos": {
+   "architect": "Blake Stirling & Marco Martin",
+   "note": "Opened 2001",
+   "conf": "confirmed",
+   "src": "https://www.1golf.eu/es/club/golf-campo-de-layos/"
+  },
+  "Club de Golf Sojuela": {
+   "architect": "Severiano Ballesteros",
+   "note": "Ballesteros original, later work by García Mayoral",
+   "conf": "listed",
+   "src": "https://www.1golf.eu/es/club/club-de-golf-sojuela/",
+   "also": [
+    "Julián García Mayoral"
+   ]
+  },
+  "León Club de Golf": {
+   "architect": "Manuel Piñero",
+   "note": "Opened 1995",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/courses/23497-leon-golf-club/"
+  },
+  "Golf Olivar de la Hinojosa": {
+   "architect": "José Rivero & José Marín",
+   "note": "The Madrid federation lists the firm Desprosa",
+   "conf": "listed",
+   "src": "https://destinationgolf.travel/greater-madrid/"
+  },
+  "Las Rejas Golf": {
+   "architect": "Juan Catarineu",
+   "note": "Nine long holes",
+   "conf": "confirmed",
+   "src": "https://fedgolfmadrid.com/club/CM22"
+  },
+  "Preston Golf Club": {
+   "architect": "George Lowe",
+   "note": "Lowe laid it out in 1895; later work by Herd and Braid. The club also names Vardon and MacKenzie as influences",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/preston",
+   "also": [
+    "James Braid",
+    "Sandy Herd"
+   ]
+  },
+  "Real Novo Sancti Petri": {
+   "architect": "Severiano Ballesteros",
+   "note": "Opened 1990",
+   "conf": "confirmed",
+   "src": "https://www.andalucia.org/en/novo-sancti-petri-a-masterpiece-designed-by-seve-ballesteros"
+  },
+  "Club de Golf Retamares": {
+   "architect": "José María Olazábal",
+   "note": "Opened 1993",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/retamares"
+  },
+  "El Plantío Golf": {
+   "architect": "Manuel Ferry Ruiz",
+   "note": "Opened 1993. One directory credits Ramón Espinosa",
+   "conf": "confirmed",
+   "src": "https://www.comunitatvalenciana.com/es/alacant-alicante/alacant-alicante/golf/el-plantio-golf"
+  },
+  "Centro Nacional de Golf": {
+   "architect": "Dave Thomas",
+   "note": "The Madrid federation lists the firm Green Project",
+   "conf": "confirmed",
+   "src": "https://www.top100golfcourses.com/golf-course/centro-nacional"
+  },
+  "Pula Golf": {
+   "architect": "Francisco López Segalés",
+   "note": "1995; Olazábal redesign 2004–06",
+   "conf": "confirmed",
+   "src": "https://where2golf.com/spain/pula-golf",
+   "also": [
+    "José María Olazábal"
+   ]
+  },
+  "Panorámica Golf": {
+   "architect": "Bernhard Langer",
+   "note": "Opened 1995",
+   "conf": "confirmed",
+   "src": "https://turismodecastellon.com/en/que-hacer/golf/clubesGolf/show/3"
+  },
+  "Sherry Golf Jerez": {
+   "architect": "Blake Stirling & Marco Martin",
+   "note": "",
+   "conf": "confirmed",
+   "src": "https://sherrygolf.com/golf-course"
+  },
+  "Club de Golf Larrabea": {
+   "architect": "José Gancedo",
+   "note": "Founded 1988. The Basque tourist board credits José María Olazábal",
+   "conf": "listed",
+   "src": "https://www.top100golfcourses.com/golf-course/club-de-golf-larrabea/architects"
+  },
+  "Costa Ballena Ocean Golf": {
+   "architect": "José María Olazábal",
+   "note": "",
+   "conf": "confirmed",
+   "src": "https://archive.lib.msu.edu/tic/cespe/article/2009jul36.pdf"
+  },
+  "Lauro Golf": {
+   "architect": "Folco Nardi",
+   "note": "Opened 1992",
+   "conf": "confirmed",
+   "src": "https://malagacar.com/uk/golf/lauro.htm",
+   "also": [
+    "Mariano Benítez"
+   ]
+  },
+  "Salamanca Golf (Zarapicos)": {
+   "architect": "Manuel Piñero",
+   "note": "1990; later reworked by Rafael del Castillo",
+   "conf": "confirmed",
+   "src": "https://www.golfpass.com/courses/23222-salamanca-golf-country-club-zarapicos-course/scorecard-and-layout",
+   "also": [
+    "Rafael del Castillo"
+   ]
   }
  }
 }

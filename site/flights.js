@@ -26,7 +26,7 @@
   const range = (a, b) => (!b || a === b ? fmtDay(a) : `${fmtDay(a)} – ${fmtDay(b)}`);
 
   // ---------- what can be replayed ----------
-  const located = D.events.filter((e) => e.d && Array.isArray(e.ll) && e.ll[0] != null && e.ll[1] != null).sort((a, b) => a.d.localeCompare(b.d));
+  const located = D.events.filter((e) => e.d && !e.lj && Array.isArray(e.ll) && e.ll[0] != null && e.ll[1] != null).sort((a, b) => a.d.localeCompare(b.d));
   const years = [...new Set(located.map((e) => e.d.slice(0, 4)))].sort().reverse().filter((y) => located.filter((e) => e.d.startsWith(y)).length >= 2);
   const resOf = (e) => (e.win ? 'win' : e.pn != null && e.pn <= 10 ? 'top10' : e.mc === 'N' ? 'mc' : e.pn != null || e.mc === 'Y' ? 'made' : 'other');
   const ptOfEvent = (e) => ({ kind: 'event', name: e.ev, place: e.city || String(e.loc || '').split(',')[0], lat: e.ll[0], lon: e.ll[1], d: e.d, end: e.end || e.d, ctry: e.ctry || null, res: resOf(e), pos: e.pos || '', money: e.usd ? `$${Math.round(e.usd).toLocaleString('en-US')}` : e.eur ? `€${Math.round(e.eur).toLocaleString('en-US')}` : '' });

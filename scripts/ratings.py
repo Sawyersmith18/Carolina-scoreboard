@@ -17,7 +17,7 @@ Run: python3 scripts/ratings.py   (after fetch_strength.py and field_stats.py)
 import csv, glob, gzip, json, math, os, re, statistics as st, unicodedata
 from collections import defaultdict
 from datetime import date, timedelta
-from common import ROOT, RAW, load_json, log, data_date
+from common import ROOT, RAW, load_json, log, data_date, field_files
 
 HALF_LIFE = 2.0      # years
 K = 6.0              # prior weight, in rounds
@@ -105,7 +105,7 @@ def main():
     meta = events_meta()
     today = data_date()          # recency counts back from her latest round (stable reruns)
     now = date.today()           # rankings and entry lists are looked up as of today
-    files = sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz")))
+    files = field_files(model=True)
     obs = []          # (player key, event, round, score, weight)
     names = {}
     ev_players = defaultdict(set)

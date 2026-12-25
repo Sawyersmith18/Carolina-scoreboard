@@ -8,7 +8,7 @@ Run after fetch_fields.py: python3 scripts/field_stats.py
 """
 import csv, glob, gzip, json, os, re, statistics as st, unicodedata
 from collections import defaultdict
-from common import ROOT, RAW, log
+from common import ROOT, RAW, local_events, log
 
 HER = {"104972", "5201213", "390386", "396644", "912803", "self"}   # "self": her row in fields stored by build_data_generic.py
 
@@ -362,6 +362,7 @@ def main():
     summ = {}
     files = sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz")))
     NAME_MAP.update(resolve_names(files))
+    local = local_events()
     partial_boards, distinct = season_head_to_head()
     amb = ambiguous_keys(files) | distinct
     stored_events = set()
@@ -395,6 +396,11 @@ def main():
         me_p = next((p for p in js["players"] if is_her(p)), None)
         evb = [0, 0, 0, 0]   # field chances, field bounces, her chances, her bounces
         rounds = sorted({rn for p in js["players"] for rn in p["rounds"]}, key=int)
+        if eid in local:   # a local junior day: head-to-head only
+            for rn in rounds:
+                own = ((me_p or {}).get("rounds", {}).get(rn) or {}).get("score")
+                if own: record_h2h(eid, rn, own, {"date": js.get("date")}, players)
+            continue
         everyone = players
         for rn in rounds:
             # two-course events (LET Q-School): her round is measured against the players on her course that day

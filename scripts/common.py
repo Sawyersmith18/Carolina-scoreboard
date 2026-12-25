@@ -10,6 +10,32 @@ UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, li
 FIXTURES = os.environ.get("CC_FIXTURES")
 
 
+
+def local_events():
+    """Local junior days (raw/manual_events.csv, local = Y): listed and in the head-to-head, never in averages, ratings or the model."""
+    import csv
+    p = os.path.join(RAW, "manual_events.csv")
+    if not os.path.exists(p): return set()
+    with open(p, encoding="utf-8") as f: return {r["event_id"] for r in csv.DictReader(f) if r.get("local") == "Y"}
+
+
+def junior_fields():
+    """Local junior days plus the Madrid junior championships: under-14 fields say nothing about pro scoring, so
+    ratings, the skill model and the situation and travel splits leave them out."""
+    import csv
+    p = os.path.join(RAW, "manual_events.csv")
+    if not os.path.exists(p): return set()
+    with open(p, encoding="utf-8") as f:
+        return {r["event_id"] for r in csv.DictReader(f) if r.get("local") == "Y" or (r.get("category") == "Junior" and r.get("tour", "").startswith("Madrid Golf Federation"))}
+
+
+def field_files(model=False):
+    """Stored fields that count: every raw/field file except local junior days (model=True: except all junior_fields())."""
+    import glob
+    skip = junior_fields() if model else local_events()
+    return [f for f in sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz"))) if os.path.basename(f)[:-8] not in skip]
+
+
 def fixture_name(url):
     return re.sub(r"[^A-Za-z0-9]+", "_", url.split("://", 1)[-1]).strip("_")[:180] + ".json"
 

@@ -14,7 +14,7 @@ Writes data/insights.json. Run: python3 scripts/insights.py   (after field_stats
 import csv, glob, gzip, json, math, os, statistics as st
 from collections import defaultdict
 from datetime import date
-from common import ROOT, RAW, log
+from common import ROOT, RAW, log, field_files, junior_fields
 from ratings import key
 
 CUTS = {"LPGA": 65, "LET": 60}
@@ -37,7 +37,7 @@ def main():
     meta = {r["event_id"]: r for r in csv.DictReader(open(os.path.join(ROOT, "data", "events.csv"), encoding="utf-8"))}
     sit = defaultdict(list)          # situation -> her strokes gained per round
     rows = []
-    for f in sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz"))):
+    for f in field_files(model=True):
         with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
         eid = js["event_id"]; m = meta.get(eid)
         if not m: continue
@@ -83,11 +83,11 @@ def main():
     pressure = [{"k": k, "label": labels[k], **summarize(sit[k])} for k in labels if sit.get(k)]
 
     # travel
-    evs = [r for r in meta.values() if r.get("lat") and r.get("lon") and r["date"] and r.get("date_precision", "day") in ("", "day")]
+    evs = [r for r in meta.values() if r.get("lat") and r.get("lon") and r["date"] and r.get("local") != "Y" and r.get("date_precision", "day") in ("", "day")]
     evs.sort(key=lambda r: r["date"])
-    sg_by = defaultdict(list)
+    sg_by, young = defaultdict(list), junior_fields()
     for r in csv.DictReader(open(os.path.join(ROOT, "data", "field_rounds.csv"), encoding="utf-8")):
-        if r["sg_field"] != "": sg_by[r["event_id"]].append((int(r["round"]), float(r["sg_field"])))
+        if r["sg_field"] != "" and r["event_id"] not in young: sg_by[r["event_id"]].append((int(r["round"]), float(r["sg_field"])))
     travel = []
     prev = None
     import flight_routes

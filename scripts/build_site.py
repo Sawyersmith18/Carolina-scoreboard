@@ -93,12 +93,13 @@ for e in rows("events.csv"):
         "era": e["era"], "cat": e["category"], "tt": e.get("team_type", ""), "tour": e["tour"], "status": e["status"],
         "ev": e["event"], "course": e["course"], "loc": e["location"], "city": e.get("city", ""), "st": e.get("state", ""),
         "ctry": e.get("country", ""), "iso": num(e.get("iso_n", "")), "season": e["season"],
-        "pos": e["position"], "pn": num(e["pos_num"]), "mc": e["made_cut"], "win": e["win"] == "Y",
+        "pos": e["position"], "pn": None if e.get("local") == "Y" else num(e["pos_num"]), "mc": e["made_cut"], "win": e["win"] == "Y",
         "field": num(e["field_size"]), "r": rs, "tot": num(e["total"]), "tp": num(e["to_par"]),
         "usd": num(e["money_usd"]), "eur": num(e["money_eur"]), "partner": e["partner"], "lvl": e["data_level"],
         "note": e["note"], "src": e["source"], "url": e["source_url"], "mr": e.get("match_record", ""),
         "ll": [num(e["lat"]), num(e["lon"])] if e.get("lat") else None,
     })
+    if e.get("local") == "Y": events[-1]["lj"] = num(e["pos_num"]) or 99   # local junior day: its finish, kept out of titles, top 10s and averages
     a36 = (FIELD_SIZES.get(e["event_id"]) or {}).get("after36")
     if a36: events[-1]["a36"] = a36
 

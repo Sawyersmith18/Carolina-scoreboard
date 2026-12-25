@@ -30,7 +30,7 @@ import csv, glob, gzip, json, math, os, random
 from collections import defaultdict
 from datetime import date, datetime, timezone
 import numpy as np
-from common import ROOT, RAW, log, data_date
+from common import ROOT, RAW, log, data_date, field_files
 import ratings as RTG
 import model as MDL
 
@@ -62,7 +62,7 @@ def load():
     for h in rows("holes.csv"):
         if h["team_score"] != "Y": card[(h["event_id"], int(h["round"]))].append(h)
     obs, names, er_meta = [], {}, {}
-    for f in sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz"))):
+    for f in field_files(model=True):
         with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
         eid = js["event_id"]; e = ev.get(eid)
         if not e or not e.get("date"): continue

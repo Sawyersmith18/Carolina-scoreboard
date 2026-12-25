@@ -88,9 +88,9 @@ def add_round(eid, rnd, rdate, course, pars, scores, yards=None, putts=None, fw=
                       "putts": pv[i], "fairway": fv[i].upper(), "gir": gv[i].upper(), "team_score": "Y" if team else ""})
     return r
 
-def add_score_only_round(eid, rnd, rdate, course, score, source, url):
+def add_score_only_round(eid, rnd, rdate, course, score, source, url, par=""):
     rounds.append({"event_id": eid, "round": rnd, "date": rdate, "course": course, "team_score": "",
-                   "par": "", "score": int(score), "to_par": "", "front": "", "back": "", "eagles": "", "birdies": "",
+                   "par": par, "score": int(score), "to_par": int(score) - int(par) if par else "", "front": "", "back": "", "eagles": "", "birdies": "",
                    "pars": "", "bogeys": "", "doubles_plus": "", "putts": "", "fairways": "", "fairways_possible": "",
                    "gir": "", "sg_total": "", "sg_ott": "", "sg_app": "", "sg_arg": "", "sg_putt": "",
                    "holes_available": "N", "source": source, "source_url": url})
@@ -101,7 +101,7 @@ def event_row(**k):
             "field_size": "", "rounds_played": "", "r1": "", "r2": "", "r3": "", "r4": "", "total": "", "to_par": "",
             "money_usd": "", "money_eur": "", "partner": "", "data_level": "", "note": "", "source": "", "source_url": "",
             "wagr_event_id": "", "clippd_id": "", "match_record": "", "era": "", "team_type": "",
-            "date_precision": "", "city": "", "state": "", "country": "", "iso_n": ""}
+            "date_precision": "", "city": "", "state": "", "country": "", "iso_n": "", "local": ""}
     base.update(k)
     base["season"] = season_label(base["date"], base["category"])
     base["pos_num"] = pos_num(base["position"])
@@ -359,6 +359,34 @@ for m in clippd_mp:
         data_level="Match play – details to collect", note=note, source="Clippd Scoreboard",
         source_url=f"https://scoreboard.clippd.com/tournaments/{cid}", clippd_id=cid))
 
+# ---------------- Manual events (non-WAGR junior / Spanish federation results) ----------------
+MANUAL_CARDS = {}
+for line in open(os.path.join(RAW, "manual_cards.txt"), encoding="utf-8"):
+    p = line.rstrip("\n").split("|")
+    if p[0] == "C": MANUAL_CARDS.setdefault(p[1], []).append(p)
+for m in csv.DictReader(open(os.path.join(RAW, "manual_events.csv"))):
+    eid = m["event_id"]
+    rs = [m[k] for k in ("r1", "r2", "r3", "r4") if m[k]]
+    if eid in MANUAL_CARDS:
+        rs = []
+        for p in sorted(MANUAL_CARDS[eid], key=lambda x: int(x[2])):
+            r = add_round(eid, int(p[2]), p[3], m["course"], p[4].split(","), p[5].split(","), yards=[y for y in p[6].split(",") if y] or None, source=p[7], url=p[8])
+            rs.append(str(r["score"]))
+    else:
+        for i, sc in enumerate(rs):
+            # local junior days (raw/manual_events.csv, local = Y) and nine-hole or short-course scores show on the event
+            # but are not 18-hole championship rounds, so they stay out of averages and records
+            if m.get("local") == "Y" or int(sc) < 60: continue
+            add_score_only_round(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"], m.get("par", ""))
+    events.append(event_row(event_id=eid, date=m["date"], end=m["end"], category=m["category"], tour=m["tour"],
+        status=m["status"], event=m["event"], course=m["course"], location=m["location"], position=m["position"],
+        made_cut=m["made_cut"], win="Y" if m["position"] == "1" else "", rounds_played=m["rounds"] or (len(rs) or ""),
+        r1=rs[0] if len(rs) > 0 else "", r2=rs[1] if len(rs) > 1 else "", r3=rs[2] if len(rs) > 2 else "",
+        r4=rs[3] if len(rs) > 3 else "", total=m["total"], to_par=m["to_par"],
+        data_level=("Hole-by-hole" if eid in MANUAL_CARDS else "Round scores") if rs else "Finish only", note=m["note"], source=m["source"], source_url=m["source_url"],
+        era=m["era"], team_type=m["team_type"], date_precision=m["date_precision"], local=m.get("local", "")))
+    if m.get("local") == "Y": events[-1]["win"] = ""   # shown as 1st, not counted as a title
+
 # ---------------- Match play (her individual matches) ----------------
 GS_MP_EVENTS = {"gs-24898": dict(date="2022-04-16", end="2022-04-17", event="ACC Match Play Championship",
                                  course="The Reserve Golf Club of Pawleys Island", location="Pawleys Island, SC"),
@@ -373,7 +401,7 @@ for line in open(os.path.join(RAW, "match_play.txt")):
     if not line.startswith("X|"): continue
     _, ref, rnd, team_res, team_score, opp, opp_team, res, outc, src = line.rstrip("\n").split("|")
     e = ev_by_id[ref]
-    m = re.match(r"(golfstat|Clippd|mitarjeta|fvgolf|ega|palmer|usga) (\w+)", src)
+    m = re.match(r"(golfstat|Clippd|mitarjeta|fvgolf|ega|palmer|usga|fgm) (\w+)", src)
     EGA = {"egtc19": "https://ega-golf.ch/sites/ega/files/egtc_19_complete_results_0.pdf",
            "jvt19": "https://ega-golf.ch/sites/ega/files/junior_match_results_2019_1.pdf",
            "eltc20": "https://golf.ee/wp-content/uploads/2024/10/2020_naiskondlik_em.pdf",
@@ -387,7 +415,7 @@ for line in open(os.path.join(RAW, "match_play.txt")):
     PALMER = {"2022": "https://en.wikipedia.org/wiki/2022_Arnold_Palmer_Cup", "2025": "https://arnoldpalmercup.com/2025"}
     FVG = {"2019": "https://www.fvgolf.com/wp-content/uploads/2019/08/1564935977-Cuadro-Final-Copa-Federaci%C3%B3n-2019-1.pdf",
            "palmares": "https://www.fvgolf.com/wp-content/uploads/2021/02/1612461871-Palmares-Copa-FVG.pdf"}
-    url = (f"https://championships.usga.org/uswomensamateur/{m[2]}/scoring.html" if m[1] == "usga" else FVG[m[2]] if m[1] == "fvgolf" else EGA[m[2]] if m[1] == "ega" else PALMER[m[2]] if m[1] == "palmer" else GS_URL.format(m[2]).replace("pg=player", "pg=match") if m[1] == "golfstat"
+    url = (f"https://fedgolfmadrid.com/noticia/x/{m[2]}" if m[1] == "fgm" else f"https://championships.usga.org/uswomensamateur/{m[2]}/scoring.html" if m[1] == "usga" else FVG[m[2]] if m[1] == "fvgolf" else EGA[m[2]] if m[1] == "ega" else PALMER[m[2]] if m[1] == "palmer" else GS_URL.format(m[2]).replace("pg=player", "pg=match") if m[1] == "golfstat"
            else f"https://mitarjeta.golf/torneos/clasificacion/{m[2]}" if m[1] == "mitarjeta"
            else f"https://scoreboard.clippd.com/tournaments/{m[2]}/scoring/round")
     ts = team_score
@@ -401,7 +429,7 @@ for line in open(os.path.join(RAW, "match_play.txt")):
     matches.append({"match_id": f"{ref}-{sum(1 for m in matches if m['event_id'] == ref) + 1}", "event_id": ref, "date": e["date"], "event": e["event"], "season": e["season"], "match_round": rnd,
                     "opponent": opp, "opponent_team": opp_team, "result": res, "outcome": outc,
                     "team_result": {"W": "Won", "L": "Lost"}.get(team_res, ""), "team_score": team_score,
-                    "source": {"mitarjeta": "RFEG live scoring", "fvgolf": "Basque Golf Federation", "ega": "EGA results", "palmer": "Arnold Palmer Cup", "usga": "USGA championship scoring"}.get(m[1], m[1]), "source_url": url})
+                    "source": {"mitarjeta": "RFEG live scoring", "fvgolf": "Basque Golf Federation", "ega": "EGA results", "palmer": "Arnold Palmer Cup", "usga": "USGA championship scoring", "fgm": "Madrid Golf Federation"}.get(m[1], m[1]), "source_url": url})
 OUT_TXT = {"W": "won", "L": "lost", "H": "halved", "NC": "unfinished"}
 for e in events:
     ms = [m for m in matches if m["event_id"] == e["event_id"]]
@@ -433,30 +461,6 @@ for c in json.load(open(os.path.join(RAW, "career_map.json"))):
         status="Professional" if c["id"] == "2025-lpga-qsf" else "Amateur", event=c["event"], course=c.get("course", ""),
         location=c.get("loc", ""), position=c.get("pos", ""), made_cut="Y", total=c.get("total", ""), rounds_played=len(qr) or "",
         to_par=c.get("toPar", ""), data_level="Round scores" if qr else "Finish only", **rr, note=c.get("note", ""), source=c.get("source", ""), source_url=c.get("url", "")))
-
-# ---------------- Manual events (non-WAGR junior / Spanish federation results) ----------------
-MANUAL_CARDS = {}
-for line in open(os.path.join(RAW, "manual_cards.txt"), encoding="utf-8"):
-    p = line.rstrip("\n").split("|")
-    if p[0] == "C": MANUAL_CARDS.setdefault(p[1], []).append(p)
-for m in csv.DictReader(open(os.path.join(RAW, "manual_events.csv"))):
-    eid = m["event_id"]
-    rs = [m[k] for k in ("r1", "r2", "r3", "r4") if m[k]]
-    if eid in MANUAL_CARDS:
-        rs = []
-        for p in sorted(MANUAL_CARDS[eid], key=lambda x: int(x[2])):
-            r = add_round(eid, int(p[2]), p[3], m["course"], p[4].split(","), p[5].split(","), yards=[y for y in p[6].split(",") if y] or None, source=p[7], url=p[8])
-            rs.append(str(r["score"]))
-    else:
-        for i, sc in enumerate(rs):
-            add_score_only_round(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"])
-    events.append(event_row(event_id=eid, date=m["date"], end=m["end"], category=m["category"], tour=m["tour"],
-        status=m["status"], event=m["event"], course=m["course"], location=m["location"], position=m["position"],
-        made_cut=m["made_cut"], win="Y" if m["position"] == "1" else "", rounds_played=m["rounds"] or (len(rs) or ""),
-        r1=rs[0] if len(rs) > 0 else "", r2=rs[1] if len(rs) > 1 else "", r3=rs[2] if len(rs) > 2 else "",
-        r4=rs[3] if len(rs) > 3 else "", total=m["total"], to_par=m["to_par"],
-        data_level=("Hole-by-hole" if eid in MANUAL_CARDS else "Round scores") if rs else "Finish only", note=m["note"], source=m["source"], source_url=m["source_url"],
-        era=m["era"], team_type=m["team_type"], date_precision=m["date_precision"]))
 
 # ---------------- Derived: era, team type, map location ----------------
 LOC_OVERRIDE = {  # event_id -> location, where the source only gives a country

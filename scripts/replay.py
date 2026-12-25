@@ -17,7 +17,7 @@ Writes data/replay.json. Run after field_stats.py (field_stats.py calls it).
 import csv, glob, gzip, json, math, os, statistics as st
 from collections import Counter, defaultdict
 from datetime import date
-from common import ROOT, RAW, log
+from common import ROOT, RAW, log, field_files
 from field_stats import is_her
 
 SQ2 = math.sqrt(2)
@@ -66,7 +66,7 @@ def main():
     meta = {r["event_id"]: r for r in csv.DictReader(open(os.path.join(ROOT, "data", "events.csv"), encoding="utf-8"))}
     pts_tables = load_points()
     out = []
-    for f in sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz"))):
+    for f in field_files():
         with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
         eid = js["event_id"]; m = meta.get(eid)
         if not m: continue

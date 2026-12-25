@@ -855,5 +855,159 @@
   "starters": 50,
   "cards": 150,
   "when": "2026-12-15"
+ },
+ "mad-2015-navidad": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 6695",
+  "players": 9,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2016-barberan": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 6870",
+  "players": 27,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "man-2016-mad-sub14": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 7004",
+  "players": 34,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2016-jardin": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 7121",
+  "players": 30,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "man-2016-zonal-1": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 7172",
+  "players": 22,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2016-robledal": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 7188",
+  "players": 18,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2016-negralejo": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 7200",
+  "players": 29,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2016-somosaguas": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 7212",
+  "players": 30,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2016-nuevo-club": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 7819",
+  "players": 32,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2016-olivar": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 8007",
+  "players": 30,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2016-navidad": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 8119",
+  "players": 10,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2018-navidad": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 10945",
+  "players": 38,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "man-2017-mad-femenino": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 8307",
+  "players": 45,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "man-2017-mad-sub14": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 8474",
+  "players": 37,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "man-2018-retamares": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 10327",
+  "players": 21,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2017-somosaguas": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 9092",
+  "players": 28,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2017-nuevo-club": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 9093",
+  "players": 22,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2017-barberan": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 9241",
+  "players": 23,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2017-ganadores": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 9376",
+  "players": 12,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2018-somosaguas": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 9806",
+  "players": 19,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2018-encin": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 9813",
+  "players": 30,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2018-encin-2": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 10706",
+  "players": 27,
+  "cards": 0,
+  "when": "2026-12-24"
  }
 }

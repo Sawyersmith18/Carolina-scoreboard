@@ -235,6 +235,56 @@
    "course": "Real Club de Golf de La Coruña",
    "location": "A Coruña, Spain",
    "src": "RFEG live scoring ficha 9070"
+  },
+  "wagr-38591": {
+   "course": "Real Automóvil Club de España (RACE)",
+   "location": "San Sebastián de los Reyes, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/8862"
+  },
+  "wagr-40085": {
+   "course": "Club de Golf Sojuela",
+   "location": "Sojuela, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/9077"
+  },
+  "wagr-43568": {
+   "course": "Golf Santander",
+   "location": "Boadilla del Monte, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/9711"
+  },
+  "wagr-43830": {
+   "course": "Real Club de Golf de Cerdanya",
+   "location": "Bolvir, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/10082"
+  },
+  "wagr-44295": {
+   "course": "Sherry Golf Jerez",
+   "location": "Jerez de la Frontera, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/10228"
+  },
+  "wagr-43862": {
+   "course": "Real Automóvil Club de España (RACE)",
+   "location": "San Sebastián de los Reyes, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/10308"
+  },
+  "wagr-44839": {
+   "course": "Club de Golf Larrabea",
+   "location": "Legutio, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/10554"
+  },
+  "wagr-56187": {
+   "course": "Costa Ballena Ocean Golf",
+   "location": "Rota, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/11574"
+  },
+  "wagr-55268": {
+   "course": "Lauro Golf",
+   "location": "Alhaurín de la Torre, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/11209"
+  },
+  "wagr-55706": {
+   "course": "Salamanca Golf (Zarapicos)",
+   "location": "Zarapicos, Spain",
+   "src": "Madrid Golf Federation report https://fedgolfmadrid.com/noticia/x/11289"
   }
  },
  "coords": {
@@ -705,6 +755,158 @@
   "Mistwood Golf Club": [
    41.636,
    -88.106
+  ],
+  "Golf Park Madrid": [
+   40.5163,
+   -3.6592
+  ],
+  "Golf Negralejo": [
+   40.4077,
+   -3.5136
+  ],
+  "Club de Golf Aranjuez": [
+   40.0405,
+   -3.5692
+  ],
+  "Golf Colmenar Viejo": [
+   40.65,
+   -3.77
+  ],
+  "Club de Golf La Dehesa": [
+   40.4545,
+   -3.9786
+  ],
+  "Real Club La Moraleja (Course 2)": [
+   40.5175,
+   -3.609
+  ],
+  "Golf Valdeluz": [
+   40.5854,
+   -3.1228
+  ],
+  "Club de Golf Somosaguas": [
+   40.4026,
+   -3.798
+  ],
+  "El Encín Golf": [
+   40.5202,
+   -3.3116
+  ],
+  "Golf Jardín de Aranjuez": [
+   40.0572,
+   -3.6009
+  ],
+  "Golf Señorío de Illescas": [
+   40.1517,
+   -3.8442
+  ],
+  "Real Guadalhorce Club de Golf": [
+   36.6993,
+   -4.5314
+  ],
+  "Real Automóvil Club de España (RACE)": [
+   40.612,
+   -3.582
+  ],
+  "Real Club de Golf La Peñaza": [
+   41.6264,
+   -1.0273
+  ],
+  "El Valle Golf": [
+   37.878,
+   -1.087
+  ],
+  "Barberán / Somosaguas": [
+   40.385,
+   -3.799
+  ],
+  "Barberán y Collar": [
+   40.3688,
+   -3.8004
+  ],
+  "Castillo de Gorraiz Golf": [
+   42.817,
+   -1.5752
+  ],
+  "El Robledal Golf": [
+   40.4419,
+   -3.273
+  ],
+  "Golf Campo de Layos": [
+   39.7692,
+   -4.0732
+  ],
+  "Club de Golf Sojuela": [
+   42.3547,
+   -2.5429
+  ],
+  "Nuevo Club de Golf de Madrid": [
+   40.5423,
+   -3.9191
+  ],
+  "León Club de Golf": [
+   42.5659,
+   -5.7385
+  ],
+  "Golf Olivar de la Hinojosa": [
+   40.466,
+   -3.5995
+  ],
+  "Las Rejas Golf": [
+   40.445,
+   -3.8695
+  ],
+  "Preston Golf Club": [
+   53.7888,
+   -2.6913
+  ],
+  "Real Novo Sancti Petri": [
+   36.345,
+   -6.155
+  ],
+  "Club de Golf Retamares": [
+   40.6091,
+   -3.4714
+  ],
+  "El Plantío Golf": [
+   38.308,
+   -0.542
+  ],
+  "Centro Nacional de Golf": [
+   40.486,
+   -3.723
+  ],
+  "Pula Golf": [
+   39.6475,
+   3.384
+  ],
+  "Panorámica Golf": [
+   40.51,
+   0.33
+  ],
+  "Sherry Golf Jerez": [
+   36.6586,
+   -6.1557
+  ],
+  "Club de Golf Larrabea": [
+   42.9688,
+   -2.618
+  ],
+  "Costa Ballena Ocean Golf": [
+   36.6874,
+   -6.4086
+  ],
+  "Lauro Golf": [
+   36.6518,
+   -4.6314
+  ],
+  "Salamanca Golf (Zarapicos)": [
+   41.0185,
+   -5.85
+  ],
+  "Real Club de Golf de Cerdanya": [
+   42.4133,
+   1.9
   ]
  },
  "let_courses": {

@@ -19,11 +19,20 @@ def tp(v):
     except ValueError: return None
 
 
+def unchanged(eid, js):
+    """True when the stored field already says the same (ignoring the fetch date), so reruns don't touch the file."""
+    p = os.path.join(RAW, "field", f"{eid}.json.gz")
+    if not os.path.exists(p): return False
+    with gzip.open(p, "rt", encoding="utf-8") as g: old = json.load(g)
+    return {k: v for k, v in old.items() if k != "fetched"} == {k: v for k, v in js.items() if k != "fetched"}
+
+
 def main():
     pars, dates = {}, {}
     for r in csv.DictReader(open(os.path.join(ROOT, "data", "rounds.csv"), encoding="utf-8")):
         if r["par"]: pars[(r["event_id"], r["round"])] = int(r["par"])
         dates.setdefault(r["event_id"], r["date"])
+    for r in csv.DictReader(open(os.path.join(ROOT, "data", "events.csv"), encoding="utf-8")): dates.setdefault(r["event_id"], r["date"])
     os.makedirs(os.path.join(RAW, "field"), exist_ok=True)
     stp = os.path.join(RAW, "field_status.json")
     status = json.load(open(stp)) if os.path.exists(stp) else {}
@@ -50,6 +59,7 @@ def main():
         if status.get(eid, {}).get("ok") and status[eid].get("source") != "Clippd": continue   # a hole-by-hole source already won
         js = {"event_id": eid, "source": "Clippd", "clippd_id": cid, "par": None, "players": players,
               "date": dates.get(eid, ""), "fetched": datetime.date.today().isoformat()}
+        if unchanged(eid, js): continue
         with gzip.open(os.path.join(RAW, "field", f"{eid}.json.gz"), "wt", encoding="utf-8") as g: json.dump(js, g)
         status[eid] = {"ok": True, "source": "Clippd", "players": len(players), "cards": 0, "when": js["fetched"]}
         n += 1
@@ -66,6 +76,7 @@ def main():
             if rounds: players.append({"id": "", "name": q[0], "pos": q[1], "rounds": rounds})
         js = {"event_id": eid, "source": src, "par": None, "players": players, "date": dates.get(eid, ""),
               "fetched": datetime.date.today().isoformat()}
+        if unchanged(eid, js): continue
         with gzip.open(os.path.join(RAW, "field", f"{eid}.json.gz"), "wt", encoding="utf-8") as g: json.dump(js, g)
         status[eid] = {"ok": True, "source": src, "players": len(players), "cards": 0, "when": js["fetched"]}
         n += 1
