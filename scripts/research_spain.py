@@ -350,4 +350,15 @@ def full(ids, cap="1900"):
 def titles(a="6680", b="11500"):
     for i, u, t in json.load(open("prev/fgm_titles.json")):
         if int(a) <= i <= int(b): print("T", i, u.split("/")[-2][:150])
+def pick():
+    U = json.load(open("prev/rfeg_urls.json")); rx = re.compile(r"madrid.*(zonal|castilla-la-mancha)|zonal.*madrid|espana-infantil.*201[2-7]|infantil-alevin.*201[2-5]|(evian).*201[67]|evian-junior|match.*inglaterra.*sub-16.*201[78]|match-espana-francia.*2018|sub-16.*2017|benjamin.*2013|alevin.*2014", re.I)
+    L = [u for u in U if "/noticia/" in u and rx.search(u)]; print(len(L)); [print("U", u.split("/")[-1]) for u in L]
+def slow(slugs):
+    for s in slugs.split(","):
+        try: t = text(get("https://rfegolf.es/noticia/" + s, tries=1))
+        except Exception as e:
+            print("STOP", s, e)
+            if "429" in str(e): return
+            continue
+        d = re.search(r"\d\d?/\d\d?/20\d\d|\d\d? \w+,? 20\d\d", t); print("\n##", s, d and d.group(0)); print(near(t, 1, 2600)); time.sleep(9)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
