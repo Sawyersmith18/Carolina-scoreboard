@@ -338,4 +338,16 @@ def older(a="970", b="1743"):
             for q in P: print("   *", q)
         time.sleep(0.8)
     print("DONE")
+def full(ids, cap="1900"):
+    J = {x["id"]: x for x in json.load(open("prev/fgm_articles.json"))}
+    for i in ids.split(","):
+        x = J.get(int(i))
+        if not x: print("\n## ", i, "none"); continue
+        W = [l for l in main_part(x["text"]).split("\n") if l.strip()]; k = W.index("Noticias") if "Noticias" in W else 0; seen = []
+        for l in W[k + 1:]:
+            if l not in seen: seen.append(l)
+        print("\n## ", i, " / ".join(seen)[:int(cap)]); print("   F", [f[-60:] for f in x["files"] if "/upload/" in f][:6])
+def titles(a="6680", b="11500"):
+    for i, u, t in json.load(open("prev/fgm_titles.json")):
+        if int(a) <= i <= int(b): print("T", i, u.split("/")[-2][:150])
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
