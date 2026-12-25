@@ -19,6 +19,10 @@ let roundsBy = d3.group(D.rounds, (r) => r.id);
 const STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
 const ISO_NAME = { 826: 'United Kingdom' };
 const indiv = (r) => !r.team;
+// her low round: a local junior day only takes it when it is further under par than every other round
+const isLocal = (r) => !!(byId.get(r.id) || {}).lj;
+const lowOf = (list, cmp) => { const s = list.slice().sort(cmp), base = s.find((r) => !isLocal(r)), loc = s.filter((r) => isLocal(r) && r.tp != null).sort((a, b) => a.tp - b.tp)[0]; return !base ? s[0] : loc && (base.tp == null || loc.tp < base.tp) ? loc : base; };
+const shortIn = (ids) => (D.short || []).filter((r) => ids.has(r.id)).length;   // nine-hole and short-course rounds: counted, not averaged
 const hasCard = (e) => e.lvl === 'Hole-by-hole' && (roundsBy.get(e.id) || []).some((r) => r.s);
 
 /* ---------------- filters ---------------- */
@@ -138,7 +142,7 @@ function initMasthead() {
   const all = [...D.events].sort((a, b) => b.d.localeCompare(a.d));
   const latest = all.find((e) => e.pos);
   const win = all.find((e) => e.win);
-  const low = D.rounds.filter((r) => indiv(r) && r.tp != null).sort((a, b) => a.sc - b.sc || a.tp - b.tp)[0];
+  const low = lowOf(D.rounds.filter((r) => indiv(r) && r.tp != null), (a, b) => a.sc - b.sc || a.tp - b.tp);
   const lowE = low && byId.get(low.id);
   const items = [
     latest && { k: 'Latest result', v: `${latest.pos} · ${latest.ev}`, s: `${fD(pD(latest.d))}${latest.r.length ? ' · ' + latest.r.join('-') : ''}${latest.tp != null ? ' (' + tp(latest.tp) + ')' : ''}` },
@@ -160,7 +164,8 @@ function renderPlates() {
   const ind = rs.filter(indiv);
   const sc = ind.map((r) => r.sc);
   const withPar = ind.filter((r) => r.tp != null);
-  const low = withPar.length ? withPar.slice().sort((a, b) => a.sc - b.sc || a.tp - b.tp)[0] : ind.slice().sort((a, b) => a.sc - b.sc)[0];
+  const low = withPar.length ? lowOf(withPar, (a, b) => a.sc - b.sc || a.tp - b.tp) : lowOf(ind, (a, b) => a.sc - b.sc);
+  const nRounds = ind.length + shortIn(new Set(ev.map((e) => e.id)));
   const lowE = low && byId.get(low.id);
   const made = ev.filter((e) => e.mc === 'Y').length, missed = ev.filter((e) => e.mc === 'N').length;
   const W = ms.filter((m) => m.outcome === 'W').length, L = ms.filter((m) => m.outcome === 'L').length, H = ms.filter((m) => m.outcome === 'H').length;
@@ -168,10 +173,10 @@ function renderPlates() {
   const proW = ev.filter((e) => e.win && e.status === 'Professional').length;
   const plates = [
     { k: 'Events', v: ev.length ? fmtN(ev.length) : '—', s: ev.length ? (yrs[0] === yrs[1] ? yrs[0] : `${yrs[0]}–${yrs[1]}`) : 'none in filter' },
-    { k: 'Titles', v: ev.filter((e) => e.win).length, s: proW ? `incl. ${proW} as a pro` : ev.some((e) => e.lj === 1) ? `plus ${ev.filter((e) => e.lj === 1).length} local junior` : 'individual wins' },
+    { k: 'Titles', v: ev.filter((e) => e.win).length, s: proW ? `incl. ${proW} as a pro` : 'individual wins' },
     { k: 'Top 10s', v: ev.filter((e) => e.pn && e.pn <= 10).length, s: 'numbered finishes' },
     { k: 'Cuts made', v: made + missed ? `${made}/${made + missed}` : '—', s: made + missed ? `${Math.round((100 * made) / (made + missed))}% where a cut applied` : 'no cut events' },
-    { k: 'Rounds', v: fmtN(ind.length), s: `${fmtN(ind.filter((r) => r.s).length)} with scorecards` },
+    { k: 'Rounds', v: fmtN(nRounds), s: `${fmtN(ind.filter((r) => r.s).length)} with scorecards` },
     { k: 'Stroke average', v: sc.length ? d3.mean(sc).toFixed(2) : '—', s: 'per 18 holes' },
     { k: 'Low round', v: low ? `<span class="${uCls(low.tp)}">${low.sc}</span>` : '—', s: low ? `${low.tp != null ? tp(low.tp) + ' · ' : ''}${lowE.ev.slice(0, 26)}${lowE.ev.length > 26 ? '…' : ''}` : '' , raw: true },
     { k: 'Under-par rounds', v: withPar.length ? `<span class="u">${withPar.filter((r) => r.tp < 0).length}</span>` : '—', s: withPar.length ? `${Math.round((100 * withPar.filter((r) => r.tp < 0).length) / withPar.length)}% of rounds with a par` : '', raw: true },
@@ -208,7 +213,7 @@ function drawEvents() {
   if (!ev.length) return emptyFig(fig, 'No events match these filters.');
   const W = fig.clientWidth, H = fig.clientHeight || 400, narrow = W < 520;
   const m = { t: 26, r: 14, b: 26, l: LANG === 'es' ? (narrow ? 96 : 150) : narrow ? 92 : 112 }, band = 24, plotB = H - m.b - band * 2 - 10;
-  const pts = ev.map((o) => (o.lj && /^T?\d+$/.test(o.pos) ? { ...o, pn: o.lj } : o)).map((e) => ({ e, x: pD(e.d), kind: e.pn ? (e.mc === 'N' ? 'rmc' : 'fin') : e.pos === 'MC' ? 'mc' : 'oth' }));
+  const pts = ev.map((e) => ({ e, x: pD(e.d), kind: e.pn ? (e.mc === 'N' ? 'rmc' : 'fin') : e.pos === 'MC' ? 'mc' : 'oth' }));
   let [x0, x1] = d3.extent(pts, (p) => p.x);
   if (+x0 === +x1) { x0 = d3.utcDay.offset(x0, -60); x1 = d3.utcDay.offset(x1, 60); }
   const x = d3.scaleUtc().domain([x0, x1]).nice().range([m.l, W - m.r]);
@@ -570,8 +575,8 @@ function renderResults() {
     const lvl = e.lvl === 'Hole-by-hole' ? 'hole' : e.lvl === 'Round scores' || e.lvl === 'Match results' ? '' : 'miss';
     return `<tr data-id="${esc(e.id)}"><td>${esc(fD(pD(e.d)))}${e.dp === 'year' ? '<div class="sub" style="color:var(--muted);font-size:12px">date approx.</div>' : ''}</td>` +
       `<td class="ev"><div>${esc(e.ev)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</td>` +
-      `<td><span class="dot" style="background:${col(e.era)}"></span>${esc(e.era)}${e.tt || e.lj ? `<div class="sub" style="color:var(--muted);font-size:13px"${e.lj ? ' title="Not counted in titles, averages, records or the model"' : ''}>${esc(e.tt || 'Local event')}</div>` : ''}</td>` +
-      `<td class="n"><b class="${e.win || e.lj === 1 ? 'u' : ''}">${esc(e.pos || '')}</b>${e.mr ? `<div class="sub" style="color:var(--muted);font-size:13px">W-L-H ${esc(e.mr)}</div>` : ''}</td>` +
+      `<td><span class="dot" style="background:${col(e.era)}"></span>${esc(e.era)}${e.tt || e.lj ? `<div class="sub" style="color:var(--muted);font-size:13px"${e.lj ? ' title="Counts in titles, finishes and rounds; not against the field, in the predictor or in travel"' : ''}>${esc(e.tt || 'Local event')}</div>` : ''}</td>` +
+      `<td class="n"><b class="${e.win ? 'u' : ''}">${esc(e.pos || '')}</b>${e.mr ? `<div class="sub" style="color:var(--muted);font-size:13px">W-L-H ${esc(e.mr)}</div>` : ''}</td>` +
       `<td>${e.mc === 'N' ? 'MC' : e.mc === 'Y' ? '✓' : ''}</td><td>${esc(e.r.join('-'))}</td><td class="n">${e.tot ?? ''}</td>` +
       `<td class="n"><span class="${uCls(e.tp)}">${tp(e.tp)}</span></td><td><span class="pill ${lvl}">${esc(e.lvl)}</span></td>` +
       `<td>${/^https?:/.test(e.url || '') ? `<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.src)}</a>` : esc(e.src)}</td></tr>`;
@@ -710,13 +715,13 @@ function seasonStats(year) {
   const hs = cards.flatMap(holeRows);
   const made = ev.filter((e) => e.mc === 'Y').length, cutN = ev.filter((e) => e.mc === 'Y' || e.mc === 'N').length;
   const fin = ev.filter((e) => e.pn).sort((a, b) => a.pn - b.pn)[0];
-  const low = rs.filter((r) => r.sc).sort((a, b) => a.sc - b.sc || (a.tp ?? 0) - (b.tp ?? 0))[0];
+  const low = lowOf(rs.filter((r) => r.sc), (a, b) => a.sc - b.sc || (a.tp ?? 0) - (b.tp ?? 0));
   const ms = D.matches.filter((m) => ids.has(m.event_id));
   return {
     ev, n: ev.length, wins: ev.filter((e) => e.win).length, top10: ev.filter((e) => e.pn && e.pn <= 10).length,
     cut: cutN ? made / cutN : null, cutTxt: cutN ? `${made}/${cutN}` : '—',
     avg: rs.length ? d3.mean(rs, (r) => r.sc) : null, tpAvg: rs.filter((r) => r.tp != null).length ? d3.mean(rs.filter((r) => r.tp != null), (r) => r.tp) : null,
-    rounds: rs.length, under: rs.filter((r) => r.tp < 0).length,
+    rounds: rs.length + shortIn(ids), under: rs.filter((r) => r.tp < 0).length,
     bpr: cards.length ? hs.filter((h) => h.d < 0).length / cards.length : null,
     fin, low, lowE: low && byId.get(low.id),
     usd: d3.sum(ev, (e) => e.usd || 0), eur: d3.sum(ev, (e) => e.eur || 0),
@@ -1018,6 +1023,7 @@ function renderMilestones() {
     if (r.s && r.p) { const s = digits(r.s), p = digits(r.p); s.forEach((x, i) => { if (x && p[i] && x === p[i] - 1) o.bir++; }); }
     per.set(r.id, o);
   });
+  (D.short || []).forEach((r) => { const o = per.get(r.id) || { n: 0, s60: 0, bir: 0 }; o.n++; per.set(r.id, o); });
   const P = (e, k) => (per.get(e.id) || {})[k] || 0;
   const money = (v) => `$${fmtN(Math.round(v))}`;
   const defs = [
@@ -1113,7 +1119,7 @@ const sentence = (s) => esc(s);
 function drawField() {
   const fig = $('#fig-field');
   // missed cuts count too: placed by where she stood after 36 holes
-  const ev = cur.ev.map((e) => (!e.pn && e.a36 ? { ...e, pn: e.a36.pos_num, field: e.a36.players, cut36: true } : e)).filter((e) => e.pn && e.field && e.field > 1 && e.pn <= e.field);
+  const ev = cur.ev.map((e) => (!e.pn && e.a36 ? { ...e, pn: e.a36.pos_num, field: e.a36.players, cut36: true } : e)).filter((e) => !e.lj && e.pn && e.field && e.field > 1 && e.pn <= e.field);
   if (!ev.length) { emptyFig(fig, 'No events with a field size in this filter.'); $('#field-sum').innerHTML = ''; return; }
   const W = fig.clientWidth || 900, H = fig.clientHeight || 340, m = { l: 46, r: 14, t: 14, b: 30 };
   const pct = (e) => (100 * (e.field - e.pn)) / (e.field - 1);
@@ -1127,7 +1133,7 @@ function drawField() {
   fig.innerHTML = svg + '</svg>';
   fig.querySelectorAll('circle[data-id]').forEach((c) => c.addEventListener('click', () => focusEvent(byId.get(c.dataset.id))));
   const by = d3.rollups(ev, (v) => ({ n: v.length, med: d3.median(v, pct), big: v.filter((e) => e.field >= 100).length }), (e) => e.era);
-  const noField = cur.ev.filter((e) => e.pn && !e.field).length;
+  const noField = cur.ev.filter((e) => !e.lj && e.pn && !e.field).length;
   const nCut = ev.filter((e) => e.cut36).length;
   $('#field-sum').innerHTML = (nCut ? `<p class="hint" style="grid-column:1/-1">Open circles are missed cuts, placed by where she stood after 36 holes (${nCut} in this filter).</p>` : '') + (noField ? `<p class="hint" style="grid-column:1/-1">${noField} events with a finish but no field size are left out.</p>` : '') + by.sort((a, b) => activeEras.indexOf(a[0]) - activeEras.indexOf(b[0])).map(([k, v]) => `<div><span class="k"><i class="dot" style="background:${col(k)}"></i>${esc(k)}</span><b>${Math.round(v.med)}%</b><span class="s">median share beaten · ${v.n} events</span></div>`).join('');
 }
@@ -1337,9 +1343,9 @@ function renderRecords() {
   const E = (id) => byId.get(id);
   const recs = [];
   const withTp = ind.filter((r) => r.tp != null);
-  const low18 = withTp.slice().sort((a, b) => a.tp - b.tp || a.sc - b.sc)[0];
+  const low18 = lowOf(withTp, (a, b) => a.tp - b.tp || a.sc - b.sc);
   if (low18) recs.push(['Lowest 18 holes (to par)', `${low18.sc} (${tp(low18.tp)})`, E(low18.id), `R${low18.rn}`]);
-  const lowS = ind.slice().sort((a, b) => a.sc - b.sc)[0];
+  const lowS = lowOf(ind, (a, b) => a.sc - b.sc);
   if (lowS !== low18) recs.push(['Lowest 18 holes (strokes)', `${lowS.sc}${lowS.tp != null ? ' (' + tp(lowS.tp) + ')' : ''}`, E(lowS.id), `R${lowS.rn}`]);
   const nines = indCards(ind).flatMap((r) => { const h = holeRows(r); return [{ r, side: 'front nine', v: d3.sum(h.slice(0, 9), (x) => x.d), s: d3.sum(h.slice(0, 9), (x) => x.sc) }, { r, side: 'back nine', v: d3.sum(h.slice(9), (x) => x.d), s: d3.sum(h.slice(9), (x) => x.sc) }]; }).sort((a, b) => a.v - b.v || a.s - b.s);
   if (nines.length) recs.push(['Lowest nine', `${nines[0].s} (${tp(nines[0].v)})`, E(nines[0].r.id), `R${nines[0].r.rn} ${nines[0].side}`]);
@@ -2401,7 +2407,7 @@ Object.assign(ES, {"Season planner": "Planificador", "Sketch possible 2027 calen
 Object.assign(ES, {"she averaged 0.75 fewer strokes than that player (better)": "ella hizo de media 0.75 golpes menos que esa jugadora (mejor)", "that player averaged 0.75 fewer (worse for her)": "esa jugadora hizo de media 0.75 menos (peor para ella)"});
 Object.assign(ES, {"Milestone watch": "Próximos hitos", "Her next career marks, how close she is and roughly how many starts away at her recent rate, plus her firsts on each tour.": "Sus próximas marcas de carrera, lo cerca que está y a cuántos torneos queda más o menos a su ritmo reciente, más sus primeras veces en cada circuito."});
 Object.assign(ES, {"Season in flight": "La temporada en vuelo", "Replay her travel one flight at a time: the latest season, any season before it, her whole career, or a plan from the Season planner.": "Repite sus viajes vuelo a vuelo: la última temporada, cualquiera anterior, toda su carrera o un plan del planificador."});
-ES_RX.push([/^plus (\d+) local junior$/, 'más $1 locales de juvenil'], [/^Local event$/, 'Torneo local'], [/^Not counted in titles, averages, records or the model$/, 'No cuenta en títulos, promedios, récords ni en el modelo'], [/^(\d+) flights$/, '$1 vuelos'], [/^about (\d+) hours in the air · (\d+) drives$/, 'unas $1 horas de vuelo · $2 en coche'], [/^(\d+) flights · about (\d+) hours in the air$/, '$1 vuelos · unas $2 horas de vuelo']);
+ES_RX.push([/^Local event$/, 'Torneo local'], [/^Counts in titles, finishes and rounds; not against the field, in the predictor or in travel$/, 'Cuenta en títulos, puestos y vueltas; no frente al field, ni en el predictor ni en los viajes'], [/^(\d+) flights$/, '$1 vuelos'], [/^about (\d+) hours in the air · (\d+) drives$/, 'unas $1 horas de vuelo · $2 en coche'], [/^(\d+) flights · about (\d+) hours in the air$/, '$1 vuelos · unas $2 horas de vuelo']);
 Object.assign(ES, {"Flights": "Vuelos", "Under 310 mi": "Menos de 310 mi", "310–1,860 mi": "310–1.860 mi", "1,860–4,350 mi": "1.860–4.350 mi", "Over 4,350 mi": "Más de 4.350 mi", "Miles": "Millas", "Distance units": "Unidades de distancia"});
 function trNode(n) {
   if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) return;   // the page's own code and data are never translated
@@ -3589,7 +3595,7 @@ function renderArchitects() {
   const evI = cur.ev.filter((e) => A[e.course]);   // every event at a looked-up course: individual, school, national team and pairs (four-ball) finishes all count
   const evF = evI.filter((e) => e.pn != null);
   const allBy = d3.group(evI.flatMap((e) => (A[e.course].all || [A[e.course].a]).map((who) => ({ e, who }))), (x) => x.who);
-  const beat = (e) => (e.field > 1 ? Math.max(0, (e.field - e.pn) / (e.field - 1)) : null);
+  const beat = (e) => (!e.lj && e.field > 1 ? Math.max(0, (e.field - e.pn) / (e.field - 1)) : null);
   const hs = buildHoles().filter((h) => ids.has(h.id) && h.e && A[h.e.course]);
   const hBy = d3.group(hs.flatMap((h) => (A[h.e.course].all || [A[h.e.course].a]).map((who) => ({ h, who }))), (x) => x.who);
   const g = d3.rollups(per, (v) => { const f = v.filter((x) => x.sg != null), adj = f.map((x) => x.sg - (eraMean[x.e.era] ?? 0)), sd = (a) => (a.length >= 2 ? d3.deviation(a) / Math.sqrt(a.length) : null);
@@ -3772,7 +3778,7 @@ function renderRoundComparison(fig, dim, ids) {
   // Older generated pages can still use the published 18-hole averages.
   const rs = (comp ? comp.rounds : ((D.field || {}).rounds || []).map((r) => ({...r, holes: 18, sg18: r.sg})))
     .filter((r) => r.sg18 != null && ids.has(r.id));
-  const eligible = new Set(cur.rs.filter((r) => !r.team && r.sc > 0).map((r) => r.id + '|' + r.rn)).size;
+  const eligible = new Set(cur.rs.filter((r) => !r.team && r.sc > 0 && !isLocal(r)).map((r) => r.id + '|' + r.rn)).size;
   const n = rs.length;
   const hint = $('#wf-hint');
   if (!n) { emptyFig(fig, 'No verified field comparisons in this filter.'); hint.textContent = `Coverage: 0 of ${eligible} recorded individual rounds.`; return; }

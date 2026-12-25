@@ -353,7 +353,8 @@ def build_comparisons(rnd_rows, holes, files, legacy):
 
 
 def main():
-    rnd_rows = {(r["event_id"], r["round"]): r for r in csv.DictReader(open(os.path.join(ROOT, "data", "rounds.csv"), encoding="utf-8")) if r["team_score"] != "Y"}
+    skip = local_events()   # local junior days are not compared with the field
+    rnd_rows = {(r["event_id"], r["round"]): r for r in csv.DictReader(open(os.path.join(ROOT, "data", "rounds.csv"), encoding="utf-8")) if r["team_score"] != "Y" and r["event_id"] not in skip}
     holes = defaultdict(dict)
     for h in csv.DictReader(open(os.path.join(ROOT, "data", "holes.csv"), encoding="utf-8")):
         if h["team_score"] != "Y": holes[(h["event_id"], h["round"])][int(h["hole"])] = (int(h["par"]), int(h["score"]))

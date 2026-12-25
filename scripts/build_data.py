@@ -364,6 +364,8 @@ MANUAL_CARDS = {}
 for line in open(os.path.join(RAW, "manual_cards.txt"), encoding="utf-8"):
     p = line.rstrip("\n").split("|")
     if p[0] == "C": MANUAL_CARDS.setdefault(p[1], []).append(p)
+SHORT_COURSES = {"Golf Park Madrid", "Golf Negralejo", "Golf Colmenar Viejo"}   # par-3 and nine-hole set-ups
+short_rounds = []
 for m in csv.DictReader(open(os.path.join(RAW, "manual_events.csv"))):
     eid = m["event_id"]
     rs = [m[k] for k in ("r1", "r2", "r3", "r4") if m[k]]
@@ -374,9 +376,9 @@ for m in csv.DictReader(open(os.path.join(RAW, "manual_events.csv"))):
             rs.append(str(r["score"]))
     else:
         for i, sc in enumerate(rs):
-            # local junior days (raw/manual_events.csv, local = Y) and nine-hole or short-course scores show on the event
-            # but are not 18-hole championship rounds, so they stay out of averages and records
-            if m.get("local") == "Y" or int(sc) < 60: continue
+            # nine-hole and short-course scores are not 18-hole rounds: they go to data/short_rounds.csv, which only the round count reads
+            if int(sc) < 60 or m["course"] in SHORT_COURSES:
+                short_rounds.append({"event_id": eid, "round": i + 1, "score": int(sc)}); continue
             add_score_only_round(eid, i + 1, m["date"], m["course"], sc, m["source"], m["source_url"], m.get("par", ""))
     events.append(event_row(event_id=eid, date=m["date"], end=m["end"], category=m["category"], tour=m["tour"],
         status=m["status"], event=m["event"], course=m["course"], location=m["location"], position=m["position"],
@@ -385,7 +387,6 @@ for m in csv.DictReader(open(os.path.join(RAW, "manual_events.csv"))):
         r4=rs[3] if len(rs) > 3 else "", total=m["total"], to_par=m["to_par"],
         data_level=("Hole-by-hole" if eid in MANUAL_CARDS else "Round scores") if rs else "Finish only", note=m["note"], source=m["source"], source_url=m["source_url"],
         era=m["era"], team_type=m["team_type"], date_precision=m["date_precision"], local=m.get("local", "")))
-    if m.get("local") == "Y": events[-1]["win"] = ""   # shown as 1st, not counted as a title
 
 # ---------------- Match play (her individual matches) ----------------
 GS_MP_EVENTS = {"gs-24898": dict(date="2022-04-16", end="2022-04-17", event="ACC Match Play Championship",
@@ -560,7 +561,7 @@ def write(name, rows):
         w = csv.DictWriter(f, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
     print(name, len(rows))
 
-write("events.csv", events); write("rounds.csv", rounds); write("holes.csv", holes); write("matches.csv", matches)
+write("events.csv", events); write("rounds.csv", rounds); write("holes.csv", holes); write("matches.csv", matches); write("short_rounds.csv", short_rounds)
 
 # ---------------- CC vs Sawyer (recreational; its own tables, never mixed into the career stats) ----------------
 riv = json.load(open(os.path.join(RAW, "rivalry.json"), encoding="utf-8")).get("rounds", [])

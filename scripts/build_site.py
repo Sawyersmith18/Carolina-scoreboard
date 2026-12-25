@@ -93,13 +93,13 @@ for e in rows("events.csv"):
         "era": e["era"], "cat": e["category"], "tt": e.get("team_type", ""), "tour": e["tour"], "status": e["status"],
         "ev": e["event"], "course": e["course"], "loc": e["location"], "city": e.get("city", ""), "st": e.get("state", ""),
         "ctry": e.get("country", ""), "iso": num(e.get("iso_n", "")), "season": e["season"],
-        "pos": e["position"], "pn": None if e.get("local") == "Y" else num(e["pos_num"]), "mc": e["made_cut"], "win": e["win"] == "Y",
+        "pos": e["position"], "pn": num(e["pos_num"]), "mc": e["made_cut"], "win": e["win"] == "Y",
         "field": num(e["field_size"]), "r": rs, "tot": num(e["total"]), "tp": num(e["to_par"]),
         "usd": num(e["money_usd"]), "eur": num(e["money_eur"]), "partner": e["partner"], "lvl": e["data_level"],
         "note": e["note"], "src": e["source"], "url": e["source_url"], "mr": e.get("match_record", ""),
         "ll": [num(e["lat"]), num(e["lon"])] if e.get("lat") else None,
     })
-    if e.get("local") == "Y": events[-1]["lj"] = num(e["pos_num"]) or 99   # local junior day: its finish, kept out of titles, top 10s and averages
+    if e.get("local") == "Y": events[-1]["lj"] = 1   # local junior day: counts in titles, finishes and rounds, not against the field, in the model or in travel
     a36 = (FIELD_SIZES.get(e["event_id"]) or {}).get("after36")
     if a36: events[-1]["a36"] = a36
 
@@ -196,7 +196,7 @@ if let_schedule:
 payload = {"leaderboards": __import__("leaderboards").build(ROOT, events, CFG) if CFG.get("site", {}).get("leaderboards", True) else {}, "field": {"comparison": data_json("field_comparison.json", None), "rounds": field_rounds, "holes": field_holes, "h2h": h2h, "bounce": data_json("field_summary.json", {}).get("bounce", {}),
                      "status": raw_json("field_status.json", {})},
            "schedule": raw_json("schedule_2027.json", {}), "schedule_epson": raw_json("schedule_epson.json", None), "planner": json.load(open(os.path.join(ROOT, "scripts", "planner_2027.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "scripts", "planner_2027.json")) else None, "player_name": CFG.get("name") or "Carolina López-Chacarra", "home_bases": CFG.get("home_bases") or raw_json("home_bases.json", {}).get("bases", []), "routes": __import__("flight_routes").load(ROOT, print), "olympics": raw_json("olympics.json", {}), "rolex_points": raw_json("rolex_points.json", {}), "rivalry": raw_json("rivalry.json", {"rounds": []}), "let_oom": raw_json("let_oom_2026.json", {}), "schedule_let": let_schedule,
-           "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "insights": data_json("insights.json", None), "skill": data_json("skill.json", None), "next_tee": raw_json("next_tee.json", None), "rolex_events": raw_json("rolex_events.json", None), "lpga_stats": lpga_stats(), "rolex_avgs": rolex_avgs(), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "upcoming": upcoming,
+           "cme_by_event": [{"key": e["key"], "pts": e["cme"]} for e in raw_json("lpga_events.json", []) if e.get("cme") and not e["key"].startswith("GLBI")], "rankings": raw_json("rankings.json", {}), "insights": data_json("insights.json", None), "skill": data_json("skill.json", None), "next_tee": raw_json("next_tee.json", None), "rolex_events": raw_json("rolex_events.json", None), "lpga_stats": lpga_stats(), "rolex_avgs": rolex_avgs(), "model": model, "ratings": (json.load(open(os.path.join(ROOT, "data", "ratings.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "data", "ratings.json")) else None), "built": built, "events": events, "rounds": rounds, "matches": matches, "short": [{"id": r["event_id"], "rn": int(r["round"]), "sc": int(r["score"])} for r in rows("short_rounds.csv")] if os.path.exists(os.path.join(ROOT, "data", "short_rounds.csv")) else [], "upcoming": upcoming,
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {}),
            "grass": __import__("grass").for_events(rows("events.csv")), "architects": __import__("architects").for_page(ROOT, rows("events.csv")), "maps": __import__("hole_maps").for_page(ROOT, rows("events.csv"), rows("holes.csv"), rows("rounds.csv"))}
