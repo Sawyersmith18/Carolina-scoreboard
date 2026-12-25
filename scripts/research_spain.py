@@ -490,4 +490,20 @@ def last():
         try: x = get(h + path, tries=1); z = html.unescape(re.sub(r"<[^>]+>", " | ", re.sub(r"(?is)<(script|style).*?</\1>", " ", x))); print("LV|" + h + "|" + re.sub(r"(\s*\|\s*)+", " | ", z)[:7000])
         except Exception as e: print("LV|" + h + "|ERR " + str(e)[:70])
         time.sleep(1.5)
+def arch2():
+    """Whole folders in one question each, instead of one per sheet."""
+    C = "https://web.archive.org/cdx/search/cdx?output=json&fl=timestamp,original,statuscode,mimetype,length&collapse=urlkey&limit=6000&matchType=prefix&url="
+    for pre in ("rfegolf.es/Lists/Resultados/Attachments/", "rfegolf.es/ArtculosDocumento/COMPETICIONES/", "fedgolfmadrid.com/sites/default/files/", "fedgolfmadrid.com/upload/documentos/", "fedgolfmadrid.com/documentos/ver/", "golfcv.com/uploads/torneo/", "livegolfscoring.es/", "live.fedgolfmadrid.com/", "livescoring.es/", "senoriodeillescasgolf.com/blog/"):
+        for k in range(3):
+            try:
+                q = urllib.request.Request(C + urllib.parse.quote(pre, safe="") , headers=UA)
+                with urllib.request.urlopen(q, timeout=150) as r: j = json.loads(r.read().decode() or "[]")
+                print("PF|" + pre + "|" + str(max(0, len(j) - 1)))
+                for x in j[1:]: print("CX|" + "|".join(map(str, x)))
+                break
+            except Exception as e:
+                print("X|" + pre + "|" + str(e)[:90])
+                if "429" in str(e): print("STOP"); return
+                time.sleep(20)
+        time.sleep(6)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
