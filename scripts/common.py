@@ -12,7 +12,7 @@ FIXTURES = os.environ.get("CC_FIXTURES")
 
 
 def local_events():
-    """Local junior days (raw/manual_events.csv, local = Y): they count in titles, finishes, rounds and the head-to-head, never against the field, in ratings, the model or travel."""
+    """Local junior days (raw/manual_events.csv, local = Y): they count in titles, finishes, rounds and the head-to-head, never in strokes against the field, ratings, the model or travel."""
     import csv
     p = os.path.join(RAW, "manual_events.csv")
     if not os.path.exists(p): return set()

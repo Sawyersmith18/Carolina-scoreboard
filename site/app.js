@@ -575,7 +575,7 @@ function renderResults() {
     const lvl = e.lvl === 'Hole-by-hole' ? 'hole' : e.lvl === 'Round scores' || e.lvl === 'Match results' ? '' : 'miss';
     return `<tr data-id="${esc(e.id)}"><td>${esc(fD(pD(e.d)))}${e.dp === 'year' ? '<div class="sub" style="color:var(--muted);font-size:12px">date approx.</div>' : ''}</td>` +
       `<td class="ev"><div>${esc(e.ev)}</div>${sub ? `<div class="sub">${esc(sub)}</div>` : ''}</td>` +
-      `<td><span class="dot" style="background:${col(e.era)}"></span>${esc(e.era)}${e.tt || e.lj ? `<div class="sub" style="color:var(--muted);font-size:13px"${e.lj ? ' title="Counts in titles, finishes and rounds; not against the field, in the predictor or in travel"' : ''}>${esc(e.tt || 'Local event')}</div>` : ''}</td>` +
+      `<td><span class="dot" style="background:${col(e.era)}"></span>${esc(e.era)}${e.tt || e.lj ? `<div class="sub" style="color:var(--muted);font-size:13px"${e.lj ? ' title="Counts in titles, finishes and rounds; not in strokes against the field, the predictor or travel"' : ''}>${esc(e.tt || 'Local event')}</div>` : ''}</td>` +
       `<td class="n"><b class="${e.win ? 'u' : ''}">${esc(e.pos || '')}</b>${e.mr ? `<div class="sub" style="color:var(--muted);font-size:13px">W-L-H ${esc(e.mr)}</div>` : ''}</td>` +
       `<td>${e.mc === 'N' ? 'MC' : e.mc === 'Y' ? '✓' : ''}</td><td>${esc(e.r.join('-'))}</td><td class="n">${e.tot ?? ''}</td>` +
       `<td class="n"><span class="${uCls(e.tp)}">${tp(e.tp)}</span></td><td><span class="pill ${lvl}">${esc(e.lvl)}</span></td>` +
@@ -1119,7 +1119,7 @@ const sentence = (s) => esc(s);
 function drawField() {
   const fig = $('#fig-field');
   // missed cuts count too: placed by where she stood after 36 holes
-  const ev = cur.ev.map((e) => (!e.pn && e.a36 ? { ...e, pn: e.a36.pos_num, field: e.a36.players, cut36: true } : e)).filter((e) => !e.lj && e.pn && e.field && e.field > 1 && e.pn <= e.field);
+  const ev = cur.ev.map((e) => (!e.pn && e.a36 ? { ...e, pn: e.a36.pos_num, field: e.a36.players, cut36: true } : e)).filter((e) => e.pn && e.field && e.field > 1 && e.pn <= e.field);
   if (!ev.length) { emptyFig(fig, 'No events with a field size in this filter.'); $('#field-sum').innerHTML = ''; return; }
   const W = fig.clientWidth || 900, H = fig.clientHeight || 340, m = { l: 46, r: 14, t: 14, b: 30 };
   const pct = (e) => (100 * (e.field - e.pn)) / (e.field - 1);
@@ -1133,7 +1133,7 @@ function drawField() {
   fig.innerHTML = svg + '</svg>';
   fig.querySelectorAll('circle[data-id]').forEach((c) => c.addEventListener('click', () => focusEvent(byId.get(c.dataset.id))));
   const by = d3.rollups(ev, (v) => ({ n: v.length, med: d3.median(v, pct), big: v.filter((e) => e.field >= 100).length }), (e) => e.era);
-  const noField = cur.ev.filter((e) => !e.lj && e.pn && !e.field).length;
+  const noField = cur.ev.filter((e) => e.pn && !e.field).length;
   const nCut = ev.filter((e) => e.cut36).length;
   $('#field-sum').innerHTML = (nCut ? `<p class="hint" style="grid-column:1/-1">Open circles are missed cuts, placed by where she stood after 36 holes (${nCut} in this filter).</p>` : '') + (noField ? `<p class="hint" style="grid-column:1/-1">${noField} events with a finish but no field size are left out.</p>` : '') + by.sort((a, b) => activeEras.indexOf(a[0]) - activeEras.indexOf(b[0])).map(([k, v]) => `<div><span class="k"><i class="dot" style="background:${col(k)}"></i>${esc(k)}</span><b>${Math.round(v.med)}%</b><span class="s">median share beaten · ${v.n} events</span></div>`).join('');
 }
@@ -2407,7 +2407,7 @@ Object.assign(ES, {"Season planner": "Planificador", "Sketch possible 2027 calen
 Object.assign(ES, {"she averaged 0.75 fewer strokes than that player (better)": "ella hizo de media 0.75 golpes menos que esa jugadora (mejor)", "that player averaged 0.75 fewer (worse for her)": "esa jugadora hizo de media 0.75 menos (peor para ella)"});
 Object.assign(ES, {"Milestone watch": "Próximos hitos", "Her next career marks, how close she is and roughly how many starts away at her recent rate, plus her firsts on each tour.": "Sus próximas marcas de carrera, lo cerca que está y a cuántos torneos queda más o menos a su ritmo reciente, más sus primeras veces en cada circuito."});
 Object.assign(ES, {"Season in flight": "La temporada en vuelo", "Replay her travel one flight at a time: the latest season, any season before it, her whole career, or a plan from the Season planner.": "Repite sus viajes vuelo a vuelo: la última temporada, cualquiera anterior, toda su carrera o un plan del planificador."});
-ES_RX.push([/^Local event$/, 'Torneo local'], [/^Counts in titles, finishes and rounds; not against the field, in the predictor or in travel$/, 'Cuenta en títulos, puestos y vueltas; no frente al field, ni en el predictor ni en los viajes'], [/^(\d+) flights$/, '$1 vuelos'], [/^about (\d+) hours in the air · (\d+) drives$/, 'unas $1 horas de vuelo · $2 en coche'], [/^(\d+) flights · about (\d+) hours in the air$/, '$1 vuelos · unas $2 horas de vuelo']);
+ES_RX.push([/^Local event$/, 'Torneo local'], [/^Counts in titles, finishes and rounds; not in strokes against the field, the predictor or travel$/, 'Cuenta en títulos, puestos y vueltas; no en golpes frente al field, ni en el predictor ni en los viajes'], [/^(\d+) flights$/, '$1 vuelos'], [/^about (\d+) hours in the air · (\d+) drives$/, 'unas $1 horas de vuelo · $2 en coche'], [/^(\d+) flights · about (\d+) hours in the air$/, '$1 vuelos · unas $2 horas de vuelo']);
 Object.assign(ES, {"Flights": "Vuelos", "Under 310 mi": "Menos de 310 mi", "310–1,860 mi": "310–1.860 mi", "1,860–4,350 mi": "1.860–4.350 mi", "Over 4,350 mi": "Más de 4.350 mi", "Miles": "Millas", "Distance units": "Unidades de distancia"});
 function trNode(n) {
   if (n.parentNode && /^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName)) return;   // the page's own code and data are never translated
@@ -3595,7 +3595,7 @@ function renderArchitects() {
   const evI = cur.ev.filter((e) => A[e.course]);   // every event at a looked-up course: individual, school, national team and pairs (four-ball) finishes all count
   const evF = evI.filter((e) => e.pn != null);
   const allBy = d3.group(evI.flatMap((e) => (A[e.course].all || [A[e.course].a]).map((who) => ({ e, who }))), (x) => x.who);
-  const beat = (e) => (!e.lj && e.field > 1 ? Math.max(0, (e.field - e.pn) / (e.field - 1)) : null);
+  const beat = (e) => (e.field > 1 ? Math.max(0, (e.field - e.pn) / (e.field - 1)) : null);
   const hs = buildHoles().filter((h) => ids.has(h.id) && h.e && A[h.e.course]);
   const hBy = d3.group(hs.flatMap((h) => (A[h.e.course].all || [A[h.e.course].a]).map((who) => ({ h, who }))), (x) => x.who);
   const g = d3.rollups(per, (v) => { const f = v.filter((x) => x.sg != null), adj = f.map((x) => x.sg - (eraMean[x.e.era] ?? 0)), sd = (a) => (a.length >= 2 ? d3.deviation(a) / Math.sqrt(a.length) : null);

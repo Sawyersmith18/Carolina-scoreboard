@@ -99,7 +99,7 @@ for e in rows("events.csv"):
         "note": e["note"], "src": e["source"], "url": e["source_url"], "mr": e.get("match_record", ""),
         "ll": [num(e["lat"]), num(e["lon"])] if e.get("lat") else None,
     })
-    if e.get("local") == "Y": events[-1]["lj"] = 1   # local junior day: counts in titles, finishes and rounds, not against the field, in the model or in travel
+    if e.get("local") == "Y": events[-1]["lj"] = 1   # local junior day: counts in titles, finishes and rounds, not in strokes against the field, the model or travel
     a36 = (FIELD_SIZES.get(e["event_id"]) or {}).get("after36")
     if a36: events[-1]["a36"] = a36
 
