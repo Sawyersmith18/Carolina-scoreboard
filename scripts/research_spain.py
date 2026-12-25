@@ -306,4 +306,36 @@ def lists2():
         try: h = get("https://fedgolfmadrid.com" + u, tries=1)
         except Exception as e: print(u, "ERR", e); continue
         ids = [int(i) for i in re.findall(r'href="/noticia/[^"]+/(\d+)"', h)]; print(u, len(h), "ids", ids[:3], ids[-3:], "pages", re.findall(r'/noticia/lista/(\d+)"', h)[-3:]); print("   ", body(h)[:260].replace("\n", " / ") if "/x/" in u else ""); time.sleep(1)
+def older(a="970", b="1743"):
+    B = "https://fedgolfmadrid.com"; A = {}
+    for n in range(int(a), int(b) + 1):
+        try: h = get(f"{B}/noticia/lista/{n}")
+        except Exception as e: print("list", n, str(e)[:60]); continue
+        for m in re.finditer(r'href="/noticia/([^"/]+)/(\d+)"', h):
+            if 900 < int(m.group(2)) < 6760: A[int(m.group(2))] = m.group(1)
+        if n % 100 == 0: print("list", n, len(A)); save("older_ids", A)
+        time.sleep(0.8)
+    save("older_ids", A)
+    rx = re.compile(r"chacarra|juven|infantil|alevin|benjamin|cadete|sub-?1|puntuable|navidad|ganadores|circuito|interclub|pitch|menores|escuela|liga|cantera|jovenes|ninos|promesas|espana-reale|homenaje|gala|ranking|trofeo", re.I)
+    T = sorted(i for i, s in A.items() if rx.search(s)); print("articles", len(A), "to read", len(T), min(A), max(A)); out = []; tl = []
+    for k, i in enumerate(T):
+        try: h = get(f"{B}/noticia/x/{i}")
+        except Exception: continue
+        t = main_part(body(h)); L = [html.unescape(x) for x in re.findall(r'href="([^"]+)"', h)]; F = sorted({x for x in L if re.search(r"/upload/", x) and not re.search(r"\.(css|js|png|jpe?g|gif|svg|ico|webp)(\?|$)", x, re.I)}); P = []
+        if re.search(r"chacarra", t, re.I) or F:
+            for f in F[:10]:
+                try: b2 = get(f if f.startswith("http") else B + "/" + f.lstrip("/"), raw=True); x = ptext(b2) if b2[:4] == b"%PDF" else ""
+                except Exception: x = ""
+                for l in x.split("\n"):
+                    if re.search(r"chacarra[^\n]*carolina|carolina[^\n]*chacarra", l, re.I): P.append([f[-80:], " ".join(x.split())[:200], re.sub(r"\s{3,}", "  ", l.strip())[:300]])
+                time.sleep(0.5)
+        if re.search(r"carolina[^\n]{0,40}chacarra|chacarra[^\n]{0,20}carolina|carolina l[oó]pez", t, re.I) or P:
+            W = [l for l in t.split("\n") if l.strip()]; k0 = W.index("Noticias") if "Noticias" in W else 0; s = set(); print("\n#", i, "-".join(W[k0 + 1:k0 + 4]), "|", W[k0 + 4][:230] if len(W) > k0 + 4 else "")
+            for l in W:
+                m = re.search(r"carolina", l, re.I)
+                if m and l not in s and l != W[k0 + 4]: s.add(l); print("   >", l[max(0, m.start() - 420):m.start() + 420])
+            print("   .", " / ".join(W[k0 + 5:k0 + 8])[:500])
+            for q in P: print("   *", q)
+        time.sleep(0.8)
+    print("DONE")
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
