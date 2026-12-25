@@ -1,6 +1,6 @@
 """Opens a built page in Spanish, then back in English. Usage: python3 tests/spanish_check.py [dist/index.html]
 Fails if the page does not open in Spanish, if ordinary English words are left in Spanish mode,
-if any Spanish is left after switching to English, or if the choice is not remembered. Needs playwright."""
+if any Spanish is left after switching to English (compared with a page opened in English), or if the choice is not remembered. Needs playwright."""
 import asyncio, re, sys, pathlib
 from playwright.async_api import async_playwright
 PAGE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else "dist/index.html").resolve().as_uri()
@@ -34,7 +34,21 @@ async def run():
         assert await pg.evaluate("document.documentElement.lang") == "es", "should open in Spanish"
         es = await texts(); await pg.click("#lang-en"); await pg.wait_for_timeout(1500); en = await texts()
         left = sorted(s for s in es & en if EN.search(s.replace("Race to the CME", ""))); stuck = sorted(s for s in en & es if ES.search(s))
-        await pg.reload(); await pg.wait_for_timeout(2000)
+        await pg.reload(); await pg.wait_for_timeout(3000)
+        # on every tab, switch language and look straight away: changing tabs redraws the jump bar and would hide a mistake
+        stuck = set(stuck)
+        for v in await pg.evaluate("[...document.querySelectorAll('.viewtabs [data-view]')].map(b => b.dataset.view)"):
+            await pg.evaluate("localStorage.setItem('cc-language', 'en')"); await pg.goto("about:blank"); await pg.goto(PAGE + "#" + v); await pg.wait_for_timeout(2500)
+            await pg.evaluate("v => document.querySelector(`.viewtabs [data-view=\"${v}\"]`).click()", v); await pg.wait_for_timeout(1200); fresh = set(await pg.evaluate(TEXT))
+            await pg.evaluate("localStorage.setItem('cc-language', 'es')"); await pg.goto("about:blank"); await pg.goto(PAGE + "#" + v); await pg.wait_for_timeout(2500)
+            await pg.evaluate("v => document.querySelector(`.viewtabs [data-view=\"${v}\"]`).click()", v); await pg.wait_for_timeout(1200); sp = set(await pg.evaluate(TEXT))
+            for turn in ("first", "second"):
+                await pg.click("#lang-en"); await pg.wait_for_timeout(1500); now = set(await pg.evaluate(TEXT))
+                stuck |= {f"[{v}, {turn} switch] {s}" for s in now - fresh if s in sp and re.search(r"[A-Za-zÀ-ÿ]{3}", s)}
+                await pg.click("#lang-es"); await pg.wait_for_timeout(1500); back = set(await pg.evaluate(TEXT))
+                left += [f"[{v}, {turn} switch] {s}" for s in back & fresh if s not in sp and EN.search(s)]
+            await pg.click("#lang-en"); await pg.wait_for_timeout(300)
+        stuck = sorted(stuck)
         assert await pg.evaluate("document.documentElement.lang") == "en", "should remember English"
         await b.close()
     print(len(es), "pieces of text; still English in Spanish mode:", len(left), "; still Spanish in English mode:", len(stuck))

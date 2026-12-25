@@ -2489,7 +2489,9 @@ function setLang(l, first = false) {   // first: the page was just drawn, no nee
   else { render(); tqChips(); }
 }
 function initLang() {
-  $('#lang-en').addEventListener('click', () => setLang('en')); $('#lang-es').addEventListener('click', () => setLang('es'));
+  // some widgets (replay.js) rewrite their own headings just after the click, so the jump bar is redrawn after them
+  const pick = (l) => { setLang(l); setTimeout(() => setTimeout(renderJump, 0), 0); };
+  $('#lang-en').addEventListener('click', () => pick('en')); $('#lang-es').addEventListener('click', () => pick('es'));
   if (LANG === 'es') setLang('es', true);
 }
 
@@ -2625,7 +2627,11 @@ function showTab(t, keepScroll) {
 
 /* ---------- jump bar: the widgets in the current view, plus a finder for every widget ---------- */
 const VIEW_LABEL = { practice:'Practice & Fun Golf', overview: 'Overview', results: 'Results', stats: 'Stats', field: 'Vs the field', predict: 'Predictor', cards: 'Scorecards', plan: 'Season planner', about: 'Settings' };
-function secTitle(id) { const h = document.querySelector(`#${id} > h2`); return h ? h.textContent.trim() : id; }
+function secTitle(id) {   // always the English heading: the page may already be showing its translation
+  const h = document.querySelector(`#${id} > h2`); if (!h) return id;
+  const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT); let t = '', n; while ((n = w.nextNode())) t += orig.has(n) ? orig.get(n) : n.nodeValue;
+  return t.trim();
+}
 function renderJump() {
   const box = $('#jump'); if (!box) return;
   const ids = VIEWS[curView] || [];
