@@ -17,7 +17,7 @@ Run: python3 scripts/ratings.py   (after fetch_strength.py and field_stats.py)
 import csv, glob, gzip, json, math, os, re, statistics as st, unicodedata
 from collections import defaultdict
 from datetime import date, timedelta
-from common import ROOT, RAW, load_json, log, data_date, field_files
+from common import ROOT, RAW, HER_NAME, load_json, log, data_date, data_rows, field_files, shared_raw
 
 HALF_LIFE = 2.0      # years
 K = 6.0              # prior weight, in rounds
@@ -31,9 +31,14 @@ def toks(n):
     return re.sub(r"[^a-z ]+", " ", n).split()
 
 
+HER_KEY = None if "chacarra" in toks(HER_NAME) else (toks(HER_NAME)[0], toks(HER_NAME)[-1])   # another player's dashboard: first and last name
+
+
 def key(n):
     t = toks(n)
-    if any(x == "chacarra" for x in t) and "carolina" in t: return "HER"
+    if HER_KEY is None:
+        if any(x == "chacarra" for x in t) and "carolina" in t: return "HER"
+    elif len(t) >= 2 and (t[0], t[-1]) == HER_KEY: return "HER"
     return f"{t[0]} {t[-1]}" if len(t) >= 2 else ""
 
 
@@ -52,7 +57,7 @@ def monday(d):
 
 def load_week(d):
     for back in range(0, 15):
-        p = os.path.join(RAW, "rolex_weeks", f"{(monday(d) - timedelta(days=7 * back)).isoformat()}.json.gz")
+        p = os.path.join(shared_raw("rolex_weeks"), f"{(monday(d) - timedelta(days=7 * back)).isoformat()}.json.gz")
         if os.path.exists(p):
             with gzip.open(p, "rt", encoding="utf-8") as g: return json.load(g)
     return None
@@ -71,10 +76,7 @@ class Rolex:
 
 
 def events_meta():
-    ev = {}
-    for r in csv.DictReader(open(os.path.join(ROOT, "data", "events.csv"), encoding="utf-8")):
-        ev[r["event_id"]] = r
-    return ev
+    return {r["event_id"]: r for r in data_rows("events.csv")}
 
 
 def cme_tables():
@@ -82,7 +84,7 @@ def cme_tables():
     reg, maj = defaultdict(list), defaultdict(list)
     before = {}      # tournament id -> {key: (rank, points)} going into it
     current = {}
-    for f in sorted(glob.glob(os.path.join(RAW, "cme", "*.json"))):
+    for f in sorted(glob.glob(os.path.join(shared_raw("cme"), "*.json"))):
         js = json.load(open(f, encoding="utf-8"))
         tot = defaultdict(float)
         for t in js.get("tournaments", []):
@@ -131,7 +133,7 @@ def main():
                     obs.append((k, eid, rn, s, w)); ev_players[eid].add(k)
     if not obs:
         log("ratings: no stored fields"); return
-    names["HER"] = "Carolina López-Chacarra"
+    names["HER"] = HER_NAME
 
     # priors from the Rolex Ranking at the time of each player's latest event
     weeks = {}
@@ -205,7 +207,7 @@ def main():
             top.append((a[k], k, g[0] if g else None))
         top.sort()
         cb = cme_before.get(tid_of.get(eid, ""), {})
-        her_g = wk.get("Carolina Lopez-Chacarra") if wk else None
+        her_g = wk.get(HER_NAME) if wk else None
         m = meta.get(eid, {})
         events[eid] = {"str": round(st.fmean(rs), 2), "top20": round(st.fmean(rs[:20]), 2), "n": len(rs),
                        "rolex_top100": sum(1 for x in rk if x <= 100), "rolex_top50": sum(1 for x in rk if x <= 50),
@@ -265,7 +267,7 @@ def main():
         upcoming.append({k: ev.get(k) for k in ("name", "start", "end", "tour", "field_src")} | {"field": rows})
 
     out = {"built": today.isoformat(), "half_life": HALF_LIFE, "k": K, "sd_round": round(sd, 3), "sd_pro": round(sd_pro, 3),
-           "her": {"r": round(a["HER"], 2), "r_pro": round(her_pro, 2), "n_pro": len(hp), "r_lpga": her_tour("LPGA")[0], "n_lpga": her_tour("LPGA")[1], "r_let": her_tour("LET")[0], "n_let": her_tour("LET")[1], "n": n_by.get("HER", 0), "rolex_now": (rolex_now.get("Carolina Lopez-Chacarra") or [None])[0],
+           "her": {"r": round(a["HER"], 2), "r_pro": round(her_pro, 2), "n_pro": len(hp), "r_lpga": her_tour("LPGA")[0], "n_lpga": her_tour("LPGA")[1], "r_let": her_tour("LET")[0], "n_let": her_tour("LET")[1], "n": n_by.get("HER", 0), "rolex_now": (rolex_now.get(HER_NAME) or [None])[0],
                    "cme_now": (cme_now.get("HER") or [None])[0]},
            "prior": {"a": round(pa, 3), "b": round(pb, 3), "unranked": round(unr, 3)},
            "players": len(a), "rounds": len(obs), "rolex_weeks": sum(1 for w in weeks.values() if w.week),

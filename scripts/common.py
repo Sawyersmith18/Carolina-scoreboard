@@ -4,6 +4,24 @@ from datetime import date, datetime, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.environ.get("CC_RAW") or os.path.join(ROOT, "raw")
+# Another player's dashboard (Caroline's) can borrow this repository's stored fields, so the players both have met tie her
+# events to the LPGA scale. CC_SHARED names the folder that holds a copy of this repository's raw/ and data/.
+SHARED = os.environ.get("CC_SHARED") or ""
+
+
+def shared_raw(name):
+    """raw/<name>, or the shared copy when this player has none of her own."""
+    own = os.path.join(RAW, name)
+    return own if os.path.exists(own) or not SHARED else os.path.join(SHARED, "raw", name)
+
+
+def player_config():
+    p = os.path.join(ROOT, "player.json")
+    if not os.path.exists(p): return {}
+    with open(p, encoding="utf-8") as f: return json.load(f)
+
+
+HER_NAME = player_config().get("name") or "Carolina López-Chacarra"
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36"
 
 # When CC_FIXTURES points at a folder, get_json() reads <folder>/<safe url>.json instead of the network.
@@ -29,11 +47,44 @@ def junior_fields():
         return {"wagr-38591"} | {r["event_id"] for r in csv.DictReader(f) if r.get("local") == "Y" or (r.get("category") == "Junior" and r.get("tour", "").startswith(("Madrid Golf Federation", "Royal Spanish Golf Federation", "Valencian Golf Federation")))}
 
 
+SCHOOL = ("Junior", "Junior high", "High school")
+
+
+def data_rows(name):
+    """data/<name> as dicts, followed by the shared repository's rows for events this player doesn't have."""
+    import csv
+    out, own = [], set()
+    for root in [ROOT] + ([SHARED] if SHARED else []):
+        p = os.path.join(root, "data", name)
+        if not os.path.exists(p): continue
+        with open(p, newline="", encoding="utf-8") as f: rows = list(csv.DictReader(f))
+        out += [r for r in rows if r["event_id"] not in own]
+        own |= {r["event_id"] for r in rows}
+    return out
+
+
 def field_files(model=False):
     """Stored fields that count: every raw/field file except local junior days (model=True: except all junior_fields())."""
     import glob
     skip = junior_fields() if model else local_events()
-    return [f for f in sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz"))) if os.path.basename(f)[:-8] not in skip]
+    if not (model and SHARED):
+        return [f for f in sorted(glob.glob(os.path.join(RAW, "field", "*.json.gz"))) if os.path.basename(f)[:-8] not in skip]
+    # the joint fit: her fields plus the shared ones, each event once (an event both played can carry two ids), no school or junior golf
+    import csv
+    meta = {r["event_id"]: r for r in data_rows("events.csv")}
+    with open(os.path.join(SHARED, "raw", "manual_events.csv"), encoding="utf-8") as f:
+        skip |= {r["event_id"] for r in csv.DictReader(f) if r.get("local") == "Y"}
+    out, seen = [], []
+    for folder in (RAW, os.path.join(SHARED, "raw")):
+        for f in sorted(glob.glob(os.path.join(folder, "field", "*.json.gz"))):
+            eid = os.path.basename(f)[:-8]; m = meta.get(eid)
+            if eid in skip or not m or m["category"] in SCHOOL: continue
+            with gzip.open(f, "rt", encoding="utf-8") as g: js = json.load(g)
+            who = {(re.sub(r"[^a-z]", "", (p.get("name") or "").lower().split(" ")[-1]), (p["rounds"].get("1") or {}).get("score")) for p in js["players"]}
+            d = date.fromisoformat(m["date"])
+            if any(e == eid or (abs((d - d2).days) <= 3 and len(who & w2) >= 0.5 * min(len(who), len(w2))) for e, d2, w2 in seen): continue
+            seen.append((eid, d, who)); out.append(f)
+    return out
 
 
 def fixture_name(url):

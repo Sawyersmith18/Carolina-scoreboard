@@ -193,6 +193,20 @@ let_schedule = raw_json("schedule_let_2027.json", {})
 if let_schedule:
     # The planner also allows weeks and locations that cannot support a course prediction.
     let_schedule["events"] = [e for e in let_schedule["events"] if not e.get("week_only") and e.get("course") != "TBC"]
+# player.json "site": {"predictor": "course"} = this page gets the Course predictor and nothing else that runs on the ratings.
+# Its schedules come from the shared repository (CC_SHARED) and stay out of D.schedule, which would switch other widgets on.
+PREDICTOR_ONLY = CFG.get("site", {}).get("predictor") == "course"
+def shared_json(name):
+    p_ = os.path.join(os.environ.get("CC_SHARED") or ROOT, "raw", name)
+    return json.load(open(p_, encoding="utf-8")) if os.path.exists(p_) else {}
+def predictor_data():
+    """The predictor's own data, trimmed to the LPGA and LET fields its cut chances use."""
+    sk, rt = data_json("skill.json", None), data_json("ratings.json", None)
+    if sk: sk = {**sk, "compare": {}, "partners": None, "her": {**sk["her"], "series": []}}
+    if rt: rt = {**rt, "events": {k: v for k, v in rt["events"].items() if v["tour"] in ("LPGA", "LET")}, "upcoming": []}
+    sl = shared_json("schedule_let_2027.json")
+    if sl: sl["events"] = [e for e in sl["events"] if not e.get("week_only") and e.get("course") != "TBC"]
+    return {"skill": sk, "ratings": rt, "predictor_only": True, "predict_schedule": {"schedule": shared_json("schedule_2027.json"), "schedule_let": sl, "schedule_epson": shared_json("schedule_epson.json")}}
 payload = {"leaderboards": __import__("leaderboards").build(ROOT, events, CFG) if CFG.get("site", {}).get("leaderboards", True) else {}, "field": {"comparison": data_json("field_comparison.json", None), "rounds": field_rounds, "holes": field_holes, "h2h": h2h, "bounce": data_json("field_summary.json", {}).get("bounce", {}),
                      "status": raw_json("field_status.json", {})},
            "schedule": raw_json("schedule_2027.json", {}), "schedule_epson": raw_json("schedule_epson.json", None), "planner": json.load(open(os.path.join(ROOT, "scripts", "planner_2027.json"), encoding="utf-8")) if os.path.exists(os.path.join(ROOT, "scripts", "planner_2027.json")) else None, "player_name": CFG.get("name") or "Carolina López-Chacarra", "home_bases": CFG.get("home_bases") or raw_json("home_bases.json", {}).get("bases", []), "routes": __import__("flight_routes").load(ROOT, print), "olympics": raw_json("olympics.json", {}), "rolex_points": raw_json("rolex_points.json", {}), "rivalry": raw_json("rivalry.json", {"rounds": []}), "let_oom": raw_json("let_oom_2026.json", {}), "schedule_let": let_schedule,
@@ -200,6 +214,7 @@ payload = {"leaderboards": __import__("leaderboards").build(ROOT, events, CFG) i
            "upcoming_checked": up.get("checked", {}), "standings": raw_json("standings.json", {}),
            "weather": raw_json("weather.json", {}), "notes": raw_json("notes.json", {}),
            "grass": __import__("grass").for_events(rows("events.csv")), "architects": __import__("architects").for_page(ROOT, rows("events.csv")), "maps": __import__("hole_maps").for_page(ROOT, rows("events.csv"), rows("holes.csv"), rows("rounds.csv"))}
+if PREDICTOR_ONLY: payload.update(predictor_data())
 # the planner's "Will she get in?" badges: her status on each tour against how deep 2026 fields went
 try:
     payload["entry"] = __import__("entry_odds").compute(ROOT, payload.get("planner"))
