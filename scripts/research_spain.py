@@ -475,13 +475,13 @@ def last():
         except Exception as e: print("OC|" + tag + "|ERR " + str(e)[:80]); continue
         open("/tmp/x.pdf", "wb").write(b); print("OC|" + tag, len(b), b[:4])
         x = ptext(b)
-        if len(x.strip()) > 300: [print("T|" + l[:200]) for l in x.split("\n") if l.strip()]; continue
+        if len(x.strip()) > 300 and tag != "9449": [print("T|" + l[:200]) for l in x.split("\n") if l.strip()]; continue
         subprocess.run("rm -f /tmp/pg*; pdftoppm -r 220 -gray -png /tmp/x.pdf /tmp/pg", shell=True)
         import glob
         for f in sorted(glob.glob("/tmp/pg*.png")):
             print("PAGE", f[-6:-4]); o = subprocess.run(["tesseract", f, "-", "-l", "spa", "--psm", "6"], capture_output=True, text=True).stdout
             [print("T|" + l[:200]) for l in o.split("\n") if l.strip()]
-    for h, path in (("http://rfegolf.livegolfscoring.es", "/torneos/clasificacion/20"), ("http://cyl.livegolfscoring.es", "/torneos/clasificacion/1"), ("http://clm.livegolfscoring.es", "/torneos/strokeplay/1"), ("http://live.fedgolfmadrid.com", "/torneos/clasificacion/17"), ("https://www.livescoring.es", "/torneos.html"), ("http://www.prestongolfclub.com", "/news_sections/latest_news/england_v_spain"), ("http://www.senoriodeillescasgolf.com", "/blog/?p=3379")):
+    for h, path in () and (("http://rfegolf.livegolfscoring.es", "/torneos/clasificacion/20"), ("http://cyl.livegolfscoring.es", "/torneos/clasificacion/1"), ("http://clm.livegolfscoring.es", "/torneos/strokeplay/1"), ("http://live.fedgolfmadrid.com", "/torneos/clasificacion/17"), ("https://www.livescoring.es", "/torneos.html"), ("http://www.prestongolfclub.com", "/news_sections/latest_news/england_v_spain"), ("http://www.senoriodeillescasgolf.com", "/blog/?p=3379")):
         try: r = get(h + "/robots.txt", tries=1)[:300].replace("\n", " / ")
         except Exception as e: r = "ERR " + str(e)[:60]
         print("LV|" + h + "|robots|" + r); time.sleep(1)
