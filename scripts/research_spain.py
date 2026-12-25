@@ -447,22 +447,17 @@ def arch(fn="dead.tsv"):
             except Exception as e: print("X get", str(e)[:80])
             time.sleep(4)
 def clubs():
-    B = "https://fedgolfmadrid.com"; h = ""
-    for u in ("/clubes", "/campos", "/federacion/clubes", "/clubes-y-campos", "/noticia/lista"):
-        try: h = get(B + u, tries=1)
-        except Exception as e: print("CL", u, str(e)[:50]); continue
-        L = sorted({html.unescape(x) for x in re.findall(r'href="([^"]*club[^"]*|[^"]*campo[^"]*)"', h, re.I)}); print("CL", u, len(h), L[:70]); time.sleep(1)
-    seen = set(); todo = ["/clubes"]
-    for u in todo:
-        try: x = get(B + u if u.startswith("/") else u, tries=1)
-        except Exception: continue
-        for y in re.findall(r'href="([^"]*/club(?:es)?/[^"#]+)"', x):
-            if y not in seen: seen.add(y)
-    print("clubs", len(seen))
-    for y in sorted(seen)[:90]:
-        try: x = body(get(y if y.startswith("http") else B + y, tries=1), "Clubes")
-        except Exception as e: print("ERR", y, e); continue
-        print("\nCLUB|" + y); print(x[:1500].replace("\n", " / ")); time.sleep(1)
+    B = "https://fedgolfmadrid.com"; x = get(B + "/club/lista", tries=1)
+    L = list(dict.fromkeys(re.findall(r'href="([^"]*club/[^"#]+)"', x))); print("clubs", len(L), L[:5])
+    for y in L:
+        if "lista" in y: continue
+        try: h = get(y if y.startswith("http") else B + "/" + y.lstrip("/"), tries=1)
+        except Exception as e:
+            print("ERR", y, str(e)[:60])
+            if "429" in str(e): print("STOP"); return
+            continue
+        z = html.unescape(re.sub(r"<[^>]+>", " / ", re.sub(r"(?is)<(script|style).*?</\1>", " ", h))); z = re.sub(r"(\s*/\s*)+", " / ", z); k = z.find("Mapa")
+        print("CLUB|" + y + "|" + re.sub(r"\s+", " ", z[k:k + 200000])[-6000:][:2600]); time.sleep(1.3)
 def geo(names):
     """Nominatim, one request a second, with a named client: map point for each course."""
     for q in names.split(","):
