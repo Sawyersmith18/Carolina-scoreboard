@@ -333,9 +333,9 @@ wagr-38591,1,2017-07-05,,,,74,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playe
 wagr-38591,2,2017-07-06,,,,69,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 wagr-38591,3,2017-07-07,,,,70,,,,,,,,,,,,,,,,,,N,WAGR,https://www.wagr.com/playerprofile/carolina-lopez-chacarra-coto-27688
 clippd-231053,1,2023-10-30,East Lake GC,,72,73,1,37,36,0,2,14,1,1,,,,,,,,,,Y,Clippd Scoreboard,https://scoreboard.clippd.com/players/24688
-man-2015-esp-alevin,1,2015-06-24,Escorpión Golf,,,77,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6027
-man-2015-esp-alevin,2,2015-06-25,Escorpión Golf,,,78,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6027
-man-2015-esp-alevin,3,2015-06-26,Escorpión Golf,,,74,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6027
+man-2015-esp-alevin,1,2015-06-24,Escorpión Golf,,72,77,5,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6027
+man-2015-esp-alevin,2,2015-06-25,Escorpión Golf,,72,78,6,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6027
+man-2015-esp-alevin,3,2015-06-26,Escorpión Golf,,72,74,2,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6027
 man-2016-mad-sub14,1,2016-04-09,Golf Jardín de Aranjuez,,72,71,-1,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6996
 man-2016-mad-sub14,2,2016-04-10,Golf Jardín de Aranjuez,,72,86,14,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6996
 man-2016-esp-infantil,1,2016-06-27,La Manga Club,,73,73,0,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7425
@@ -362,7 +362,9 @@ mad-2013-navidad,2,2013-12-27,Real Club La Moraleja (Course 2),,,101,,,,,,,,,,,,
 man-2014-zonal-1,1,2014-03-08,Golf Valdeluz,,,89,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4146
 man-2014-zonal-1,2,2014-03-09,Golf Valdeluz,,,96,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4146
 mad-2014-somosaguas,1,2014-05-10,Club de Golf Somosaguas,,,80,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4415
-man-2014-esp-alevin,1,2014-06-25,La Manga Club,,,86,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4661
+man-2014-esp-alevin,1,2014-06-25,La Manga Club,,71,86,15,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4661
+man-2014-esp-alevin,2,2014-06-26,La Manga Club,,71,82,11,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4661
+man-2014-esp-alevin,3,2014-06-27,La Manga Club,,71,80,9,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4661
 mad-2014-aranjuez,1,2014-09-13,Club de Golf Aranjuez,,,78,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4955
 mad-2014-aranjuez,2,2014-09-14,Club de Golf Aranjuez,,,74,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/4955
 mad-2014-navidad,1,2014-12-29,Real Club La Moraleja (Course 2),,,88,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/5301
@@ -376,6 +378,8 @@ man-2015-zonal-1,2,2015-05-17,Golf Señorío de Illescas,,,73,,,,,,,,,,,,,,,,,,N
 mad-2015-race,1,2015-09-01,Real Automóvil Club de España (RACE),,,80,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6283
 mad-2015-navidad,1,2015-12-28,Real Club La Moraleja (Course 2),,,79,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6695
 mad-2015-navidad,2,2015-12-29,Real Club La Moraleja (Course 2),,,74,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6695
+man-2016-puntuable-nacional,1,2016-02-20,El Valle Golf,,71,71,0,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6814
+man-2016-puntuable-nacional,2,2016-02-21,El Valle Golf,,71,77,6,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6814
 mad-2016-barberan,1,2016-03-05,Barberán y Collar / Club de Golf Somosaguas,,,81,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6870
 mad-2016-barberan,2,2016-03-06,Barberán y Collar / Club de Golf Somosaguas,,,79,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/6870
 man-2016-esp-sub16,1,2016-04-29,Castillo de Gorraiz Golf,,,83,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8410
@@ -386,7 +390,8 @@ man-2016-zonal-1,1,2016-05-14,Club de Campo Villa de Madrid,,,80,,,,,,,,,,,,,,,,
 man-2016-zonal-1,2,2016-05-15,Club de Campo Villa de Madrid,,,75,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7172
 mad-2016-robledal,1,2016-05-16,El Robledal Golf,,,79,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7188
 mad-2016-somosaguas,1,2016-05-22,Club de Golf Somosaguas,,,77,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7212
-man-2016-interauto-sub18,1,2016-09-05,Club de Golf Sojuela,,,80,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7709
+man-2016-zonal-2,1,2016-05-28,Golf Campo de Layos,,,84,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7247
+man-2016-zonal-2,2,2016-05-29,Golf Campo de Layos,,,73,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7247
 mad-2016-nuevo-club,1,2016-09-24,Nuevo Club de Golf de Madrid,,,74,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7819
 man-2016-interauto-infantil,1,2016-10-13,León Club de Golf,,,75,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/7921
 mad-2016-olivar,1,2016-11-06,Golf Olivar de la Hinojosa,,,74,,,,,,,,,,,,,,,,,,N,Madrid Golf Federation report,https://fedgolfmadrid.com/noticia/x/8007

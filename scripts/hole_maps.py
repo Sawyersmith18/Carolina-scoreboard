@@ -68,7 +68,7 @@ def _golfpass(d):
     """GolfPass (GolfNow GPS) layouts as {name: (H, F, pars)}: each hole's centre line and green outline."""
     out = {}
     # golfpass.json, then later passes (golfpass_batch_*.json): a later file replaces a course it found again
-    files = [f for f in ['golfpass.json'] + sorted(f for f in os.listdir(d) if f.startswith('golfpass_batch_') and f.endswith('.json'))
+    files = [f for f in ['golfpass.json'] + sorted(f for f in os.listdir(d) if f.startswith(('golfpass_batch_', 'golfpass_spain')) and f.endswith('.json'))
              if os.path.exists(os.path.join(d, f))]
     for c in (c for f in files for c in json.load(open(os.path.join(d, f), encoding='utf-8'))):
         if c.get('status') != 'found': continue
@@ -82,7 +82,9 @@ def _golfpass(d):
             if len(h['path']) < 2: continue
             P = [Y(q) for q in h['path']]
             H[h['n']] = ' '.join(f'{x:.0f} {y:.0f}' for x, y in P)
-            if h.get('green') and len(h['green']) >= 4: F.append(['green', str(h['n']), ' '.join(f'{x:.0f} {y:.0f}' for x, y in map(Y, h['green']))])
+            g_ = [Y(q) for q in h.get('green') or []]
+            big = g_ and max(math.dist(q, r) for q in g_ for r in g_) > 120   # a broken outline, not a green
+            if len(g_) >= 4 and not big: F.append(['green', str(h['n']), ' '.join(f'{x:.0f} {y:.0f}' for x, y in g_)])
             T = P[0]; F.append(['tee', str(h['n']), ' '.join(f'{T[0] + dx:.0f} {T[1] + dy:.0f}' for dx, dy in [(-6, -4), (6, -4), (6, 4), (-6, 4)])])
         for n, k, la, lo in c.get('haz', []):   # GolfPass marks bunkers and water as points: draw each as a small patch
             X0, Y0 = Y((la, lo)); r = 9 if k == 'b' else 15

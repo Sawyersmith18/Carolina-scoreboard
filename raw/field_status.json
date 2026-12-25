@@ -1023,5 +1023,47 @@
   "players": 11,
   "cards": 0,
   "when": "2026-12-24"
+ },
+ "man-2013-esp-benjamin": {
+  "ok": true,
+  "source": "Spanish Golf Federation score sheet 1805 (Internet Archive)",
+  "players": 29,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2014-esp-alevin": {
+  "ok": true,
+  "source": "Spanish Golf Federation score sheet 2554 (Internet Archive)",
+  "players": 49,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2015-esp-alevin": {
+  "ok": true,
+  "source": "Spanish Golf Federation score sheet 3245 (Internet Archive)",
+  "players": 49,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2016-puntuable-nacional": {
+  "ok": true,
+  "source": "Spanish Golf Federation score sheet 3567, under-14 division (Internet Archive)",
+  "players": 33,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2016-zonal-2": {
+  "ok": true,
+  "source": "Spanish Golf Federation score sheet 3847 (Internet Archive)",
+  "players": 26,
+  "cards": 0,
+  "when": "2026-12-25"
+ },
+ "man-2017-esp-infantil": {
+  "ok": true,
+  "source": "Spanish Golf Federation score sheet 4595 (Internet Archive)",
+  "players": 49,
+  "cards": 0,
+  "when": "2026-12-25"
  }
 }

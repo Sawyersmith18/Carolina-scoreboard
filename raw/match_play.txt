@@ -95,6 +95,7 @@ X|wagr-259647|Round of 64|||F. O'Keefe|United States|19 holes|W|usga 2025 (seed 
 X|wagr-259647|Round of 32|||M. Huang|United States|6&5|W|usga 2025 (seed 17 vs 16)
 X|wagr-259647|Round of 16|||A. Lau|Hong Kong|5&4|L|usga 2025 (seed 17 vs 64)
 # Madrid Golf Federation reports and score sheets (fgm <article number>)
+X|man-2015-interauto-infantil|3rd place singles|||C. Tejedo|Valencia|5&4|L|fgm 6489
 X|man-2016-mad-mp-infantil|Quarterfinal|||G. Fernández García-Poggio|Spain|3&1|W|fgm 7507
 X|man-2016-mad-mp-infantil|Semifinal|||C. López Martínez|Spain|3&2|W|fgm 7507
 X|man-2016-mad-mp-infantil|Final|||N. Gutiérrez Fernández|Spain|1UP|L|fgm 7507
