@@ -11,9 +11,9 @@ C|230810|1||4,5,3,4,5,4,4,3,4,36,5,3,4,4,4,4,5,3,4,36,72|4,4,3,4,5,4,4,3,4,35,5,
 C|230810|2||4,5,3,4,5,4,4,3,4,36,5,3,4,4,4,4,5,3,4,36,72|3,4,3,4,5,4,4,3,4,34,5,3,3,5,4,5,4,3,3,35,69|359,471,148,403,546,387,378,164,390,3246,516,175,385,409,287,373,514,130,431,3220,6466
 C|230810|3||4,5,3,4,5,4,4,3,4,36,5,3,4,4,4,4,5,3,4,36,72|4,4,2,4,5,3,4,3,3,32,4,4,4,4,3,4,5,2,5,35,67|359,471,148,403,546,387,378,164,390,3246,516,175,385,409,287,373,514,130,431,3220,6466
 M|231611|Jackson T. Stephens Cup – Match Play|2023-10-11|2023-10-11|||Wake Forest won the team title (beat Texas 3–2 in the championship match); her singles results to confirm
-E|231053|East Lake Cup (stroke play)|2023-10-30|2023-10-30|East Lake GC|Atlanta, GA|9|+1
-C|231053|1|East Lake GC|4,5,4,3,5,4,3,4,4,36,4,4,5,4,4,3,4,3,5,36,72|4,5,4,3,5,6,3,3,4,37,4,4,6,4,4,3,3,3,5,36,73|398,471,407,165,501,370,135,376,372,3195,379,393,495,339,365,145,336,154,475,3081,6276
-M|231076|East Lake Cup – Match Play|2023-10-31|2023-11-01|East Lake GC|Atlanta, GA|Match play – her results to confirm
+E|231053|East Lake Cup (stroke play)|2023-10-30|2023-10-30|Atlanta Athletic Club (Highlands)|Johns Creek, GA|9|+1
+C|231053|1|Atlanta Athletic Club (Highlands)|4,5,4,3,5,4,3,4,4,36,4,4,5,4,4,3,4,3,5,36,72|4,5,4,3,5,6,3,3,4,37,4,4,6,4,4,3,3,3,5,36,73|398,471,407,165,501,370,135,376,372,3195,379,393,495,339,365,145,336,154,475,3081,6276
+M|231076|East Lake Cup – Match Play|2023-10-31|2023-11-01|Atlanta Athletic Club (Highlands)|Johns Creek, GA|Match play – her results to confirm
 M|231104|Therese Hession Regional Challenge (match play)|2024-02-04|2024-02-06|||Match-play format – her results to confirm
 M|231382|Wolfpack Match Play Invitational|2024-04-08|2024-04-09|||Match play – her results to confirm
 E|232392|ACC Championship (stroke play)|2024-04-18|2024-04-20|Porters Neck CC|Wilmington, NC|T5|-5
