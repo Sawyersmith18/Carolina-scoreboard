@@ -1009,5 +1009,19 @@
   "players": 27,
   "cards": 0,
   "when": "2026-12-24"
+ },
+ "mad-2016-jardin-sub16": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 8020",
+  "players": 25,
+  "cards": 0,
+  "when": "2026-12-24"
+ },
+ "mad-2017-navidad": {
+  "ok": true,
+  "source": "Madrid Golf Federation score sheet 9449",
+  "players": 11,
+  "cards": 0,
+  "when": "2026-12-24"
  }
 }
