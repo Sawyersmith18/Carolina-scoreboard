@@ -23,7 +23,7 @@ W|54605|Campeonato de Madrid|2019-03-15|2019-03-17|Spain||Royal Spanish Golf Fed
 W|56187|Match Quadrangular|2019-02-15|2019-02-17|Spain||Royal Spanish Golf Federation|All Ages|Matchplay|0|0|Participant|0||25
 W|54574|Copa Andalucia|2019-01-09|2019-01-12|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|4|0|11|300|73-81-74-72|44
 W|46995|"Memorial Celia Barquin" Copa Principado de Asturias|2018-12-07|2018-12-09|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay|3|0|3|221|73-75-73|32
-W|44839|Interautonomico de Espana Sub-18|2018-09-04|2018-09-07|Spain||Royal Spanish Golf Federation|Junior|Matchplay|0|0|Participant|0||20
+W|44839|Interautonomico de Espana Sub-18|2018-09-04|2018-09-07|Spain||Royal Spanish Golf Federation|Junior|Matchplay|0|0|Participant|74|74|20
 W|41720|Copa Federacion Vasca|2018-07-31|2018-08-03|Spain||Royal Spanish Golf Federation|All Ages|Strokeplay/Matchplay|2|3|1|146|74-72|10
 W|43862|Campeonato Junior Y U25 de Madrid|2018-07-04|2018-07-06|Spain||Royal Spanish Golf Federation|Junior|Strokeplay|3|0|4|221|75-73-73|3
 W|43800|Ladies' British Open Amateur Championship|2018-06-26|2018-06-30|England||The R&A / Ladies Golf Union|All Ages|Strokeplay/Matchplay|2|6|33|146|72-74|142
