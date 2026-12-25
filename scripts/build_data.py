@@ -240,7 +240,7 @@ NOTES = {"224376": "Spain won the title.", "74650": "International team won.", "
          "259647": "Stroke-play qualifying 70-70; won R64 (vs O'Keefe, 19 holes) and R32; lost R16 to Lau 5&4. WAGR final place 9.",
          "256539": "First ANWA cut (5th appearance); closing 68 at Augusta National.",
          "263767": "Missed the 54-hole individual cut (Clippd: CUT); WAGR final place 79.",
-         "223964": "One stroke-play round recorded (85); did not reach match play.",
+         "223964": "Withdrew after an opening 85 (R&A 2023 results book, page 56).",
          "52911": "Won (stroke-play qualifying 70, then match play).", "41720": "Won (stroke-play qualifying, then match play)."}
 COURSES = {"256539": ("Champions Retreat GC / Augusta National GC", "Evans & Augusta, GA"),
            "232217": ("Champions Retreat GC", "Evans, GA"), "73879": ("Champions Retreat GC", "Evans, GA")}
@@ -253,6 +253,8 @@ for _line in open(os.path.join(RAW, "manual_cards.txt"), encoding="utf-8"):
     if _p[0] == "C" and _p[1].startswith("wagr-"):
         _wrap = lambda v: ",".join(v.split(",")[:9] + ["-"] + v.split(",")[9:]) if v else ""
         WAGR_MANUAL.setdefault(_p[1][5:], []).append((["C", _p[1], _p[2], "", _wrap(_p[4]), _wrap(_p[5]), _wrap(_p[6])], _p[7], _p[8]))
+# Finishes WAGR lists as a place although she withdrew (approved by Sawyer)
+WAGR_FINISH = {"223964": "WD"}
 for fn in sorted(f for f in os.listdir(RAW) if f.startswith("wagr_events_")):
     for line in open(os.path.join(RAW, fn)):
         p = line.rstrip("\n").split("|")
@@ -263,6 +265,7 @@ used_clippd, used_gs = set(), set()
 for p in wagr_rows:
     _, wid, name, s, e_, country, city, org, typ, fmt, sp, mp, fin, tot, rr, field = p[:16]
     if wid in covered: continue
+    fin = WAGR_FINISH.get(wid, fin)
     is_team = any(w in name for w in TEAM_WORDS) or fin == "Participant"
     if typ == "Collegiate" and not is_team and "University" not in name: cat = "College"
     elif is_team: cat = "Team / National team"
@@ -273,7 +276,8 @@ for p in wagr_rows:
     rr_list = [x for x in rr.split("-") if x] if rr else []
     sp_i = int(sp or 0)
     made_cut = ""
-    if fin != "Participant" and fmt == "Strokeplay" and sp_i and len(rr_list) < sp_i: made_cut = "N"
+    if fin in ("WD", "DQ"): pass   # no cut result
+    elif fin != "Participant" and fmt == "Strokeplay" and sp_i and len(rr_list) < sp_i: made_cut = "N"
     elif fin != "Participant" and "Matchplay" in fmt and fin.isdigit() and int(fin) > 64: made_cut = "N"
     elif fin != "Participant" and rr_list: made_cut = "Y"
     eid = f"wagr-{wid}"
