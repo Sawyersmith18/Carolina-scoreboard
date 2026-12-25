@@ -465,7 +465,7 @@ def clubs():
         print("\nCLUB|" + y); print(x[:1500].replace("\n", " / ")); time.sleep(1)
 def geo(names):
     """Nominatim, one request a second, with a named client: map point for each course."""
-    for q in names.split(";"):
+    for q in names.split(","):
         u = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=3&q=" + urllib.parse.quote(q.replace("_", " "))
         try:
             r = json.load(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "carolina-scoreboard/1.0 (https://github.com/Sawyersmith18/Carolina-scoreboard)"}), timeout=30))
