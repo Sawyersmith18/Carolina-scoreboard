@@ -408,4 +408,42 @@ def links(ids):
                 time.sleep(0.8)
             print("LK|" + "|".join([i, l[:60], u, st]))
         time.sleep(1)
+def dump(fn="docs.tsv"):
+    """Full text of the score-sheet pages with her on them (or all pages of a match sheet)."""
+    out = {}
+    for l in open(fn, encoding="utf-8").read().split("\n"):
+        i, lab, u = l.split("\t")
+        try: b = get(u if u.startswith("http") else "https://fedgolfmadrid.com/" + u.lstrip("/"), raw=True)
+        except Exception as e: print("ERR", i, u, e); continue
+        x = ptext(b); P = x.split("\f"); her = [n for n, g in enumerate(P) if HER.search(g)]
+        print("\nDOC|" + i + "|" + lab + "|" + u + "|pages " + str(len(P)) + "|her " + str(her)); out[u] = P
+        for n, g in enumerate(P):
+            if g.strip() and (len(P) < 5 or n in her or n - 1 in her or n + 1 in her):
+                print("PAGE", n)
+                for q in g.split("\n"):
+                    if q.strip(): print("T|" + re.sub(r" {4,}", "    ", q.rstrip())[:230])
+        time.sleep(1)
+    save("dump", out)
+def arch(fn="dead.tsv"):
+    """Were the deleted sheets saved by the Internet Archive? Slow; stops when told to slow down."""
+    out = {}
+    for l in open(fn, encoding="utf-8").read().split("\n"):
+        i, lab, u = l.split("\t"); hit = None
+        for v in dict.fromkeys([u, urllib.parse.unquote(u), u.replace("http://www.", "http://"), u.replace("http://", "https://")]):
+            try:
+                r = json.loads(get("https://web.archive.org/cdx/search/cdx?output=json&limit=3&filter=statuscode:200&url=" + urllib.parse.quote(v, safe=""), tries=1))
+                if len(r) > 1: hit = r[1]; break
+            except Exception as e:
+                print("X", i, str(e)[:80])
+                if "429" in str(e): print("STOP"); return
+            time.sleep(3)
+        print("AR|" + i + "|" + lab + "|" + u[-90:] + "|" + (hit[1] if hit else "none"))
+        if hit:
+            try:
+                b = get(f"https://web.archive.org/web/{hit[1]}id_/{hit[2]}", raw=True)
+                if b[:4] == b"%PDF":
+                    for n, g in enumerate(ptext(b).split("\f")):
+                        print("PAGE", n); [print("T|" + re.sub(r" {4,}", "    ", q.rstrip())[:230]) for q in g.split("\n") if q.strip()]
+            except Exception as e: print("X get", str(e)[:80])
+            time.sleep(4)
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
