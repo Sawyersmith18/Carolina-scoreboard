@@ -1,0 +1,10 @@
+event_id,kind,event,date,course,finish,field,rounds,total,source_url
+mad-2019-navidad,new event,"Torneo de Navidad, final del ranking (Sub-16)",2019-12-26 to 2019-12-27,Real Club La Moraleja (Course 2),3,13,71-73,144,https://web.archive.org/web/2020/https://fedgolfmadrid.com/upload/documentos/Clasificaci%C3%B3n%20Final_5e064303cd4a5.pdf
+mad-2015-jardin-2,new event,Torneo Alevín y Benjamín de Jardín de Aranjuez (Alevín),2015-04-26,Golf Jardín de Aranjuez,2,13,78,78,https://fedgolfmadrid.com/documentos/ver/3370
+mad-2014-navidad,missing round,Round 2 (87),2014-12-30,Real Club La Moraleja (Course 2),1,11,88-87,175,https://fedgolfmadrid.com/upload/documentos/2014.12.29-30_fin_rkn_clas_0.pdf
+man-2015-zonal-2,missing rounds,Both rounds behind 151,2015-05-23 to 2015-05-24,Golf Jardín de Aranjuez,2,25,81-70,151,https://fedgolfmadrid.com/documentos/ver/3599
+man-2014-mad-alevin,missing rounds,Both rounds behind 184,2014-03-22 to 2014-03-23,El Encín Golf,T2,12,96-88,184,https://fedgolfmadrid.com/documentos/ver/764
+mad-2015-pitch-putt,missing rounds,Both rounds behind 117,2015-03-21 to 2015-03-22,Golf Park Entertainment (the dashboard has no course),5,20,60-57,117,https://fedgolfmadrid.com/documentos/ver/2964
+mad-2015-interclubes,missing rounds,Her own rounds in the team event; lowest girl,2015-04-11 to 2015-04-12,Club de Golf Aranjuez,1 (individual list),24,71-83,154,https://fedgolfmadrid.com/documentos/ver/3116
+mad-2014-interclubes,missing rounds,Her own rounds in the team event; the sheet lists teams only,2014-04-05 to 2014-04-06,Club de Golf Aranjuez,,,82-90,172,https://fedgolfmadrid.com/documentos/ver/871
+mad-2015-jardin,date fix,The sheet says 15 March 2015; the dashboard says 14 March,2015-03-15,Golf Jardín de Aranjuez,1,23,77,77,https://fedgolfmadrid.com/documentos/ver/2969
