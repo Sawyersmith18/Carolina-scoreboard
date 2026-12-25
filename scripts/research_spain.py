@@ -266,4 +266,39 @@ def deep(ids="", w="1"):
             if b[:4] != b"%PDF": print("   not pdf", f[-90:]); continue
             x = ptext(b); print("   --", f[-110:], len(x), "::", " ".join(x.split())[:170]); print(near(x, int(w), 1500)); time.sleep(0.8)
         time.sleep(1)
+CAR = re.compile(r"carolina\s+(l[oó]pez|ch)|chacarra", re.I)
+def main_part(t): return re.split(r"\nCompartir en|\nTodas las noticias", t)[0]
+def arts(a="0", b="99999"):
+    J = json.load(open("prev/fgm_articles.json")); n = 0; T = json.load(open("prev/fgm_titles.json")); print("ids", min(x[0] for x in T), max(x[0] for x in T), len(T))
+    for x in J:
+        t = main_part(x["text"]); hits = [l for l in t.split("\n") if CAR.search(l)]
+        if not hits or not re.search(r"carolina|chacarra coto", " ".join(hits), re.I): continue
+        n += 1
+        if not int(a) <= n - 1 < int(b): continue
+        L = [l for l in t.split("\n") if l.strip()]; k = L.index("Noticias") if "Noticias" in L else 0
+        print("\n#", x["id"], "-".join(L[k + 1:k + 4]), "|", L[k + 4][:230] if len(L) > k + 4 else ""); s = set()
+        for l in hits:
+            if re.search("carolina", l, re.I) and l not in s and l != L[k + 4]: s.add(l); m = re.search("carolina", l, re.I).start(); print("   >", l[max(0, m - 260):m + 420])
+    print("TOTAL", n)
+def pdfs():
+    F = json.load(open("prev/fgm_files.json")); T = {x[0]: x for x in json.load(open("prev/fgm_titles.json"))}
+    U = [f for f, a in F.items() if len(a) <= 40 and re.search(r"\.pdf|/resource/", f, re.I) and not re.search(r"fedgolfclm|/sites/default", f)]
+    print("files", len(U)); out = []
+    def one(f):
+        try: b = get(f if f.startswith("http") else "https://fedgolfmadrid.com/" + f.lstrip("/"), raw=True)
+        except Exception as e: return f, None
+        return f, b
+    for n, f in enumerate(U):
+        f, b = one(f); time.sleep(0.6)
+        if not b or b[:4] != b"%PDF": continue
+        try: x = ptext(b)
+        except Exception: continue
+        if not re.search(r"chacarra", x, re.I) or not re.search(r"carolina", x, re.I): continue
+        i = max(F[f]); P = x.split("\f"); print("\n#", i, " ".join(T.get(i, [0, "", ""])[1].split("/")[-2:-1])[:120], "|", f[-90:])
+        for k, pg in enumerate(P):
+            if not re.search(r"chacarra[^\n]*carolina|carolina[^\n]*chacarra", pg, re.I): continue
+            L = [l for l in pg.split("\n") if l.strip()]; print("  p", k, "::", " / ".join(" ".join(l.split()) for l in L[:5])[:420])
+            for j, l in enumerate(L):
+                if re.search(r"chacarra[^\n]*carolina|carolina[^\n]*chacarra", l, re.I): print("    ", " ".join(L[j - 1].split())[:210] if j else ""); print("   *", re.sub(r"\s{3,}", "  ", l.strip())[:330])
+    print("DONE")
 if __name__ == "__main__": globals()[sys.argv[1]](*sys.argv[2:])
