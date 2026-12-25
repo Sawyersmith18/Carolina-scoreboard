@@ -4,7 +4,7 @@ Three jobs, all for Carolina's early events in Sawyersmith18/carolina-scoreboard
 
 ## 1. Course maps and course facts
 Input: `maps/requests_spain.csv`. Same method, output shape and rules as `maps/GOLFPASS_HANDOFF.md`. Priority 1 first.
-- Output: `maps/golfpass_spain.json` (same shape as `golfpass_batch_d.json`) and `maps/golfpass_spain_report.csv`.
+- Output: `maps/golfpass_batch_spain.json` (renamed from golfpass_spain.json so the page reads it; same shape as `golfpass_batch_d.json`) and `maps/golfpass_spain_report.csv`.
 - No scorecard pars exist for these rounds. At a club with several courses use: La Moraleja, Course 2; Novo Sancti Petri, either (note which); La Manga, South.
 - Nine-hole clubs (Aranjuez, Illescas, Las Rejas, Barberan y Collar, Somosaguas): 9 holes are fine. Somosaguas was rebuilt in 2023 as LaFinca, so skip it unless the old layout is found.
 - Also write `maps/spain_course_facts.csv`: `course, par, designer, year, greens_grass, fairways_grass, src`. Designers marked "NO" in the request are the ones still missing.
