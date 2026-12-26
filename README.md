@@ -137,6 +137,7 @@ Sources: lpga.com (LPGA events: every player's scorecard), ESPN (majors, Augusta
 
 - `raw/olympics.json`: LA28 qualification rules, the Paris 2024 benchmarks and Spanish contenders' world rankings. Rankings can also be edited on the page (kept in that browser).
 - **Views**: the page is split into tabs (Overview, Results, Stats, Vs the field, Predictor, Scorecards, About the data, CC vs Sawyer). The filters apply to every career tab. Links such as #stats or #cc-vs-sawyer open a tab directly.
+- **Advanced filters**: the button next to Reset opens filters for the event, the course, the round, the weather and the hole, each choice with a count of what it would leave. They are listed in `ADV` in `site/app.js`; add an entry there (key, label, a function that gives the value) and the menu, counts, chips and shareable links follow. A filter with fewer than two values in a player's data is hidden. Round filters keep only those rounds; hole filters narrow the hole-by-hole charts and leave scores and finishes as whole rounds. Every widget that looks back follows the filters; ones about upcoming events (next start, predictor, planner) do not. A widget in its own file can listen for the `cc-filters` event and ask `CC_APP.inCur(eventId)`.
 - **CC vs Sawyer** (tab under the masthead): friendly rounds, kept apart from the career data. In the Claude artifact they are saved in the page's own database, so anyone it's shared with sees and can add rounds. The GitHub Pages copy shows `raw/rivalry.json` read-only. Every round is also in the code: `raw/rivalry.json`, exported to `data/rivalry_rounds.csv` and `data/rivalry_holes.csv` by `build_data.py` (never mixed into her career tables). After adding rounds in the artifact, press **Download rounds** on the tab and save the file over `raw/rivalry.json`.
 
 ## Prediction model
@@ -156,7 +157,7 @@ Sources: lpga.com (LPGA events: every player's scorecard), ESPN (majors, Augusta
 
 ## Milestone watch
 
-The last widget on the Results tab: her next career marks (pro starts, rounds, cuts, top 10s, wins, rounds in the 60s, birdies, dollar prize money, and wins and rounds at every level) with how far there is to go and roughly how many starts away at her rate over her last 12 pro starts; her firsts as a pro on each tour she has played (plus the LPGA and the majors); and the marks she passed most recently. It always counts her whole career.
+The last widget on the Results tab: her next career marks (pro starts, rounds, cuts, top 10s, wins, rounds in the 60s, birdies, dollar prize money, and wins and rounds at every level) with how far there is to go and roughly how many starts away at her rate over her last 12 pro starts; her firsts as a pro on each tour she has played (plus the LPGA and the majors); and the marks she passed most recently. It counts her whole career, or only what the filters keep when any are on.
 
 ## Season in flight (Stats tab)
 

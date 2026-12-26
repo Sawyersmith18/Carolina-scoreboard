@@ -5,7 +5,7 @@
   // app.js keeps its helpers inside a block, so they come through window.CC_APP
   const A_ = window.CC_APP || {};
   const tipShow = A_.tipShow || (() => {}), tipHide = A_.tipHide || (() => {}), byId = A_.byId || new Map(), focusEvent = A_.focusEvent || (() => {});
-  const EV = R.events;
+  const EV = R.events, kept = () => (A_.inCur ? EV.filter((e) => A_.inCur(e.e)) : EV);   // the events the page's filters keep
   const es = () => A_.LANG === 'es';
   const t = (en, sp) => (es() && sp != null ? sp : en);
   const h = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -36,7 +36,7 @@
     return (hol.length ? hol[hol.length - 1] : withRp[withRp.length - 1] || {}).e;
   })();
   function drawReplay() {
-    const e = withRp.find((x) => x.e === pick); if (!e) return;
+    const e = withRp.find((x) => x.e === pick); if (!e || !s1.querySelector('#rp-fig')) return;
     const fig = s1.querySelector('#rp-fig'), out = s1.querySelector('#rp-out');
     const pts = e.rp, holeLevel = pts.length > e.rounds * 2;
     const W = fig.clientWidth || 900, H = 320, m = { l: 46, r: 14, t: 16, b: 34 };
@@ -84,23 +84,27 @@
       <p class="hint">${holeLevel ? t('Hole by hole: every player is compared after the same number of holes, whatever their tee time.', 'Hoyo a hoyo: se compara a todas tras el mismo número de hoyos, sea cual sea su hora de salida.') : t('Round by round: hole-by-hole cards for the whole field are not stored for this event.', 'Vuelta a vuelta: no hay tarjetas hoyo a hoyo de todo el field para este torneo.')} <a href="#" id="rp-open">${t('Open the event', 'Abrir el torneo')}</a></p>`;
     out.querySelector('#rp-open').addEventListener('click', (ev2) => { ev2.preventDefault(); open(e.e); });
   }
+  let wanted = pick;   // her own choice, kept while a filter hides it
   function renderReplay() {
-    const opts = [...withRp].reverse().map((e) => `<option value="${h(e.e)}"${e.e === pick ? ' selected' : ''}>${h(`${e.d.slice(0, 4)} · ${e.ev} · ${e.pos || '–'}${e.rp.length > e.rounds * 2 ? '' : ' ' + t('(by round)', '(por vuelta)')}`)}</option>`).join('');
+    const list = kept().filter((e) => (e.rp || []).length);
+    if (list.length) { const w = list.find((e) => e.e === wanted), hol = list.filter((e) => e.rp.length >= 18 * Math.min(2, e.rounds)); pick = (w || hol[hol.length - 1] || list[list.length - 1]).e; }
+    const opts = [...list].reverse().map((e) => `<option value="${h(e.e)}"${e.e === pick ? ' selected' : ''}>${h(`${e.d.slice(0, 4)} · ${e.ev} · ${e.pos || '–'}${e.rp.length > e.rounds * 2 ? '' : ' ' + t('(by round)', '(por vuelta)')}`)}</option>`).join('');
     s1.innerHTML = `<h2>${t('How the week unfolded', 'Cómo se desarrolló la semana')}</h2>
       <p class="note">${t("Her live chance to win, to finish in the top 10 and to make the cut, after every hole where the whole field's cards are stored, or after every round. It's a scoreboard-only model: from any point everyone is treated as equally good, and each player's remaining holes get the same luck, taken from how spread out that event's scores were. So the line shows how the scoreboard moved, not how good she is. Before the first shot everyone is level; the last point is what happened.", 'Su probabilidad en directo de ganar, acabar top 10 y pasar el corte, tras cada hoyo cuando hay tarjetas de todo el field, o tras cada vuelta. Es un modelo solo de marcador: desde cualquier punto todas se consideran igual de buenas y los hoyos que faltan tienen la misma suerte, medida por lo repartidos que estuvieron los resultados de ese torneo. Así la línea muestra cómo se movió el marcador, no cuánto vale ella. Antes del primer golpe todas están igualadas; el último punto es lo que pasó.')}</p>
-      <div class="card"><div class="rp-bar"><label>${t('Event', 'Torneo')} <select id="rp-ev">${opts}</select></label>
+      <div class="card">${list.length ? '' : `<div class="empty">${t('No event with the whole field stored in this filter.', 'Ningún torneo con el field completo en este filtro.')}</div></div>`}`;
+    if (!list.length) return;
+    s1.querySelector('.card').innerHTML = `<div class="rp-bar"><label>${t('Event', 'Torneo')} <select id="rp-ev">${opts}</select></label>
       <div class="rp-leg"><span><i style="background:var(--red)"></i>${t('Win', 'Ganar')}</span><span><i style="background:var(--gold-ink)"></i>${t('Top 10', 'Top 10')}</span><span><i style="background:var(--muted)"></i>${t('Make the cut', 'Pasar el corte')}</span></div></div>
-      <div class="fig" id="rp-fig" style="min-height:320px"></div><div id="rp-out"></div></div>`;
-    s1.querySelector('#rp-ev').addEventListener('change', (ev) => { pick = ev.target.value; drawReplay(); });
+      <div class="fig" id="rp-fig" style="min-height:320px"></div><div id="rp-out"></div>`;
+    s1.querySelector('#rp-ev').addEventListener('change', (ev) => { pick = wanted = ev.target.value; drawReplay(); });
     drawReplay();
   }
 
   /* ---------------- 2. margins and one shot better ---------------- */
   let mSeason = 'all';
-  const seasons = [...new Set(EV.map((e) => e.season))].sort();
   function drawMargins() {
-    const fig = s2.querySelector('#mg-fig'), sum = s2.querySelector('#mg-sum');
-    const ev = EV.filter((e) => mSeason === 'all' || e.season === mSeason);
+    const fig = s2.querySelector('#mg-fig'), sum = s2.querySelector('#mg-sum'); if (!fig) return;
+    const ev = kept().filter((e) => mSeason === 'all' || e.season === mSeason);
     const lanes = [['cut', t('Cut line', 'Línea de corte')], ['top10', t('Top 10', 'Top 10')], ['win', t('Winning score', 'Ganadora')]];
     const W = fig.clientWidth || 900, lh = 70, m = { l: 120, r: 20, t: 22, b: 30 }, H = m.t + lanes.length * lh + m.b, lim = 10;
     const x = d3.scaleLinear().domain([-lim, lim]).range([m.l, W - m.r]);
@@ -151,17 +155,23 @@
       <div class="ob-list">${top.map((e) => `<div class="ob-row"><span>${h(e.d.slice(0, 4) + ' · ' + e.ev)} <span class="s" style="color:var(--muted)">(${h(e.pos)})</span></span><span><span class="b" style="width:${(100 * e.ob.gain[0]) / mx}%"></span></span><span class="n">+${e.ob.gain[0]}</span></div>`).join('')}</div>`;
   }
   function renderMargins() {
+    const seasons = [...new Set(kept().map((e) => e.season))].sort(), any = seasons.length > 0;
+    if (!seasons.includes(mSeason)) mSeason = 'all';
     s2.innerHTML = `<h2>${t('Margins: how close it was', 'Márgenes: lo cerca que estuvo')}</h2>
       <p class="note">${t('Every event with the whole field stored, placed by how many strokes she was inside or outside three lines: the cut, the top-10 total and the winning total. Filled dots right of the centre line cleared it; open dots on the left fell short by that many. Click a dot to open the event.', 'Cada torneo con el field completo, situado según los golpes que estuvo dentro o fuera de tres líneas: el corte, el total del top 10 y el total ganador. Los puntos rellenos a la derecha de la línea central la superaron; los huecos de la izquierda se quedaron a esos golpes. Pulsa un punto para abrir el torneo.')}</p>
-      <div class="card"><div class="seg" role="group" id="mg-season">${['all', ...seasons].map((s) => `<button type="button" data-s="${h(s)}" aria-pressed="${mSeason === s}">${s === 'all' ? t('All', 'Todo') : h(s)}</button>`).join('')}</div>
+      ${any ? '' : `<div class="card"><div class="empty">${t('No event with the whole field stored in this filter.', 'Ningún torneo con el field completo en este filtro.')}</div></div>`}`;
+    if (!any) return;
+    s2.insertAdjacentHTML('beforeend', `<div class="card"><div class="seg" role="group" id="mg-season">${['all', ...seasons].map((s) => `<button type="button" data-s="${h(s)}" aria-pressed="${mSeason === s}">${s === 'all' ? t('All', 'Todo') : h(s)}</button>`).join('')}</div>
       <div class="fig" id="mg-fig" style="min-height:262px"></div><div class="ministats" id="mg-sum"></div></div>
-      <div class="card mt2"><h3>${t('One shot better', 'Un golpe mejor')}</h3><p class="hint" style="margin-top:0">${t('What one, two or three fewer strokes in each event would have changed, against the same fields.', 'Lo que habrían cambiado uno, dos o tres golpes menos en cada torneo, contra los mismos rivales.')}</p><div id="ob-out"></div></div>`;
+      <div class="card mt2"><h3>${t('One shot better', 'Un golpe mejor')}</h3><p class="hint" style="margin-top:0">${t('What one, two or three fewer strokes in each event would have changed, against the same fields.', 'Lo que habrían cambiado uno, dos o tres golpes menos en cada torneo, contra los mismos rivales.')}</p><div id="ob-out"></div></div>`);
     s2.querySelectorAll('#mg-season button').forEach((b) => b.addEventListener('click', () => { mSeason = b.dataset.s; s2.querySelectorAll('#mg-season button').forEach((x) => x.setAttribute('aria-pressed', x === b)); drawMargins(); }));
     drawMargins();
   }
 
   const renderAll = () => { renderReplay(); renderMargins(); };
   renderAll();
+  let lastKey = kept().map((e) => e.e).join();
+  document.addEventListener('cc-filters', () => { const k = kept().map((e) => e.e).join(); if (k !== lastKey) { lastKey = k; renderAll(); } });
   let lastW = 0;
   new ResizeObserver(() => { const w = s1.clientWidth; if (Math.abs(w - lastW) > 20) { lastW = w; drawReplay(); drawMargins(); } }).observe(s1);
   ['lang-en', 'lang-es'].forEach((id) => { const b = document.getElementById(id); if (b) b.addEventListener('click', () => setTimeout(renderAll, 0)); });
