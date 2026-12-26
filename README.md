@@ -148,7 +148,7 @@ Sources: lpga.com (LPGA events: every player's scorecard), ESPN (majors, Augusta
 
 **Another player's predictor (Caroline).** Her build runs the same `ratings.py`, `model.py` and `skill.py` with `CC_SHARED` pointing at a copy of this repository (`raw/` and `data/`). Her stored fields and Carolina's are then fitted together, each event once and without junior or school golf, so players both have met put her mini-tour, college and LET events on the LPGA scale. In her `player.json`:
 
-- `model` sets how her hole-by-hole model is fitted: `half_life` (years), `ridge`, `course_k`, `weather` / `field` / `school` (`false` leaves them out) and `rolling_backtest` (refit before every event). The half-life and ridge were picked on her 2024 to 2026 rounds; with Carolina's settings her model missed by more than her plain average did.
+- `model` sets how her hole-by-hole model is fitted: `half_life` (years), `year_keep` (share of its weight a round keeps for each calendar year back), `era_keep` (the same for each era back: pro, college and amateur, junior and school), `ridge`, `course_k`, `weather` / `field` / `school` (`false` leaves them out) and `rolling_backtest` (refit before every event). The half-life and ridge were picked on her 2024 to 2026 rounds; with Carolina's settings her model missed by more than her plain average did.
 - `site.predictor: "course"` turns on the Course predictor alone. The ratings, the 2027 schedules (`D.predict_schedule`) and the `D.predictor_only` flag stay out of the planner, skill trend and architect widgets.
 
 ## The 2027 schedules

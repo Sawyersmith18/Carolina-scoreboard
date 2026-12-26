@@ -1672,6 +1672,8 @@ function renderSplits() {
 const sigm = (z) => 1 / (1 + Math.exp(-z));
 const ckeyJS = (s) => (s || '').replace(/\(.*?\)/g, '').toLowerCase().replace(/golf (club|course)|country club|g&cc|gc|cc|golf|club|the /g, ' ').replace(/[^a-z]+/g, ' ').trim();
 let pred = { pars: [], yards: [], wx: [] };
+// her record on a hole as the prediction counts it: with each round's weight where the model fades old rounds out, plain otherwise
+const histW = (h) => (h && h.w ? { par: h.par, n: h.w[0], r: h.w[1], b: h.w[2], bo: h.w[3] } : h);
 function featJS(par, yd, tier, turf, rn, w, fa) {
   const ym = M.yard_mean, v = { par4: par === 4, par5: par === 5, [tier]: 1, [turf]: 1, late: rn >= 3, fld: fa ?? 0, fld_na: fa == null };
   if (yd) v['yd' + par] = Math.max(-3, Math.min(3, (yd - ym[par]) / 25));
@@ -1776,10 +1778,10 @@ function runPredict() {
   const avgH = pred.pars.map((_, i) => {
     const hist = M.history[pred.key + '|' + (i + 1)];
     let exp = d3.mean(rounds, (r) => r[i].exp), bir = d3.mean(rounds, (r) => r[i].bir), bog = d3.mean(rounds, (r) => r[i].bog);
-    if (hist && hist.par === pred.pars[i]) { exp += hist.r / (hist.n + K); bir = (hist.b + K * bir) / (hist.n + K); bog = (hist.bo + K * bog) / (hist.n + K); }
+    if (hist && hist.par === pred.pars[i]) { const w = histW(hist); exp += w.r / (w.n + K); bir = (w.b + K * bir) / (w.n + K); bog = (w.bo + K * bog) / (w.n + K); }
     return { i, par: pred.pars[i], yd: pred.yards[i], exp, bir, bog, hist };
   });
-  const holeAdj = d3.sum(avgH, (h) => (h.hist && h.hist.par === h.par ? h.hist.r / (h.hist.n + K) : 0));
+  const holeAdj = d3.sum(avgH, (h) => (h.hist && h.hist.par === h.par ? histW(h.hist).r / (histW(h.hist).n + K) : 0));
   rt.forEach((v, j) => { rt[j] = v + holeAdj; });
   const rtOld = rt.slice();
   const eng = SK ? d3.range(n).map((j) => engineRound({ pars: pred.pars, yards: pred.yards, tier, turf, rn: j + 1, wx: wxs[j], key: pred.key })) : null;
@@ -1850,7 +1852,7 @@ function renderModelCard() {
   const bt = M.backtest;
   $('#model-card').innerHTML = `<div class="grid2 tight"><div><h3>What moves her score (per hole)</h3><table class="mini-t"><thead><tr><th>Factor</th><th class="n">Strokes</th><th class="n">Birdie odds</th></tr></thead><tbody>${M.features.map((f, i) => `<tr><td>${esc(names[f] || f)}</td><td class="n"><b class="${uCls(M.coef.tp[i + 1])}">${signed(M.coef.tp[i + 1])}</b></td><td class="n">×${Math.exp(M.coef.bir[i + 1]).toFixed(2)}</td></tr>`).join('')}</tbody></table><p class="hint">Negative strokes are good. Birdie odds above 1 mean more birdies.</p></div>
   <div><h3>How it was built</h3><ul class="mini plain">
-    <li>Fitted on her ${M.holes_used.toLocaleString()} individual holes (${M.rounds_used} full rounds). Golf from ${M.half_life_years} years ago counts half as much as this week's.</li>
+    <li>Fitted on her ${M.holes_used.toLocaleString()} individual holes (${M.rounds_used} full rounds). ${M.year_keep ? `Every tournament counts, back to junior golf, but recent ones count far more. Three things fade a round: its age (half the weight for every ${M.half_life_years === 1 ? 'year' : `${M.half_life_years} years`}), each calendar year back (only ${pc(M.year_keep)} is kept each time), and each era back, from pro to college and amateur to junior (${pc(M.era_keep)} is kept each time).` : `Golf from ${M.half_life_years} years ago counts half as much as this week's.`}</li>
     <li>Three linked models: strokes to par (ridge regression), and birdie-or-better and bogey-or-worse chances (logistic regression).</li>
     <li>Courses she has played add a course effect and her hole-by-hole record.</li>
     <li>Round-to-round spread: ±${M.sd_round.toFixed(1)} strokes (one standard deviation) inside the data it was fitted on; ±${sdPred().toFixed(1)} on rounds it had not seen (the back-test). The 80% ranges use the wider, out-of-sample figure, so about 8 rounds in 10 should land inside them. On courses new to her the middle of the range is itself less certain.</li>
@@ -1868,7 +1870,7 @@ function engineCard() {
     <li>Extra readings: each LPGA player's season strokes gained from LPGA.com (all her LPGA rounds, not only the ones stored here) and, for today's level, the Rolex Ranking.</li>
     <li>College and amateur fields only connect to pro fields through players who play both, so their scale is lined up using how those players did in their first round after switching.</li>
     <li>How hard a course plays is learned from tour, par and length, turf, weather and round, fitted on every round-by-round field average and checked by leaving each event out in turn.</li>
-    <li>Her own adjustments (tour, turf, length, weather, her record at the course) sit on top and are pulled hard towards zero, so a handful of rounds cannot swing them.</li>${D.predictor_only ? '' : `<li>Course designers: how she has played against the field (beyond her normal for that stage of her career) on the same architects' other courses, pulled towards zero as if each designer had ${ARCH_K} extra average rounds. Co-designers, original architects and pre-visit redesigns all count. In a leave-one-course-out test it cut the error on her rounds against the field by about 2%: small, but it points the right way.</li>`}
+    <li>Her own adjustments (tour, turf, length, weather, her record at the course) sit on top and are pulled hard towards zero, so a handful of rounds cannot swing them.</li>${D.predictor_only ? '<li>Junior and high school fields stay out of this half: they made its predictions of who makes the cut slightly worse. Her own junior scorecards do count in her hole-by-hole model.</li>' : `<li>Course designers: how she has played against the field (beyond her normal for that stage of her career) on the same architects' other courses, pulled towards zero as if each designer had ${ARCH_K} extra average rounds. Co-designers, original architects and pre-visit redesigns all count. In a leave-one-course-out test it cut the error on her rounds against the field by about 2%: small, but it points the right way.</li>`}
     <li>Tried and left out: a gradient-boosting model and a ridge regression on recent form, rest, experience, wind and driving distance against course length. ${F.used === 'kalman' ? 'Neither beat the tracked level on its own in every test season, so they are not used.' : 'The ridge regression beat the tracked level alone in every test season, so it is used.'}</li>
   </ul><div class="eng-t"><div>
     <div class="scroll"><table class="mini-t"><thead><tr><th>Back-test: every round, predicted before the event</th>${R_.map((r) => `<th class="n">${r.season}</th>`).join('')}</tr></thead><tbody>
@@ -1995,7 +1997,7 @@ function predictCourse({ key, pars, yards, tier, turf, rounds = 4, wx = [] }) {
   const per = d3.range(1, rounds + 1).map((rn) => d3.sum(pars, (par, i) => {
     const fc = (M.field_course || {})[key + '|' + (i + 1)];
     const x = featJS(par, +yards[i] || null, tier, turf, rn, wx[rn - 1], fc && fc.par === par ? fc.fa : null);
-    const hist = M.history[key + '|' + (i + 1)];
+    const hist = histW(M.history[key + '|' + (i + 1)]);
     return dot(x, M.coef.tp) + ce + (hist && hist.par === par ? hist.r / (hist.n + K) : 0);
   }));
   if (!SK) return per;
@@ -3392,8 +3394,8 @@ function holeMapFor(ev) {
     const bir = d3.mean([1, 2, 3, 4], (rn) => sigm(dot(featJS(par, +yards[i] || null, ev.tier, ev.turf, rn, null, fc && fc.par === par ? fc.fa : null), M.coef.bir)));
     const bog = d3.mean([1, 2, 3, 4], (rn) => sigm(dot(featJS(par, +yards[i] || null, ev.tier, ev.turf, rn, null, fc && fc.par === par ? fc.fa : null), M.coef.bog)));
     const h = M.history[key + '|' + (i + 1)];
-    const e2 = h && h.par === par ? exp + h.r / (h.n + K) : exp;
-    return { n: i + 1, par, yd: +yards[i] || null, exp: e2, bir: h && h.par === par ? (h.b + K * bir) / (h.n + K) : bir, bog: h && h.par === par ? (h.bo + K * bog) / (h.n + K) : bog, fa: fc ? fc.fa : null, hist: h };
+    const hw = histW(h), e2 = h && h.par === par ? exp + hw.r / (hw.n + K) : exp;
+    return { n: i + 1, par, yd: +yards[i] || null, exp: e2, bir: h && h.par === par ? (hw.b + K * bir) / (hw.n + K) : bir, bog: h && h.par === par ? (hw.bo + K * bog) / (hw.n + K) : bog, fa: fc ? fc.fa : null, hist: h };
   });
 }
 function renderDanger() {
