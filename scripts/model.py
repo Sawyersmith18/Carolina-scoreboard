@@ -30,6 +30,10 @@ CFG = player_config().get("model", {})   # player.json "model": settings for a p
 HALF_LIFE = CFG.get("half_life", 2.0)     # years
 RIDGE = CFG.get("ridge", 2.0)
 COURSE_K = CFG.get("course_k", 54)        # holes of evidence before a course effect counts in full
+YEAR_KEEP = CFG.get("year_keep", 1.0)     # share of its weight a round keeps for every calendar year back, on top of the half-life
+ERA_KEEP = CFG.get("era_keep", 1.0)       # and for every era back: pro, then college and amateur, then junior and school golf
+TAPER = YEAR_KEEP < 1 or ERA_KEEP < 1     # with these on, a course effect or a hole record from long ago fades out as well
+ERA_RANK = {"Junior": 0, "Pro tours": 2}  # everything else (college, amateur, national team) sits between
 ROLLING = CFG.get("rolling_backtest", False)   # refit before every 2026 event instead of once on 1 January
 MIN_WEATHER_HOLES = 300
 LINKS_RE = re.compile(r"Dundonald|Lytham|Portmarnock|Prince's|Hunstanton|County Down|Hillside|Panmure|Bandon|Conwy|St George|Royal Hague|Tralee|Troon|Carnoustie|St Andrews|Kingsbarns", re.I)
@@ -148,12 +152,24 @@ def load():
         rn = int(h["round"]); w = (wx.get(h["event_id"]) or [])
         holes.append({"eid": h["event_id"], "rn": rn, "hole": int(h["hole"]), "par": int(h["par"]),
                       "yards": float(h["yards"]) if h["yards"] else None, "tp": int(h["to_par"]),
-                      "date": r.get("date") or e["date"], "tier": tier(e), "turf": turf(e, course),
+                      "date": r.get("date") or e["date"], "era": ERA_RANK.get(e["era"], 1), "tier": tier(e), "turf": turf(e, course),
                       "course": course, "ck": ckey(course), "wx": w[rn - 1] if len(w) >= rn else None,
                       "lat": e["lat"], "lon": e["lon"], "country": e["country"], "state": e["state"]})
         f = fld.get((h["event_id"], rn, int(h["hole"])))
         if f and f[1] == int(h["par"]): holes[-1]["fld"] = f[0]
     return ev, holes, fld
+
+
+def weight(h, ref, era):
+    """What one hole counts for on the date `ref`, when she had reached era number `era`."""
+    w = age_w(h["date"], ref)
+    if TAPER: w *= YEAR_KEEP ** max(0, ref.year - int(h["date"][:4])) * ERA_KEEP ** max(0, era - h["era"])
+    return w
+
+
+def weights(holes, ref):
+    era = max(h["era"] for h in holes)
+    return np.array([weight(h, ref, era) for h in holes])
 
 
 def age_w(d, ref):
@@ -162,7 +178,7 @@ def age_w(d, ref):
 
 
 def fit(holes, feats, ref):
-    X = np.array([featurize(h, feats) for h in holes]); w = np.array([age_w(h["date"], ref) for h in holes])
+    X = np.array([featurize(h, feats) for h in holes]); w = weights(holes, ref)
     tp = np.array([h["tp"] for h in holes], float)
     b_tp = ridge(X, tp, w)
     b_bir = logit(X, (tp < 0).astype(float), w)
@@ -171,7 +187,7 @@ def fit(holes, feats, ref):
     ce = defaultdict(lambda: [0.0, 0.0, 0])
     for h, r, wi in zip(holes, resid, w):
         c = ce[h["ck"]]; c[0] += wi * r; c[1] += wi; c[2] += 1
-    course_eff = {k: round(s / (wsum + COURSE_K * (wsum / n)) , 4) for k, (s, wsum, n) in ce.items()}
+    course_eff = {k: round(s / (wsum + COURSE_K * (1 if TAPER else wsum / n)) , 4) for k, (s, wsum, n) in ce.items()}
     return {"tp": b_tp, "bir": b_bir, "bog": b_bog, "course": course_eff}
 
 
@@ -216,7 +232,7 @@ def main():
         for c, batch in backtest_batches(test, cut):
             tr = [h for h in holes if date.fromisoformat(h["date"]) < c]
             mt = fit(tr, feats, c)
-            wts = np.array([age_w(h["date"], c) for h in tr])
+            wts = weights(tr, c)
             base_hole = {p: float(np.average([h["tp"] for h in tr if h["par"] == p], weights=[wi for h, wi in zip(tr, wts) if h["par"] == p])) for p in (3, 4, 5)}
             act += [sum(x["tp"] for x in hs) for hs in batch]
             pm += [predict_round(mt, hs, feats) for hs in batch]
@@ -235,12 +251,17 @@ def main():
     # hole history and course library
     hist = defaultdict(lambda: {"n": 0, "s": 0, "b": 0, "bo": 0, "r": 0.0, "par": 0})
     lib = {}
+    era_now = max(h["era"] for h in holes)
     for (eid, rn), hs in sorted(by_round.items(), key=lambda kv: kv[1][0]["date"]):
         h0 = hs[0]; k = h0["ck"]
         for h in hs:
             r = hist[f"{k}|{h['hole']}"]; r["n"] += 1; r["s"] += h["tp"]; r["b"] += h["tp"] < 0; r["bo"] += h["tp"] > 0
             r["par"] = h["par"]
             r["r"] = round(r["r"] + h["tp"] - float(np.array(featurize(h, feats)) @ m["tp"]) - m["course"].get(k, 0), 4)
+            if TAPER:   # the same record with each round's weight: what the prediction uses (the page shows the plain counts)
+                wt = weight(h, today, era_now); z = r.setdefault("w", [0.0, 0.0, 0.0, 0.0])
+                res = h["tp"] - float(np.array(featurize(h, feats)) @ m["tp"]) - m["course"].get(k, 0)
+                r["w"] = [round(a + wt * b, 5) for a, b in zip(z, (1, res, h["tp"] < 0, h["tp"] > 0))]
         e = ev[eid]
         old = lib.get(k, {})
         yards = [int(h["yards"]) for h in hs] if all(h["yards"] for h in hs) else old.get("yards")
@@ -272,7 +293,7 @@ def main():
         b = logit(np.column_stack([np.ones(len(cx)), np.array(cx, float) / 4]), np.array(cy, float), np.ones(len(cx)), lam=0.5)
         cutm = {"b0": round(float(b[0]), 4), "b1": round(float(b[1]) / 4, 4), "n": len(cx), "made": int(sum(cy))}
 
-    out = {"built": today.isoformat(), "half_life_years": HALF_LIFE, "features": feats, "yard_mean": YARD_MEAN,
+    out = {"built": today.isoformat(), "half_life_years": HALF_LIFE, **({"year_keep": YEAR_KEEP, "era_keep": ERA_KEEP} if TAPER else {}), "features": feats, "yard_mean": YARD_MEAN,
            "coef": {k: [round(float(x), 5) for x in m[k]] for k in ("tp", "bir", "bog")},
            "course_effect": {k: v for k, v in m["course"].items() if abs(v) > 0.003},
            "sd_round": round(sd_round, 3), "sd_pred": max(round(sd_round, 3), (bt or {}).get("sd_pred", 0)), "holes_used": len(holes), "rounds_used": len(by_round),
