@@ -7,8 +7,8 @@
   if (!PL || !PL.events || !sec) return;   // app.js removes the tab and section when there is no event list
   const T = (en, es) => (A_.LANG === 'es' ? es : en);
   const TOUR = Object.fromEntries(PL.tours.map((t) => [t.key, t]));
-  const TCOL = { LPGA: '#24407a', Epson: '#5a3b8c', LET: '#17655c', WAPT: '#9a4b16', NXXT: '#2a6f97', USWOQ: '#8a1c2b', TRAVEL: '#1f5bd6' };
-  const TSHORT = { LPGA: 'LPGA', Epson: 'Epson', LET: 'LET', WAPT: 'WAPT', NXXT: 'NXXT', USWOQ: 'USWO Q', TRAVEL: 'Travel' };
+  const TCOL = { LPGA: '#24407a', Epson: '#5a3b8c', LET: '#17655c', LETAS: '#58761a', WAPT: '#9a4b16', NXXT: '#2a6f97', USWOQ: '#8a1c2b', TRAVEL: '#1f5bd6' };
+  const TSHORT = { LPGA: 'LPGA', Epson: 'Epson', LET: 'LET', LETAS: 'LETAS', WAPT: 'WAPT', NXXT: 'NXXT', USWOQ: 'USWO Q', TRAVEL: 'Travel' };
   const STATUS = [['planned', 'Planned', 'Prevista'], ['entered', 'Entered', 'Inscrita'], ['alternate', 'Alternate', 'Reserva'], ['longshot', 'Long shot', 'Difícil']];
   const tshort = (t) => (t === 'TRAVEL' ? T('Travel', 'Viaje') : TSHORT[t] || t);
   const stLabel = (k) => { const s = STATUS.find((x) => x[0] === k) || STATUS[0]; return T(s[1], s[2]); };
@@ -140,12 +140,12 @@
   const overlaps = (a, b) => a.d <= (b.end || b.d) && b.d <= (a.end || a.d);
   // ---------- will she get in? (D.entry, from scripts/entry_odds.py) ----------
   const ENT = (D.entry && D.entry.events) || {};
-  const ENT_L = { in: ['In', 'Dentro'], likely: ['Likely', 'Probable'], bubble: ['Bubble', 'En el límite'], unlikely: ['Unlikely', 'Difícil'], mq: ['Monday qualifier', 'Previa del lunes'], criteria: ['Exemptions only', 'Solo exenciones'], qualifier: ['Qualifying', 'Clasificación'], points: ['Points list', 'Lista de puntos'], none: ['No status', 'Sin estatus'], entered: ['Entered', 'Inscrita'], reserve: ['Reserve list', 'Reserva'], withdrawn: ['Withdrawn', 'Retirada'], reshuffle: ['After reshuffle', 'Tras la reorganización'] };
+  const ENT_L = { in: ['In', 'Dentro'], open: ['Open entry', 'Inscripción abierta'], likely: ['Likely', 'Probable'], bubble: ['Bubble', 'En el límite'], unlikely: ['Unlikely', 'Difícil'], mq: ['Monday qualifier', 'Previa del lunes'], criteria: ['Exemptions only', 'Solo exenciones'], qualifier: ['Qualifying', 'Clasificación'], points: ['Points list', 'Lista de puntos'], none: ['No status', 'Sin estatus'], entered: ['Entered', 'Inscrita'], reserve: ['Reserve list', 'Reserva'], withdrawn: ['Withdrawn', 'Retirada'], reshuffle: ['After reshuffle', 'Tras la reorganización'] };
   const entOf = (k) => ENT[k] || null;
   const entP = (k) => { const o = entOf(k); return o && o.p != null && o.b !== 'mq' ? o.p : null; };   // chance of a start (null: not a number we can give)
   const entBadge = (k, long) => {
     const o = entOf(k); if (!o) return '';
-    const l = ENT_L[o.b] || [o.b, o.b], pc_ = o.p != null && o.b !== 'none' ? ` · ${o.b === 'mq' ? `${pct(o.p)} ${T('if in', 'si entra')}` : pct(o.p)}` : '';
+    const l = ENT_L[o.b] || [o.b, o.b], pc_ = o.p != null && o.b !== 'none' && o.b !== 'open' ? ` · ${o.b === 'mq' ? `${pct(o.p)} ${T('if in', 'si entra')}` : pct(o.p)}` : '';
     return `<span class="pl-entry e-${esc(o.b)}" title="${esc(o.why || '')}">${esc(T(l[0], l[1]))}${pc_}</span>${long && o.why ? `<span class="pl-why">${esc(o.why)}</span>` : ''}`;
   };
   // other events that week she would get into, for an event that looks unlikely

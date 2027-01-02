@@ -48,21 +48,30 @@
    ]
   },
   {
+   "key": "LETAS",
+   "label": "LET Access Series",
+   "n": 3,
+   "src": "LET Access Series news, November and December 2026",
+   "url": "https://new-letas.ocs-software.com/sweden-confirms-two-events-for-2027-letas-season/",
+   "note": "Three 2027 events are confirmed so far. The LET Access Series (LETAS) says the full schedule comes out in late January.",
+   "provisional": true
+  },
+  {
    "key": "WAPT",
    "label": "ANNIKA Women's All Pro Tour",
-   "n": 0,
-   "src": null,
-   "url": null,
-   "note": "2027 dates are added when the WAPT releases its schedule.",
+   "n": 13,
+   "src": "ANNIKA Women's All Pro Tour, 2027 schedule release (December 2026)",
+   "url": "https://www.wapt.golf/tour-news/annika-womens-all-pro-tour-announces-2027-schedule",
+   "note": null,
    "provisional": false
   },
   {
    "key": "NXXT",
    "label": "NXXT Women's Pro Tour",
-   "n": 0,
-   "src": null,
-   "url": null,
-   "note": "2027 dates are added when the NXXT releases its schedule.",
+   "n": 6,
+   "src": "NXXT Women's Pro Tour, 2026/2027 schedule (read 1 January 2027)",
+   "url": "https://www.nxxtgolf.com/womensprotourschedule",
+   "note": null,
    "provisional": false
   },
   {
@@ -77,6 +86,22 @@
  ],
  "events": [
   {
+   "key": "NXXT-2027-01-23-nxxt-women-s-classic-at-lake-jovita",
+   "tour": "NXXT",
+   "ev": "NXXT Women's Classic at Lake Jovita",
+   "d": "2027-01-23",
+   "end": "2027-01-25",
+   "course": "Lake Jovita Golf & Country Club (South)",
+   "loc": "Dade City, FL",
+   "lat": 28.36,
+   "lon": -82.2,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
+  },
+  {
    "key": "LPGA-2027-02-04-hilton-grand-vacations-tournament-of-cha",
    "tour": "LPGA",
    "ev": "Hilton Grand Vacations Tournament of Champions",
@@ -90,6 +115,38 @@
    "type": "limited",
    "tbc": false,
    "rounds": null,
+   "tz": "America/New_York"
+  },
+  {
+   "key": "NXXT-2027-02-06-nxxt-women-s-open-at-santa-lucia-river-c",
+   "tour": "NXXT",
+   "ev": "NXXT Women's Open at Santa Lucia River Club",
+   "d": "2027-02-06",
+   "end": "2027-02-08",
+   "course": "Santa Lucia River Club",
+   "loc": "Port St. Lucie, FL",
+   "lat": 27.27,
+   "lon": -80.35,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
+  },
+  {
+   "key": "NXXT-2027-02-15-nxxt-epson-qualifier-at-alaqua-presented",
+   "tour": "NXXT",
+   "ev": "NXXT Epson Qualifier at Alaqua presented by IOA",
+   "d": "2027-02-15",
+   "end": "2027-02-17",
+   "course": "Alaqua Country Club",
+   "loc": "Longwood, FL",
+   "lat": 28.7,
+   "lon": -81.34,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
    "tz": "America/New_York"
   },
   {
@@ -109,6 +166,22 @@
    "tz": "Asia/Bangkok"
   },
   {
+   "key": "NXXT-2027-02-20-nxxt-women-s-championship-at-venetian-ba",
+   "tour": "NXXT",
+   "ev": "NXXT Women's Championship at Venetian Bay",
+   "d": "2027-02-20",
+   "end": "2027-02-22",
+   "course": "The Club at Venetian Bay",
+   "loc": "New Smyrna Beach, FL",
+   "lat": 29.03,
+   "lon": -80.93,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
+  },
+  {
    "key": "LPGA-2027-02-25-hsbc-women-s-world-championship",
    "tour": "LPGA",
    "ev": "HSBC Women's World Championship",
@@ -123,6 +196,22 @@
    "tbc": false,
    "rounds": null,
    "tz": "Asia/Singapore"
+  },
+  {
+   "key": "NXXT-2027-02-27-nxxt-women-s-championship-at-ocala-golf-",
+   "tour": "NXXT",
+   "ev": "NXXT Women's Championship at Ocala Golf Club",
+   "d": "2027-02-27",
+   "end": "2027-03-01",
+   "course": "Ocala Golf Club",
+   "loc": "Ocala, FL",
+   "lat": 29.19,
+   "lon": -82.13,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
   },
   {
    "key": "Epson-2027-03-04-reliance-matrix-atlantic-beach-classic",
@@ -269,6 +358,22 @@
    "tz": "America/New_York"
   },
   {
+   "key": "NXXT-2027-03-23-longbridge-cup-championship-at-aileron-g",
+   "tour": "NXXT",
+   "ev": "LONGBRIDGE Cup Championship at Aileron Golf Club",
+   "d": "2027-03-23",
+   "end": "2027-03-25",
+   "course": "Aileron Golf Club",
+   "loc": "Lake Suzy, FL",
+   "lat": 27.05,
+   "lon": -82.04,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/New_York"
+  },
+  {
    "key": "Epson-2027-03-25-orlando-health-championship",
    "tour": "Epson",
    "ev": "Orlando Health Championship",
@@ -333,6 +438,22 @@
    "tz": "America/Los_Angeles"
   },
   {
+   "key": "WAPT-2027-04-08-azalea-city-classic-presented-by-georgia",
+   "tour": "WAPT",
+   "ev": "Azalea City Classic presented by Georgia Power",
+   "d": "2027-04-08",
+   "end": "2027-04-11",
+   "course": "Kinderlou Forest Golf Club",
+   "loc": "Valdosta, GA",
+   "lat": 30.85,
+   "lon": -83.38,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "America/New_York"
+  },
+  {
    "key": "Epson-2027-04-15-the-carlisle-championship",
    "tour": "Epson",
    "ev": "The Carlisle Championship",
@@ -379,6 +500,40 @@
    "tbc": false,
    "rounds": null,
    "tz": "America/Los_Angeles"
+  },
+  {
+   "key": "WAPT-2027-04-15-coke-dr-pepper-open",
+   "tour": "WAPT",
+   "ev": "Coke Dr Pepper Open",
+   "d": "2027-04-15",
+   "end": "2027-04-17",
+   "course": "TBC",
+   "loc": "Alexandria, LA",
+   "lat": 31.31,
+   "lon": -92.45,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago",
+   "last_course": "Links on the Bayou"
+  },
+  {
+   "key": "WAPT-2027-04-21-taco-bell-natchez-classic",
+   "tour": "WAPT",
+   "ev": "Taco Bell Natchez Classic",
+   "d": "2027-04-21",
+   "end": "2027-04-23",
+   "course": "TBC",
+   "loc": "Natchez, MS",
+   "lat": 31.56,
+   "lon": -91.4,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago",
+   "last_course": "Beau Pre Country Club"
   },
   {
    "key": "LET-2027-04-22-investec-sa-women-s-open-championship",
@@ -461,6 +616,23 @@
    "tz": "Indian/Mauritius"
   },
   {
+   "key": "WAPT-2027-05-05-pierce-furniture-women-s-open",
+   "tour": "WAPT",
+   "ev": "Pierce Furniture Women's Open",
+   "d": "2027-05-05",
+   "end": "2027-05-07",
+   "course": "TBC",
+   "loc": "Abilene, TX",
+   "lat": 32.45,
+   "lon": -99.73,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago",
+   "last_course": "Abilene Country Club"
+  },
+  {
    "key": "LPGA-2027-05-06-riviera-maya-open-at-mayakoba",
    "tour": "LPGA",
    "ev": "Riviera Maya Open at Mayakoba",
@@ -509,6 +681,23 @@
    "tz": "America/New_York"
   },
   {
+   "key": "WAPT-2027-05-13-l-auberge-lake-charles-championship",
+   "tour": "WAPT",
+   "ev": "L'Auberge Lake Charles Championship",
+   "d": "2027-05-13",
+   "end": "2027-05-15",
+   "course": "TBC",
+   "loc": "Lake Charles, LA",
+   "lat": 30.23,
+   "lon": -93.22,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago",
+   "last_course": "Contraband Bayou Golf Club"
+  },
+  {
    "key": "USWOQ-2027-05-18-u-s-women-s-open-qualifier",
    "tour": "USWOQ",
    "ev": "U.S. Women's Open Qualifier",
@@ -539,6 +728,22 @@
    "tbc": false,
    "rounds": 3,
    "tz": "America/Chicago"
+  },
+  {
+   "key": "LETAS-2027-05-24-women-s-irish-challenge",
+   "tour": "LETAS",
+   "ev": "Women's Irish Challenge",
+   "d": "2027-05-24",
+   "end": "2027-05-26",
+   "course": "Moyvalley Hotel & Golf Resort",
+   "loc": "Co. Kildare, Ireland",
+   "lat": 53.41,
+   "lon": -6.93,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "Europe/Dublin"
   },
   {
    "key": "LET-2027-05-26-ladies-open-de-france",
@@ -573,6 +778,23 @@
    "tz": "America/New_York"
   },
   {
+   "key": "WAPT-2027-06-02-destination-grapevine-texas-women-s-open",
+   "tour": "WAPT",
+   "ev": "Destination Grapevine Texas Women's Open",
+   "d": "2027-06-02",
+   "end": "2027-06-04",
+   "course": "TBC",
+   "loc": "Grapevine, TX",
+   "lat": 32.93,
+   "lon": -97.08,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago",
+   "last_course": "Grapevine Golf Course"
+  },
+  {
    "key": "LPGA-2027-06-03-u-s-women-s-open-pres-by-ally",
    "tour": "LPGA",
    "ev": "U.S. Women's Open pres. by Ally",
@@ -587,6 +809,22 @@
    "tbc": false,
    "rounds": null,
    "tz": "America/New_York"
+  },
+  {
+   "key": "WAPT-2027-06-09-the-territory-classic",
+   "tour": "WAPT",
+   "ev": "The Territory Classic",
+   "d": "2027-06-09",
+   "end": "2027-06-11",
+   "course": "TBC",
+   "loc": "Duncan, OK",
+   "lat": 34.5,
+   "lon": -97.96,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago"
   },
   {
    "key": "LET-2027-06-10-hulencourt-women-s-open",
@@ -635,6 +873,22 @@
    "tbc": false,
    "rounds": null,
    "tz": "America/New_York"
+  },
+  {
+   "key": "WAPT-2027-06-16-children-s-hospital-of-illinois-champion",
+   "tour": "WAPT",
+   "ev": "Children's Hospital of Illinois Championship",
+   "d": "2027-06-16",
+   "end": "2027-06-19",
+   "course": "Metamora Fields Golf Club & WeaverRidge Golf Club",
+   "loc": "Peoria, IL",
+   "lat": 40.79,
+   "lon": -89.36,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "America/Chicago"
   },
   {
    "key": "LPGA-2027-06-17-meijer-lpga-classic-for-simply-give",
@@ -717,6 +971,39 @@
    "tz": "America/Menominee"
   },
   {
+   "key": "WAPT-2027-06-29-michigan-women-s-open",
+   "tour": "WAPT",
+   "ev": "Michigan Women's Open",
+   "d": "2027-06-29",
+   "end": "2027-07-01",
+   "course": "TBC",
+   "loc": "Thompsonville, MI",
+   "lat": 44.52,
+   "lon": -85.94,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Detroit",
+   "last_course": "Crystal Mountain (Mountain Ridge)"
+  },
+  {
+   "key": "LETAS-2027-06-30-pga-championship",
+   "tour": "LETAS",
+   "ev": "PGA Championship",
+   "d": "2027-06-30",
+   "end": "2027-07-02",
+   "course": "Söderslätt Golf Club",
+   "loc": "Vellinge, Sweden",
+   "lat": 55.47,
+   "lon": 13.02,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "Europe/Stockholm"
+  },
+  {
    "key": "Epson-2027-07-01-zehnders-championship",
    "tour": "Epson",
    "ev": "Zehnders Championship",
@@ -747,6 +1034,22 @@
    "tbc": false,
    "rounds": 4,
    "tz": "Europe/Berlin"
+  },
+  {
+   "key": "WAPT-2027-07-06-gaylord-golf-mecca-women-s-championship",
+   "tour": "WAPT",
+   "ev": "Gaylord Golf Mecca Women's Championship",
+   "d": "2027-07-06",
+   "end": "2027-07-08",
+   "course": "Treetops Resort (Traditions Course)",
+   "loc": "Gaylord, MI",
+   "lat": 45.03,
+   "lon": -84.67,
+   "purse": 65000,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Detroit"
   },
   {
    "key": "LET-2027-07-08-the-amundi-evian-championship",
@@ -813,6 +1116,22 @@
    "tz": null
   },
   {
+   "key": "LETAS-2027-07-21-swedish-strokeplay",
+   "tour": "LETAS",
+   "ev": "Swedish Strokeplay",
+   "d": "2027-07-21",
+   "end": "2027-07-23",
+   "course": "Golf Uppsala Söderby",
+   "loc": "Uppsala, Sweden",
+   "lat": 59.86,
+   "lon": 17.64,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "Europe/Stockholm"
+  },
+  {
    "key": "LET-2027-07-22-the-championship",
    "tour": "LET",
    "ev": "The Championship",
@@ -859,6 +1178,22 @@
    "tbc": false,
    "rounds": 3,
    "tz": "America/New_York"
+  },
+  {
+   "key": "WAPT-2027-07-28-wisconsin-women-s-championship",
+   "tour": "WAPT",
+   "ev": "Wisconsin Women's Championship",
+   "d": "2027-07-28",
+   "end": "2027-07-30",
+   "course": "TBC",
+   "loc": "Madison, WI",
+   "lat": 43.07,
+   "lon": -89.4,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 3,
+   "tz": "America/Chicago"
   },
   {
    "key": "LET-2027-07-29-aig-women-s-open",
@@ -923,6 +1258,22 @@
    "tbc": false,
    "rounds": 4,
    "tz": "Europe/Dublin"
+  },
+  {
+   "key": "WAPT-2027-08-17-brand-asset-colorado-championship-at-tod",
+   "tour": "WAPT",
+   "ev": "Brand Asset Colorado Championship at Todd Creek",
+   "d": "2027-08-17",
+   "end": "2027-08-20",
+   "course": "Todd Creek Golf Club",
+   "loc": "Thornton, CO",
+   "lat": 39.96,
+   "lon": -104.87,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "America/Denver"
   },
   {
    "key": "Epson-2027-08-19-smoky-mountain-championship-pres-by-food",
@@ -1067,6 +1418,23 @@
    "tbc": false,
    "rounds": null,
    "tz": "America/Los_Angeles"
+  },
+  {
+   "key": "WAPT-2027-09-09-heritage-classic-tour-championship",
+   "tour": "WAPT",
+   "ev": "Heritage Classic Tour Championship",
+   "d": "2027-09-09",
+   "end": "2027-09-12",
+   "course": "TBC",
+   "loc": "Wichita, KS",
+   "lat": 37.69,
+   "lon": -97.34,
+   "purse": null,
+   "type": "regular",
+   "tbc": false,
+   "rounds": 4,
+   "tz": "America/Chicago",
+   "last_course": "Rolling Hills Country Club"
   },
   {
    "key": "LPGA-2027-09-16-the-standard-portland-classic",

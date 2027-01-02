@@ -1,0 +1,87 @@
+{
+ "season": 2027,
+ "tour": "NXXT",
+ "src": "NXXT Women's Pro Tour, 2026/2027 schedule (read 1 January 2027)",
+ "url": "https://www.nxxtgolf.com/womensprotourschedule",
+ "note": "The 2027 half of the 2026/2027 season; the four autumn 2026 events are results, not plans. No purses are listed ($5,000 guaranteed to each winner). Pins are approximate.",
+ "events": [
+  {
+   "d": "2027-01-23",
+   "end": "2027-01-25",
+   "rounds": 3,
+   "ev": "NXXT Women's Classic at Lake Jovita",
+   "course": "Lake Jovita Golf & Country Club (South)",
+   "loc": "Dade City, FL",
+   "lat": 28.36,
+   "lon": -82.2,
+   "tz": "America/New_York",
+   "type": "regular",
+   "purse": null
+  },
+  {
+   "d": "2027-02-06",
+   "end": "2027-02-08",
+   "rounds": 3,
+   "ev": "NXXT Women's Open at Santa Lucia River Club",
+   "course": "Santa Lucia River Club",
+   "loc": "Port St. Lucie, FL",
+   "lat": 27.27,
+   "lon": -80.35,
+   "tz": "America/New_York",
+   "type": "regular",
+   "purse": null
+  },
+  {
+   "d": "2027-02-15",
+   "end": "2027-02-17",
+   "rounds": 3,
+   "ev": "NXXT Epson Qualifier at Alaqua presented by IOA",
+   "course": "Alaqua Country Club",
+   "loc": "Longwood, FL",
+   "lat": 28.7,
+   "lon": -81.34,
+   "tz": "America/New_York",
+   "type": "regular",
+   "purse": null
+  },
+  {
+   "d": "2027-02-20",
+   "end": "2027-02-22",
+   "rounds": 3,
+   "ev": "NXXT Women's Championship at Venetian Bay",
+   "course": "The Club at Venetian Bay",
+   "loc": "New Smyrna Beach, FL",
+   "lat": 29.03,
+   "lon": -80.93,
+   "tz": "America/New_York",
+   "type": "regular",
+   "purse": null
+  },
+  {
+   "d": "2027-02-27",
+   "end": "2027-03-01",
+   "rounds": 3,
+   "ev": "NXXT Women's Championship at Ocala Golf Club",
+   "course": "Ocala Golf Club",
+   "loc": "Ocala, FL",
+   "lat": 29.19,
+   "lon": -82.13,
+   "tz": "America/New_York",
+   "type": "regular",
+   "purse": null
+  },
+  {
+   "d": "2027-03-23",
+   "end": "2027-03-25",
+   "rounds": 3,
+   "ev": "LONGBRIDGE Cup Championship at Aileron Golf Club",
+   "course": "Aileron Golf Club",
+   "loc": "Lake Suzy, FL",
+   "lat": 27.05,
+   "lon": -82.04,
+   "tz": "America/New_York",
+   "type": "regular",
+   "purse": null
+  }
+ ]
+}

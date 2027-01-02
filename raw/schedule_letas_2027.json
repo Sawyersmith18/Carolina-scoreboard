@@ -1,0 +1,49 @@
+{
+ "season": 2027,
+ "tour": "LETAS",
+ "provisional": true,
+ "src": "LET Access Series news, November and December 2026",
+ "url": "https://new-letas.ocs-software.com/sweden-confirms-two-events-for-2027-letas-season/",
+ "note": "Only the events announced so far. The tour says the full schedule comes out in late January 2027; its '2027 schedule' PDF was still the 2026 list on 1 January. The Irish event's own site gives 24-28 May for the whole week.",
+ "events": [
+  {
+   "d": "2027-05-24",
+   "end": "2027-05-26",
+   "rounds": 3,
+   "ev": "Women's Irish Challenge",
+   "course": "Moyvalley Hotel & Golf Resort",
+   "loc": "Co. Kildare, Ireland",
+   "lat": 53.41,
+   "lon": -6.93,
+   "tz": "Europe/Dublin",
+   "type": "regular",
+   "purse": null
+  },
+  {
+   "d": "2027-06-30",
+   "end": "2027-07-02",
+   "rounds": 3,
+   "ev": "PGA Championship",
+   "course": "Söderslätt Golf Club",
+   "loc": "Vellinge, Sweden",
+   "lat": 55.47,
+   "lon": 13.02,
+   "tz": "Europe/Stockholm",
+   "type": "regular",
+   "purse": null
+  },
+  {
+   "d": "2027-07-21",
+   "end": "2027-07-23",
+   "rounds": 3,
+   "ev": "Swedish Strokeplay",
+   "course": "Golf Uppsala Söderby",
+   "loc": "Uppsala, Sweden",
+   "lat": 59.86,
+   "lon": 17.64,
+   "tz": "Europe/Stockholm",
+   "type": "regular",
+   "purse": null
+  }
+ ]
+}

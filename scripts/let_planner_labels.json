@@ -25,7 +25,7 @@
   ],
   [
     "esc(e.loc || e.course || '')",
-    "esc(e.tour === 'LET' || e.tour === 'USWOQ' ? [e.course === 'TBC' ? T('Venue TBC','Sede pendiente') : e.course, e.loc].filter(Boolean).join(' · ') : e.loc || e.course || '')"
+    "esc(['LET', 'USWOQ', 'LETAS', 'WAPT', 'NXXT'].includes(e.tour) ? [e.course === 'TBC' ? T('Venue TBC','Sede pendiente') + (e.last_course ? ` (2026: ${e.last_course})` : '') : e.course, e.loc].filter(Boolean).join(' · ') : e.loc || e.course || '')"
   ],
   [
     "|| `<p class=\"hint\">${esc(T('No events match.', 'Ningún torneo coincide.'))}</p>`",

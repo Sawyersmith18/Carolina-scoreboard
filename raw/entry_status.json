@@ -27,6 +27,12 @@
   },
   "USWOQ": {
    "route": "qualifier"
+  },
+  "WAPT": {
+   "route": "open"
+  },
+  "NXXT": {
+   "route": "open"
   }
  }
 }

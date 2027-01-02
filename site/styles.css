@@ -515,7 +515,7 @@ details.fold{list-style:none}
 .pl-warn::before{content:"⚠ "}
 /* will she get in? */
 .pl-entry{--e:#5d5650;align-self:flex-start;margin-top:3px;padding:2px 6px;border:1px solid color-mix(in srgb,var(--e) 55%,transparent);border-radius:999px;background:color-mix(in srgb,var(--e) 12%,transparent);color:var(--e);font:600 11px/1.2 var(--cond);letter-spacing:.04em;white-space:nowrap;cursor:help}
-.pl-entry.e-in,.pl-entry.e-entered{--e:light-dark(#1e7a3c,#6fd393)}
+.pl-entry.e-in,.pl-entry.e-open,.pl-entry.e-entered{--e:light-dark(#1e7a3c,#6fd393)}
 .pl-entry.e-entered{font-weight:700}
 .pl-entry.e-reserve{--e:light-dark(#8a6100,#f1bf00)}
 .pl-entry.e-withdrawn{--e:light-dark(#6b645e,#a9a29b)}

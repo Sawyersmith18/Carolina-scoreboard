@@ -1,7 +1,7 @@
 """The season planner's event list: every announced 2027 event a player could pick -> scripts/planner_2027.json
 
-Only announced events go in (LPGA, Epson Tour, LET and U.S. Women's Open qualifying). WAPT and NXXT are listed as tours whose 2027 dates come later: add their events to the matching
-raw/schedule_*.json file and run this again when they are released.
+Only announced events go in (LPGA, Epson Tour, LET, LET Access Series, WAPT, NXXT and U.S. Women's Open qualifying). When a tour adds dates, put them in the matching raw/schedule_*.json file
+and run this again. A file marked "provisional" keeps its tour's note on the page.
 The file lives in scripts/ so Caroline's build, which copies the shared scripts, gets the same list.
 
   python scripts/build_planner.py
@@ -15,6 +15,7 @@ TOURS = [   # key, label, source file (raw/), note when nothing is announced yet
     ("LPGA", "LPGA Tour", f"schedule_{SEASON}.json", None),
     ("Epson", "Epson Tour", "schedule_epson.json", None),
     ("LET", "Ladies European Tour", f"schedule_let_{SEASON}.json", None),
+    ("LETAS", "LET Access Series", f"schedule_letas_{SEASON}.json", "Three 2027 events are confirmed so far. The LET Access Series (LETAS) says the full schedule comes out in late January."),
     ("WAPT", "ANNIKA Women's All Pro Tour", f"schedule_wapt_{SEASON}.json", "2027 dates are added when the WAPT releases its schedule."),
     ("NXXT", "NXXT Women's Pro Tour", f"schedule_nxxt_{SEASON}.json", "2027 dates are added when the NXXT releases its schedule."),
     ("USWOQ", "U.S. Women's Open qualifying", f"schedule_uswoq_{SEASON}.json", "Qualifying sites and dates are added when the USGA announces them (it named the 2026 sites in February)."),
@@ -56,6 +57,7 @@ def main():
                            "course": e.get("course"), "loc": e.get("loc"), "lat": e.get("lat"), "lon": e.get("lon"),
                            "purse": e.get("purse"), "type": e.get("type"), "tbc": bool(e.get("tbc")), "rounds": e.get("rounds"),
                            "tz": e.get("tz") or tz_of(e.get("lat"), e.get("lon"), e.get("loc")) or zones.get((e.get("lat"), e.get("lon")))})
+            if e.get("last_course"): events[-1]["last_course"] = e["last_course"]   # last year's host, shown while this year's is TBC
         tours.append({"key": key, "label": label, "n": len(evs), "src": js.get("src"), "url": js.get("url"),
                       "note": later if (later and (not evs or js.get("provisional"))) else None, "provisional": bool(js.get("provisional"))})
         if js.get("undated"):

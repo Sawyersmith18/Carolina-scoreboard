@@ -155,12 +155,14 @@ def compute(root, planner, log=print):
     lq = None
     out = {}
     for ev in planner.get("events", []):
-        t = ev["tour"]; s = tours.get(t) or {"route": "none"}; r = s.get("route")
+        t = ev["tour"]; s = tours.get(t); r = (s or {}).get("route")
+        if not s: continue   # nothing recorded about her on this tour: no badge, rather than "no status"
         o = None
         if ev.get("type") == "major" and t in ("LPGA", "LET") and r != "exempt_majors":
             o = {"b": "criteria", "why": major_note(ev, s)}
         elif r == "open":
-            o = {"p": 1.0, "b": "in", "why": "Open entry for members: enter by the deadline."}
+            if re.search(r"tour championship|longbridge cup", ev["ev"], re.I): o = {"b": "points", "why": "Season finale: the way in hasn't been published, and it may depend on the season's points."}
+            else: o = {"p": 1.0, "b": "open", "why": "Open entry: she signs up before the deadline. The tour may ask for membership first."}
         elif r == "qualifier":
             o = {"b": "qualifier", "why": "Open qualifying: she plays her way in on the day."}
         elif r == "none":
